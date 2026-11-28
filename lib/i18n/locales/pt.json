@@ -223,6 +223,7 @@
     "remove": "Remover foto",
     "open": "Ver foto em tamanho grande",
     "label": "Foto do registro",
+    "position": "Foto {{index}} de {{count}}",
     "failed": "Não foi possível adicionar a foto"
   },
   "history": {

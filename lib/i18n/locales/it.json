@@ -223,6 +223,7 @@
     "remove": "Rimuovi foto",
     "open": "Vedi foto a schermo intero",
     "label": "Foto della voce",
+    "position": "Foto {{index}} di {{count}}",
     "failed": "Impossibile aggiungere la foto"
   },
   "history": {

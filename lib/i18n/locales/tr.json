@@ -207,6 +207,7 @@
     "remove": "Fotoğrafı kaldır",
     "open": "Fotoğrafı tam boyutta göster",
     "label": "Kaydın fotoğrafı",
+    "position": "Fotoğraf {{index}} / {{count}}",
     "failed": "Fotoğraf eklenemedi"
   },
   "history": {

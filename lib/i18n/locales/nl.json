@@ -207,6 +207,7 @@
     "remove": "Foto verwijderen",
     "open": "Foto op volle grootte bekijken",
     "label": "Foto bij de registratie",
+    "position": "Foto {{index}} van {{count}}",
     "failed": "Foto kon niet worden toegevoegd"
   },
   "history": {
