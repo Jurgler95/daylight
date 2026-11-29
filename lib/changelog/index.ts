@@ -33,6 +33,22 @@ export function changesIn(release: Release, language: Language): string[] {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.1.3',
+    date: '2026-11-29',
+    changes: {
+      de: ['Hat ein Eintrag mehrere Fotos, wischst du in der Vollbildansicht nach links und rechts durch alle'],
+      en: ['When an entry has several photos, swipe left and right in the full screen view to go through them all'],
+      es: ['Si una entrada tiene varias fotos, desliza a izquierda y derecha en la vista a pantalla completa para verlas todas'],
+      pt: ['Quando um registro tem várias fotos, deslize para a esquerda e a direita na tela cheia para ver todas'],
+      fr: ['Quand une entrée contient plusieurs photos, balaie vers la gauche ou la droite en plein écran pour toutes les voir'],
+      it: ['Se una voce ha più foto, scorri a sinistra e a destra a schermo intero per vederle tutte'],
+      nl: ['Heeft een registratie meerdere foto’s, veeg dan in de volledige weergave naar links en rechts om ze allemaal te zien'],
+      pl: ['Gdy wpis ma kilka zdjęć, przesuwaj w lewo i w prawo na pełnym ekranie, aby obejrzeć wszystkie'],
+      tr: ['Bir kayıtta birden fazla fotoğraf varsa tam ekranda sola ve sağa kaydırarak hepsine bak'],
+      id: ['Jika entri punya beberapa foto, geser ke kiri dan kanan di layar penuh untuk melihat semuanya'],
+    },
+  },
+  {
     version: '1.1.2',
     date: '2026-11-28',
     changes: {
