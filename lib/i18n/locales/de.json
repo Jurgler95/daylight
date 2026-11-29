@@ -1612,7 +1612,7 @@
       "detailPrevious": "{{days}} darüber, {{below}} darunter, im {{month}} {{previousAbove}} und {{previousBelow}}"
     },
     "phases": {
-      "title": "Gute Phasen",
+      "title": "Phasen und Monate",
       "streak": "Längste Serie guter Tage",
       "phase": "Längste gute Phase",
       "phaseDetail": "{{days}}, {{range}}",

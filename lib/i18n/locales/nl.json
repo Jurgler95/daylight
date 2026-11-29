@@ -1612,7 +1612,7 @@
       "detailPrevious": "{{days}} erboven, {{below}} eronder, in {{month}} {{previousAbove}} en {{previousBelow}}"
     },
     "phases": {
-      "title": "Goede periodes",
+      "title": "Periodes en maanden",
       "streak": "Langste reeks goede dagen",
       "phase": "Langste goede periode",
       "phaseDetail": "{{days}}, {{range}}",

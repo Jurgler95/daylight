@@ -1596,7 +1596,7 @@
       "detailPrevious": "{{days}} di atas, {{below}} di bawah, pada {{month}} {{previousAbove}} dan {{previousBelow}}"
     },
     "phases": {
-      "title": "Masa baik",
+      "title": "Fase dan bulan",
       "streak": "Rentetan hari baik terpanjang",
       "phase": "Masa baik terpanjang",
       "phaseDetail": "{{days}}, {{range}}",

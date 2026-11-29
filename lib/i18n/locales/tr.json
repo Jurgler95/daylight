@@ -1612,7 +1612,7 @@
       "detailPrevious": "{{days}} üstünde, {{below}} altında, {{month}} ayında {{previousAbove}} ve {{previousBelow}}"
     },
     "phases": {
-      "title": "İyi dönemler",
+      "title": "Dönemler ve aylar",
       "streak": "En uzun iyi gün serisi",
       "phase": "En uzun iyi dönem",
       "phaseDetail": "{{days}}, {{range}}",

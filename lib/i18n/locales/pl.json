@@ -1790,7 +1790,7 @@
       "detailPrevious": "{{days}} powyżej, {{below}} poniżej, {{month}}: {{previousAbove}} i {{previousBelow}}"
     },
     "phases": {
-      "title": "Dobre okresy",
+      "title": "Okresy i miesiące",
       "streak": "Najdłuższa seria dobrych dni",
       "phase": "Najdłuższy dobry okres",
       "phaseDetail": "{{days}}, {{range}}",

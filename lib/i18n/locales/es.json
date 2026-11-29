@@ -1701,7 +1701,7 @@
       "detailPrevious": "{{days}} por encima, {{below}} por debajo, en {{month}} {{previousAbove}} y {{previousBelow}}"
     },
     "phases": {
-      "title": "Etapas buenas",
+      "title": "Fases y meses",
       "streak": "Racha más larga de días buenos",
       "phase": "Etapa buena más larga",
       "phaseDetail": "{{days}}, {{range}}",
