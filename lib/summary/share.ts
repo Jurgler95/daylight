@@ -201,14 +201,9 @@ export const CARD_GRID_PHOTOS = 4;
 /** Activities named on the card of a day before the rest is left out. */
 export const CARD_ACTIVITIES = 8;
 
-/**
- * The days that can stand on the overview card, best first: only days with a photo, by mood (level,
- * then mean), then by more photos, then the earlier day. Nobody posts their hardest day by default.
- */
+/** The days that can stand on the overview card, best first (`Summary.cardDays`); a day without photo shows a tile in its mood colour. */
 export function overviewDays(summary: Summary): SummaryDay[] {
-  return summary.timeline
-    .filter((day) => day.photo)
-    .sort((a, b) => b.level - a.level || b.mean - a.mean || b.photoCount - a.photoCount || (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  return summary.cardDays;
 }
 
 /** The day of the overview card: the one picked in the preview, else the best (`overviewDays`). */
@@ -377,12 +372,15 @@ function overviewCard(base: CardBase, summary: Summary, context: CardContext, re
     activities: shortActivities(t, summary, catalog, reveal),
     wordsHeading: t('summary.shaped.words'),
     words: cardWords(t, summary, reveal),
-    day: day?.photo && mood ? { date: formatLong(day.date), level: day.level, mood: mood.label, moodIcon: mood.icon, photo: photo(day.photo.file) } : null,
+    day: day && mood ? { date: formatLong(day.date), level: day.level, mood: mood.label, moodIcon: mood.icon, photo: day.photo ? photo(day.photo.file) : null } : null,
     moodsHeading: t('summary.overview.moods'),
     moods: cardMoods(t, summary, catalog),
   };
   // The day only where the card has room for it; the layout does not depend on the switches.
-  return card.day && !overviewLayout(card).day ? { ...card, day: null } : card;
+  if (card.day && !overviewLayout(card).day) return { ...card, day: null };
+  // A day without a photo is a tile and nothing more: it never pushes out the days per mood.
+  if (card.day && !day?.photo && !overviewLayout(card).moods && overviewLayout({ ...card, day: null }).moods) return { ...card, day: null };
+  return card;
 }
 
 function section(base: CardBase, heading: string, lines: CardLine[], extra: Partial<Extract<StoryCardModel, { kind: 'section' }>> = {}): StoryCardModel {

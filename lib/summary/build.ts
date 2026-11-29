@@ -16,7 +16,7 @@ import { GOOD_LEVEL, MIN_WORD_DAYS, words } from '@/lib/insights/words';
 import { roundLevel } from '@/lib/mood/dayMood';
 import { activityShifts } from '@/lib/turning/compare';
 
-import { monthHighlights, scoreDays, yearHighlights, type DayExtras, type Highlight } from './highlights';
+import { monthHighlights, scoreDays, yearHighlights, type DayExtras, type Highlight, type ScoredDay } from './highlights';
 import { isSoFar, MIN_MONTH_DAYS, MIN_YEAR_DAYS, monthPeriod, periodEnd, yearPeriod, type SummaryPeriod } from './period';
 
 /**
@@ -205,6 +205,11 @@ interface SummaryBase {
   experiments: SummaryExperiment[];
   /** The strongest days by date: of the month, or of each month and of the year. */
   timeline: SummaryDay[];
+  /**
+   * The days the overview card can show, best first (`bestDays`): highest mood, then mean, a photo
+   * before none, more photos, the earlier day. Up to `CARD_DAY_CHOICES`, never a hidden day.
+   */
+  cardDays: SummaryDay[];
 }
 
 export interface MonthSummary extends SummaryBase {
@@ -350,6 +355,26 @@ function summaryDay(data: PeriodData, highlight: Highlight): SummaryDay {
   };
 }
 
+/** Days offered for the overview card. */
+export const CARD_DAY_CHOICES = 12;
+
+/** The best days of the period for the overview card, see `SummaryBase.cardDays`. */
+function bestDays(data: PeriodData, scored: readonly ScoredDay[]): SummaryDay[] {
+  const photos = (date: string) => (data.entriesByDate.get(date) ?? []).reduce((sum, entry) => sum + (entry.photos?.length ?? 0), 0);
+  return [...scored]
+    .map((day) => ({ day, info: data.dayByDate.get(day.date)!, photos: photos(day.date) }))
+    .sort(
+      (a, b) =>
+        b.info.level - a.info.level ||
+        b.info.mean - a.info.mean ||
+        Number(b.photos > 0) - Number(a.photos > 0) ||
+        b.photos - a.photos ||
+        (a.day.date < b.day.date ? -1 : a.day.date > b.day.date ? 1 : 0),
+    )
+    .slice(0, CARD_DAY_CHOICES)
+    .map(({ day }) => summaryDay(data, { ...day, chapter: null }));
+}
+
 function stats(data: PeriodData): SummaryStats {
   return {
     days: data.days.length,
@@ -474,7 +499,7 @@ function baseOf(
   ranges: readonly UsualRange[],
   period: SummaryPeriod,
   previous: SummaryPeriod,
-): Omit<SummaryBase, 'timeline' | 'turningPoints' | 'experiments'> {
+): Omit<SummaryBase, 'timeline' | 'cardDays' | 'turningPoints' | 'experiments'> {
   const monthly = period.kind === 'month';
   return {
     period,
@@ -495,7 +520,8 @@ function monthSummary(source: SummarySource, allDays: readonly InsightDay[], ran
   const data = periodData(source, allDays, period);
   const band: MonthSummary['band'] = [];
   for (let date = period.from; date <= period.to; date = addDaysToDateString(date, 1)) band.push({ date, level: data.dayByDate.get(date)?.level ?? null });
-  const timeline = monthHighlights(scoreDays(allDays, period.from, data.end, data.extras, ranges)).map((highlight) => summaryDay(data, highlight));
+  const scored = scoreDays(allDays, period.from, data.end, data.extras, ranges);
+  const timeline = monthHighlights(scored).map((highlight) => summaryDay(data, highlight));
 
   const previous = monthPeriod(period.month === 1 ? period.year - 1 : period.year, period.month === 1 ? 12 : period.month! - 1);
   const gridPhotos: SummaryPhoto[] = [];
@@ -512,6 +538,7 @@ function monthSummary(source: SummarySource, allDays: readonly InsightDay[], ran
     ...baseOf(source, data, allDays, ranges, period, previous),
     band,
     timeline,
+    cardDays: bestDays(data, scored),
     photos,
     turningPoints,
     experiments,
@@ -553,7 +580,8 @@ function yearHealth(source: SummarySource, period: SummaryPeriod, end: DateStrin
 
 function yearSummary(source: SummarySource, allDays: readonly InsightDay[], ranges: readonly UsualRange[], period: SummaryPeriod): YearSummary {
   const data = periodData(source, allDays, period);
-  const highlights = yearHighlights(scoreDays(allDays, period.from, data.end, data.extras, ranges));
+  const scored = scoreDays(allDays, period.from, data.end, data.extras, ranges);
+  const highlights = yearHighlights(scored);
   const timeline = highlights.map((highlight) => summaryDay(data, highlight));
 
   const byMonth = new Map<string, number[]>();
@@ -588,6 +616,7 @@ function yearSummary(source: SummarySource, allDays: readonly InsightDay[], rang
     pixels: yearPixels(data.days, period.year),
     chapters,
     timeline,
+    cardDays: bestDays(data, scored),
     bestPhase,
     bestMonth: best ? { month: best.month, mean: best.mean } : null,
     mostAbove,

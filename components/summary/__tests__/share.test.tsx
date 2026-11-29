@@ -285,19 +285,18 @@ describe('the story cards', () => {
     expect(cardPrivacy({ kind: 'section', section: 'overview' }, bare, context)).toEqual({ text: null, photos: [], activities: false });
   });
 
-  it('puts the best day with a photo on the overview and takes another one when picked', () => {
+  it('puts the best day on the overview, with or without photo, and takes another one when picked', () => {
     const context = { t, catalog: catalog(), today };
     const m = month();
     const days = overviewDays(m);
     expect(days.length).toBeGreaterThan(1);
-    expect(days.every((day) => day.photo)).toBe(true);
-    // Best first: never a lower mood before a higher one.
+    // Best first: never a lower mood before a higher one, so a "Super" day without a photo comes first.
     for (let i = 1; i < days.length; i++) expect(days[i]!.level).toBeLessThanOrEqual(days[i - 1]!.level);
     const best = storyCard({ kind: 'section', section: 'overview' }, m, context);
     const bestDay = days[0]!;
     expect(best).toMatchObject({ kind: 'overview', day: { level: bestDay.level } });
-    expect(cardPrivacy({ kind: 'section', section: 'overview' }, m, context).photos).toEqual([bestDay.photo!.file]);
-    const other = days[days.length - 1]!;
+    expect(cardPrivacy({ kind: 'section', section: 'overview' }, m, context).photos).toEqual(bestDay.photo ? [bestDay.photo.file] : []);
+    const other = days.find((day) => day.photo && day.date !== bestDay.date)!;
     const picked = { ...context, overviewDate: other.date };
     expect(storyCard({ kind: 'section', section: 'overview' }, m, picked)).toMatchObject({ day: { level: other.level } });
     expect(cardPrivacy({ kind: 'section', section: 'overview' }, m, picked).photos).toEqual([other.photo!.file]);
@@ -482,6 +481,7 @@ describe('the story cards', () => {
       const target: ShareTarget = { kind: 'section', section: 'overview' };
       const card = storyCard(target, summary, { t, catalog: catalog(), today }, OFF);
       if (card.kind !== 'overview') throw new Error('not the overview');
+      // Without a photo the best day would only be a tile; the days per mood keep its room.
       expect([card.activities, card.words, card.day]).toEqual([[], [], null]);
       expect(card.moods.map((mood) => mood.level)).toEqual([5, 4, 3, 2, 1]);
       expect(card.moods.reduce((sum, mood) => sum + mood.days, 0)).toBe(summary.stats.days);
@@ -720,10 +720,10 @@ describe('the preview', () => {
     const choices = screen.getAllByRole('radio');
     expect(choices).toHaveLength(days.length);
     expect(choices[0]!.props.accessibilityState).toMatchObject({ selected: true });
-    await waitFor(() => expect(loadSharePhoto()).toHaveBeenCalledWith(days[0]!.photo!.file));
-    await act(async () => fireEvent.press(choices[choices.length - 1]!));
-    await waitFor(() => expect(loadSharePhoto()).toHaveBeenCalledWith(days[days.length - 1]!.photo!.file));
-    expect(screen.getAllByRole('radio')[days.length - 1]!.props.accessibilityState).toMatchObject({ selected: true });
+    const withPhoto = days.findIndex((day, i) => i > 0 && day.photo);
+    await act(async () => fireEvent.press(choices[withPhoto]!));
+    await waitFor(() => expect(loadSharePhoto()).toHaveBeenCalledWith(days[withPhoto]!.photo!.file));
+    expect(screen.getAllByRole('radio')[withPhoto]!.props.accessibilityState).toMatchObject({ selected: true });
   });
 
   it('names the switch after what it shows and has none on a card without anything private', async () => {
