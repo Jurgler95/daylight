@@ -1685,6 +1685,7 @@
     "share": {
       "button": "Kart olarak paylaş",
       "title": "Kartı paylaş",
+      "pickDay": "Karttaki gün",
       "preview": "Kart önizlemesi",
       "showNote": "Notu göster",
       "showWords": "Kelimeleri göster",

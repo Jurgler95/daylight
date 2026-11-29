@@ -1685,6 +1685,7 @@
     "share": {
       "button": "Share as a card",
       "title": "Share card",
+      "pickDay": "Day on the card",
       "preview": "Card preview",
       "showNote": "Show note",
       "showWords": "Show words",

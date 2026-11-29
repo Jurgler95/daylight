@@ -1777,6 +1777,7 @@
     "share": {
       "button": "Partager en carte",
       "title": "Partager la carte",
+      "pickDay": "Jour sur la carte",
       "preview": "Aperçu de la carte",
       "showNote": "Afficher la note",
       "showWords": "Afficher les mots",

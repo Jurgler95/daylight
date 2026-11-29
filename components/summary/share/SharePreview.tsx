@@ -1,17 +1,18 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Alert, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type Svg from 'react-native-svg';
 
+import { MoodBadge } from '@/components/mood/MoodBadge';
 import { AppText, Button, ToggleRow } from '@/components/ui';
-import type { Catalog } from '@/lib/catalog/catalog';
-import type { DateString } from '@/lib/dates';
+import { levelMood, type Catalog } from '@/lib/catalog/catalog';
+import { formatShort, type DateString } from '@/lib/dates';
 import { exportErrorMessage, saveBase64ToPickedDirectory, shareBase64 } from '@/lib/export/files';
 import { useCloseOnLock } from '@/lib/lock/useCloseOnLock';
 import type { Summary } from '@/lib/summary';
-import { cardPrivacy, SHOWN, storyCard, type CardPhoto, type Reveal, type ShareTarget } from '@/lib/summary/share';
+import { cardPrivacy, overviewDays, SHOWN, storyCard, type CardPhoto, type Reveal, type ShareTarget } from '@/lib/summary/share';
 import { TOUCH_TARGET, spacing, useTheme } from '@/lib/theme';
 
 import { loadSharePhoto } from './photo';
@@ -45,6 +46,10 @@ export function SharePreview({ target, summary, catalog, today, onClose }: Props
   const [photos, setPhotos] = useState<ReadonlyMap<string, CardPhoto>>(new Map());
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
+  /** The day on the overview card; null is the best one. */
+  const [overviewDate, setOverviewDate] = useState<DateString | null>(null);
+  /** Whether the photo switch is meant to be on; starts on, so a newly picked day loads its photo too. */
+  const photoWanted = useRef(true);
   /** Counts photo loads, so one that finishes after the switch went off is dropped. */
   const generation = useRef(0);
   useCloseOnLock(onClose);
@@ -55,13 +60,20 @@ export function SharePreview({ target, summary, catalog, today, onClose }: Props
     [],
   );
 
-  const privacy = useMemo(() => cardPrivacy(target, summary, { t, catalog, today }), [target, summary, t, catalog, today]);
-  const card = useMemo(() => storyCard(target, summary, { t, catalog, today }, reveal, photos), [target, summary, t, catalog, today, reveal, photos]);
+  const context = useMemo(() => ({ t, catalog, today, overviewDate }), [t, catalog, today, overviewDate]);
+  const privacy = useMemo(() => cardPrivacy(target, summary, context), [target, summary, context]);
+  const card = useMemo(() => storyCard(target, summary, context, reveal, photos), [target, summary, context, reveal, photos]);
+  // The overview offers a choice of day once there is more than one with a photo and the card has room for it.
+  const dayChoices = useMemo(
+    () => (target.kind === 'section' && target.section === 'overview' && card.kind === 'overview' && card.day ? overviewDays(summary) : []),
+    [target, card, summary],
+  );
   const scale = area.width > 0 ? Math.min(area.width / CARD_WIDTH, area.height / CARD_HEIGHT) : 0;
 
   const setText = (text: boolean) => setReveal((current) => ({ ...current, text }));
   const setActivities = (activities: boolean) => setReveal((current) => ({ ...current, activities }));
   const setPhoto = async (photo: boolean) => {
+    photoWanted.current = photo;
     const run = ++generation.current;
     setReveal((current) => ({ ...current, photo }));
     if (!photo) {
@@ -84,12 +96,13 @@ export function SharePreview({ target, summary, catalog, today, onClose }: Props
     }
   };
 
-  // Photos are on from the start: load them once when the preview opens.
+  // Photos are on from the start: load them when the preview opens and again for another day on the overview.
+  const photoKey = privacy.photos.join('|');
   useEffect(() => {
-    if (privacy.photos.length > 0) void setPhoto(true);
-    // Only on opening; the switch handles every later change.
+    if (privacy.photos.length > 0 && photoWanted.current) void setPhoto(true);
+    // Only when the photos change; the switch handles every other change.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [photoKey]);
 
   /** Renders the card as a PNG and hands it to `deliver`: saving it in a folder or sharing it. */
   const render = useCallback(
@@ -144,6 +157,33 @@ export function SharePreview({ target, summary, catalog, today, onClose }: Props
           {loading ? <ActivityIndicator style={StyleSheet.absoluteFill} color={colors.accent} /> : null}
         </View>
 
+        {dayChoices.length > 1 ? (
+          <View style={styles.days}>
+            <AppText variant="caption" muted>
+              {t('summary.share.pickDay')}
+            </AppText>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.dayRow}>
+              {dayChoices.map((day) => {
+                const selected = (overviewDate ?? dayChoices[0]!.date) === day.date;
+                const mood = levelMood(catalog, day.level);
+                return (
+                  <Pressable
+                    key={day.date}
+                    onPress={() => setOverviewDate(day.date)}
+                    accessibilityRole="radio"
+                    accessibilityState={{ selected }}
+                    accessibilityLabel={`${formatShort(day.date)}, ${mood.label}`}
+                    style={[styles.dayChip, { backgroundColor: selected ? colors.accentSoft : colors.surface, borderColor: selected ? colors.accent : colors.border }]}
+                  >
+                    <MoodBadge level={day.level} icon={mood.icon} size={28} />
+                    <AppText variant="label">{formatShort(day.date)}</AppText>
+                  </Pressable>
+                );
+              })}
+            </ScrollView>
+          </View>
+        ) : null}
+
         {privacy.text || privacy.activities || privacy.photos.length ? (
           <View>
             {privacy.text ? <ToggleRow label={textLabel} value={reveal.text} onChange={setText} /> : null}
@@ -173,4 +213,7 @@ const styles = StyleSheet.create({
   close: { width: TOUCH_TARGET, height: TOUCH_TARGET, borderRadius: TOUCH_TARGET / 2, alignItems: 'center', justifyContent: 'center' },
   area: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   actions: { flexDirection: 'row', gap: spacing.sm },
+  days: { gap: spacing.xs },
+  dayRow: { gap: spacing.sm },
+  dayChip: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, minHeight: TOUCH_TARGET, paddingHorizontal: spacing.md, borderRadius: TOUCH_TARGET / 2, borderWidth: 1 },
 });

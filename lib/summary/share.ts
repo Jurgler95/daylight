@@ -192,6 +192,8 @@ export interface CardContext {
   t: Translate;
   catalog: Catalog;
   today: DateString;
+  /** The day the preview picked for the overview card; without one it shows the best day (`overviewDays`). */
+  overviewDate?: DateString | null;
 }
 
 /** Photos on the card of the photo section. */
@@ -199,11 +201,20 @@ export const CARD_GRID_PHOTOS = 4;
 /** Activities named on the card of a day before the rest is left out. */
 export const CARD_ACTIVITIES = 8;
 
-/** The day of the overview card: the one with the most photos, the earliest on a tie. */
-function overviewDay(summary: Summary): SummaryDay | null {
-  let best: SummaryDay | null = null;
-  for (const day of summary.timeline) if (day.photo && (!best || day.photoCount > best.photoCount)) best = day;
-  return best;
+/**
+ * The days that can stand on the overview card, best first: only days with a photo, by mood (level,
+ * then mean), then by more photos, then the earlier day. Nobody posts their hardest day by default.
+ */
+export function overviewDays(summary: Summary): SummaryDay[] {
+  return summary.timeline
+    .filter((day) => day.photo)
+    .sort((a, b) => b.level - a.level || b.mean - a.mean || b.photoCount - a.photoCount || (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+}
+
+/** The day of the overview card: the one picked in the preview, else the best (`overviewDays`). */
+function overviewDay(summary: Summary, date?: DateString | null): SummaryDay | null {
+  const days = overviewDays(summary);
+  return (date ? days.find((day) => day.date === date) : undefined) ?? days[0] ?? null;
 }
 
 /**
@@ -219,7 +230,7 @@ export function cardPrivacy(target: ShareTarget, summary: Summary, context: Card
   switch (target.section) {
     case 'overview': {
       const card = storyCard(target, summary, context);
-      const day = card.kind === 'overview' && card.day ? overviewDay(summary) : null;
+      const day = card.kind === 'overview' && card.day ? overviewDay(summary, context.overviewDate) : null;
       return { text: summary.words.length > 0 ? 'words' : null, photos: day?.photo ? [day.photo.file] : [], activities: summary.topActivities.length > 0 };
     }
     case 'shaped':
@@ -351,7 +362,7 @@ function overviewCard(base: CardBase, summary: Summary, context: CardContext, re
   const { t, catalog } = context;
   const { big, facts } = overviewSplit(t, summary);
   const lines = summary.comparison ? comparisonLines(t, summary.comparison, summary.usual) : [];
-  const day = overviewDay(summary);
+  const day = overviewDay(summary, context.overviewDate);
   const mood = day ? levelMood(catalog, day.level) : null;
   const card: Extract<StoryCardModel, { kind: 'overview' }> = {
     ...base,

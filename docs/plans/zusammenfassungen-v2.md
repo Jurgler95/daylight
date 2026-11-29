@@ -24,6 +24,7 @@ Paul nach dem ersten Test von 1.1.5/1.1.6: Die Zusammenfassungen wirken zu leer.
 | V5 | Look: kräftiger und magazinartiger. Hintergrund mit einem Verlauf aus den Stimmungsfarben des Zeitraums, große Zahlen, Panels mit runden Ecken, klare Hierarchie, Motive der Jahreszeit wo es passt (`lib/seasons`). Hell und dunkel aus dem Theme, Kontrast mindestens 4,5:1 für Text. | Paul: insgesamt cooler. | Paul (Ziel), Umsetzung Vorschlag |
 | V6 | Keine neuen Pakete, keine Migration, keine neuen Berechtigungen. | Haltung der App. | Grundsatz |
 | V7 | Beim Teilen stehen alle Schalter (Notiz, Wörter, Titel, Aktivitäten, Foto) von Anfang an auf an, jeder lässt sich je Karte ausschalten. Ersetzt den Standard „aus“ aus E4 und E14. | Paul nach dem Test auf dem Gerät. | Paul, 2026-11-29 |
+| V8 | Die Überblick-Karte zeigt den besten Tag mit Foto (höchste Stimmung, dann Schnitt, dann mehr Fotos), nicht den mit den meisten Fotos. In der Vorschau lässt sich unter „Tag auf der Karte“ jeder Tag mit Foto aus dem Zeitstrahl wählen. | Niemand teilt eine Karte mit dem schwersten Tag. | Paul, 2026-11-29 |
 
 ## Phasen
 

@@ -1777,6 +1777,7 @@
     "share": {
       "button": "Compartir como tarjeta",
       "title": "Compartir tarjeta",
+      "pickDay": "Día en la tarjeta",
       "preview": "Vista previa de la tarjeta",
       "showNote": "Mostrar nota",
       "showWords": "Mostrar palabras",

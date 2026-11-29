@@ -1685,6 +1685,7 @@
     "share": {
       "button": "Delen als kaart",
       "title": "Kaart delen",
+      "pickDay": "Dag op de kaart",
       "preview": "Voorbeeld van de kaart",
       "showNote": "Notitie tonen",
       "showWords": "Woorden tonen",

@@ -1685,6 +1685,7 @@
     "share": {
       "button": "Als Karte teilen",
       "title": "Karte teilen",
+      "pickDay": "Tag auf der Karte",
       "preview": "Vorschau der Karte",
       "showNote": "Notiz zeigen",
       "showWords": "Wörter zeigen",

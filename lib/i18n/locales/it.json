@@ -1777,6 +1777,7 @@
     "share": {
       "button": "Condividi come scheda",
       "title": "Condividi scheda",
+      "pickDay": "Giorno sulla scheda",
       "preview": "Anteprima della scheda",
       "showNote": "Mostra nota",
       "showWords": "Mostra parole",

@@ -9,7 +9,7 @@ import { buildCatalog, type Catalog } from '@/lib/catalog/catalog';
 import { addDaysToDateString, type DateString } from '@/lib/dates';
 import { buildSummary, parseSummaryKey, type MonthSummary, type Summary, type SummaryEntry, type SummarySource, type YearSummary } from '@/lib/summary';
 import { iconGlyph } from '@/lib/icons/glyph';
-import { cardPrivacy, storyCard, type CardFigure, type CardPhoto, type Reveal, type ShareTarget, type StoryCardModel } from '@/lib/summary/share';
+import { cardPrivacy, overviewDays, storyCard, type CardFigure, type CardPhoto, type Reveal, type ShareTarget, type StoryCardModel } from '@/lib/summary/share';
 import { overviewLayout } from '@/lib/summary/cardLayout';
 import { palettes, ThemeContext } from '@/lib/theme';
 
@@ -283,6 +283,24 @@ describe('the story cards', () => {
     // A month without words, activities or photos offers no switch on the overview.
     const bare = month(source({ entries: entries('2026-01-01', 334).map((entry) => ({ ...entry, note: null, photos: [], activity_ids: [] })) }));
     expect(cardPrivacy({ kind: 'section', section: 'overview' }, bare, context)).toEqual({ text: null, photos: [], activities: false });
+  });
+
+  it('puts the best day with a photo on the overview and takes another one when picked', () => {
+    const context = { t, catalog: catalog(), today };
+    const m = month();
+    const days = overviewDays(m);
+    expect(days.length).toBeGreaterThan(1);
+    expect(days.every((day) => day.photo)).toBe(true);
+    // Best first: never a lower mood before a higher one.
+    for (let i = 1; i < days.length; i++) expect(days[i]!.level).toBeLessThanOrEqual(days[i - 1]!.level);
+    const best = storyCard({ kind: 'section', section: 'overview' }, m, context);
+    const bestDay = days[0]!;
+    expect(best).toMatchObject({ kind: 'overview', day: { level: bestDay.level } });
+    expect(cardPrivacy({ kind: 'section', section: 'overview' }, m, context).photos).toEqual([bestDay.photo!.file]);
+    const other = days[days.length - 1]!;
+    const picked = { ...context, overviewDate: other.date };
+    expect(storyCard({ kind: 'section', section: 'overview' }, m, picked)).toMatchObject({ day: { level: other.level } });
+    expect(cardPrivacy({ kind: 'section', section: 'overview' }, m, picked).photos).toEqual([other.photo!.file]);
   });
 
   it('has the kinds of card: the overview with the colours of the month or the year, a section, a day and the end', () => {
@@ -693,6 +711,19 @@ describe('the preview', () => {
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Als Karte teilen' })));
     expect(screen.getByRole('switch', { name: 'Notiz zeigen' }).props.value).toBe(true);
     expect(screen.getByRole('switch', { name: 'Aktivitäten zeigen' }).props.value).toBe(true);
+  });
+
+  it('lets the overview pick another day and loads its photo', async () => {
+    const summary = month();
+    const days = overviewDays(summary);
+    await open(summary, { kind: 'section', section: 'overview' });
+    const choices = screen.getAllByRole('radio');
+    expect(choices).toHaveLength(days.length);
+    expect(choices[0]!.props.accessibilityState).toMatchObject({ selected: true });
+    await waitFor(() => expect(loadSharePhoto()).toHaveBeenCalledWith(days[0]!.photo!.file));
+    await act(async () => fireEvent.press(choices[choices.length - 1]!));
+    await waitFor(() => expect(loadSharePhoto()).toHaveBeenCalledWith(days[days.length - 1]!.photo!.file));
+    expect(screen.getAllByRole('radio')[days.length - 1]!.props.accessibilityState).toMatchObject({ selected: true });
   });
 
   it('names the switch after what it shows and has none on a card without anything private', async () => {
