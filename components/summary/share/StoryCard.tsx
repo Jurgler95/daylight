@@ -210,8 +210,8 @@ function Colours({ colours, y, marked = null }: { colours: CardColours; y: numbe
 const FIGURE_VALUE = 104;
 const FIGURE_LABEL = 30;
 
-/** Big figures side by side, each with its label below; returns where the next thing may start. */
-function figureRow(figures: readonly CardFigure[], y: number, theme: Theme, meanLevel: MoodLevel | null): { nodes: ReactNode; next: number } {
+/** Big figures side by side, each with its label below, the mean in the colour of its level; returns where the next thing may start. */
+function figureRow(figures: readonly CardFigure[], y: number, theme: Theme): { nodes: ReactNode; next: number } {
   const { colors, mood } = theme;
   if (!figures.length) return { nodes: null, next: y };
   const column = INNER / figures.length;
@@ -219,7 +219,7 @@ function figureRow(figures: readonly CardFigure[], y: number, theme: Theme, mean
   const labelLines = Math.max(...labels.map((lines) => lines.length));
   const nodes = figures.map((figure, i) => (
     <G key={`figure-${figure.key}-${i}`}>
-      <SvgText x={PAD + i * column} y={y + FIGURE_VALUE * 0.86} fontSize={FIGURE_VALUE} fontWeight="bold" fill={figure.key === 'mean' && meanLevel ? mood[meanLevel].strong : colors.accent}>
+      <SvgText x={PAD + i * column} y={y + FIGURE_VALUE * 0.86} fontSize={FIGURE_VALUE} fontWeight="bold" fill={figure.level ? mood[figure.level].strong : colors.accent}>
         {figure.value}
       </SvgText>
       {labels[i]!.map((line, j) => (
@@ -230,14 +230,6 @@ function figureRow(figures: readonly CardFigure[], y: number, theme: Theme, mean
     </G>
   ));
   return { nodes, next: y + FIGURE_VALUE + 30 + (labelLines - 1) * 38 + 16 };
-}
-
-/** The level a mean figure rounds to, to colour it like its mood. */
-function meanLevelOf(figures: readonly CardFigure[]): MoodLevel | null {
-  const mean = figures.find((figure) => figure.key === 'mean');
-  if (!mean) return null;
-  const value = Math.round(Number(mean.value.replace(',', '.')));
-  return value >= 1 && value <= 5 ? (value as MoodLevel) : null;
 }
 
 const ACTIVITY_ROW = 108;
@@ -425,7 +417,7 @@ function OverviewBody({ card }: { card: Extract<StoryCardModel, { kind: 'overvie
   let y = aTop + PANEL_PAD;
   const coloursY = y;
   y += coloursHeight(card.colours) + 40;
-  const figures = figureRow(card.figures, y, theme, meanLevelOf(card.figures));
+  const figures = figureRow(card.figures, y, theme);
   y = figures.next;
   // What "Darüber" and "Darunter" mean, then the figures that did not fit.
   const notes = [card.hint, card.facts].filter((line): line is string => line !== null).flatMap((line) => wrapText(line, maxChars(26), 2));
@@ -518,7 +510,7 @@ function ClosingBody({ card }: { card: Extract<StoryCardModel, { kind: 'closing'
   const detail = textLines([card.detail], heading.next + 24, 44, colors.textMuted);
   const top = detail.next + 80;
   const coloursY = top + PANEL_PAD;
-  const figures = figureRow(card.figures, coloursY + coloursHeight(card.colours) + 48, theme, meanLevelOf(card.figures));
+  const figures = figureRow(card.figures, coloursY + coloursHeight(card.colours) + 48, theme);
   const bottom = Math.min(figures.next + PANEL_PAD - 8, CONTENT_BOTTOM);
   return (
     <>
@@ -590,7 +582,7 @@ function pillLayout(activities: readonly CardLine[], top: number): Pill[] {
  */
 function periodPanel(period: CardPeriod | null, room: number, theme: Theme): { height: number; render: (top: number) => ReactNode } | null {
   if (!period) return null;
-  const figureHeight = period.figures.length ? figureRow(period.figures, 0, theme, null).next : 0;
+  const figureHeight = period.figures.length ? figureRow(period.figures, 0, theme).next : 0;
   const colours = coloursHeight(period.colours);
   const options = [
     { colours: true, figures: figureHeight > 0 },
@@ -608,7 +600,7 @@ function periodPanel(period: CardPeriod | null, room: number, theme: Theme): { h
           <G key="period">
             <Panel y={top} height={height} fill={theme.colors.surface} />
             {option.colours ? <Colours colours={period.colours} y={top + PANEL_PAD} marked={period.marked} /> : null}
-            {option.figures ? figureRow(period.figures, figuresY, theme, meanLevelOf(period.figures)).nodes : null}
+            {option.figures ? figureRow(period.figures, figuresY, theme).nodes : null}
           </G>
         );
       },
@@ -683,7 +675,7 @@ function SectionBody({ card }: { card: Extract<StoryCardModel, { kind: 'section'
   let y = heading.next + 44;
   const nodes: ReactNode[] = [heading.nodes];
   if (card.figures.length) {
-    const figures = figureRow(card.figures, y, theme, meanLevelOf(card.figures));
+    const figures = figureRow(card.figures, y, theme);
     nodes.push(figures.nodes);
     y = figures.next + 40;
   }

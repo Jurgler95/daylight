@@ -21,7 +21,7 @@ import {
   phaseLines,
   shapedTitle,
   summaryTitle,
-  type FigureKey,
+  type SummaryFigure,
 } from './texts';
 
 /**
@@ -86,12 +86,8 @@ export interface CardWord {
   days: string;
 }
 
-/** A big figure: the mean, the days above and below the usual range, the days with an entry. */
-export interface CardFigure {
-  key: FigureKey;
-  label: string;
-  value: string;
-}
+/** A big figure: the mean (with the level it rounds to), the days above and below the usual range, the days with an entry. */
+export type CardFigure = SummaryFigure;
 
 /** One day with its photo on the overview card; a tile in the colour of its mood while the photo is hidden. */
 export interface CardDay {
@@ -388,8 +384,8 @@ function sectionCard(
     const shown = chosen.map((p) => photo(p.file)).filter((p): p is CardPhoto => p !== null);
     return section(base, t('summary.photos.title'), [], {
       figures: [
-        { key: 'photos', label: t('photo.title'), value: String(summary.stats.photos) },
-        { key: 'days', label: t('insights.coverage.days'), value: String(summary.stats.days) },
+        { key: 'photos', label: t('photo.title'), value: String(summary.stats.photos), level: null },
+        { key: 'days', label: t('insights.coverage.days'), value: String(summary.stats.days), level: null },
       ],
       photos: shown,
       photoTiles: shown.length > 0 ? [] : chosen.map((p) => level.get(p.date) ?? null),

@@ -467,6 +467,26 @@ describe('the story cards', () => {
     }
   });
 
+  it('colours the mean by the level it rounds to, the same on the card and on the screen', async () => {
+    const m = month();
+    // 3.46 shows as "3,5" but rounds to level 3; read back from its text it would wrongly become 4.
+    const summary: Summary = { ...m, stats: { ...m.stats, mean: 3.46 } };
+    const card = storyCard({ kind: 'section', section: 'overview' }, summary, { t, catalog: catalog(), today });
+    if (card.kind !== 'overview') throw new Error('not the overview');
+    expect(card.figures[0]).toMatchObject({ key: 'mean', value: '3,5', level: 3 });
+    await render(<StoryCard card={card} width={270} height={480} />);
+    type Node = { type: string; props: Record<string, unknown>; children: Node[] | null };
+    const fills: unknown[] = [];
+    const walk = (node: Node | string) => {
+      if (typeof node === 'string') return;
+      if (node.type === 'RNSVGText' && JSON.stringify(node.children).includes('"content":"3,5"')) fills.push((node.props.fill as { payload: number }).payload);
+      for (const child of node.children ?? []) walk(child);
+    };
+    walk(screen.toJSON() as unknown as Node);
+    await screen.unmount();
+    expect(fills).toEqual([processColor(palettes.light.mood[3].strong)]);
+  });
+
   it('breaks long text into lines and marks a cut', () => {
     expect(wrapText('eins zwei drei vier', 9, 3)).toEqual(['eins zwei', 'drei vier']);
     expect(wrapText('eins zwei drei vier fünf sechs', 9, 2)).toEqual(['eins zwei', 'drei …']);

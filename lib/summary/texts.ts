@@ -1,9 +1,11 @@
 import type { TFunction } from 'i18next';
 
+import type { MoodLevel } from '@/db/schema';
 import { formatMonthInText, formatMonthLong, formatRange, type DateString } from '@/lib/dates';
 import { verdictShort } from '@/lib/experiments/view';
 import { formatMetric } from '@/lib/health/format';
 import { formatDecimal, formatPercent } from '@/lib/insights/format';
+import { roundLevel } from '@/lib/mood/dayMood';
 
 import type { HealthMetricKey, PeriodComparison, Summary, SummaryExperiment, SummaryStats, UsualDays, YearChapter, YearSummary } from './build';
 import { isSoFar, type SummaryPeriod } from './period';
@@ -36,26 +38,25 @@ export function closingDetail(t: TFunction, stats: SummaryStats): string {
   return t('summary.closing.days', { count: stats.days });
 }
 
-/** The figures below the title: days, entries and, if any, photos. */
-export function summaryStats(t: TFunction, stats: SummaryStats): { label: string; value: string }[] {
-  return [
-    { label: t('insights.coverage.days'), value: String(stats.days) },
-    { label: t('insights.coverage.entries'), value: String(stats.entries) },
-    ...(stats.photos > 0 ? [{ label: t('photo.title'), value: String(stats.photos) }] : []),
-  ];
-}
-
 export type FigureKey = 'mean' | 'above' | 'below' | 'days' | 'entries' | 'photos';
+
+/** A figure of the overview; the mean carries the level it rounds to, so screen and card colour it alike. */
+export interface SummaryFigure {
+  key: FigureKey;
+  label: string;
+  value: string;
+  level?: MoodLevel | null;
+}
 
 /**
  * The big figures of the overview: the mean, the days above and below the usual range right next
  * to it (never the mean alone, AGENTS.md), then days, entries and, if any, photos. The mean and
  * the two sides only where there is a mean and a usual range.
  */
-export function overviewFigures(t: TFunction, summary: Summary): { key: FigureKey; label: string; value: string }[] {
+export function overviewFigures(t: TFunction, summary: Summary): SummaryFigure[] {
   const { stats, usual } = summary;
   return [
-    ...(stats.mean !== null ? [{ key: 'mean' as const, label: t('summary.overview.mean'), value: formatDecimal(stats.mean) }] : []),
+    ...(stats.mean !== null ? [{ key: 'mean' as const, label: t('summary.overview.mean'), value: formatDecimal(stats.mean), level: roundLevel(stats.mean) }] : []),
     ...(usual
       ? [
           { key: 'above' as const, label: t('summary.overview.above'), value: String(usual.above) },
@@ -75,7 +76,7 @@ export const BIG_FIGURES = 4;
  * The overview figures split in two: the first `BIG_FIGURES` drawn big, the rest as one line
  * ("30 Einträge · 7 Fotos"), so the screen and the card show the same.
  */
-export function overviewSplit(t: TFunction, summary: Summary): { big: { key: FigureKey; label: string; value: string }[]; facts: string | null } {
+export function overviewSplit(t: TFunction, summary: Summary): { big: SummaryFigure[]; facts: string | null } {
   const all = overviewFigures(t, summary);
   const rest = all.slice(BIG_FIGURES);
   return { big: all.slice(0, BIG_FIGURES), facts: rest.length ? rest.map((figure) => `${figure.value} ${figure.label}`).join(' · ') : null };

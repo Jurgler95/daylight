@@ -19,7 +19,6 @@ import { upper } from '@/lib/i18n/language';
 import type { IconName } from '@/lib/icons';
 import { levelsSpoken, linkFactorKey } from '@/lib/insights';
 import type { LinkFinding } from '@/lib/insights/links';
-import { roundLevel } from '@/lib/mood/dayMood';
 import {
   activityLines,
   chapterDetail,
@@ -33,7 +32,6 @@ import {
   shapedTitle,
   summaryTitle,
   type BlockSection,
-  type FigureKey,
   type MonthSummary,
   type PhaseKind,
   type Summary,
@@ -157,8 +155,6 @@ function OverviewSection({ summary, context }: { summary: Summary; context: Sect
   const { colors, mood: moodColors } = useTheme();
   const { big, facts } = useMemo(() => overviewSplit(t, summary), [t, summary]);
   const tones = useMemo(() => periodTones(summary), [summary]);
-  const level = summary.stats.mean !== null ? roundLevel(summary.stats.mean) : null;
-  const color = (key: FigureKey) => (key === 'mean' && level ? moodColors[level].strong : colors.accent);
   const notes = [summary.usual ? t('summary.overview.usualHint') : null, facts].filter((line): line is string => line !== null);
   const comparison = summary.comparison ? comparisonLines(t, summary.comparison, summary.usual) : [];
   return (
@@ -171,7 +167,7 @@ function OverviewSection({ summary, context }: { summary: Summary; context: Sect
         )}
         <View style={styles.figures}>
           {big.map((figure) => (
-            <Figure key={figure.key} label={figure.label} value={figure.value} color={color(figure.key)} />
+            <Figure key={figure.key} label={figure.label} value={figure.value} color={figure.level ? moodColors[figure.level].strong : colors.accent} />
           ))}
         </View>
         {notes.map((note) => (
