@@ -512,3 +512,12 @@ export function buildSummary(source: SummarySource, period: SummaryPeriod): Summ
 export function summaryLinks(links: Links | null): LinkFinding[] {
   return links ? links.findings.filter((finding) => finding.direction === 'up').slice(0, SUMMARY_LINKS) : [];
 }
+
+/**
+ * Whether "Was gute Tage ausmacht" belongs to the summary of `year`. `useLinks` always looks at the
+ * last two years up to today, so only the running year and the one before lie in that window; for an
+ * older year the findings would speak about later years, and the section stays out.
+ */
+export function yearShowsLinks(year: number, today: DateString): boolean {
+  return year >= Number(today.slice(0, 4)) - 1;
+}

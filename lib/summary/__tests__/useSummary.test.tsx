@@ -4,6 +4,7 @@ import type { Database } from '@/db';
 import { createEntry, listMoods, listSummaryHiddenDays } from '@/db/repositories';
 import { createTestDb } from '@/db/testDb';
 import { addDaysToDateString, type DateString } from '@/lib/dates';
+import { resetLinks } from '@/lib/insights/useLinks';
 import { mutate } from '@/lib/store/dataVersion';
 import { useSettingsStore } from '@/lib/store/settingsStore';
 
@@ -108,6 +109,54 @@ describe('useSummary', () => {
     const bad = await renderHook(() => useSummary('nope', today));
     await waitFor(() => expect(bad.result.current).toEqual({ status: 'missing', period: null }));
     expect(builds()).toBe(0);
+  });
+});
+
+describe('useSummary for a year', () => {
+  beforeEach(() => {
+    mockDb = diary();
+    jest.mocked(build.buildSummary).mockClear();
+    resetLinks();
+    mutate(() => undefined);
+  });
+
+  it('adds the links of the running year once useLinks has them', async () => {
+    const links: (unknown[] | null)[] = [];
+    const { result } = await renderHook(() => {
+      const state = useSummary('2026', '2026-12-21' as DateString);
+      if (state.status === 'ready') links.push(state.links);
+      return state;
+    });
+    await waitFor(() => expect(result.current.status === 'ready' && Array.isArray(result.current.links)).toBe(true));
+    if (result.current.status !== 'ready') throw new Error('not ready');
+    expect(result.current.summary.kind).toBe('year');
+    // First the model alone, then the links join.
+    expect(links[0]).toBeNull();
+  });
+
+  it('leaves the links out of an older year, whose window they do not cover', async () => {
+    const links: (unknown[] | null)[] = [];
+    const { result } = await renderHook(() => {
+      const state = useSummary('2026', '2028-01-05' as DateString);
+      if (state.status === 'ready') links.push(state.links);
+      return state;
+    });
+    await waitFor(() => expect(result.current.status).toBe('ready'));
+    // Empty from the start: useLinks is never asked.
+    expect(links.every((value) => Array.isArray(value) && value.length === 0)).toBe(true);
+  });
+
+  it('works the year out again when streaks or health are turned on or off', async () => {
+    useSettingsStore.getState().load();
+    const { result } = await renderHook(() => useSummary('2026', '2026-12-21' as DateString));
+    await waitFor(() => expect(result.current.status).toBe('ready'));
+    expect(builds()).toBe(1);
+    await act(async () => useSettingsStore.getState().update({ streaks_enabled: false }));
+    await waitFor(() => expect(builds()).toBe(2));
+    await act(async () => useSettingsStore.getState().update({ health_enabled: true }));
+    await waitFor(() => expect(builds()).toBe(3));
+    await waitFor(() => expect(result.current.status).toBe('ready'));
+    await act(async () => useSettingsStore.getState().update({ streaks_enabled: true, health_enabled: false }));
   });
 });
 

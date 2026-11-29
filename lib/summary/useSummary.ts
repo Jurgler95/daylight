@@ -17,7 +17,7 @@ import { readTurningPoints } from '@/lib/turning/useTurningPoints';
 
 import { useSummariesEnabled } from './enabled';
 import { readSummaryHiddenDays, useSummarySeen } from './stored';
-import { buildSummary, summaryLinks, type Summary, type SummarySource } from './build';
+import { buildSummary, summaryLinks, yearShowsLinks, type Summary, type SummarySource } from './build';
 import { availableSummaries, countEntryDays, isAvailable, parseSummaryKey, summaryForCard, type SummaryPeriod } from './period';
 
 export interface SummaryOptions {
@@ -72,7 +72,7 @@ export type SummaryState =
       status: 'ready';
       period: SummaryPeriod;
       summary: Summary;
-      /** "Was gute Tage ausmacht" for a year; null while `useLinks` still works, empty for a month or without findings. */
+      /** "Was gute Tage ausmacht" for a year; null while `useLinks` still works, empty for a month, an older year (`yearShowsLinks`) or without findings. */
       links: LinkFinding[] | null;
     };
 
@@ -105,7 +105,7 @@ export function useSummary(key: string, today: DateString): SummaryState {
   }, [stamp]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const catalog = useCatalog();
-  const wantsLinks = shown?.summary?.kind === 'year';
+  const wantsLinks = shown?.summary?.kind === 'year' && yearShowsLinks(shown.summary.period.year, today);
   const links = useLinks(catalog, today, wantsLinks);
 
   if (!shown) return { status: 'loading', period };
@@ -114,7 +114,7 @@ export function useSummary(key: string, today: DateString): SummaryState {
     status: 'ready',
     period: shown.summary.period,
     summary: shown.summary,
-    links: shown.summary.kind === 'year' ? (links ? summaryLinks(links) : null) : [],
+    links: wantsLinks ? (links ? summaryLinks(links) : null) : [],
   };
 }
 

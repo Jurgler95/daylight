@@ -3,7 +3,7 @@ import { addDaysToDateString, type DateString } from '@/lib/dates';
 import { buildDays } from '@/lib/insights/days';
 import type { Links } from '@/lib/insights/links';
 
-import { buildSummary, MIN_GRID_PHOTOS, summaryLinks, type MonthSummary, type SummaryEntry, type SummarySource, type YearSummary } from '../build';
+import { buildSummary, MIN_GRID_PHOTOS, summaryLinks, yearShowsLinks, type MonthSummary, type SummaryEntry, type SummarySource, type YearSummary } from '../build';
 import { parseSummaryKey } from '../period';
 
 const d = (value: string) => value as DateString;
@@ -213,6 +213,15 @@ describe('year', () => {
     const entries = diary().map((entry, i) => (i < 5 ? { ...entry, note: 'Chor heute' } : entry));
     expect(year(source(entries, { today: d('2027-01-02') })).words).toEqual([{ word: 'Chor', days: 5 }]);
     expect(year(source(entries, { today: d('2027-01-02'), hiddenDays: new Set(['2026-01-01']) })).words).toEqual([]);
+  });
+});
+
+describe('yearShowsLinks', () => {
+  it('keeps the links to the running year and the one before, which lie in their two year window', () => {
+    expect(yearShowsLinks(2026, d('2026-12-21'))).toBe(true);
+    expect(yearShowsLinks(2026, d('2027-01-05'))).toBe(true);
+    expect(yearShowsLinks(2025, d('2027-01-05'))).toBe(false);
+    expect(yearShowsLinks(2024, d('2026-12-30'))).toBe(false);
   });
 });
 
