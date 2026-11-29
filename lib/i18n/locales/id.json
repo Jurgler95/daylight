@@ -1557,7 +1557,11 @@
       "mean": "Rata-rata",
       "above": "Di atas",
       "below": "Di bawah",
-      "usualHint": "Di atas dan di bawah: hari di luar rentang biasamu"
+      "usualHint": "Di atas dan di bawah: hari di luar rentang biasamu",
+      "entries_one": "{{count}} entri",
+      "entries_other": "{{count}} entri",
+      "photos_one": "{{count}} foto",
+      "photos_other": "{{count}} foto"
     },
     "shaped": {
       "month": "Yang mewarnai bulanmu",

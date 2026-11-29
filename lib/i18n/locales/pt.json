@@ -1660,7 +1660,13 @@
       "mean": "Média",
       "above": "Acima",
       "below": "Abaixo",
-      "usualHint": "Acima e abaixo: dias fora da sua faixa habitual"
+      "usualHint": "Acima e abaixo: dias fora da sua faixa habitual",
+      "entries_one": "{{count}} registro",
+      "entries_other": "{{count}} registros",
+      "entries_many": "{{count}} registros",
+      "photos_one": "{{count}} foto",
+      "photos_other": "{{count}} fotos",
+      "photos_many": "{{count}} fotos"
     },
     "shaped": {
       "month": "O que marcou seu mês",

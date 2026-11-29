@@ -79,7 +79,12 @@ export const BIG_FIGURES = 4;
 export function overviewSplit(t: TFunction, summary: Summary): { big: SummaryFigure[]; facts: string | null } {
   const all = overviewFigures(t, summary);
   const rest = all.slice(BIG_FIGURES);
-  return { big: all.slice(0, BIG_FIGURES), facts: rest.length ? rest.map((figure) => `${figure.value} ${figure.label}`).join(' · ') : null };
+  // In a line the count comes with its own plural ("1 Foto", "30 Einträge"), not with the label of a big figure.
+  const fact = (figure: SummaryFigure) =>
+    figure.key === 'entries' || figure.key === 'photos'
+      ? t(`summary.overview.${figure.key}`, { count: summary.stats[figure.key] })
+      : `${figure.value} ${figure.label}`;
+  return { big: all.slice(0, BIG_FIGURES), facts: rest.length ? rest.map(fact).join(' · ') : null };
 }
 
 /** "Oktober" for the month before (as it stands in a sentence), "2025" for the year before. */

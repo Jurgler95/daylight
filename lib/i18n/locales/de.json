@@ -1573,7 +1573,11 @@
       "mean": "Schnitt",
       "above": "Darüber",
       "below": "Darunter",
-      "usualHint": "Darüber und darunter: Tage außerhalb deines üblichen Bereichs"
+      "usualHint": "Darüber und darunter: Tage außerhalb deines üblichen Bereichs",
+      "entries_one": "{{count}} Eintrag",
+      "entries_other": "{{count}} Einträge",
+      "photos_one": "{{count}} Foto",
+      "photos_other": "{{count}} Fotos"
     },
     "shaped": {
       "month": "Was deinen Monat geprägt hat",

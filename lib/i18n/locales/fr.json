@@ -1660,7 +1660,13 @@
       "mean": "Moyenne",
       "above": "Au-dessus",
       "below": "En dessous",
-      "usualHint": "Au-dessus et en dessous : jours en dehors de ta plage habituelle"
+      "usualHint": "Au-dessus et en dessous : jours en dehors de ta plage habituelle",
+      "entries_one": "{{count}} entrée",
+      "entries_other": "{{count}} entrées",
+      "entries_many": "{{count}} entrées",
+      "photos_one": "{{count}} photo",
+      "photos_other": "{{count}} photos",
+      "photos_many": "{{count}} photos"
     },
     "shaped": {
       "month": "Ce qui a marqué ton mois",

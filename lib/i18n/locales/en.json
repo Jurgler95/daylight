@@ -1573,7 +1573,11 @@
       "mean": "Average",
       "above": "Above",
       "below": "Below",
-      "usualHint": "Above and below: days outside your usual range"
+      "usualHint": "Above and below: days outside your usual range",
+      "entries_one": "{{count}} entry",
+      "entries_other": "{{count}} entries",
+      "photos_one": "{{count}} photo",
+      "photos_other": "{{count}} photos"
     },
     "shaped": {
       "month": "What shaped your month",

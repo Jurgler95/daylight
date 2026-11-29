@@ -1660,7 +1660,13 @@
       "mean": "Media",
       "above": "Sopra",
       "below": "Sotto",
-      "usualHint": "Sopra e sotto: giorni fuori dal tuo intervallo abituale"
+      "usualHint": "Sopra e sotto: giorni fuori dal tuo intervallo abituale",
+      "entries_one": "{{count}} voce",
+      "entries_other": "{{count}} voci",
+      "entries_many": "{{count}} voci",
+      "photos_one": "{{count}} foto",
+      "photos_other": "{{count}} foto",
+      "photos_many": "{{count}} foto"
     },
     "shaped": {
       "month": "Cosa ha segnato il tuo mese",

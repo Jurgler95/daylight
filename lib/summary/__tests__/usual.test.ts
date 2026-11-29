@@ -5,7 +5,7 @@ import { usualRanges } from '@/lib/insights/usual';
 
 import { buildSummary, type MonthSummary, type SummaryEntry, type SummarySource, type YearSummary } from '../build';
 import { parseSummaryKey } from '../period';
-import { chapterDetail, comparisonLines, overviewFigures, phaseLines } from '../texts';
+import { chapterDetail, comparisonLines, overviewFigures, overviewSplit, phaseLines } from '../texts';
 
 /** Days above and below the usual range next to the mean (AGENTS.md: never the mean alone). */
 
@@ -89,6 +89,24 @@ describe('month', () => {
     const november = days('2026-11-01', 30, { 3: 4, 10: 4 });
     const summary = month(source([...history, ...days('2026-10-01', 31), ...november], { hiddenDays: new Set(['2026-11-04']) }));
     expect(summary.usual).toEqual({ above: 2, below: 0 });
+  });
+
+  it('counts entries and photos in the line below the figures with their own plural', async () => {
+    const withPhotos = (count: number) => days('2026-11-01', 30).map((entry, i) => ({ ...entry, photos: i < count ? [`p${i}.jpg`] : [] }));
+    const one = month(source([...history, ...days('2026-10-01', 31), ...withPhotos(1)]));
+    expect(overviewSplit(t, one).facts).toBe('30 Einträge · 1 Foto');
+    const single = month(source([...history, ...days('2026-10-01', 31), ...withPhotos(0).slice(0, 1)]));
+    expect(overviewFigures(t, single).map((figure) => figure.key)).toContain('entries');
+    expect(overviewSplit(t, single).facts).toBe('1 Eintrag');
+    try {
+      await i18n.changeLanguage('pl');
+      expect(overviewSplit(t, month(source([...history, ...days('2026-10-01', 31), ...withPhotos(7)]))).facts).toBe('30 wpisów · 7 zdjęć');
+      expect(overviewSplit(t, month(source([...history, ...days('2026-10-01', 31), ...withPhotos(3)]))).facts).toBe('30 wpisów · 3 zdjęcia');
+      await i18n.changeLanguage('tr');
+      expect(overviewSplit(t, one).facts).toBe('30 kayıt · 1 fotoğraf');
+    } finally {
+      await i18n.changeLanguage('de');
+    }
   });
 
   it('takes the usual ranges handed in and gives the same result', () => {

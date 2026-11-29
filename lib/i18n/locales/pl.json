@@ -1747,7 +1747,15 @@
       "mean": "Średnio",
       "above": "Powyżej",
       "below": "Poniżej",
-      "usualHint": "Powyżej i poniżej: dni poza Twoim zwykłym zakresem"
+      "usualHint": "Powyżej i poniżej: dni poza Twoim zwykłym zakresem",
+      "entries_one": "{{count}} wpis",
+      "entries_few": "{{count}} wpisy",
+      "entries_many": "{{count}} wpisów",
+      "entries_other": "{{count}} wpisu",
+      "photos_one": "{{count}} zdjęcie",
+      "photos_few": "{{count}} zdjęcia",
+      "photos_many": "{{count}} zdjęć",
+      "photos_other": "{{count}} zdjęcia"
     },
     "shaped": {
       "month": "Co wypełniło Twój miesiąc",

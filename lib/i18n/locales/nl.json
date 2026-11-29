@@ -1573,7 +1573,11 @@
       "mean": "Gemiddeld",
       "above": "Erboven",
       "below": "Eronder",
-      "usualHint": "Erboven en eronder: dagen buiten je gebruikelijke bereik"
+      "usualHint": "Erboven en eronder: dagen buiten je gebruikelijke bereik",
+      "entries_one": "{{count}} registratie",
+      "entries_other": "{{count}} registraties",
+      "photos_one": "{{count}} foto",
+      "photos_other": "{{count}} foto's"
     },
     "shaped": {
       "month": "Wat je maand kleurde",

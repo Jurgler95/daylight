@@ -1573,7 +1573,11 @@
       "mean": "Ortalama",
       "above": "Üstünde",
       "below": "Altında",
-      "usualHint": "Üstünde ve altında: olağan aralığının dışındaki günler"
+      "usualHint": "Üstünde ve altında: olağan aralığının dışındaki günler",
+      "entries_one": "{{count}} kayıt",
+      "entries_other": "{{count}} kayıt",
+      "photos_one": "{{count}} fotoğraf",
+      "photos_other": "{{count}} fotoğraf"
     },
     "shaped": {
       "month": "Ayını belirleyenler",
