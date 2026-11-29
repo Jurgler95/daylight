@@ -1082,7 +1082,7 @@
     "needsUpdate": "Health Connect perlu diperbarui terlebih dahulu.",
     "unsupported": "Data kesehatan hanya tersedia di aplikasi yang terpasang di Android, tidak di Expo Go.",
     "historyHint": "Untuk hari lebih lama dari 30 hari, izinkan juga data lama di dialog. Baru diizinkan belakangan? Pakai “Baca ulang semuanya”. Hanya yang diteruskan Samsung Health ke Health Connect yang diambil.",
-    "readOnly": "Daylight hanya membaca dan tidak pernah menulis ke Health Connect. Sinkronisasi saat dibuka, paling sering setiap 15 menit. Data hanya masuk ke cadangan jika kamu menyalakannya di atas.",
+    "readOnly": "Daylight hanya membaca dan tidak pernah menulis ke Health Connect. Sinkronisasi saat dibuka, paling sering setiap 15 menit. Data hanya masuk ke cadangan jika kamu menyalakannya di atas. Jika tidak, setelah instal ulang, sinkronisasi baru mengambil kembali apa yang masih ada di Health Connect.",
     "inBackup": "Sertakan dalam cadangan",
     "inBackupHint": "Hari-hari kesehatan ikut masuk ke cadangan dan kembali setelah pemasangan ulang.",
     "syncing": "Menyinkronkan data kesehatan",

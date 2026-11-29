@@ -1185,7 +1185,7 @@
     "needsUpdate": "Najpierw trzeba zaktualizować Health Connect.",
     "unsupported": "Dane o zdrowiu są dostępne tylko w zainstalowanej aplikacji na Androidzie, nie w Expo Go.",
     "historyHint": "Dla dni starszych niż 30 dni zezwól w oknie także na dane z przeszłości. Zezwolono później? Wtedy „Odczytaj wszystko ponownie”. Przejmowane jest tylko to, co Samsung Health przekazał do Health Connect.",
-    "readOnly": "Daylight tylko odczytuje i nigdy nie zapisuje w Health Connect. Synchronizacja przy otwarciu, najwyżej co 15 minut. Dane trafiają do kopii zapasowej tylko, gdy włączysz to powyżej.",
+    "readOnly": "Daylight tylko odczytuje i nigdy nie zapisuje w Health Connect. Synchronizacja przy otwarciu, najwyżej co 15 minut. Dane trafiają do kopii zapasowej tylko, gdy włączysz to powyżej. W przeciwnym razie po ponownej instalacji nowa synchronizacja odzyska to, co Health Connect jeszcze ma.",
     "inBackup": "Dołącz do kopii zapasowej",
     "inBackupHint": "Dni z danymi o zdrowiu też trafiają do kopii zapasowej i wracają po ponownej instalacji.",
     "syncing": "Synchronizacja danych o zdrowiu",

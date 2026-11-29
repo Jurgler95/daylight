@@ -1136,7 +1136,7 @@
     "needsUpdate": "Primero hay que actualizar Health Connect.",
     "unsupported": "Los datos de salud solo están disponibles en la app instalada en Android, no en Expo Go.",
     "historyHint": "Para días de hace más de 30 días, permite también los datos anteriores en el diálogo. ¿Lo permitiste después? Usa “Volver a leer todo”. Solo se importa lo que Samsung Health pase a Health Connect.",
-    "readOnly": "Daylight solo lee y nunca escribe en Health Connect. Sincroniza al abrir, como mucho cada 15 minutos. Los datos solo entran en la copia si lo activas arriba.",
+    "readOnly": "Daylight solo lee y nunca escribe en Health Connect. Sincroniza al abrir, como mucho cada 15 minutos. Los datos solo entran en la copia si lo activas arriba. Si no, tras reinstalar, una nueva sincronización recupera lo que Health Connect aún tenga.",
     "inBackup": "Incluir en la copia",
     "inBackupHint": "Los días de salud también entran en la copia y vuelven tras reinstalar.",
     "syncing": "Sincronizando datos de salud",

@@ -1087,7 +1087,7 @@
     "needsUpdate": "Önce Health Connect'in güncellenmesi gerekiyor.",
     "unsupported": "Sağlık verileri yalnızca Android'de yüklü uygulamada kullanılabilir, Expo Go'da değil.",
     "historyHint": "30 günden eski günler için pencerede geçmiş verilere de izin ver. Sonradan mı izin verdin? O zaman “Her şeyi yeniden oku”. Yalnızca Samsung Health'in Health Connect'e aktardıkları alınır.",
-    "readOnly": "Daylight yalnızca okur, Health Connect'e asla yazmaz. Eşitleme açılışta, en fazla 15 dakikada bir. Veriler yalnızca yukarıda açarsan yedeğe girer.",
+    "readOnly": "Daylight yalnızca okur, Health Connect'e asla yazmaz. Eşitleme açılışta, en fazla 15 dakikada bir. Veriler yalnızca yukarıda açarsan yedeğe girer. Aksi halde yeniden kurulumdan sonra yeni bir eşitleme, Health Connect'te hâlâ olanları geri getirir.",
     "inBackup": "Yedeğe dahil et",
     "inBackupHint": "Sağlık günleri de yedeğe girer ve yeniden yüklemeden sonra geri gelir.",
     "syncing": "Sağlık verileri eşitleniyor",
