@@ -94,6 +94,13 @@ describe('month', () => {
     expect(summary.timeline.find((day) => day.date === '2026-11-12')?.turningPoint).toEqual({ id: 3, title: 'Umzug' });
   });
 
+  it('leaves a turning point on a hidden day out of the milestones', () => {
+    const november = days('2026-11-01', times(10, 3));
+    const summary = month(source([...days('2026-10-01', times(31, 3)), ...november], { turningPoints: [{ id: 3, date: '2026-11-04', title: 'Umzug' }], hiddenDays: new Set(['2026-11-04']) }));
+    expect(summary.turningPoints).toEqual([]);
+    expect(summary.sections).not.toContain('milestones');
+  });
+
   it('says how the month compares only with enough days on both sides, and carefully', () => {
     const compare = (previous: number[], current: number[]) =>
       month(source([...days('2026-10-01', previous), ...days('2026-11-01', current)])).comparison?.comparison ?? null;
@@ -126,7 +133,7 @@ describe('month', () => {
 
   it('notes the return to the usual range after a hard day', () => {
     const summary = month(source([...history, ...days('2026-11-01', [1, 2, 3, 3, 3])]));
-    expect(summary.timeline[0]).toMatchObject({ date: '2026-11-01', position: 'below', recoveredOn: '2026-11-03' });
+    expect(summary.timeline[0]).toMatchObject({ date: '2026-11-01', position: 'below', recovered: true });
   });
 
   it('cuts a long note at a word and says so', () => {

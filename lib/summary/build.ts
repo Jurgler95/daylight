@@ -99,8 +99,11 @@ export interface SummaryDay {
   photo: SummaryPhoto | null;
   photoCount: number;
   position: Highlight['position'];
-  /** After a day below the usual range: the day it was back in it, within 14 days. */
-  recoveredOn: DateString | null;
+  /**
+   * After a day below the usual range: back in it within 14 days. Only yes or no, so a later day
+   * hidden from the summaries (E6) never shows up by its date.
+   */
+  recovered: boolean;
   turningPoint: { id: number; title: string } | null;
   experimentsStarted: { id: number; title: string }[];
   experimentsEnded: { id: number; title: string }[];
@@ -245,7 +248,10 @@ function periodData(source: SummarySource, allDays: readonly InsightDay[], perio
   for (const list of entriesByDate.values()) list.sort((a, b) => (a.time < b.time ? -1 : a.time > b.time ? 1 : 0));
   const days = allDays.filter((day) => inside(day.date));
   const turningByDate = new Map<string, { id: number; title: string }>();
-  for (const point of source.turningPoints) if (inside(point.date)) turningByDate.set(point.date, { id: point.id, title: point.title });
+  // A turning point on a hidden day would show the day by date and title, so it stays out (E6).
+  for (const point of source.turningPoints) {
+    if (inside(point.date) && !source.hiddenDays.has(point.date)) turningByDate.set(point.date, { id: point.id, title: point.title });
+  }
   const experiments = source.experiments
     .filter((experiment) => experiment.start_date <= end && experiment.end_date >= period.from)
     .sort((a, b) => (a.start_date < b.start_date ? -1 : a.start_date > b.start_date ? 1 : a.id - b.id));
@@ -289,7 +295,7 @@ function summaryDay(data: PeriodData, highlight: Highlight): SummaryDay {
     photo: withPhoto ? { date: highlight.date, entryId: withPhoto.id, file: withPhoto.photos![0]! } : null,
     photoCount: own.reduce((sum, entry) => sum + (entry.photos?.length ?? 0), 0),
     position: highlight.position,
-    recoveredOn: highlight.recoveredOn,
+    recovered: highlight.recoveredOn !== null,
     turningPoint: data.turningByDate.get(highlight.date) ?? null,
     experimentsStarted: named(data.experiments.filter((experiment) => experiment.start_date === highlight.date)),
     experimentsEnded: named(data.experiments.filter((experiment) => experiment.end_date === highlight.date)),
