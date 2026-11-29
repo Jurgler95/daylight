@@ -26,7 +26,8 @@ function ast(id: string, markup: () => string): JsxAST | null {
   return parsed.get(id) ?? null;
 }
 
-const backdropAst = (key: DesignKey, scheme: ColorScheme) =>
+/** The motifs of a design in the pale tones of the backdrop, parsed once; the story cards draw them too. */
+export const backdropAst = (key: DesignKey, scheme: ColorScheme) =>
   ast(`${key}:${scheme}:backdrop`, () => `<svg viewBox="${VIEW_BOX}">${appearanceOf(key, scheme).backdrop}</svg>`);
 const scatterAst = (key: DesignKey, scheme: ColorScheme, i: number) =>
   ast(`${key}:${scheme}:scatter:${i}`, () => `<svg viewBox="-11 -11 22 22">${appearanceOf(key, scheme).scatter[i]?.markup ?? ''}</svg>`);

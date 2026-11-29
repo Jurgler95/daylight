@@ -1,12 +1,12 @@
-import { forwardRef, useMemo, type ReactNode } from 'react';
-import Svg, { Circle, ClipPath, Defs, G, Image, parse, Rect, Text as SvgText } from 'react-native-svg';
+import { forwardRef, type ReactNode } from 'react';
+import Svg, { Circle, ClipPath, Defs, G, Image, Rect, Text as SvgText } from 'react-native-svg';
 
 import { LogoShapes, LogoFooter } from '@/components/ui/Logo';
+import { backdropAst } from '@/components/ui/LogoBackdrop';
 import { LOGO_GRID } from '@/components/ui/logoPaths';
 import type { MoodLevel } from '@/db/schema';
 import { upper } from '@/lib/i18n/language';
 import { ICON_FONT_FAMILY, iconGlyph } from '@/lib/icons/glyph';
-import { appearanceOf } from '@/lib/seasons/appearance';
 import { useDesign } from '@/lib/seasons/useDesign';
 import {
   BOLD_CHAR,
@@ -101,10 +101,7 @@ const DECOR_SIZE = 1180;
 function Decor({ season }: { season: StoryCardModel['season'] }) {
   const { colors, scheme } = useTheme();
   const designs = useDesign() !== null;
-  const ast = useMemo(
-    () => (season && designs ? parse(`<svg viewBox="0 0 ${LOGO_GRID} ${LOGO_GRID}">${appearanceOf(season, scheme).backdrop}</svg>`) : null),
-    [season, designs, scheme],
-  );
+  const ast = season && designs ? backdropAst(season, scheme) : null;
   const scale = DECOR_SIZE / LOGO_GRID;
   return (
     <G transform={`translate(${CARD_WIDTH - DECOR_SIZE * 0.6} ${-DECOR_SIZE * 0.32}) scale(${scale})`}>
