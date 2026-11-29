@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { Alert } from 'react-native';
+import { Alert, processColor } from 'react-native';
 
+import { GROUND_OFFSETS } from '@/components/summary/MoodGround';
 import '@/lib/i18n';
 import type { Database } from '@/db';
 import { createActivity, createEntry, createGroup, createTurningPoint, listMoods, listSummaryHiddenDays } from '@/db/repositories';
@@ -69,6 +70,33 @@ function diary(): Database {
   return db;
 }
 
+type HostNode = { type: string; props: Record<string, unknown>; children: HostNode[] | null };
+
+/** The stops of the gradient behind the overview, as offset and colour pairs the way the native view gets them. */
+function groundOf(): unknown[] {
+  const find = (node: HostNode | string | null): HostNode | null => {
+    if (!node || typeof node === 'string') return null;
+    if (node.type === 'RNSVGLinearGradient' && node.props.name === 'summary-ground') return node;
+    for (const child of node.children ?? []) {
+      const hit = find(child);
+      if (hit) return hit;
+    }
+    return null;
+  };
+  const tree = screen.toJSON() as HostNode | HostNode[] | null;
+  const roots = Array.isArray(tree) ? tree : [tree];
+  for (const root of roots) {
+    const hit = find(root);
+    if (hit) return hit.props.gradient as unknown[];
+  }
+  throw new Error('no gradient behind the overview');
+}
+
+/** Three colours at the offsets of the summary gradient, as `groundOf` reads them. */
+function colorsAt(colors: string[]): unknown[] {
+  return colors.flatMap((color, i) => [GROUND_OFFSETS[i], (processColor(color) as number) | 0]);
+}
+
 beforeEach(() => {
   jest.clearAllMocks();
   mockParams = {};
@@ -126,12 +154,55 @@ describe('a month', () => {
     await render(<SummaryScreen />);
     expect(screen.getByText('Dein November')).toBeTruthy();
     expect(await screen.findByText('Tage, die herausstechen')).toBeTruthy();
-    expect(screen.getByText('Dein Monat in Farben')).toBeTruthy();
+    expect(screen.getByTestId('band-2026-11-08')).toBeTruthy();
     expect(screen.getByText('Wendepunkt: Neue Stelle')).toBeTruthy();
     expect(screen.queryByText(BROKEN)).toBeNull();
     await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Sonntag, 8\. November/ })));
     expect(useSelectedDayStore.getState().picked).toBe('2026-11-08');
     expect(router().navigate).toHaveBeenCalledWith('/');
+  });
+
+  it('starts with the month at a glance: the mean with the days above and below, the counts and October next to it', async () => {
+    diary();
+    mockParams = { key: '2026-11' };
+    await render(<SummaryScreen />);
+    await screen.findByText('Tage, die herausstechen');
+    for (const label of ['SCHNITT', 'DARÜBER', 'DARUNTER', 'TAGE MIT EINTRAG']) expect(screen.getByText(label)).toBeTruthy();
+    // What does not fit among the four big figures goes into one line, as on the card.
+    expect(screen.getByText('30 Einträge')).toBeTruthy();
+    expect(screen.getByLabelText(/^Schnitt: \d,\d$/)).toBeTruthy();
+    expect(screen.getByLabelText(/^Darüber: \d+$/)).toBeTruthy();
+    expect(screen.getByLabelText(/^Darunter: \d+$/)).toBeTruthy();
+    expect(screen.getByLabelText('Tage mit Eintrag: 30')).toBeTruthy();
+    expect(screen.getByText('Darüber und darunter: Tage außerhalb deines üblichen Bereichs')).toBeTruthy();
+    expect(screen.getByText(/^Im Schnitt .*im Oktober$/)).toBeTruthy();
+    expect(screen.getByText(/^\d+ Tage? darüber, \d+ darunter, im Oktober \d+ und \d+$/)).toBeTruthy();
+    expect(screen.queryByText(BROKEN)).toBeNull();
+  });
+
+  it('sums up what shaped the month: the most common activity and the words of the notes', async () => {
+    diary();
+    mockParams = { key: '2026-11' };
+    await render(<SummaryScreen />);
+    expect(await screen.findByText('Was deinen Monat geprägt hat')).toBeTruthy();
+    expect(screen.getByText('Spazieren')).toBeTruthy();
+    expect(screen.getByText('Am häufigsten, an 15 Tagen')).toBeTruthy();
+    expect(screen.getByText('WÖRTER AUS DEINEN NOTIZEN')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^See/ })).toBeTruthy();
+    expect(screen.queryByText(BROKEN)).toBeNull();
+  });
+
+  it.each(['light', 'dark'] as const)('marks each day with its mood colour from the %s theme', async (scheme) => {
+    diary();
+    mockParams = { key: '2026-11' };
+    const palette = palettes[scheme];
+    await render(
+      <ThemeContext value={palette}>
+        <SummaryScreen />
+      </ThemeContext>,
+    );
+    const accent = await screen.findByTestId('accent-2026-11-08');
+    expect(Object.assign({}, ...[accent.props.style].flat(3).filter(Boolean)).backgroundColor).toBe(palette.mood[5].strong);
   });
 
   it('puts the card on "Heute" away', async () => {
@@ -172,11 +243,42 @@ describe('a month', () => {
         <SummaryScreen />
       </ThemeContext>,
     );
-    await screen.findByText('Dein Monat in Farben');
+    await screen.findByTestId('band-2026-11-08');
     const style = (id: string) => Object.assign({}, ...[screen.getByTestId(id).props.style].flat(3).filter(Boolean)) as { backgroundColor: string };
     expect(style('band-2026-11-08').backgroundColor).toBe(palette.mood[5].strong);
     expect(style('band-2026-11-21').backgroundColor).toBe(palette.mood[1].strong);
     expect(style('band-2026-11-08').backgroundColor).not.toBe(palettes[scheme === 'light' ? 'dark' : 'light'].mood[5].strong);
+  });
+
+  it.each(['light', 'dark'] as const)('lays the overview on the gradient of its two most common moods from the %s theme, like the card', async (scheme) => {
+    diary();
+    mockParams = { key: '2026-11' };
+    const palette = palettes[scheme];
+    await render(
+      <ThemeContext value={palette}>
+        <SummaryScreen />
+      </ThemeContext>,
+    );
+    await screen.findByText('Tage, die herausstechen');
+    const stops = groundOf();
+    // November of the diary: 4 on ten days, 2 and 3 on nine each (the 8th and the 21st stand out), the higher level wins a tie.
+    expect(stops).toEqual(colorsAt([palette.mood[4].soft, palette.mood[3].soft, palette.colors.background]));
+    expect(screen.getByText('ZUSAMMENFASSUNG')).toBeTruthy();
+  });
+
+  it('shows the title on the glow while the model is still being worked out', async () => {
+    diary();
+    mockParams = { key: '2026-11' };
+    jest.useFakeTimers();
+    try {
+      await render(<SummaryScreen />);
+      expect(screen.getByText('Dein November')).toBeTruthy();
+      const stops = groundOf();
+      expect(stops).toEqual(colorsAt([palettes.light.colors.glow, palettes.light.colors.glow, palettes.light.colors.background]));
+      expect(screen.queryByText('SCHNITT')).toBeNull();
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('fades rows in with the scroll position on the UI thread', async () => {
@@ -198,13 +300,19 @@ describe('a month', () => {
 });
 
 describe('a year', () => {
-  it('shows "bisher" before the year is over, the pixels and a chapter per month', async () => {
+  it('shows "bisher" before the year is over, the overview with the pixels, what shaped it and a chapter per month', async () => {
     diary();
     mockToday = '2026-12-21';
     mockParams = { key: '2026' };
     await render(<SummaryScreen />);
     expect(screen.getByText('Dein 2026 bisher')).toBeTruthy();
-    expect(await screen.findByText('Jahr in Pixeln')).toBeTruthy();
+    expect(await screen.findByText('Was dein Jahr geprägt hat')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Vergrößern\./ })).toBeTruthy();
+    expect(screen.getByText('SCHNITT')).toBeTruthy();
+    expect(screen.getByLabelText('Tage mit Eintrag: 275')).toBeTruthy();
+    // No year before to compare with.
+    expect(screen.queryByText(/^Im Schnitt /)).toBeNull();
+    expect(screen.getByText('Spazieren')).toBeTruthy();
     expect(screen.getByText('März')).toBeTruthy();
     expect(screen.queryByText(BROKEN)).toBeNull();
   });

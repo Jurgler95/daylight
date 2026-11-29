@@ -1656,8 +1656,23 @@
     "yearTitle": "Seu {{year}}",
     "yearTitleSoFar": "Seu {{year}} até agora",
     "missing": "Este resumo não existe. Ele precisa de dias suficientes com registro e só chega quando o período termina.",
-    "band": {
-      "title": "Seu mês em cores"
+    "overview": {
+      "mean": "Média",
+      "above": "Acima",
+      "below": "Abaixo",
+      "usualHint": "Acima e abaixo: dias fora da sua faixa habitual",
+      "entries_one": "{{count}} registro",
+      "entries_other": "{{count}} registros",
+      "entries_many": "{{count}} registros",
+      "photos_one": "{{count}} foto",
+      "photos_other": "{{count}} fotos",
+      "photos_many": "{{count}} fotos",
+      "moods": "Dias por humor"
+    },
+    "shaped": {
+      "month": "O que marcou seu mês",
+      "year": "O que marcou seu ano",
+      "words": "Palavras das suas notas"
     },
     "timeline": {
       "title": "Dias que se destacam",
@@ -1674,26 +1689,30 @@
       "hideText": "O dia não aparece mais em nenhum resumo, nem do mês nem do ano. Você pode trazê-lo de volta em Mais › Resumos."
     },
     "comparison": {
-      "title": "Em comparação com o mês anterior",
       "similar": "Em média, parecido com {{month}}",
       "slightlyHigher": "Em média, um pouco mais alto que em {{month}}",
       "slightlyLower": "Em média, um pouco mais baixo que em {{month}}",
       "higher": "Em média, mais alto que em {{month}}",
       "lower": "Em média, mais baixo que em {{month}}",
-      "detail": "Humor médio {{mean}}, em {{month}} {{previous}}"
+      "detail": "Humor médio {{mean}}, em {{month}} {{previous}}",
+      "year": {
+        "similar": "Em média, parecido com {{year}}",
+        "slightlyHigher": "Em média, um pouco mais alto que em {{year}}",
+        "slightlyLower": "Em média, um pouco mais baixo que em {{year}}",
+        "higher": "Em média, mais alto que em {{year}}",
+        "lower": "Em média, mais baixo que em {{year}}",
+        "detail": "Humor médio {{mean}}, em {{year}} {{previous}}"
+      }
     },
     "activities": {
       "title": "Atividades",
       "top_one": "A mais frequente, em {{count}} dia",
       "top_many": "A mais frequente, em {{count}} dias",
       "top_other": "A mais frequente, em {{count}} dias",
-      "good": "Mais vezes nos dias bons: {{good}} dos dias bons, {{other}} dos demais"
-    },
-    "word": {
-      "title": "Palavra do mês",
-      "detail_one": "Em {{count}} dia nas suas notas",
-      "detail_many": "Em {{count}} dias nas suas notas",
-      "detail_other": "Em {{count}} dias nas suas notas"
+      "good": "Mais vezes nos dias bons: {{good}} dos dias bons, {{other}} dos demais",
+      "days_one": "Em {{count}} dia",
+      "days_many": "Em {{count}} dias",
+      "days_other": "Em {{count}} dias"
     },
     "photos": {
       "title": "Fotos do mês"
@@ -1703,10 +1722,11 @@
     },
     "chapter": "{{days}}, em média {{mood}}",
     "usual": {
-      "section": "Sua faixa habitual",
       "title": "Fora da sua faixa habitual",
-      "detail": "{{days}} acima, {{below}} abaixo",
-      "detailPrevious": "{{days}} acima, {{below}} abaixo, em {{month}} {{previousAbove}} e {{previousBelow}}"
+      "detailPrevious": "{{days}} acima, {{below}} abaixo, em {{month}} {{previousAbove}} e {{previousBelow}}",
+      "detailPreviousYear": "{{days}} acima, {{below}} abaixo, em {{year}} {{previousAbove}} e {{previousBelow}}",
+      "detailPreviousShare": "{{above}} dos dias acima, {{below}} abaixo, em {{month}} {{previousAbove}} e {{previousBelow}}",
+      "detailPreviousYearShare": "{{above}} dos dias acima, {{below}} abaixo, em {{year}} {{previousAbove}} e {{previousBelow}}"
     },
     "phases": {
       "title": "Fases e meses",
@@ -1722,9 +1742,6 @@
     "links": {
       "title": "O que acompanha os dias bons",
       "hint": "Dos seus registros dos últimos dois anos. Mostra o que aparece junto, não qual é a causa."
-    },
-    "words": {
-      "title": "Palavras do ano"
     },
     "health": {
       "title": "Saúde",
@@ -1769,8 +1786,7 @@
       "showActivities": "Mostrar atividades",
       "privacy": "Textos, atividades e fotos do seu diário só vão para o cartão se você ativá-los aqui.",
       "turningPoint": "Ponto de virada",
-      "experiment": "Autoexperimento",
-      "activity": "Atividade"
+      "experiment": "Autoexperimento"
     }
   }
 }

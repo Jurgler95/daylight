@@ -1,6 +1,8 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Image } from 'react-native';
 
+import { ICON_FONT_FAMILY } from './glyph';
+
 /**
  * Where the MaterialCommunityIcons font is for native code that draws mood icons itself (widgets,
  * reminder buttons): its resource name in a release build, a Metro URL in development, which native
@@ -8,7 +10,7 @@ import { Image } from 'react-native';
  */
 export function iconFont(): string | null {
   try {
-    return Image.resolveAssetSource(MaterialCommunityIcons.font['material-community'] as number)?.uri ?? null;
+    return Image.resolveAssetSource(MaterialCommunityIcons.font[ICON_FONT_FAMILY] as number)?.uri ?? null;
   } catch {
     return null;
   }

@@ -1,11 +1,13 @@
 import type { TFunction } from 'i18next';
 
+import type { MoodLevel } from '@/db/schema';
 import { formatMonthInText, formatMonthLong, formatRange, type DateString } from '@/lib/dates';
 import { verdictShort } from '@/lib/experiments/view';
 import { formatMetric } from '@/lib/health/format';
 import { formatDecimal, formatPercent } from '@/lib/insights/format';
+import { roundLevel } from '@/lib/mood/dayMood';
 
-import type { HealthMetricKey, MonthComparison, MonthSummary, MonthUsual, SummaryExperiment, SummaryStats, SummaryWord, YearChapter, YearSummary } from './build';
+import type { HealthMetricKey, PeriodComparison, Summary, SummaryExperiment, SummaryStats, UsualDays, YearChapter, YearSummary } from './build';
 import { isSoFar, type SummaryPeriod } from './period';
 
 /**
@@ -36,48 +38,105 @@ export function closingDetail(t: TFunction, stats: SummaryStats): string {
   return t('summary.closing.days', { count: stats.days });
 }
 
-/** The figures below the title: days, entries and, if any, photos. */
-export function summaryStats(t: TFunction, stats: SummaryStats): { label: string; value: string }[] {
-  return [
-    { label: t('insights.coverage.days'), value: String(stats.days) },
-    { label: t('insights.coverage.entries'), value: String(stats.entries) },
-    ...(stats.photos > 0 ? [{ label: t('photo.title'), value: String(stats.photos) }] : []),
-  ];
-}
+export type FigureKey = 'mean' | 'above' | 'below' | 'days' | 'entries' | 'photos';
 
-/** "Im Vergleich zum Vormonat", or without a month before to compare with "Dein üblicher Bereich". */
-export function comparisonHeading(t: TFunction, comparison: MonthComparison): string {
-  return t(comparison.comparison ? 'summary.comparison.title' : 'summary.usual.section');
+/** A figure of the overview; the mean carries the level it rounds to, so screen and card colour it alike. */
+export interface SummaryFigure {
+  key: FigureKey;
+  label: string;
+  value: string;
+  level?: MoodLevel | null;
 }
 
 /**
- * The mean next to the month before, then the days above and below the usual range, with the
- * month before where the means are compared. Each line only when its numbers are there.
+ * The big figures of the overview: the mean, the days above and below the usual range right next
+ * to it (never the mean alone, AGENTS.md), then days, entries and, if any, photos. The mean and
+ * the two sides only where there is a mean and a usual range.
  */
-export function comparisonLines(t: TFunction, comparison: MonthComparison): TextLine[] {
-  const month = formatMonthInText(comparison.previousMonth);
-  const lines: TextLine[] = [];
-  if (comparison.comparison && comparison.previousMean !== null) {
-    lines.push({
-      title: t(`summary.comparison.${comparison.comparison}`, { month }),
-      detail: t('summary.comparison.detail', { mean: formatDecimal(comparison.mean), month, previous: formatDecimal(comparison.previousMean) }),
-    });
-  }
-  const { usual, previousUsual: previous } = comparison;
-  if (usual) {
-    const days = t('insights.days', { count: usual.above });
-    lines.push({
-      title: t('summary.usual.title'),
-      detail: previous
-        ? t('summary.usual.detailPrevious', { days, below: usual.below, month, previousAbove: previous.above, previousBelow: previous.below })
-        : t('summary.usual.detail', { days, below: usual.below }),
-    });
+export function overviewFigures(t: TFunction, summary: Summary): SummaryFigure[] {
+  const { stats, usual } = summary;
+  return [
+    ...(stats.mean !== null ? [{ key: 'mean' as const, label: t('summary.overview.mean'), value: formatDecimal(stats.mean), level: roundLevel(stats.mean) }] : []),
+    ...(usual
+      ? [
+          { key: 'above' as const, label: t('summary.overview.above'), value: String(usual.above) },
+          { key: 'below' as const, label: t('summary.overview.below'), value: String(usual.below) },
+        ]
+      : []),
+    { key: 'days' as const, label: t('insights.coverage.days'), value: String(stats.days) },
+    { key: 'entries' as const, label: t('insights.coverage.entries'), value: String(stats.entries) },
+    ...(stats.photos > 0 ? [{ key: 'photos' as const, label: t('photo.title'), value: String(stats.photos) }] : []),
+  ];
+}
+
+/** Figures drawn big on the overview, on screen and on a card; the rest go into one line. */
+export const BIG_FIGURES = 4;
+
+/**
+ * The overview figures split in two: the first `BIG_FIGURES` drawn big, the rest as one line
+ * ("30 Einträge · 7 Fotos"), so the screen and the card show the same.
+ */
+export function overviewSplit(t: TFunction, summary: Summary): { big: SummaryFigure[]; facts: string | null } {
+  const all = overviewFigures(t, summary);
+  const rest = all.slice(BIG_FIGURES);
+  // In a line the count comes with its own plural ("1 Foto", "30 Einträge"), not with the label of a big figure.
+  const fact = (figure: SummaryFigure) =>
+    figure.key === 'entries' || figure.key === 'photos'
+      ? t(`summary.overview.${figure.key}`, { count: summary.stats[figure.key] })
+      : `${figure.value} ${figure.label}`;
+  return { big: all.slice(0, BIG_FIGURES), facts: rest.length ? rest.map(fact).join(' · ') : null };
+}
+
+/** Two periods whose days with an entry differ by more than this factor compare their days above and below by share. */
+export const SHARE_RATIO = 1.25;
+
+function share(part: number, whole: number): number {
+  return whole ? part / whole : 0;
+}
+
+/** "Oktober" for the month before (as it stands in a sentence), "2025" for the year before. */
+function previousName(comparison: PeriodComparison): string {
+  return comparison.unit === 'month' ? formatMonthInText(comparison.previous) : comparison.previous.slice(0, 4);
+}
+
+/**
+ * The period next to the one before: the mean, then the days above and below the usual range of
+ * both, so a similar mean never hides a different spread. The second line only with a usual range.
+ */
+export function comparisonLines(t: TFunction, comparison: PeriodComparison, usual: UsualDays | null): TextLine[] {
+  const name = previousName(comparison);
+  const monthly = comparison.unit === 'month';
+  const lines: TextLine[] = [
+    monthly
+      ? {
+          title: t(`summary.comparison.${comparison.comparison}`, { month: name }),
+          detail: t('summary.comparison.detail', { mean: formatDecimal(comparison.mean), month: name, previous: formatDecimal(comparison.previousMean) }),
+        }
+      : {
+          title: t(`summary.comparison.year.${comparison.comparison}`, { year: name }),
+          detail: t('summary.comparison.year.detail', { mean: formatDecimal(comparison.mean), year: name, previous: formatDecimal(comparison.previousMean) }),
+        },
+  ];
+  const previous = comparison.previousUsual;
+  if (usual && previous) {
+    // Periods of clearly different length (a year "bisher" against the whole year before) compare by share, not by count.
+    const shares = Math.max(usual.days, previous.days) > Math.min(usual.days, previous.days) * SHARE_RATIO;
+    const values = shares
+      ? {
+          above: formatPercent(share(usual.above, usual.days)),
+          below: formatPercent(share(usual.below, usual.days)),
+          previousAbove: formatPercent(share(previous.above, previous.days)),
+          previousBelow: formatPercent(share(previous.below, previous.days)),
+        }
+      : { days: t('insights.days', { count: usual.above }), below: usual.below, previousAbove: previous.above, previousBelow: previous.below };
+    const key = `summary.usual.${monthly ? 'detailPrevious' : 'detailPreviousYear'}${shares ? 'Share' : ''}`;
+    lines.push({ title: t('summary.usual.title'), detail: t(key, { ...values, ...(monthly ? { month: name } : { year: name }) }) });
   }
   return lines;
 }
 
 /** "3 darüber, 1 darunter" or "Alle Tage im üblichen Bereich", as on the month card of "Einblicke". */
-export function usualCountsText(t: TFunction, usual: MonthUsual): string {
+export function usualCountsText(t: TFunction, usual: UsualDays): string {
   return usual.above + usual.below === 0 ? t('insights.months.allUsual') : t('insights.months.counts', { above: usual.above, below: usual.below });
 }
 
@@ -87,17 +146,24 @@ export function chapterDetail(t: TFunction, chapter: YearChapter, mood: string):
   return chapter.usual ? `${main} · ${usualCountsText(t, chapter.usual)}` : main;
 }
 
-/** The activity of the month and the one of good days, each with its detail; the name is the caller's. */
-export function activityLines(t: TFunction, summary: MonthSummary): { activityId: number; detail: string }[] {
-  const { topActivity: top, goodDayActivity: good } = summary;
-  return [
-    ...(top ? [{ activityId: top.activityId, detail: t('summary.activities.top', { count: top.days }) }] : []),
-    ...(good ? [{ activityId: good.activityId, detail: t('summary.activities.good', { good: formatPercent(good.goodShare), other: formatPercent(good.otherShare) }) }] : []),
-  ];
+/** "Was deinen Monat geprägt hat", "Was dein Jahr geprägt hat". */
+export function shapedTitle(t: TFunction, summary: Summary): string {
+  return t(summary.kind === 'month' ? 'summary.shaped.month' : 'summary.shaped.year');
 }
 
-export function wordDetail(t: TFunction, word: SummaryWord): string {
-  return t('summary.word.detail', { count: word.days });
+/**
+ * The most common activities, the first "am häufigsten", then the one of good days, each with its
+ * detail; the name is the caller's, since a story card hides it without its switch (E14).
+ */
+export function activityLines(t: TFunction, summary: Summary): { activityId: number; detail: string }[] {
+  const good = summary.goodDayActivity;
+  return [
+    ...summary.topActivities.map((top, i) => ({
+      activityId: top.activityId,
+      detail: t(i === 0 ? 'summary.activities.top' : 'summary.activities.days', { count: top.days }),
+    })),
+    ...(good ? [{ activityId: good.activityId, detail: t('summary.activities.good', { good: formatPercent(good.goodShare), other: formatPercent(good.otherShare) }) }] : []),
+  ];
 }
 
 /** When an experiment ran and, once over, its verdict in short. */

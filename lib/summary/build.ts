@@ -17,7 +17,7 @@ import { roundLevel } from '@/lib/mood/dayMood';
 import { activityShifts } from '@/lib/turning/compare';
 
 import { monthHighlights, scoreDays, yearHighlights, type DayExtras, type Highlight } from './highlights';
-import { isSoFar, MIN_MONTH_DAYS, monthPeriod, periodEnd, type SummaryPeriod } from './period';
+import { isSoFar, MIN_MONTH_DAYS, MIN_YEAR_DAYS, monthPeriod, periodEnd, yearPeriod, type SummaryPeriod } from './period';
 
 /**
  * One model for the summary of a month and of a year, built when its screen opens and never
@@ -34,13 +34,15 @@ export const NOTE_EXCERPT_LENGTH = 160;
 /** Mean differences between two months below this read as "similar", from `CLEAR_DIFFERENCE` as clearly higher or lower. */
 export const SIMILAR_DIFFERENCE = 0.15;
 export const CLEAR_DIFFERENCE = 0.5;
-/** "Aktivität des Monats" needs this many days. */
+/** An activity among the most common needs this many days; at most `TOP_ACTIVITIES` are named. */
 export const MIN_TOP_ACTIVITY_DAYS = 3;
+export const TOP_ACTIVITIES = 3;
 /** The photo grid of a month needs this many photos and shows at most `MAX_GRID_PHOTOS`. */
 export const MIN_GRID_PHOTOS = 4;
 export const MAX_GRID_PHOTOS = 12;
-/** A word of the year needs this many days; a word of the month `MIN_WORD_DAYS`. */
+/** A word of the year needs this many days, a word of the month `MIN_WORD_DAYS`; a month names up to `MONTH_WORDS`, a year `YEAR_WORDS`. */
 export const MIN_YEAR_WORD_DAYS = 5;
+export const MONTH_WORDS = 3;
 export const YEAR_WORDS = 5;
 /** A good phase shorter than this is not named. */
 export const MIN_PHASE_DAYS = 3;
@@ -69,7 +71,7 @@ export interface SummarySource {
   health: readonly HealthDay[] | null;
   /** Active scales, for the experiment verdicts. */
   scales: readonly ScaleFacts[];
-  /** Activities whose group describes the mood: never "Aktivität des Monats" or of good days. */
+  /** Activities whose group describes the mood: never among the most common activities or the one of good days. */
   moodActivityIds: ReadonlySet<number>;
   /** Days taken out of all summaries (E6). */
   hiddenDays: ReadonlySet<string>;
@@ -123,28 +125,41 @@ export interface SummaryStats {
 
 export type Comparison = 'similar' | 'slightlyHigher' | 'slightlyLower' | 'higher' | 'lower';
 
-/** Days above and below the usual range in a month. */
-export interface MonthUsual {
+/** Days above and below the usual range in a month or a year. */
+export interface UsualDays {
   above: number;
   below: number;
+  /** Days with an entry in the period, for the share of a side when two periods differ in length. */
+  days: number;
 }
 
 /**
- * The month next to the month before. The means only with `MIN_MONTH_DAYS` days on both sides;
- * the days above and below the usual range also without a month before, as long as there is a
- * usual range. A mean alone can hide very different months, so both show where both exist.
+ * The period next to the one before (month or year), only with enough days on both sides
+ * (`MIN_MONTH_DAYS`, `MIN_YEAR_DAYS`). A mean alone can hide very different periods, so the days
+ * above and below the usual range of the period before come along wherever there is a usual range.
  */
-export interface MonthComparison {
-  /** First day of the month before. */
-  previousMonth: DateString;
+export interface PeriodComparison {
+  unit: 'month' | 'year';
+  /** First day of the month or year before. */
+  previous: DateString;
   mean: number;
-  /** Null without enough days in the month before: then only `usual` shows, without a comparison. */
-  previousMean: number | null;
-  comparison: Comparison | null;
+  previousMean: number;
+  comparison: Comparison;
   /** Null without a usual range (too few days in the diary). */
-  usual: MonthUsual | null;
-  /** The month before, only next to a comparison of the means. */
-  previousUsual: MonthUsual | null;
+  previousUsual: UsualDays | null;
+}
+
+/** An activity among the most common of the period, counted in days. */
+export interface SummaryActivity {
+  activityId: number;
+  days: number;
+}
+
+/** An activity clearly more common on good days ("Gut" and better) than on the others. */
+export interface GoodDayActivity {
+  activityId: number;
+  goodShare: number;
+  otherShare: number;
 }
 
 export interface SummaryExperiment {
@@ -161,27 +176,44 @@ export interface SummaryWord {
   days: number;
 }
 
-export type MonthSection = 'title' | 'band' | 'timeline' | 'comparison' | 'activities' | 'word' | 'photos' | 'milestones';
+/**
+ * "overview": the period at a glance (title, colours, mean, days above and below the usual range,
+ * the period before, days, entries, photos). "shaped": "Was deinen Monat geprägt hat", the most
+ * common activities, the one of good days and the most common words.
+ */
+export type MonthSection = 'overview' | 'shaped' | 'timeline' | 'photos' | 'milestones';
 /** "Was gute Tage ausmacht" is no section here: its rows join later from `useLinks` (`summaryRows`). */
-export type YearSection = 'title' | 'pixels' | 'chapters' | 'phases' | 'milestones' | 'words' | 'health' | 'closing';
+export type YearSection = 'overview' | 'shaped' | 'chapters' | 'phases' | 'milestones' | 'health' | 'closing';
 
-export interface MonthSummary {
-  kind: 'month';
+/**
+ * What month and year share: the overview and what shaped the period. The story cards take these
+ * fields as they are; names of activities and the words are private there (E4, E14).
+ */
+interface SummaryBase {
   period: SummaryPeriod;
-  soFar: false;
   stats: SummaryStats;
-  /** One per day of the month, null for a day without entry. */
-  band: { date: DateString; level: MoodLevel | null }[];
-  timeline: SummaryDay[];
-  comparison: MonthComparison | null;
-  topActivity: { activityId: number; days: number } | null;
-  /** An activity clearly more common on good days ("Gut" and better) than on the others. */
-  goodDayActivity: { activityId: number; goodShare: number; otherShare: number } | null;
-  word: SummaryWord | null;
-  /** Empty below `MIN_GRID_PHOTOS`. */
-  photos: SummaryPhoto[];
+  /** Days above and below the usual range in the period, hidden days included; null without a usual range. */
+  usual: UsualDays | null;
+  /** Null without enough days in the period before. */
+  comparison: PeriodComparison | null;
+  /** Up to `TOP_ACTIVITIES`, most days first; never an activity that describes the mood, never from a hidden day. */
+  topActivities: SummaryActivity[];
+  goodDayActivity: GoodDayActivity | null;
+  /** The most common words of the notes, most days first: up to `MONTH_WORDS` in a month, `YEAR_WORDS` in a year. */
+  words: SummaryWord[];
   turningPoints: { id: number; date: DateString; title: string }[];
   experiments: SummaryExperiment[];
+  /** The strongest days by date: of the month, or of each month and of the year. */
+  timeline: SummaryDay[];
+}
+
+export interface MonthSummary extends SummaryBase {
+  kind: 'month';
+  soFar: false;
+  /** One per day of the month, null for a day without entry. */
+  band: { date: DateString; level: MoodLevel | null }[];
+  /** Empty below `MIN_GRID_PHOTOS`. */
+  photos: SummaryPhoto[];
   sections: MonthSection[];
 }
 
@@ -192,7 +224,7 @@ export interface YearChapter {
   mean: number;
   level: MoodLevel;
   /** Days above and below the usual range; null without a usual range. */
-  usual: MonthUsual | null;
+  usual: UsualDays | null;
 }
 
 export type HealthMetricKey = 'sleep' | 'steps';
@@ -207,26 +239,19 @@ export interface YearHealth {
   least: { month: DateString; mean: number } | null;
 }
 
-export interface YearSummary {
+export interface YearSummary extends SummaryBase {
   kind: 'year';
-  period: SummaryPeriod;
   /** Before 1 January: "Dein 2026 bisher". */
   soFar: boolean;
-  stats: SummaryStats;
   pixels: PixelMonth[];
   /** Months with an entry, oldest first. */
   chapters: YearChapter[];
-  /** The strongest day of each month and the five strongest of the year, by date. */
-  timeline: SummaryDay[];
   /** `streakWord` false: "längste gute Phase" without the word streak. */
   bestPhase: { start: DateString; end: DateString; days: number; streakWord: boolean } | null;
   bestMonth: { month: DateString; mean: number } | null;
   /** The months with the most days above and below the usual range; null below one such day or without a range. */
   mostAbove: { month: DateString; days: number } | null;
   mostBelow: { month: DateString; days: number } | null;
-  turningPoints: { id: number; date: DateString; title: string }[];
-  experiments: SummaryExperiment[];
-  words: SummaryWord[];
   /** Null while Health Connect is off or without enough values. */
   health: YearHealth[] | null;
   sections: YearSection[];
@@ -363,13 +388,13 @@ function wordCounts(data: PeriodData, days: readonly InsightDay[], minDays: numb
 }
 
 /** Days above and below the usual range in `[from, to]`, hidden days included; null without a range. */
-function monthUsual(allDays: readonly InsightDay[], ranges: readonly UsualRange[], from: DateString, to: DateString): MonthUsual | null {
+function usualDays(allDays: readonly InsightDay[], ranges: readonly UsualRange[], from: DateString, to: DateString): UsualDays | null {
   const counts = usualCounts(allDays, ranges, { from, to });
-  return counts ? { above: counts.above, below: counts.below } : null;
+  return counts ? { above: counts.above, below: counts.below, days: counts.days } : null;
 }
 
 /** The chapter with the most days on one side, the earlier month on a tie; null below one day. */
-function mostDays(chapters: readonly YearChapter[], side: keyof MonthUsual): { month: DateString; days: number } | null {
+function mostDays(chapters: readonly YearChapter[], side: keyof UsualDays): { month: DateString; days: number } | null {
   let best: { month: DateString; days: number } | null = null;
   for (const chapter of chapters) {
     const days = chapter.usual?.[side] ?? 0;
@@ -392,6 +417,80 @@ function milestones(data: PeriodData, source: SummarySource, allDays: readonly I
   return { turningPoints, experiments };
 }
 
+/**
+ * The most common activities, from the days shown (a hidden day names nothing of its own, E6),
+ * without the ones that describe the mood. A tie goes to the lower id, so the order never wobbles.
+ */
+function topActivities(data: PeriodData, moodActivityIds: ReadonlySet<number>): SummaryActivity[] {
+  const counts = new Map<number, number>();
+  for (const day of data.shown) for (const id of day.activities) if (!moodActivityIds.has(id)) counts.set(id, (counts.get(id) ?? 0) + 1);
+  return [...counts]
+    .filter(([, n]) => n >= MIN_TOP_ACTIVITY_DAYS)
+    .sort((a, b) => b[1] - a[1] || a[0] - b[0])
+    .slice(0, TOP_ACTIVITIES)
+    .map(([activityId, days]) => ({ activityId, days }));
+}
+
+/** The activity clearly more common on good days, over all days of the period like the means; null below `MIN_SIDE_DAYS` on a side. */
+function goodDayActivity(data: PeriodData, moodActivityIds: ReadonlySet<number>): GoodDayActivity | null {
+  const good = data.days.filter((day) => day.level >= GOOD_LEVEL);
+  const other = data.days.filter((day) => day.level < GOOD_LEVEL);
+  if (good.length < MIN_SIDE_DAYS || other.length < MIN_SIDE_DAYS) return null;
+  const strip = (list: InsightDay[]) => list.map((day) => ({ ...day, activities: new Set([...day.activities].filter((id) => !moodActivityIds.has(id))) }));
+  const shift = activityShifts(strip(other), strip(good)).find((row) => row.afterShare > row.beforeShare);
+  return shift ? { activityId: shift.activityId, goodShare: shift.afterShare, otherShare: shift.beforeShare } : null;
+}
+
+/**
+ * The period next to the one before, with `minDays` on both sides. `previous` is the period before
+ * as a whole: a year "bisher" meets the full year before.
+ */
+function comparePeriods(
+  data: PeriodData,
+  allDays: readonly InsightDay[],
+  ranges: readonly UsualRange[],
+  previous: SummaryPeriod,
+  minDays: number,
+): PeriodComparison | null {
+  const previousDays = allDays.filter((day) => day.date >= previous.from && day.date <= previous.to);
+  const currentMean = mean(data.days.map((day) => day.mean));
+  const previousMean = mean(previousDays.map((day) => day.mean));
+  if (data.days.length < minDays || previousDays.length < minDays || currentMean === null || previousMean === null) return null;
+  return {
+    unit: previous.kind,
+    previous: previous.from,
+    mean: currentMean,
+    previousMean,
+    comparison: compare(currentMean, previousMean),
+    previousUsual: usualDays(allDays, ranges, previous.from, previous.to),
+  };
+}
+
+/** What month and year share, worked out the same way for both. */
+function baseOf(
+  source: SummarySource,
+  data: PeriodData,
+  allDays: readonly InsightDay[],
+  ranges: readonly UsualRange[],
+  period: SummaryPeriod,
+  previous: SummaryPeriod,
+): Omit<SummaryBase, 'timeline' | 'turningPoints' | 'experiments'> {
+  const monthly = period.kind === 'month';
+  return {
+    period,
+    stats: stats(data),
+    usual: usualDays(allDays, ranges, period.from, data.end),
+    comparison: comparePeriods(data, allDays, ranges, previous, monthly ? MIN_MONTH_DAYS : MIN_YEAR_DAYS),
+    topActivities: topActivities(data, source.moodActivityIds),
+    goodDayActivity: goodDayActivity(data, source.moodActivityIds),
+    words: monthly ? wordCounts(data, data.shown, MIN_WORD_DAYS).slice(0, MONTH_WORDS) : wordCounts(data, data.shown, MIN_YEAR_WORD_DAYS).slice(0, YEAR_WORDS),
+  };
+}
+
+function hasShaped(base: Pick<SummaryBase, 'topActivities' | 'goodDayActivity' | 'words'>): boolean {
+  return base.topActivities.length > 0 || base.goodDayActivity !== null || base.words.length > 0;
+}
+
 function monthSummary(source: SummarySource, allDays: readonly InsightDay[], ranges: readonly UsualRange[], period: SummaryPeriod): MonthSummary {
   const data = periodData(source, allDays, period);
   const band: MonthSummary['band'] = [];
@@ -399,37 +498,6 @@ function monthSummary(source: SummarySource, allDays: readonly InsightDay[], ran
   const timeline = monthHighlights(scoreDays(allDays, period.from, data.end, data.extras, ranges)).map((highlight) => summaryDay(data, highlight));
 
   const previous = monthPeriod(period.month === 1 ? period.year - 1 : period.year, period.month === 1 ? 12 : period.month! - 1);
-  const previousDays = allDays.filter((day) => day.date >= previous.from && day.date <= previous.to);
-  const currentMean = mean(data.days.map((day) => day.mean));
-  const previousMean = mean(previousDays.map((day) => day.mean));
-  const comparable = data.days.length >= MIN_MONTH_DAYS && previousDays.length >= MIN_MONTH_DAYS && currentMean !== null && previousMean !== null;
-  const usual = monthUsual(allDays, ranges, period.from, data.end);
-  const comparison: MonthComparison | null =
-    currentMean !== null && (comparable || usual)
-      ? {
-          previousMonth: previous.from,
-          mean: currentMean,
-          previousMean: comparable ? previousMean : null,
-          comparison: comparable ? compare(currentMean, previousMean!) : null,
-          usual,
-          previousUsual: comparable ? monthUsual(allDays, ranges, previous.from, previous.to) : null,
-        }
-      : null;
-
-  const counts = new Map<number, number>();
-  for (const day of data.days) for (const id of day.activities) if (!source.moodActivityIds.has(id)) counts.set(id, (counts.get(id) ?? 0) + 1);
-  const [top] = [...counts].filter(([, n]) => n >= MIN_TOP_ACTIVITY_DAYS).sort((a, b) => b[1] - a[1] || a[0] - b[0]);
-
-  const good = data.days.filter((day) => day.level >= GOOD_LEVEL);
-  const other = data.days.filter((day) => day.level < GOOD_LEVEL);
-  let goodDayActivity: MonthSummary['goodDayActivity'] = null;
-  if (good.length >= MIN_SIDE_DAYS && other.length >= MIN_SIDE_DAYS) {
-    const strip = (list: InsightDay[]) => list.map((day) => ({ ...day, activities: new Set([...day.activities].filter((id) => !source.moodActivityIds.has(id))) }));
-    const shift = activityShifts(strip(other), strip(good)).find((row) => row.afterShare > row.beforeShare);
-    if (shift) goodDayActivity = { activityId: shift.activityId, goodShare: shift.afterShare, otherShare: shift.beforeShare };
-  }
-
-  const [word] = wordCounts(data, data.shown, MIN_WORD_DAYS);
   const gridPhotos: SummaryPhoto[] = [];
   for (const entry of data.entries) {
     if (source.hiddenDays.has(entry.date)) continue;
@@ -440,24 +508,17 @@ function monthSummary(source: SummarySource, allDays: readonly InsightDay[], ran
 
   const summary: Omit<MonthSummary, 'sections'> = {
     kind: 'month',
-    period,
     soFar: false,
-    stats: stats(data),
+    ...baseOf(source, data, allDays, ranges, period, previous),
     band,
     timeline,
-    comparison,
-    topActivity: top ? { activityId: top[0], days: top[1] } : null,
-    goodDayActivity,
-    word: word ?? null,
     photos,
     turningPoints,
     experiments,
   };
-  const sections: MonthSection[] = ['title', 'band'];
+  const sections: MonthSection[] = ['overview'];
+  if (hasShaped(summary)) sections.push('shaped');
   if (timeline.length) sections.push('timeline');
-  if (comparison) sections.push('comparison');
-  if (summary.topActivity || goodDayActivity) sections.push('activities');
-  if (summary.word) sections.push('word');
   if (photos.length) sections.push('photos');
   if (turningPoints.length || experiments.length) sections.push('milestones');
   return { ...summary, sections };
@@ -508,7 +569,7 @@ function yearSummary(source: SummarySource, allDays: readonly InsightDay[], rang
       const average = mean(means)!;
       const month = `${key}-01` as DateString;
       const last = monthPeriod(Number(key.slice(0, 4)), Number(key.slice(5, 7))).to;
-      return { month, days: means.length, mean: average, level: roundLevel(average), usual: monthUsual(allDays, ranges, month, last < data.end ? last : data.end) };
+      return { month, days: means.length, mean: average, level: roundLevel(average), usual: usualDays(allDays, ranges, month, last < data.end ? last : data.end) };
     });
 
   const longest = goodStreaks(data.days, data.end).longest;
@@ -518,14 +579,12 @@ function yearSummary(source: SummarySource, allDays: readonly InsightDay[], rang
   const { turningPoints, experiments } = milestones(data, source, allDays, ranges, true);
   const mostAbove = mostDays(chapters, 'above');
   const mostBelow = mostDays(chapters, 'below');
-  const yearWords = wordCounts(data, data.shown, MIN_YEAR_WORD_DAYS).slice(0, YEAR_WORDS);
   const health = yearHealth(source, period, data.end);
 
   const summary: Omit<YearSummary, 'sections'> = {
     kind: 'year',
-    period,
     soFar: isSoFar(period, source.today),
-    stats: stats(data),
+    ...baseOf(source, data, allDays, ranges, period, yearPeriod(period.year - 1)),
     pixels: yearPixels(data.days, period.year),
     chapters,
     timeline,
@@ -535,15 +594,14 @@ function yearSummary(source: SummarySource, allDays: readonly InsightDay[], rang
     mostBelow,
     turningPoints,
     experiments,
-    words: yearWords,
     health,
   };
-  const sections: YearSection[] = ['title', 'pixels'];
+  const sections: YearSection[] = ['overview'];
+  if (hasShaped(summary)) sections.push('shaped');
   if (chapters.length) sections.push('chapters');
   if (bestPhase || summary.bestMonth || mostAbove || mostBelow) sections.push('phases');
   if (turningPoints.length || experiments.length) sections.push('milestones');
   // "links" depends on `useLinks` and joins once its result is there, see `summaryLinks`.
-  if (yearWords.length) sections.push('words');
   if (health) sections.push('health');
   sections.push('closing');
   return { ...summary, sections };
@@ -573,4 +631,23 @@ export function summaryLinks(links: Links | null): LinkFinding[] {
  */
 export function yearShowsLinks(year: number, today: DateString): boolean {
   return year >= Number(today.slice(0, 4)) - 1;
+}
+
+/** Days of the period per mood level, hidden days included like the colours. */
+export function moodDays(summary: Summary): Map<MoodLevel, number> {
+  const levels = summary.kind === 'month' ? summary.band.map((day) => day.level) : summary.pixels.flatMap((month) => month.levels);
+  const counts = new Map<MoodLevel, number>();
+  for (const level of levels) if (level) counts.set(level, (counts.get(level) ?? 0) + 1);
+  return counts;
+}
+
+/**
+ * The two most common moods of the period, most days first, the higher level on a tie: the
+ * background of the overview on screen and of every card runs through their colours.
+ */
+export function periodTones(summary: Summary): MoodLevel[] {
+  return [...moodDays(summary).entries()]
+    .sort((a, b) => b[1] - a[1] || b[0] - a[0])
+    .slice(0, 2)
+    .map(([level]) => level);
 }

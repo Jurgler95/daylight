@@ -1569,8 +1569,21 @@
     "yearTitle": "Dein {{year}}",
     "yearTitleSoFar": "Dein {{year}} bisher",
     "missing": "Diese Zusammenfassung gibt es nicht. Sie braucht genug Tage mit Eintrag und kommt erst nach dem Ende des Zeitraums.",
-    "band": {
-      "title": "Dein Monat in Farben"
+    "overview": {
+      "mean": "Schnitt",
+      "above": "Darüber",
+      "below": "Darunter",
+      "usualHint": "Darüber und darunter: Tage außerhalb deines üblichen Bereichs",
+      "entries_one": "{{count}} Eintrag",
+      "entries_other": "{{count}} Einträge",
+      "photos_one": "{{count}} Foto",
+      "photos_other": "{{count}} Fotos",
+      "moods": "Tage je Stimmung"
+    },
+    "shaped": {
+      "month": "Was deinen Monat geprägt hat",
+      "year": "Was dein Jahr geprägt hat",
+      "words": "Wörter aus deinen Notizen"
     },
     "timeline": {
       "title": "Tage, die herausstechen",
@@ -1587,24 +1600,28 @@
       "hideText": "Der Tag erscheint in keiner Zusammenfassung mehr, weder im Monat noch im Jahr. Unter Mehr › Zusammenfassungen holst du ihn zurück."
     },
     "comparison": {
-      "title": "Im Vergleich zum Vormonat",
       "similar": "Im Schnitt ähnlich wie im {{month}}",
       "slightlyHigher": "Im Schnitt etwas höher als im {{month}}",
       "slightlyLower": "Im Schnitt etwas niedriger als im {{month}}",
       "higher": "Im Schnitt höher als im {{month}}",
       "lower": "Im Schnitt niedriger als im {{month}}",
-      "detail": "Stimmung im Schnitt {{mean}}, im {{month}} {{previous}}"
+      "detail": "Stimmung im Schnitt {{mean}}, im {{month}} {{previous}}",
+      "year": {
+        "similar": "Im Schnitt ähnlich wie {{year}}",
+        "slightlyHigher": "Im Schnitt etwas höher als {{year}}",
+        "slightlyLower": "Im Schnitt etwas niedriger als {{year}}",
+        "higher": "Im Schnitt höher als {{year}}",
+        "lower": "Im Schnitt niedriger als {{year}}",
+        "detail": "Stimmung im Schnitt {{mean}}, {{year}} {{previous}}"
+      }
     },
     "activities": {
       "title": "Aktivitäten",
       "top_one": "Am häufigsten, an {{count}} Tag",
       "top_other": "Am häufigsten, an {{count}} Tagen",
-      "good": "An guten Tagen öfter: {{good}} der guten Tage, {{other}} der übrigen"
-    },
-    "word": {
-      "title": "Wort des Monats",
-      "detail_one": "An {{count}} Tag in deinen Notizen",
-      "detail_other": "An {{count}} Tagen in deinen Notizen"
+      "good": "An guten Tagen öfter: {{good}} der guten Tage, {{other}} der übrigen",
+      "days_one": "An {{count}} Tag",
+      "days_other": "An {{count}} Tagen"
     },
     "photos": {
       "title": "Fotos des Monats"
@@ -1614,10 +1631,11 @@
     },
     "chapter": "{{days}}, im Schnitt {{mood}}",
     "usual": {
-      "section": "Dein üblicher Bereich",
       "title": "Außerhalb deines üblichen Bereichs",
-      "detail": "{{days}} darüber, {{below}} darunter",
-      "detailPrevious": "{{days}} darüber, {{below}} darunter, im {{month}} {{previousAbove}} und {{previousBelow}}"
+      "detailPrevious": "{{days}} darüber, {{below}} darunter, im {{month}} {{previousAbove}} und {{previousBelow}}",
+      "detailPreviousYear": "{{days}} darüber, {{below}} darunter, {{year}} {{previousAbove}} und {{previousBelow}}",
+      "detailPreviousShare": "{{above}} der Tage darüber, {{below}} darunter, im {{month}} {{previousAbove}} und {{previousBelow}}",
+      "detailPreviousYearShare": "{{above}} der Tage darüber, {{below}} darunter, {{year}} {{previousAbove}} und {{previousBelow}}"
     },
     "phases": {
       "title": "Phasen und Monate",
@@ -1633,9 +1651,6 @@
     "links": {
       "title": "Was gute Tage begleitet",
       "hint": "Aus deinen Einträgen der letzten zwei Jahre. Das zeigt, was zusammen auftritt, nicht was die Ursache ist."
-    },
-    "words": {
-      "title": "Wörter des Jahres"
     },
     "health": {
       "title": "Gesundheit",
@@ -1679,8 +1694,7 @@
       "showActivities": "Aktivitäten zeigen",
       "privacy": "Texte, Aktivitäten und Fotos aus deinem Tagebuch kommen nur auf die Karte, wenn du sie hier einschaltest.",
       "turningPoint": "Wendepunkt",
-      "experiment": "Selbstversuch",
-      "activity": "Aktivität"
+      "experiment": "Selbstversuch"
     }
   }
 }

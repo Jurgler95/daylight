@@ -1569,8 +1569,21 @@
     "yearTitle": "Senin {{year}} yılın",
     "yearTitleSoFar": "Senin {{year}} yılın, şimdiye kadar",
     "missing": "Bu özet yok. Yeterli kayıtlı gün gerekir ve ancak dönem bittikten sonra gelir.",
-    "band": {
-      "title": "Renklerle senin ayın"
+    "overview": {
+      "mean": "Ortalama",
+      "above": "Üstünde",
+      "below": "Altında",
+      "usualHint": "Üstünde ve altında: olağan aralığının dışındaki günler",
+      "entries_one": "{{count}} kayıt",
+      "entries_other": "{{count}} kayıt",
+      "photos_one": "{{count}} fotoğraf",
+      "photos_other": "{{count}} fotoğraf",
+      "moods": "Ruh haline göre günler"
+    },
+    "shaped": {
+      "month": "Ayına eşlik edenler",
+      "year": "Yılına eşlik edenler",
+      "words": "Notlarından kelimeler"
     },
     "timeline": {
       "title": "Öne çıkan günler",
@@ -1587,24 +1600,28 @@
       "hideText": "Bu gün artık hiçbir özette, ne ayda ne yılda görünmez. Diğer › Özetler bölümünden geri getirebilirsin."
     },
     "comparison": {
-      "title": "Önceki aya göre",
       "similar": "Ortalama olarak {{month}} ayına benzer",
       "slightlyHigher": "Ortalama olarak {{month}} ayından biraz daha yüksek",
       "slightlyLower": "Ortalama olarak {{month}} ayından biraz daha düşük",
       "higher": "Ortalama olarak {{month}} ayından daha yüksek",
       "lower": "Ortalama olarak {{month}} ayından daha düşük",
-      "detail": "Ortalama ruh hâli {{mean}}, {{month}} ayında {{previous}}"
+      "detail": "Ortalama ruh hâli {{mean}}, {{month}} ayında {{previous}}",
+      "year": {
+        "similar": "Ortalama olarak {{year}} yılına benzer",
+        "slightlyHigher": "Ortalama olarak {{year}} yılından biraz daha yüksek",
+        "slightlyLower": "Ortalama olarak {{year}} yılından biraz daha düşük",
+        "higher": "Ortalama olarak {{year}} yılından daha yüksek",
+        "lower": "Ortalama olarak {{year}} yılından daha düşük",
+        "detail": "Ortalama ruh hâli {{mean}}, {{year}} yılında {{previous}}"
+      }
     },
     "activities": {
       "title": "Aktiviteler",
       "top_one": "En sık, {{count}} günde",
       "top_other": "En sık, {{count}} günde",
-      "good": "İyi günlerde daha sık: iyi günlerin {{good}} kadarında, diğerlerinin {{other}} kadarında"
-    },
-    "word": {
-      "title": "Ayın kelimesi",
-      "detail_one": "Notlarında {{count}} günde",
-      "detail_other": "Notlarında {{count}} günde"
+      "good": "İyi günlerde daha sık: iyi günlerin {{good}} kadarında, diğerlerinin {{other}} kadarında",
+      "days_one": "{{count}} günde",
+      "days_other": "{{count}} günde"
     },
     "photos": {
       "title": "Ayın fotoğrafları"
@@ -1614,10 +1631,11 @@
     },
     "chapter": "{{days}}, ortalama {{mood}}",
     "usual": {
-      "section": "Olağan aralığın",
       "title": "Olağan aralığının dışında",
-      "detail": "{{days}} üstünde, {{below}} altında",
-      "detailPrevious": "{{days}} üstünde, {{below}} altında, {{month}} ayında {{previousAbove}} ve {{previousBelow}}"
+      "detailPrevious": "{{days}} üstünde, {{below}} altında, {{month}} ayında {{previousAbove}} ve {{previousBelow}}",
+      "detailPreviousYear": "{{days}} üstünde, {{below}} altında, {{year}} yılında {{previousAbove}} ve {{previousBelow}}",
+      "detailPreviousShare": "Günlerin {{above}} kadarı üstünde, {{below}} kadarı altında, {{month}} ayında {{previousAbove}} ve {{previousBelow}}",
+      "detailPreviousYearShare": "Günlerin {{above}} kadarı üstünde, {{below}} kadarı altında, {{year}} yılında {{previousAbove}} ve {{previousBelow}}"
     },
     "phases": {
       "title": "Dönemler ve aylar",
@@ -1633,9 +1651,6 @@
     "links": {
       "title": "İyi günlere neler eşlik ediyor",
       "hint": "Son iki yıldaki kayıtlarından. Neyin birlikte görüldüğünü gösterir, nedenin ne olduğunu değil."
-    },
-    "words": {
-      "title": "Yılın kelimeleri"
     },
     "health": {
       "title": "Sağlık",
@@ -1679,8 +1694,7 @@
       "showActivities": "Aktiviteleri göster",
       "privacy": "Günlüğündeki metinler, aktiviteler ve fotoğraflar yalnızca burada açarsan karta girer.",
       "turningPoint": "Dönüm noktası",
-      "experiment": "Kişisel deney",
-      "activity": "Aktivite"
+      "experiment": "Kişisel deney"
     }
   }
 }

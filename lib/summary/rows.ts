@@ -55,8 +55,8 @@ export function summaryRows(summary: Summary, links: readonly LinkFinding[] | nu
     } else if (section === 'closing') {
       rows.push({ key: 'closing', kind: 'closing' });
     } else {
-      // The links join late, after the milestones: before the words or the health, else before the end.
-      if (withLinks && (section === 'words' || section === 'health') && !rows.some((row) => row.kind === 'links')) {
+      // The links join late, after the milestones: before the health, else before the end.
+      if (withLinks && section === 'health' && !rows.some((row) => row.kind === 'links')) {
         rows.push({ key: 'links', kind: 'links', links: [...links] });
       }
       rows.push({ key: section, kind: 'section', section });

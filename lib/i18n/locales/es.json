@@ -1656,8 +1656,23 @@
     "yearTitle": "Tu {{year}}",
     "yearTitleSoFar": "Tu {{year}} hasta ahora",
     "missing": "Este resumen no existe. Necesita suficientes días con registro y solo llega cuando termina el periodo.",
-    "band": {
-      "title": "Tu mes en colores"
+    "overview": {
+      "mean": "Media",
+      "above": "Por encima",
+      "below": "Por debajo",
+      "usualHint": "Por encima y por debajo: días fuera de tu rango habitual",
+      "entries_one": "{{count}} entrada",
+      "entries_other": "{{count}} entradas",
+      "entries_many": "{{count}} entradas",
+      "photos_one": "{{count}} foto",
+      "photos_other": "{{count}} fotos",
+      "photos_many": "{{count}} fotos",
+      "moods": "Días por estado de ánimo"
+    },
+    "shaped": {
+      "month": "Lo que marcó tu mes",
+      "year": "Lo que marcó tu año",
+      "words": "Palabras de tus notas"
     },
     "timeline": {
       "title": "Días que destacan",
@@ -1674,26 +1689,30 @@
       "hideText": "El día ya no aparece en ningún resumen, ni en el del mes ni en el del año. Puedes recuperarlo en Más › Resúmenes."
     },
     "comparison": {
-      "title": "En comparación con el mes anterior",
       "similar": "De media, parecido a {{month}}",
       "slightlyHigher": "De media, algo más alto que en {{month}}",
       "slightlyLower": "De media, algo más bajo que en {{month}}",
       "higher": "De media, más alto que en {{month}}",
       "lower": "De media, más bajo que en {{month}}",
-      "detail": "Estado de ánimo medio {{mean}}, en {{month}} {{previous}}"
+      "detail": "Estado de ánimo medio {{mean}}, en {{month}} {{previous}}",
+      "year": {
+        "similar": "De media, parecido a {{year}}",
+        "slightlyHigher": "De media, algo más alto que en {{year}}",
+        "slightlyLower": "De media, algo más bajo que en {{year}}",
+        "higher": "De media, más alto que en {{year}}",
+        "lower": "De media, más bajo que en {{year}}",
+        "detail": "Estado de ánimo medio {{mean}}, en {{year}} {{previous}}"
+      }
     },
     "activities": {
       "title": "Actividades",
       "top_one": "La más frecuente, {{count}} día",
       "top_many": "La más frecuente, {{count}} días",
       "top_other": "La más frecuente, {{count}} días",
-      "good": "Más a menudo en días buenos: {{good}} de los días buenos, {{other}} de los demás"
-    },
-    "word": {
-      "title": "Palabra del mes",
-      "detail_one": "En {{count}} día en tus notas",
-      "detail_many": "En {{count}} días en tus notas",
-      "detail_other": "En {{count}} días en tus notas"
+      "good": "Más a menudo en días buenos: {{good}} de los días buenos, {{other}} de los demás",
+      "days_one": "{{count}} día",
+      "days_many": "{{count}} días",
+      "days_other": "{{count}} días"
     },
     "photos": {
       "title": "Fotos del mes"
@@ -1703,10 +1722,11 @@
     },
     "chapter": "{{days}}, de media {{mood}}",
     "usual": {
-      "section": "Tu rango habitual",
       "title": "Fuera de tu rango habitual",
-      "detail": "{{days}} por encima, {{below}} por debajo",
-      "detailPrevious": "{{days}} por encima, {{below}} por debajo, en {{month}} {{previousAbove}} y {{previousBelow}}"
+      "detailPrevious": "{{days}} por encima, {{below}} por debajo, en {{month}} {{previousAbove}} y {{previousBelow}}",
+      "detailPreviousYear": "{{days}} por encima, {{below}} por debajo, en {{year}} {{previousAbove}} y {{previousBelow}}",
+      "detailPreviousShare": "{{above}} de los días por encima, {{below}} por debajo, en {{month}} {{previousAbove}} y {{previousBelow}}",
+      "detailPreviousYearShare": "{{above}} de los días por encima, {{below}} por debajo, en {{year}} {{previousAbove}} y {{previousBelow}}"
     },
     "phases": {
       "title": "Fases y meses",
@@ -1722,9 +1742,6 @@
     "links": {
       "title": "Qué acompaña a los días buenos",
       "hint": "De tus registros de los últimos dos años. Muestra lo que aparece junto, no cuál es la causa."
-    },
-    "words": {
-      "title": "Palabras del año"
     },
     "health": {
       "title": "Salud",
@@ -1769,8 +1786,7 @@
       "showActivities": "Mostrar actividades",
       "privacy": "Los textos, las actividades y las fotos de tu diario solo aparecen en la tarjeta si los activas aquí.",
       "turningPoint": "Punto de inflexión",
-      "experiment": "Autoexperimento",
-      "activity": "Actividad"
+      "experiment": "Autoexperimento"
     }
   }
 }
