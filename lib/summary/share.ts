@@ -257,6 +257,11 @@ function activityIcon(catalog: Catalog, id: number): IconName {
   return (catalog.activityById.get(id)?.icon as IconName | undefined) ?? FALLBACK_ACTIVITY_ICON;
 }
 
+/** An activity on a card: its symbol always (V4), its name only with "Aktivitäten zeigen" (E14). */
+function activityLine(catalog: Catalog, id: number, reveal: Reveal, detail: string | null): CardLine {
+  return { icon: activityIcon(catalog, id), title: reveal.activities ? activityLabel(catalog, id) : null, detail };
+}
+
 /** The words of the notes, or only the number of days each came up on while they are hidden. */
 function cardWords(t: Translate, summary: Summary, reveal: Reveal): CardWord[] {
   return summary.words.map((word) => ({ word: reveal.text ? word.word : null, days: t('insights.days', { count: word.days }) }));
@@ -264,20 +269,12 @@ function cardWords(t: Translate, summary: Summary, reveal: Reveal): CardWord[] {
 
 /** The most common activities and the one of good days, each with its symbol; the name only with "Aktivitäten zeigen" (E14). */
 function cardActivities(t: Translate, summary: Summary, catalog: Catalog, reveal: Reveal): CardLine[] {
-  return activityLines(t, summary).map((line) => ({
-    icon: activityIcon(catalog, line.activityId),
-    title: reveal.activities ? activityLabel(catalog, line.activityId) : null,
-    detail: line.detail,
-  }));
+  return activityLines(t, summary).map((line) => activityLine(catalog, line.activityId, reveal, line.detail));
 }
 
 /** The most common activities in short for the overview: symbol, name and the number of days. */
 function shortActivities(t: Translate, summary: Summary, catalog: Catalog, reveal: Reveal): CardLine[] {
-  return summary.topActivities.map((top) => ({
-    icon: activityIcon(catalog, top.activityId),
-    title: reveal.activities ? activityLabel(catalog, top.activityId) : null,
-    detail: t('insights.days', { count: top.days }),
-  }));
+  return summary.topActivities.map((top) => activityLine(catalog, top.activityId, reveal, t('insights.days', { count: top.days })));
 }
 
 /**
@@ -326,10 +323,9 @@ function dayCard(base: CardBase, day: SummaryDay, summary: Summary, context: Car
     level: day.level,
     mood: mood.label,
     moodIcon: mood.icon,
-    // Activity names only with "Aktivitäten zeigen" (E14); their symbols stand in (V4).
     activities: activitiesInOrder(catalog, day.activityIds)
       .slice(0, CARD_ACTIVITIES)
-      .map((activity) => ({ icon: activityIcon(catalog, activity.id), title: reveal.activities ? activityLabel(catalog, activity.id) : null, detail: null })),
+      .map((activity) => activityLine(catalog, activity.id, reveal, null)),
     // Turning points and experiments on the day are left out: their titles are the user's own words.
     note: reveal.text && day.note ? (day.noteCut ? `${day.note} …` : day.note) : null,
     photo: day.photo ? photo(day.photo.file) : null,
