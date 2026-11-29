@@ -79,7 +79,7 @@ export type SummaryState =
 /**
  * The bridge for `app/summary/[key].tsx` (E13): the model is worked out after the first render,
  * in a timeout, so the screen can show its frame first; a summary already worked out in this data
- * version comes back at once. The links of a year come from `useLinks`, in slices, and join later.
+ * version comes back at once, and after a write the last one stays until the new one is there. The links of a year come from `useLinks`, in slices, and join later.
  */
 export function useSummary(key: string, today: DateString): SummaryState {
   const version = useDataVersion((s) => s.version);
@@ -87,30 +87,34 @@ export function useSummary(key: string, today: DateString): SummaryState {
   const healthEnabled = useSettingsStore((s) => s.settings?.health_enabled ?? false);
   const options = useMemo<SummaryOptions>(() => ({ streaksEnabled, healthEnabled }), [streaksEnabled, healthEnabled]);
   const period = useMemo(() => parseSummaryKey(key), [key]);
-  const stamp = `${version}|${cacheKey(key, today, options)}`;
-  const [result, setResult] = useState<{ stamp: string; summary: Summary | null } | null>(() => {
-    const ready = peekCached<Summary | null>(cacheKey(key, today, options));
-    return ready === undefined ? null : { stamp, summary: ready };
+  const summaryKey = cacheKey(key, today, options);
+  const stamp = `${version}|${summaryKey}`;
+  const [result, setResult] = useState<{ stamp: string; summaryKey: string; summary: Summary | null } | null>(() => {
+    const ready = peekCached<Summary | null>(summaryKey);
+    return ready === undefined ? null : { stamp, summaryKey, summary: ready };
   });
   const current = result?.stamp === stamp ? result : null;
+  // After a write (hiding a day, an entry elsewhere) the last model of the same summary stands in
+  // until the new one is there, so the screen keeps its list and scroll position.
+  const shown = current ?? (result?.summaryKey === summaryKey ? result : null);
 
   useEffect(() => {
     if (current) return;
-    const handle = setTimeout(() => setResult({ stamp, summary: readSummary(key, today, options) }), 0);
+    const handle = setTimeout(() => setResult({ stamp, summaryKey, summary: readSummary(key, today, options) }), 0);
     return () => clearTimeout(handle);
   }, [stamp]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const catalog = useCatalog();
-  const wantsLinks = current?.summary?.kind === 'year';
+  const wantsLinks = shown?.summary?.kind === 'year';
   const links = useLinks(catalog, today, wantsLinks);
 
-  if (!current) return { status: 'loading', period };
-  if (!current.summary) return { status: 'missing', period };
+  if (!shown) return { status: 'loading', period };
+  if (!shown.summary) return { status: 'missing', period };
   return {
     status: 'ready',
-    period: current.summary.period,
-    summary: current.summary,
-    links: current.summary.kind === 'year' ? (links ? summaryLinks(links) : null) : [],
+    period: shown.summary.period,
+    summary: shown.summary,
+    links: shown.summary.kind === 'year' ? (links ? summaryLinks(links) : null) : [],
   };
 }
 

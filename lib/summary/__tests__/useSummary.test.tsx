@@ -59,6 +59,32 @@ describe('useSummary', () => {
     await waitFor(() => expect(builds()).toBe(2));
   });
 
+  it('keeps the last summary after a write until the new one is there, instead of the frame', async () => {
+    const seen: string[] = [];
+    const { result } = await renderHook(() => {
+      const state = useSummary('2026-11', today);
+      seen.push(state.status);
+      return state;
+    });
+    await waitFor(() => expect(result.current.status).toBe('ready'));
+    const before = result.current;
+    seen.length = 0;
+    await act(async () => hideFromSummaries('2026-11-02'));
+    await waitFor(() => expect(builds()).toBe(2));
+    await waitFor(() => expect(result.current).not.toBe(before));
+    expect(result.current.status).toBe('ready');
+    expect(seen.length).toBeGreaterThan(0);
+    expect(seen.every((status) => status === 'ready')).toBe(true);
+  });
+
+  it('shows the frame again for another summary', async () => {
+    const { result, rerender } = await renderHook(({ key }: { key: string }) => useSummary(key, today), { initialProps: { key: '2026-11' } });
+    await waitFor(() => expect(result.current.status).toBe('ready'));
+    await rerender({ key: '2026-10' });
+    expect(result.current).toMatchObject({ status: 'loading', period: { key: '2026-10' } });
+    await waitFor(() => expect(result.current.status).toBe('ready'));
+  });
+
   it('reads the hidden days from their table and works out again when one is hidden or shown', async () => {
     const timeline = (state: ReturnType<typeof useSummary>) => (state.status === 'ready' && state.summary.kind === 'month' ? state.summary.timeline.map((day) => day.date) : []);
     const { result } = await renderHook(() => useSummary('2026-11', today));
