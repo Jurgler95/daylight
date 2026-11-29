@@ -319,7 +319,8 @@ function DayBody({ card }: { card: Extract<StoryCardModel, { kind: 'day' }> }) {
   const { colors, mood } = useTheme();
   const date = textLines([card.date], 330, 44, colors.textMuted);
   const moodY = date.next + 60;
-  const pills = pillLayout(card.activities, moodY + 200);
+  // Hidden activities as grey pills of a few fixed widths, so not even the length of a name shows.
+  const pills = pillLayout(card.activities ?? Array.from({ length: card.hiddenActivities }, (_, i) => ' '.repeat(6 + ((i * 5) % 7))), moodY + 200);
   let next = pills.length ? pills[pills.length - 1]!.y + PILL_HEIGHT + 64 : moodY + 200;
   // The photo takes what is left above the footer, less the room the note needs below it.
   const photoHeight = Math.min(card.note ? 620 : 860, CONTENT_BOTTOM - next - (card.note ? NOTE_ROOM : 0));
@@ -339,9 +340,11 @@ function DayBody({ card }: { card: Extract<StoryCardModel, { kind: 'day' }> }) {
       {pills.map((pill, i) => (
         <G key={i}>
           <Rect x={pill.x} y={pill.y} width={pill.width} height={PILL_HEIGHT} rx={32} fill={colors.surfaceMuted} />
-          <SvgText x={pill.x + 28} y={pill.y + 44} fontSize={34} fill={colors.text}>
-            {pill.label}
-          </SvgText>
+          {pill.label.trim() ? (
+            <SvgText x={pill.x + 28} y={pill.y + 44} fontSize={34} fill={colors.text}>
+              {pill.label}
+            </SvgText>
+          ) : null}
         </G>
       ))}
       {card.photo && photo ? <CardImage photo={card.photo} id="day-photo" x={PAD} y={photo.y} width={INNER} height={photo.height} /> : null}

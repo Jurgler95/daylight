@@ -1638,9 +1638,11 @@
       "showTitles": "Tampilkan judul",
       "showPhoto": "Tampilkan foto",
       "showPhotos": "Tampilkan foto-foto",
-      "privacy": "Teks dan foto dari jurnalmu hanya masuk ke kartu jika kamu menyalakannya di sini.",
+      "showActivities": "Tampilkan aktivitas",
+      "privacy": "Teks, aktivitas, dan foto dari jurnalmu hanya masuk ke kartu jika kamu menyalakannya di sini.",
       "turningPoint": "Titik balik",
-      "experiment": "Eksperimen pribadi"
+      "experiment": "Eksperimen pribadi",
+      "activity": "Aktivitas"
     }
   }
 }

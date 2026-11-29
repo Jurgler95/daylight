@@ -33,7 +33,7 @@ function fileName(target: ShareTarget, summary: Summary): string {
 
 /**
  * The preview of one story card (E4, E11). It is only mounted while open, so no card is built on
- * the summary screen (E13). Both switches start off for every card; a photo is only read and scaled
+ * the summary screen (E13). Every switch starts off for every card; a photo is only read and scaled
  * once "Foto zeigen" is switched on, and switching it off drops it again.
  */
 export function SharePreview({ target, summary, catalog, today, onClose }: Props) {
@@ -61,6 +61,7 @@ export function SharePreview({ target, summary, catalog, today, onClose }: Props
   const scale = area.width > 0 ? Math.min(area.width / CARD_WIDTH, area.height / CARD_HEIGHT) : 0;
 
   const setText = (text: boolean) => setReveal((current) => ({ ...current, text }));
+  const setActivities = (activities: boolean) => setReveal((current) => ({ ...current, activities }));
   const setPhoto = async (photo: boolean) => {
     const run = ++generation.current;
     setReveal((current) => ({ ...current, photo }));
@@ -137,9 +138,10 @@ export function SharePreview({ target, summary, catalog, today, onClose }: Props
           {loading ? <ActivityIndicator style={StyleSheet.absoluteFill} color={colors.accent} /> : null}
         </View>
 
-        {privacy.text || privacy.photos.length ? (
+        {privacy.text || privacy.activities || privacy.photos.length ? (
           <View>
             {privacy.text ? <ToggleRow label={textLabel} value={reveal.text} onChange={setText} /> : null}
+            {privacy.activities ? <ToggleRow label={t('summary.share.showActivities')} value={reveal.activities} onChange={setActivities} /> : null}
             {privacy.photos.length ? (
               <ToggleRow label={t(privacy.photos.length > 1 ? 'summary.share.showPhotos' : 'summary.share.showPhoto')} value={reveal.photo} onChange={setPhoto} />
             ) : null}

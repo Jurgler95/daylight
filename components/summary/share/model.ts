@@ -14,7 +14,7 @@ import type { ShareTarget } from './index';
 /**
  * What a story card shows (E4, E11), worked out from the summary when the preview opens. Pure, so
  * the privacy rule is tested here: note text, words from notes, titles of turning points and
- * experiments and photos only ever reach a card when its switch is on. The summary holds them for
+ * experiments, names of activities and photos only ever reach a card when its switch is on. The summary holds them for
  * the screen; nothing of them is copied into the card without `reveal`.
  */
 
@@ -27,15 +27,17 @@ export interface CardPhoto {
   height: number;
 }
 
-/** The two switches of the preview, both off for every card that opens. */
+/** The switches of the preview, all off for every card that opens. */
 export interface Reveal {
   /** "Notiz zeigen": the note of a day, the words of the notes, titles of turning points and experiments. */
   text: boolean;
   /** "Foto zeigen". */
   photo: boolean;
+  /** "Aktivitäten zeigen" (E14): the names of activities, the user's own ones included. */
+  activities: boolean;
 }
 
-export const HIDDEN: Reveal = { text: false, photo: false };
+export const HIDDEN: Reveal = { text: false, photo: false, activities: false };
 
 /** Which switch a card offers and under which label. */
 export type TextKind = 'note' | 'words' | 'titles';
@@ -45,6 +47,8 @@ export interface CardPrivacy {
   text: TextKind | null;
   /** Files of the photos the card would show; empty without any. */
   photos: string[];
+  /** Whether the card would name activities. */
+  activities: boolean;
 }
 
 export interface CardLine {
@@ -73,7 +77,17 @@ export type StoryCardModel = CardBase &
     | { kind: 'title'; stats: { label: string; value: string }[]; colours: CardColours }
     | { kind: 'band'; heading: string; levels: (MoodLevel | null)[]; legend: LegendItem[] }
     | { kind: 'pixels'; heading: string; months: PixelMonth[]; monthLabels: string[]; legend: LegendItem[] }
-    | { kind: 'day'; date: string; level: MoodLevel; mood: string; activities: string[]; note: string | null; photo: CardPhoto | null }
+    | {
+        kind: 'day';
+        date: string;
+        level: MoodLevel;
+        mood: string;
+        /** Names of the activities, null while they are hidden; `hiddenActivities` says how many placeholders stand in. */
+        activities: string[] | null;
+        hiddenActivities: number;
+        note: string | null;
+        photo: CardPhoto | null;
+      }
     | {
         kind: 'section';
         heading: string;
@@ -101,20 +115,23 @@ export const CARD_ACTIVITIES = 8;
 
 /** Which switches the card of a target needs: a switch only shows when there is something behind it. */
 export function cardPrivacy(target: ShareTarget, summary: Summary): CardPrivacy {
+  const none: CardPrivacy = { text: null, photos: [], activities: false };
   if (target.kind === 'day') {
-    return { text: target.day.note ? 'note' : null, photos: target.day.photo ? [target.day.photo.file] : [] };
+    return { text: target.day.note ? 'note' : null, photos: target.day.photo ? [target.day.photo.file] : [], activities: target.day.activityIds.length > 0 };
   }
-  if (target.kind === 'closing') return { text: null, photos: [] };
+  if (target.kind === 'closing') return none;
   switch (target.section) {
     case 'word':
     case 'words':
-      return { text: 'words', photos: [] };
+      return { ...none, text: 'words' };
     case 'milestones':
-      return { text: summary.turningPoints.length + summary.experiments.length > 0 ? 'titles' : null, photos: [] };
+      return { ...none, text: summary.turningPoints.length + summary.experiments.length > 0 ? 'titles' : null };
     case 'photos':
-      return { text: null, photos: summary.kind === 'month' ? gridPhotos(summary.photos.map((photo) => photo.file)) : [] };
+      return { ...none, photos: summary.kind === 'month' ? gridPhotos(summary.photos.map((photo) => photo.file)) : [] };
+    case 'activities':
+      return { ...none, activities: summary.kind === 'month' && (summary.topActivity !== null || summary.goodDayActivity !== null) };
     default:
-      return { text: null, photos: [] };
+      return none;
   }
 }
 
@@ -173,18 +190,19 @@ function closingCard(base: CardBase, summary: Summary, { t, today }: CardContext
 function dayCard(base: CardBase, day: SummaryDay, context: CardContext, reveal: Reveal, photo: (file: string) => CardPhoto | null): StoryCardModel {
   const { catalog } = context;
   const order = new Map(catalog.activities.map((activity, index) => [activity.id, index]));
-  const activities = [...new Set(day.activityIds)]
+  const ids = [...new Set(day.activityIds)]
     .filter((id) => catalog.activityById.has(id))
     .sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0))
-    .slice(0, CARD_ACTIVITIES)
-    .map((id) => activityLabel(catalog, id));
+    .slice(0, CARD_ACTIVITIES);
   return {
     ...base,
     kind: 'day',
     date: formatLong(day.date),
     level: day.level,
     mood: levelMood(catalog, day.level).label,
-    activities,
+    // Activity names only with "Aktivitäten zeigen" (E14); grey placeholders of the same count stand in.
+    activities: reveal.activities ? ids.map((id) => activityLabel(catalog, id)) : null,
+    hiddenActivities: reveal.activities ? 0 : ids.length,
     // Turning points and experiments on the day are left out: their titles are the user's own words.
     note: reveal.text && day.note ? (day.noteCut ? `${day.note} …` : day.note) : null,
     photo: day.photo ? photo(day.photo.file) : null,
@@ -237,13 +255,15 @@ function sectionCard(
       }
       case 'activities': {
         const lines: CardLine[] = [];
+        // Without "Aktivitäten zeigen" (E14) a neutral word stands for the name.
+        const name = (id: number) => (reveal.activities ? activityLabel(catalog, id) : t('summary.share.activity'));
         if (summary.topActivity) {
-          lines.push({ title: activityLabel(catalog, summary.topActivity.activityId), detail: t('summary.activities.top', { count: summary.topActivity.days }) });
+          lines.push({ title: name(summary.topActivity.activityId), detail: t('summary.activities.top', { count: summary.topActivity.days }) });
         }
         if (summary.goodDayActivity) {
           const good = summary.goodDayActivity;
           lines.push({
-            title: activityLabel(catalog, good.activityId),
+            title: name(good.activityId),
             detail: t('summary.activities.good', { good: formatPercent(good.goodShare), other: formatPercent(good.otherShare) }),
           });
         }

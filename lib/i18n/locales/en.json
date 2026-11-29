@@ -1654,9 +1654,11 @@
       "showTitles": "Show titles",
       "showPhoto": "Show photo",
       "showPhotos": "Show photos",
-      "privacy": "Text and photos from your diary only go on the card if you switch them on here.",
+      "showActivities": "Show activities",
+      "privacy": "Text, activities and photos from your diary only go on the card if you switch them on here.",
       "turningPoint": "Turning point",
-      "experiment": "Self-experiment"
+      "experiment": "Self-experiment",
+      "activity": "Activity"
     }
   }
 }

@@ -1834,9 +1834,11 @@
       "showTitles": "Pokaż tytuły",
       "showPhoto": "Pokaż zdjęcie",
       "showPhotos": "Pokaż zdjęcia",
-      "privacy": "Teksty i zdjęcia z twojego dziennika trafiają na kartę tylko wtedy, gdy je tu włączysz.",
+      "showActivities": "Pokaż aktywności",
+      "privacy": "Teksty, aktywności i zdjęcia z twojego dziennika trafiają na kartę tylko wtedy, gdy je tu włączysz.",
       "turningPoint": "Punkt zwrotny",
-      "experiment": "Eksperyment na sobie"
+      "experiment": "Eksperyment na sobie",
+      "activity": "Aktywność"
     }
   }
 }

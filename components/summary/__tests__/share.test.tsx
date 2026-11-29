@@ -33,8 +33,10 @@ jest.mock('@/lib/export/files', () => ({
 jest.mock('../share/photo', () => ({ loadSharePhoto: jest.fn(async () => ({ base64: 'U0VDUkVUUEhPVE8=', width: 1080, height: 720 })) }));
 
 const SECRET_PHOTO = 'U0VDUkVUUEhPVE8=';
-/** Everything private in the diary below: note words, titles and photo files. */
-const PRIVATE = ['Meeresrauschen', 'Geheimnis', 'Geheime Sache', 'Kein Kaffee', '.jpg', SECRET_PHOTO, 'data:image'];
+/** Everything private in the diary below: note words, titles, activity names and photo files. */
+const PRIVATE = ['Meeresrauschen', 'Geheimnis', 'Geheime Sache', 'Kein Kaffee', 'Spazieren', '.jpg', SECRET_PHOTO, 'data:image'];
+const OFF: Reveal = { text: false, photo: false, activities: false };
+const ON: Reveal = { text: true, photo: true, activities: true };
 
 const loadSharePhoto = () => jest.requireMock('../share/photo').loadSharePhoto as jest.Mock;
 const files = () => jest.requireMock('@/lib/export/files') as { shareBase64: jest.Mock };
@@ -121,31 +123,50 @@ describe('the story cards', () => {
   it.each([
     ['month', month],
     ['year', year],
-  ])('puts no note text, word, title or photo on any card of a %s without the switches', async (_, build) => {
+  ])('puts no note text, word, title, activity or photo on any card of a %s without the switches', async (_, build) => {
     const summary = build();
     const all = targets(summary);
     expect(all.length).toBeGreaterThan(5);
     for (const target of all) {
-      const out = await drawn(summary, target, { text: false, photo: false });
+      const out = await drawn(summary, target, OFF);
       for (const secret of PRIVATE) expect({ target: target.kind === 'section' ? target.section : target.kind, has: out.includes(secret) ? secret : null }).toEqual({ target: target.kind === 'section' ? target.section : target.kind, has: null });
     }
   });
 
-  it('keeps photos off with only the text switch on, and text off with only the photo switch on', async () => {
+  it('shows only what its own switch is on for: note, photo or activities', async () => {
     const summary = month();
-    const day = summary.timeline.find((d) => d.note && d.photo)!;
+    const day = summary.timeline.find((d) => d.note && d.photo && d.activityIds.length)!;
     const target: ShareTarget = { kind: 'day', day };
-    const text = await drawn(summary, target, { text: true, photo: false });
+    const text = await drawn(summary, target, { ...OFF, text: true });
     expect(text).toContain('Meeresrauschen');
     expect(text).not.toContain(SECRET_PHOTO);
     expect(text).not.toContain('data:image');
-    const photo = await drawn(summary, target, { text: false, photo: true });
+    expect(text).not.toContain('Spazieren');
+    const photo = await drawn(summary, target, { ...OFF, photo: true });
     expect(photo).toContain(`data:image/jpeg;base64,${SECRET_PHOTO}`);
     expect(photo).not.toContain('Meeresrauschen');
+    expect(photo).not.toContain('Spazieren');
+    const activities = await drawn(summary, target, { ...OFF, activities: true });
+    expect(activities).toContain('Spazieren');
+    expect(activities).not.toContain('Meeresrauschen');
+    expect(activities).not.toContain('data:image');
+  });
+
+  it('names no activity without "Aktivitäten zeigen" (E14), on the day and on the activities card', () => {
+    const context = { t, catalog: catalog(), today };
+    const m = month();
+    const day = m.timeline.find((d) => d.activityIds.length)!;
+    expect(storyCard({ kind: 'day', day }, m, context, OFF)).toMatchObject({ activities: null, hiddenActivities: 1 });
+    expect(storyCard({ kind: 'day', day }, m, context, { ...OFF, activities: true })).toMatchObject({ activities: ['Spazieren'], hiddenActivities: 0 });
+    expect(m.topActivity).not.toBeNull();
+    const hidden = storyCard({ kind: 'section', section: 'activities' }, m, context, OFF);
+    expect(hidden).toMatchObject({ lines: expect.arrayContaining([expect.objectContaining({ title: 'Aktivität' })]) });
+    expect(JSON.stringify(hidden)).not.toContain('Spazieren');
+    expect(JSON.stringify(storyCard({ kind: 'section', section: 'activities' }, m, context, { ...OFF, activities: true }))).toContain('Spazieren');
   });
 
   it('shows what is switched on: the note and photo of a day, the photos, the words and the titles', async () => {
-    const on = { text: true, photo: true };
+    const on = ON;
     const m = month();
     expect(await drawn(m, { kind: 'section', section: 'photos' }, on)).toContain(SECRET_PHOTO);
     expect(await drawn(m, { kind: 'section', section: 'word' }, on)).toContain(m.word!.word);
@@ -155,13 +176,14 @@ describe('the story cards', () => {
 
   it('offers a switch only where something is behind it', () => {
     const m = month();
-    expect(cardPrivacy({ kind: 'section', section: 'band' }, m)).toEqual({ text: null, photos: [] });
-    expect(cardPrivacy({ kind: 'closing' }, m)).toEqual({ text: null, photos: [] });
+    expect(cardPrivacy({ kind: 'section', section: 'band' }, m)).toEqual({ text: null, photos: [], activities: false });
+    expect(cardPrivacy({ kind: 'closing' }, m)).toEqual({ text: null, photos: [], activities: false });
+    expect(cardPrivacy({ kind: 'section', section: 'activities' }, m).activities).toBe(true);
     expect(cardPrivacy({ kind: 'section', section: 'word' }, m).text).toBe('words');
     expect(cardPrivacy({ kind: 'section', section: 'milestones' }, m).text).toBe('titles');
     expect(cardPrivacy({ kind: 'section', section: 'photos' }, m).photos).toHaveLength(4);
-    const plain = m.timeline.find((d) => !d.note && !d.photo);
-    if (plain) expect(cardPrivacy({ kind: 'day', day: plain }, m)).toEqual({ text: null, photos: [] });
+    const plain = m.timeline.find((d) => !d.note && !d.photo && !d.activityIds.length);
+    if (plain) expect(cardPrivacy({ kind: 'day', day: plain }, m)).toEqual({ text: null, photos: [], activities: false });
   });
 
   it('has the four kinds of card: title, colours of the month or the year, a day and the end', () => {
@@ -178,8 +200,8 @@ describe('the story cards', () => {
   it('names no streak without "Serie und Erfolge"', async () => {
     const off = year(source({ streaksEnabled: false }));
     expect(off.bestPhase).not.toBeNull();
-    for (const target of targets(off)) expect(await drawn(off, target, { text: true, photo: true })).not.toMatch(/Serie/);
-    expect(await drawn(year(), { kind: 'section', section: 'phases' }, { text: false, photo: false })).toMatch(/Serie/);
+    for (const target of targets(off)) expect(await drawn(off, target, ON)).not.toMatch(/Serie/);
+    expect(await drawn(year(), { kind: 'section', section: 'phases' }, OFF)).toMatch(/Serie/);
   });
 
   it.each(['light', 'dark'] as const)('takes its colours from the %s theme', async (scheme) => {
@@ -227,7 +249,7 @@ describe('the story cards', () => {
   it('keeps a day with many long activities, a photo and a note clear of the footer', async () => {
     const activities = Array.from({ length: 8 }, (_, i) => `Langer Aktivitätsname Nummer ${i + 1}`);
     const photo = { base64: SECRET_PHOTO, width: 1080, height: 720 };
-    const base = { eyebrow: 'ZUSAMMENFASSUNG', title: 'Dein November', date: 'Sonntag, 8. November 2026', level: 5 as const, mood: 'Super', activities };
+    const base = { eyebrow: 'ZUSAMMENFASSUNG', title: 'Dein November', date: 'Sonntag, 8. November 2026', level: 5 as const, mood: 'Super', activities, hiddenActivities: 0 };
     for (const note of [null, 'Meeresrauschen und ein Geheimnis am Abend '.repeat(12)]) {
       const out = await extent({ ...base, kind: 'day', note, photo });
       expect(out.bottom).toBeLessThanOrEqual(CONTENT_BOTTOM);
@@ -236,6 +258,8 @@ describe('the story cards', () => {
       expect(out.texts.some((text) => /^\+\d$/.test(text))).toBe(true);
       if (note) expect(out.texts.some((text) => text.startsWith('Meeresrauschen'))).toBe(true);
     }
+    const placeholders = await extent({ ...base, kind: 'day', activities: null, hiddenActivities: 8, note: 'Notiz '.repeat(80), photo });
+    expect(placeholders.bottom).toBeLessThanOrEqual(CONTENT_BOTTOM);
     const short = await extent({ ...base, kind: 'day', activities: ['Lesen', 'Sport'], note: null, photo });
     expect(short.texts).toEqual(expect.arrayContaining(['Lesen', 'Sport']));
     expect(short.texts.some((text) => text.startsWith('+'))).toBe(false);
@@ -319,20 +343,26 @@ describe('the preview', () => {
   }
   const tree = () => JSON.stringify(screen.toJSON());
 
-  it('starts with both switches off, loads the photo only once it is switched on and drops it again', async () => {
+  it('starts with every switch off, loads the photo only once it is switched on and drops it again', async () => {
     const summary = month();
-    const day = summary.timeline.find((d) => d.note && d.photo)!;
+    const day = summary.timeline.find((d) => d.note && d.photo && d.activityIds.length)!;
     await open(summary, { kind: 'day', day });
     expect(screen.getByText('Karte teilen')).toBeTruthy();
     const note = screen.getByRole('switch', { name: 'Notiz zeigen' });
     const photo = screen.getByRole('switch', { name: 'Foto zeigen' });
+    const activities = screen.getByRole('switch', { name: 'Aktivitäten zeigen' });
     expect(note.props.value).toBe(false);
     expect(photo.props.value).toBe(false);
+    expect(activities.props.value).toBe(false);
     expect(tree()).toContain('Daylight');
     expect(tree()).not.toContain('Meeresrauschen');
+    expect(tree()).not.toContain('Spazieren');
     expect(tree()).not.toContain('data:image');
     expect(loadSharePhoto()).not.toHaveBeenCalled();
 
+    await act(async () => fireEvent(activities, 'valueChange', true));
+    expect(tree()).toContain('Spazieren');
+    expect(tree()).not.toContain('Meeresrauschen');
     await act(async () => fireEvent(note, 'valueChange', true));
     expect(tree()).toContain('Meeresrauschen');
     await act(async () => fireEvent(photo, 'valueChange', true));
@@ -342,15 +372,17 @@ describe('the preview', () => {
     expect(tree()).not.toContain('data:image');
   });
 
-  it('opens every card with both switches off again', async () => {
+  it('opens every card with every switch off again', async () => {
     const summary = month();
-    const day = summary.timeline.find((d) => d.note)!;
+    const day = summary.timeline.find((d) => d.note && d.activityIds.length)!;
     await open(summary, { kind: 'day', day });
     await act(async () => fireEvent(screen.getByRole('switch', { name: 'Notiz zeigen' }), 'valueChange', true));
+    await act(async () => fireEvent(screen.getByRole('switch', { name: 'Aktivitäten zeigen' }), 'valueChange', true));
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Schließen' })));
     expect(screen.queryByText('Karte teilen')).toBeNull();
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Als Karte teilen' })));
     expect(screen.getByRole('switch', { name: 'Notiz zeigen' }).props.value).toBe(false);
+    expect(screen.getByRole('switch', { name: 'Aktivitäten zeigen' }).props.value).toBe(false);
   });
 
   it('names the switch after what it shows and has none on a card without anything private', async () => {

@@ -1744,9 +1744,11 @@
       "showTitles": "Mostrar títulos",
       "showPhoto": "Mostrar foto",
       "showPhotos": "Mostrar fotos",
-      "privacy": "Textos e fotos do seu diário só vão para o cartão se você ativá-los aqui.",
+      "showActivities": "Mostrar atividades",
+      "privacy": "Textos, atividades e fotos do seu diário só vão para o cartão se você ativá-los aqui.",
       "turningPoint": "Ponto de virada",
-      "experiment": "Autoexperimento"
+      "experiment": "Autoexperimento",
+      "activity": "Atividade"
     }
   }
 }

@@ -1744,9 +1744,11 @@
       "showTitles": "Mostra titoli",
       "showPhoto": "Mostra foto",
       "showPhotos": "Mostra le foto",
-      "privacy": "Testi e foto del tuo diario finiscono sulla scheda solo se li attivi qui.",
+      "showActivities": "Mostra attività",
+      "privacy": "Testi, attività e foto del tuo diario finiscono sulla scheda solo se li attivi qui.",
       "turningPoint": "Svolta",
-      "experiment": "Autoesperimento"
+      "experiment": "Autoesperimento",
+      "activity": "Attività"
     }
   }
 }

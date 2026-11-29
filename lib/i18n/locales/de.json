@@ -1654,9 +1654,11 @@
       "showTitles": "Titel zeigen",
       "showPhoto": "Foto zeigen",
       "showPhotos": "Fotos zeigen",
-      "privacy": "Texte und Fotos aus deinem Tagebuch kommen nur auf die Karte, wenn du sie hier einschaltest.",
+      "showActivities": "Aktivitäten zeigen",
+      "privacy": "Texte, Aktivitäten und Fotos aus deinem Tagebuch kommen nur auf die Karte, wenn du sie hier einschaltest.",
       "turningPoint": "Wendepunkt",
-      "experiment": "Selbstversuch"
+      "experiment": "Selbstversuch",
+      "activity": "Aktivität"
     }
   }
 }

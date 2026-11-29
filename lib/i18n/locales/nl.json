@@ -1654,9 +1654,11 @@
       "showTitles": "Titels tonen",
       "showPhoto": "Foto tonen",
       "showPhotos": "Foto's tonen",
-      "privacy": "Tekst en foto's uit je dagboek komen alleen op de kaart als je ze hier aanzet.",
+      "showActivities": "Activiteiten tonen",
+      "privacy": "Tekst, activiteiten en foto's uit je dagboek komen alleen op de kaart als je ze hier aanzet.",
       "turningPoint": "Keerpunt",
-      "experiment": "Zelfexperiment"
+      "experiment": "Zelfexperiment",
+      "activity": "Activiteit"
     }
   }
 }

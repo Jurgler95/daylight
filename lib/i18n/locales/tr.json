@@ -1654,9 +1654,11 @@
       "showTitles": "Başlıkları göster",
       "showPhoto": "Fotoğrafı göster",
       "showPhotos": "Fotoğrafları göster",
-      "privacy": "Günlüğündeki metinler ve fotoğraflar yalnızca burada açarsan karta girer.",
+      "showActivities": "Aktiviteleri göster",
+      "privacy": "Günlüğündeki metinler, aktiviteler ve fotoğraflar yalnızca burada açarsan karta girer.",
       "turningPoint": "Dönüm noktası",
-      "experiment": "Kişisel deney"
+      "experiment": "Kişisel deney",
+      "activity": "Aktivite"
     }
   }
 }

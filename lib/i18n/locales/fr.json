@@ -1744,9 +1744,11 @@
       "showTitles": "Afficher les titres",
       "showPhoto": "Afficher la photo",
       "showPhotos": "Afficher les photos",
-      "privacy": "Les textes et les photos de ton journal n'apparaissent sur la carte que si tu les actives ici.",
+      "showActivities": "Afficher les activités",
+      "privacy": "Les textes, les activités et les photos de ton journal n'apparaissent sur la carte que si tu les actives ici.",
       "turningPoint": "Tournant",
-      "experiment": "Auto-expérience"
+      "experiment": "Auto-expérience",
+      "activity": "Activité"
     }
   }
 }
