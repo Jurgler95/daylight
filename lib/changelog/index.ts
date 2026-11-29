@@ -6,7 +6,8 @@ import type { Language } from '@/lib/i18n/language';
  * Neue Einträge kommen immer oben dazu. Jeder Punkt beschreibt eine Änderung, die in der App
  * sichtbar oder spürbar ist: keine Umbauten im Code, keine Abhängigkeiten, keine Tests.
  * Kurz halten, ein Satz pro Punkt. Jeder Eintrag steht in allen Sprachen der App, mit gleich vielen
- * Punkten in derselben Reihenfolge; die App zeigt die Sprache, die gerade eingestellt ist. Einträge
+ * Punkten in derselben Reihenfolge, das Wichtigste zuerst: die ersten Punkte zeigt die App nach
+ * einem Update im Blatt „Neu in dieser Version"; die App zeigt die Sprache, die gerade eingestellt ist. Einträge
  * von vor Version 1.0.29 gibt es nur auf Deutsch und Englisch, die übrigen Sprachen zeigen dort das
  * Englische.
  */
@@ -24,6 +25,13 @@ export interface Release {
   storeIntro?: Partial<Record<Language, string>>;
   /** Optional: nur so viele Punkte im Play Store, wenn alle zusammen über die 500 Zeichen dort kämen. */
   storePoints?: number;
+  /**
+   * Gesetzt bei einer Version, die in den Play Store geht. Ihre Punkte fassen dann alles seit dem
+   * vorigen Store-Release zusammen, auch die Versionen dazwischen, die nur als APK auf GitHub kamen.
+   * Die Updatehistorie klappt diese Zwischenversionen unter ihr zusammen, und das Blatt „Neu in
+   * dieser Version" nimmt ihre Punkte statt der älteren. Ohne das Feld ist es eine reine GitHub-Version.
+   */
+  store?: true;
 }
 
 /** The points of `release` in `language`, English where an older entry lacks that language. */
@@ -248,6 +256,7 @@ export const RELEASES: Release[] = [
   },
   {
     version: '1.0.41',
+    store: true,
     date: '2026-11-25',
     storePoints: 5,
     storeIntro: {

@@ -6,9 +6,10 @@ import { celebrationStage, type StreakCelebration } from '@/lib/streak/celebrati
 /**
  * Everything that lies over the screens for a moment, highest priority first:
  * `reminderPrompt` the start sheet that offers the reminder (hooked in with the reminder sheet),
+ * `whatsNew` the sheet with the main changes after an update,
  * `streak` a streak celebration (banner or overlay), `stars` the star message.
  */
-export const OVERLAY_PRIORITY = ['reminderPrompt', 'streak', 'stars'] as const;
+export const OVERLAY_PRIORITY = ['reminderPrompt', 'whatsNew', 'streak', 'stars'] as const;
 export type OverlayKind = (typeof OVERLAY_PRIORITY)[number];
 
 /** Screens an overlay would cover in the middle of writing; every overlay waits until they close. */

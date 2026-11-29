@@ -173,7 +173,16 @@
   },
   "changelog": {
     "title": "Historia zmian",
-    "version": "Wersja {{version}}"
+    "version": "Wersja {{version}}",
+    "includesRange": "Podsumowuje wersje od {{from}} do {{to}}",
+    "includesOne": "Obejmuje też wersję {{version}}",
+    "showIncluded": "Pokaż pojedyncze wersje",
+    "hideIncluded": "Ukryj pojedyncze wersje"
+  },
+  "whatsNew": {
+    "title": "Nowości w wersji {{version}}",
+    "all": "Wszystkie zmiany",
+    "ok": "OK"
   },
   "dev": {
     "title": "Rozwój",

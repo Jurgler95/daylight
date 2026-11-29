@@ -49,6 +49,7 @@ export function settingsForExport(row: ReturnType<typeof getSettings>): ExportSe
     auto_backup_error: _abe,
     auto_backup_hash: _abh,
     backup_hint_dismissed_on: _bhd,
+    changelog_seen: _cls,
     ...rest
   } = row;
   return rest;

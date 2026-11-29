@@ -1,5 +1,6 @@
-# Baut die sideloadbare APK, prüft ihr Manifest und stellt sie als GitHub-Release bereit, danach geht
-# das App Bundle in den Play Store (play.yml). Angestoßen
+# Baut die sideloadbare APK, prüft ihr Manifest und stellt sie als GitHub-Release bereit. Nur mit
+# `-f play=true` geht danach auch das App Bundle in den Play Store (play.yml), siehe
+# docs/decisions/github-und-store-releases.md. Angestoßen
 # vom Deploy-Skill (.claude/skills/deploy) per `gh workflow run release.yml --ref main -f
 # version=1.0.11`, nachdem Version, Updatehistorie und Commit auf main liegen. Übernommen aus der
 # Zyklus-App, ergänzt um die Manifestprüfung.
@@ -16,12 +17,14 @@ on:
       version:
         description: Version wie in app.json, ohne v
         required: true
-      # Aus, wenn nur die APK als GitHub-Release erscheinen soll und das App Bundle nicht in den
-      # Play Store geht. Lässt sich später mit play.yml nachholen.
+      # Standard ist nur GitHub: Patches gehen als APK auf GitHub, in den Play Store nur auf
+      # ausdrückliche Anweisung (Minor-Versionen und kritische Patches). Ein Store-Release braucht
+      # `store: true` am Eintrag der Updatehistorie, das prüft der Schritt „Versionen und
+      # Updatehistorie abgleichen". Ein Upload lässt sich später mit play.yml nachholen.
       play:
-        description: App Bundle in den Play Store laden
+        description: App Bundle in den Play Store laden (nur auf ausdrückliche Anweisung)
         type: boolean
-        default: true
+        default: false
 
 permissions:
   contents: write
@@ -66,6 +69,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
 
       - name: Versionen und Updatehistorie abgleichen
+        env:
+          PLAY: ${{ inputs.play }}
         run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON .github/scripts/release-notes.mjs "$VERSION" > release-notes.md
 
       - run: npm ci

@@ -147,7 +147,16 @@
   },
   "changelog": {
     "title": "Güncelleme geçmişi",
-    "version": "Sürüm {{version}}"
+    "version": "Sürüm {{version}}",
+    "includesRange": "{{from}} ile {{to}} arasındaki sürümleri özetler",
+    "includesOne": "{{version}} sürümünü de kapsar",
+    "showIncluded": "Tek tek sürümleri göster",
+    "hideIncluded": "Tek tek sürümleri gizle"
+  },
+  "whatsNew": {
+    "title": "{{version}} sürümünde yenilikler",
+    "all": "Tüm değişiklikler",
+    "ok": "Tamam"
   },
   "dev": {
     "title": "Geliştirme",

@@ -1,3 +1,4 @@
+import Constants from 'expo-constants';
 import { migrate } from 'drizzle-orm/expo-sqlite/migrator';
 
 import migrations from '@/drizzle/migrations';
@@ -5,7 +6,7 @@ import { deviceLanguage } from '@/lib/i18n/language';
 
 import { getDb } from './client';
 import { ensureDefaults } from './repositories/defaults';
-import { ensureSettings, settleReminderPrompt, updateSettings } from './repositories/settings';
+import { ensureSettings, settleChangelogSeen, settleReminderPrompt, updateSettings } from './repositories/settings';
 import { tidyStandards } from './repositories/standards';
 
 /**
@@ -29,5 +30,6 @@ export async function runMigrations(): Promise<void> {
     // journals set up in another language or merged with a backup from one (before this existed).
     tidyStandards(tx, language);
     settleReminderPrompt(tx);
+    settleChangelogSeen(tx, Constants.expoConfig?.version);
   });
 }

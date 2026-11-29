@@ -1,5 +1,6 @@
 import { eq } from 'drizzle-orm';
 
+import { initialSeen } from '@/lib/changelog/whatsNew';
 import { cleanReminderTimes, latestReminderTime } from '@/lib/notifications/times';
 
 import { settings, type Settings } from '../schema';
@@ -65,4 +66,14 @@ export function updateSettings(db: Database, patch: SettingsPatch): Settings {
 export function settleReminderPrompt(db: Database): Settings {
   const row = getSettings(db);
   return row.reminder_enabled && !row.reminder_prompt_done ? updateSettings(db, { reminder_prompt_done: true }) : row;
+}
+
+/**
+ * Remembers a starting point for the "Neu in dieser Version" sheet once (`lib/changelog/whatsNew.ts`).
+ * Runs before the open counter, so no opening yet means a fresh install or freshly deleted data.
+ */
+export function settleChangelogSeen(db: Database, current: string | undefined): Settings {
+  const row = getSettings(db);
+  if (row.changelog_seen !== null || !current) return row;
+  return updateSettings(db, { changelog_seen: initialSeen(current, row.app_opens === 0) });
 }

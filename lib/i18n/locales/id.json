@@ -147,7 +147,16 @@
   },
   "changelog": {
     "title": "Riwayat pembaruan",
-    "version": "Versi {{version}}"
+    "version": "Versi {{version}}",
+    "includesRange": "Merangkum versi {{from}} sampai {{to}}",
+    "includesOne": "Juga mencakup versi {{version}}",
+    "showIncluded": "Tampilkan versi satu per satu",
+    "hideIncluded": "Sembunyikan versi satu per satu"
+  },
+  "whatsNew": {
+    "title": "Baru di versi {{version}}",
+    "all": "Semua perubahan",
+    "ok": "OK"
   },
   "dev": {
     "title": "Pengembangan",

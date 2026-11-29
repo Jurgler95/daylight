@@ -147,7 +147,16 @@
   },
   "changelog": {
     "title": "Updatehistorie",
-    "version": "Version {{version}}"
+    "version": "Version {{version}}",
+    "includesRange": "Fasst die Versionen {{from}} bis {{to}} zusammen",
+    "includesOne": "Fasst Version {{version}} mit ein",
+    "showIncluded": "Einzelne Versionen anzeigen",
+    "hideIncluded": "Einzelne Versionen ausblenden"
+  },
+  "whatsNew": {
+    "title": "Neu in Version {{version}}",
+    "all": "Alle Änderungen",
+    "ok": "OK"
   },
   "dev": {
     "title": "Entwicklung",

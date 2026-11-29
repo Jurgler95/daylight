@@ -19,6 +19,7 @@ import {
   listGroups,
   listMoods,
   listPlannedActivities,
+  settleChangelogSeen,
   settleReminderPrompt,
   photosForEntries,
   setPlannedActivities,
@@ -114,6 +115,16 @@ describe('defaults', () => {
     // Switching the reminder off later does not bring the sheet back.
     updateSettings(db, { reminder_enabled: false });
     expect(settleReminderPrompt(db).reminder_prompt_done).toBe(true);
+  });
+
+  it('starts the update sheet at the running version on a fresh install and one back after an update', () => {
+    const fresh = createTestDb();
+    expect(settleChangelogSeen(fresh, '1.1.3').changelog_seen).toBe('1.1.3');
+    const updated = createTestDb();
+    updateSettings(updated, { app_opens: 12 });
+    expect(settleChangelogSeen(updated, '1.1.3').changelog_seen).toBe('1.1.2');
+    // Once set, it stays until the sheet moves it on.
+    expect(settleChangelogSeen(updated, '1.1.4').changelog_seen).toBe('1.1.2');
   });
 });
 

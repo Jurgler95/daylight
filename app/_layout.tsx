@@ -9,6 +9,7 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { StarToast } from '@/components/achievements/StarToast';
+import { WhatsNewPrompt } from '@/components/changelog/WhatsNewPrompt';
 import { DraftPrompt } from '@/components/entry/DraftPrompt';
 import { HealthSyncIndicator } from '@/components/health/HealthSyncIndicator';
 import { LockScreen } from '@/components/lock/LockScreen';
@@ -126,8 +127,9 @@ function AppShell() {
         <>
           <HealthSyncIndicator />
           {/* One at a time, by priority (`lib/store/overlays.ts`): the reminder start sheet, then the
-              streak celebration, then the stars. */}
+              changes after an update, then the streak celebration, then the stars. */}
           <ReminderPrompt />
+          <WhatsNewPrompt />
           <StreakCelebration />
           <StarToast />
         </>

@@ -1,6 +1,6 @@
 ---
 name: deploy
-description: Neue Daylight-Version veröffentlichen: hebt die Versionsnummer, schreibt einen kurzen Eintrag in die Updatehistorie der App, committet, pusht und startet die GitHub-Action, die die APK baut, ihr Manifest prüft (kein INTERNET, keine Cloud-Sicherung, Health Connect nur lesend) und sie als GitHub-Release mit Versions-Tag ablegt. Meldet am Ende den Link zum Release, von dem das Handy die APK lädt. Nutzen, wenn nach einem Deploy, Release, einer neuen Version, einem APK-Build oder "/deploy" bzw. "/apk-release" gefragt wird.
+description: Neue Daylight-Version veröffentlichen: hebt die Versionsnummer, schreibt einen kurzen Eintrag in die Updatehistorie der App, committet, pusht und startet die GitHub-Action, die die APK baut, ihr Manifest prüft (kein INTERNET, keine Cloud-Sicherung, Health Connect nur lesend) und sie als GitHub-Release mit Versions-Tag ablegt. Standard ist ein reines GitHub-Release (Patch, play=false); in den Play Store nur, wenn Paul es ausdrücklich sagt (Minor-Version oder kritischer Patch, gebündelte Stichpunkte, store: true). Meldet am Ende den Link zum Release, von dem das Handy die APK lädt. Nutzen, wenn nach einem Deploy, Release, einer neuen Version, einem APK-Build oder "/deploy" bzw. "/apk-release" gefragt wird.
 ---
 
 # Deploy
@@ -9,12 +9,34 @@ Ein Durchlauf bringt eine neue sideloadbare Version heraus: Versionsnummer hoch,
 ergänzt, Commit gepusht, dann `.github/workflows/release.yml` auf dem Branch gestartet. Die
 Pipeline baut die APK und das App Bundle für den Play Store, prüft Manifest und Signatur, legt
 beides mit den Stichpunkten als GitHub-Release ab,
-setzt dabei den Tag `vX.Y.Z` und lädt das App Bundle in den Play Store. Gebaut wird nicht mehr lokal. Den Tag nie selbst setzen oder pushen:
+setzt dabei den Tag `vX.Y.Z` und lädt nur bei einem Store-Release das App Bundle in den Play Store. Gebaut wird nicht mehr lokal. Den Tag nie selbst setzen oder pushen:
 der Workflow bricht ab, wenn er schon existiert. Die Schritte laufen in dieser Reihenfolge, nichts
 überspringen. Übernommen aus der Zyklus-App (`../menstruation-cycle/.claude/skills/deploy/`),
 ergänzt um die Manifestprüfung.
 
 Argument (optional): `patch` (Standard), `minor` oder `major` für die Art des Versionssprungs.
+
+## Zwei Arten von Releases
+
+Hintergrund: `docs/decisions/github-und-store-releases.md`.
+
+| | GitHub-Release (Standard) | Store-Release |
+|---|---|---|
+| Wann | Jeder Deploy, auch „neue Version", „APK", „File drop", „Release" | Nur wenn Paul im Gespräch ausdrücklich den Play Store nennt |
+| Versionssprung | `patch` | meist `minor`, bei einem kritischen Fehler auch `patch` |
+| Eintrag in der Updatehistorie | Stichpunkte nur zu dieser Version, ohne `store` | `store: true`, Stichpunkte fassen alles seit dem letzten Eintrag mit `store: true` zusammen |
+| Pipeline | `-f play=false` | `-f play=true` |
+
+Im Zweifel ist es ein GitHub-Release; ist unklar, ob der Play Store gemeint ist, vor dem Start der
+Pipeline fragen. Die Pipeline prüft, dass `play` und `store: true` zusammenpassen, und bricht sonst
+vor dem Build ab. Der Eingang `play` steht in `release.yml` auf `false`, trotzdem immer ausdrücklich
+mitgeben.
+
+In jedem Eintrag steht der wichtigste Punkt zuerst: Nach einem Update zeigt die App ein Blatt „Neu in
+Version X" mit höchstens drei Punkten, dem ersten Punkt jeder neuen Version, dann dem zweiten und so
+weiter. Liegt ein Store-Release im übersprungenen Bereich, ersetzt sein Eintrag die älteren
+(`lib/changelog/whatsNew.ts`). Die Updatehistorie klappt die GitHub-Versionen unter dem
+Store-Release zusammen, das sie zusammenfasst.
 
 Das Repo gehört dem GitHub-Konto `Jurgler95`, das aktive `gh`-Konto sieht es nicht. Deshalb jeden
 `gh`-Aufruf so starten:
@@ -55,11 +77,17 @@ git diff --stat
 Gibt es noch keinen Tag, ist der erste Eintrag in `lib/changelog/index.ts` der Anker: alles, was
 danach kam, wird zum neuen Eintrag verdichtet.
 
+Bei einem Store-Release ist der Anker stattdessen der jüngste Eintrag mit `store: true` (dessen Tag
+für `git log`). Die neuen Stichpunkte fassen die Einträge aller GitHub-Versionen seitdem und die
+neuen Commits zusammen, verdichtet auf höchstens fünf Punkte und höchstens 500 Zeichen je Sprache im
+Play Store. Einfach aneinanderhängen geht nicht. Der Eintrag bekommt `store: true`.
+
 Regeln für die Stichpunkte, die in der App und im GitHub-Release landen:
 
 - Nur Verhalten, das man in der App sieht oder merkt. Refactorings, Tests, Abhängigkeiten,
   Build-Änderungen und interne Umbauten kommen nicht vor.
 - Höchstens fünf Punkte. Weniger ist besser, verwandte Punkte zusammenfassen.
+- Der wichtigste Punkt zuerst, die ersten drei zeigt die App nach dem Update im Blatt „Neu in Version X".
 - Ein kurzer Satz pro Punkt, aktiv formuliert, kein Punkt am Ende, keine Gedankenstriche.
 - In allen Sprachen der App (`LANGUAGES` in `lib/i18n/language.ts`: Deutsch, Englisch, Spanisch,
   Portugiesisch (Brasilien), Französisch, Italienisch, Niederländisch, Polnisch, Türkisch,
@@ -78,7 +106,7 @@ Schlecht: „AheadMarker in useCalendarMarkers eingeführt"
 ## 3. Version heben
 
 Die neue Nummer folgt aus `version` in `app.json` und der Art des Sprungs (Standard: Patch, also
-`1.0.1` → `1.0.2`). `versionCode` unter `android` wird immer um eins erhöht, sonst nimmt Android
+`1.0.1` → `1.0.2`; bei einem Store-Release meist Minor, also `1.1.3` → `1.2.0`). `versionCode` unter `android` wird immer um eins erhöht, sonst nimmt Android
 das Update nicht an. `npm version` zieht `package.json` und `package-lock.json` mit.
 
 ```bash
@@ -122,9 +150,11 @@ bekommen die Sprache ihrer Bilder, etwa `en-GB` Englisch und `pt-PT` Portugiesis
 
 ```bash
 npm run typecheck && npm test
-node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON .github/scripts/release-notes.mjs "$VERSION"
+PLAY=false node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON .github/scripts/release-notes.mjs "$VERSION"   # Store-Release: PLAY=true
 node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON .github/scripts/release-notes.mjs "$VERSION" --changelogs
 ```
+
+`PLAY` muss zur Art des Releases passen: `true` verlangt `store: true` am Eintrag, `false` verbietet es.
 
 Der zweite Aufruf schreibt die Stichpunkte je Store-Sprache nach
 `fastlane/metadata/android/<sprache>/changelogs/<versionCode>.txt`. Die Dateien gehören in den
@@ -151,7 +181,9 @@ geändert hat, und nennt die neue Version, wie bisher etwa „Version 1.0.11: ..
 git add -A
 git commit -m "Version $VERSION: ..."
 git push origin HEAD
-GH_TOKEN=$(gh auth token --user Jurgler95) gh workflow run release.yml --repo Jurgler95/daylight --ref "$(git branch --show-current)" -f version="$VERSION"
+# GitHub-Release (Standard):
+GH_TOKEN=$(gh auth token --user Jurgler95) gh workflow run release.yml --repo Jurgler95/daylight --ref "$(git branch --show-current)" -f version="$VERSION" -f play=false
+# Store-Release, nur auf ausdrückliche Anweisung: dasselbe mit -f play=true
 ```
 
 Wird der Push abgelehnt, weil `origin` voraus ist: holen, neu aufsetzen, lokal erneut prüfen
@@ -205,7 +237,8 @@ git fetch --tags origin
 ```
 
 Das Release muss genau eine `daylight-$VERSION.apk`, eine `daylight-$VERSION.aab` und die R8-Zuordnung `daylight-$VERSION-mapping.txt` tragen, der
-Fetch holt den Tag, den der Workflow gesetzt hat. Danach lädt der Job `play` (`play.yml`) die
+Fetch holt den Tag, den der Workflow gesetzt hat. Bei einem GitHub-Release ist der Job `play`
+übersprungen, das ist richtig so. Bei einem Store-Release lädt der Job `play` (`play.yml`) die
 `.aab` in den Play Store, in Produktion (oder in die Spur aus der Repo-Variable `PLAY_TRACK`, falls gesetzt). Scheitert nur dieser Job, ist das GitHub-Release trotzdem vollständig: Ursache aus dem Log
 melden (`--log-failed`). Fehlt das Secret `PLAY_SERVICE_ACCOUNT_JSON`, geht die `.aab` von Hand
 hoch; sonst lässt sich nur der Upload mit `gh workflow run play.yml --ref main -f
@@ -220,8 +253,9 @@ Version aus einem Build mit anderem Schlüssel und muss einmal deinstalliert wer
 Kurz zusammenfassen: neue Versionsnummer und `versionCode`, die Stichpunkte, die in der App
 stehen, Link zum GitHub-Release, Größe von APK und App Bundle und dass Manifest- und
 Signaturprüfung durchliefen. Beide sind mit dem eigenen Release-Schlüssel signiert (Fingerabdruck
-im README), der zugleich der App-Signaturschlüssel in der Play Console ist. Melden, ob der Play-Upload
-durchlief und in welche Spur die Version ging.
+im README), der zugleich der App-Signaturschlüssel in der Play Console ist. Melden, ob es ein GitHub- oder
+ein Store-Release war, und beim Store-Release, ob der Play-Upload durchlief und in welche Spur die
+Version ging.
 
 ## Notfall: lokal bauen
 

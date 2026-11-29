@@ -226,6 +226,8 @@ export const settings = sqliteTable('settings', {
   auto_backup_hash: text('auto_backup_hash'),
   /** Day the card on "Heute" asking for a backup was last put away ("YYYY-MM-DD"). Device-local, never exported. */
   backup_hint_dismissed_on: text('backup_hint_dismissed_on'),
+  /** Version whose changes the "Neu in dieser Version" sheet last showed or skipped (`lib/changelog/whatsNew.ts`). Device-local, never exported. */
+  changelog_seen: text('changelog_seen'),
   ...timestamps,
 });
 

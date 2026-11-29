@@ -160,7 +160,16 @@
   },
   "changelog": {
     "title": "Historique des mises à jour",
-    "version": "Version {{version}}"
+    "version": "Version {{version}}",
+    "includesRange": "Résume les versions {{from}} à {{to}}",
+    "includesOne": "Inclut aussi la version {{version}}",
+    "showIncluded": "Afficher les versions intermédiaires",
+    "hideIncluded": "Masquer les versions intermédiaires"
+  },
+  "whatsNew": {
+    "title": "Nouveautés de la version {{version}}",
+    "all": "Toutes les nouveautés",
+    "ok": "OK"
   },
   "dev": {
     "title": "Développement",

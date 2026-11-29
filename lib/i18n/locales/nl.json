@@ -147,7 +147,16 @@
   },
   "changelog": {
     "title": "Updategeschiedenis",
-    "version": "Versie {{version}}"
+    "version": "Versie {{version}}",
+    "includesRange": "Vat de versies {{from}} tot en met {{to}} samen",
+    "includesOne": "Omvat ook versie {{version}}",
+    "showIncluded": "Losse versies tonen",
+    "hideIncluded": "Losse versies verbergen"
+  },
+  "whatsNew": {
+    "title": "Nieuw in versie {{version}}",
+    "all": "Alle wijzigingen",
+    "ok": "OK"
   },
   "dev": {
     "title": "Ontwikkeling",
