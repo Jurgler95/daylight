@@ -41,6 +41,22 @@ export function changesIn(release: Release, language: Language): string[] {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.1.10',
+    date: '2026-11-29',
+    changes: {
+      de: ['Für die Überblick-Karte stehen deine besten Tage zur Wahl, auch Tage ohne Foto'],
+      en: ['For the overview card you can pick from your best days, including days without a photo'],
+      es: ['Para la tarjeta de resumen puedes elegir entre tus mejores días, también días sin foto'],
+      pt: ['Para o cartão de visão geral, você escolhe entre seus melhores dias, também dias sem foto'],
+      fr: ['Pour la carte d’aperçu, tu choisis parmi tes meilleurs jours, même sans photo'],
+      it: ['Per la scheda panoramica puoi scegliere tra i tuoi giorni migliori, anche senza foto'],
+      nl: ['Voor de overzichtskaart kies je uit je beste dagen, ook dagen zonder foto'],
+      pl: ['Na kartę przeglądu możesz wybrać spośród najlepszych dni, także bez zdjęcia'],
+      tr: ['Genel bakış kartı için en iyi günlerin arasından seçebilirsin, fotoğrafsız günler de dahil'],
+      id: ['Untuk kartu ikhtisar, kamu bisa memilih dari hari-hari terbaikmu, juga hari tanpa foto'],
+    },
+  },
+  {
     version: '1.1.9',
     date: '2026-11-29',
     changes: {
