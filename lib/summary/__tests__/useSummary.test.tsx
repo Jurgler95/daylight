@@ -104,7 +104,14 @@ describe('list and card', () => {
     useSettingsStore.getState().load();
     const card = await renderHook(() => useSummaryForCard(today));
     expect(card.result.current?.key).toBe('2026-11');
-    await act(async () => markSummarySeen('2026-11'));
+    // An older summary opened from the list leaves the card alone.
+    await act(async () => markSummarySeen('2026-10', today));
+    expect(useSettingsStore.getState().settings?.summary_seen ?? null).toBeNull();
+    expect(card.result.current?.key).toBe('2026-11');
+    await act(async () => markSummarySeen('2026-11', today));
+    expect(useSettingsStore.getState().settings?.summary_seen).toBe('2026-11');
+    expect(card.result.current).toBeNull();
+    await act(async () => markSummarySeen('2026-10', today));
     expect(useSettingsStore.getState().settings?.summary_seen).toBe('2026-11');
     expect(card.result.current).toBeNull();
     await act(async () => useSettingsStore.getState().update({ summary_seen: null, summaries_enabled: false }));
