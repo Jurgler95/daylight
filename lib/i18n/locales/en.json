@@ -401,7 +401,7 @@
       "empty": "No months yet",
       "usual": "Your usual range: {{range}}",
       "usualSpan": "{{from}} to {{to}}",
-      "usualHint": "About half of your days or more fall within this range. The bars show how many days of each month were below and above it.",
+      "usualHint": "About half your days fall here. The bars show the days below and above for each month.",
       "usualFew": "Your usual range appears here from {{days}} days with an entry.",
       "mean": "Average {{value}}",
       "counts": "{{above}} above, {{below}} below",
@@ -455,13 +455,13 @@
     "links": {
       "title": "Stable connections",
       "window": "From the last two years, whatever the range",
-      "explain": "Stable means the connection holds even after the weekday, the course of the surrounding weeks and closely linked items are taken out. A hint is less certain and may be chance. Both show what occurs together, not what causes what.",
+      "explain": "Stable means the link holds even without weekday and trend. A hint may be chance. Neither shows a cause.",
       "sameDay": "On the same day",
       "nextDay": "On the next day",
       "stable": "Stable connection",
       "hint": "Hint",
       "describing": "Describes the mood",
-      "describingHint": "These say how the day felt. That they match the mood is to be expected, so they are listed on their own.",
+      "describingHint": "They describe how the day was, so they are expected to match your mood.",
       "activity": {
         "up0": "Goes with better days",
         "down0": "Goes with worse days",
@@ -691,7 +691,7 @@
           "strong": "clear"
         },
         "detail": "r = {{r}}, {{count}} days",
-        "hint": "Correlation from -1 to 1: how much both rise or fall together. It describes your journal, not cause and effect."
+        "hint": "From -1 to 1: how much both rise or fall together. Shows no cause."
       },
       "activities": {
         "title": "Activities and {{name}}",
@@ -816,7 +816,7 @@
       "missing_other": "{{count}} more days with an entry, then the first patterns appear",
       "progress_one": "{{days}} of {{count}} day",
       "progress_other": "{{days}} of {{count}} days",
-      "body": "After a week of entries, Insights show your trend, your moods and the year in pixels. Weekdays and months follow once there are enough days for them.",
+      "body": "After a week of entries you’ll see your trend, moods and the year in pixels here. More comes with more days.",
       "rangeDays_one": "Shows up once this period has {{count}} day with an entry.",
       "rangeDays_other": "Shows up once this period has {{count}} days with an entry.",
       "weekdays_one": "Shows up once this period has {{count}} day with an entry on at least {{weekdays}} different weekdays.",

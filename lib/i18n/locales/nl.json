@@ -401,7 +401,7 @@
       "empty": "Nog geen maanden",
       "usual": "Je gebruikelijke bereik: {{range}}",
       "usualSpan": "{{from}} tot {{to}}",
-      "usualHint": "Ongeveer de helft van je dagen of meer valt binnen dit bereik. De balken tonen per maand hoeveel dagen eronder en erboven lagen.",
+      "usualHint": "Hier ligt ongeveer de helft van je dagen. De balken tonen per maand de dagen eronder en erboven.",
       "usualFew": "Vanaf {{days}} dagen met een registratie staat hier je gebruikelijke bereik.",
       "mean": "Gemiddelde {{value}}",
       "counts": "{{above}} erboven, {{below}} eronder",
@@ -455,13 +455,13 @@
     "links": {
       "title": "Stabiele verbanden",
       "window": "Uit de laatste twee jaar, los van de gekozen periode",
-      "explain": "Stabiel betekent dat het verband blijft, ook als de weekdag, het verloop van de omliggende weken en nauw verbonden gegevens eruit zijn gehaald. Een aanwijzing is minder zeker en kan toeval zijn. Beide tonen wat samen voorkomt, niet wat de oorzaak is.",
+      "explain": "Stabiel betekent: het verband blijft, ook zonder weekdag en verloop. Een hint kan toeval zijn. Geen van beide toont een oorzaak.",
       "sameDay": "Op dezelfde dag",
       "nextDay": "Op de dag erna",
       "stable": "Stabiel verband",
       "hint": "Aanwijzing",
       "describing": "Beschrijft de stemming",
-      "describingHint": "Deze gegevens zeggen hoe de dag voelde. Dat ze bij de stemming passen ligt voor de hand, daarom staan ze apart.",
+      "describingHint": "Ze beschrijven hoe de dag was en passen dus vanzelf bij je stemming.",
       "activity": {
         "up0": "Gaat samen met betere dagen",
         "down0": "Gaat samen met slechtere dagen",
@@ -691,7 +691,7 @@
           "strong": "duidelijk"
         },
         "detail": "r = {{r}}, {{count}} dagen",
-        "hint": "Correlatie van -1 tot 1: hoe sterk beide samen stijgen of dalen. Het beschrijft je dagboek, geen oorzaak en gevolg."
+        "hint": "Van -1 tot 1: hoe sterk beide samen stijgen of dalen. Toont geen oorzaak."
       },
       "activities": {
         "title": "Activiteiten en {{name}}",
@@ -816,7 +816,7 @@
       "missing_other": "Nog {{count}} dagen met een registratie, dan verschijnen de eerste patronen",
       "progress_one": "{{days}} van {{count}} dag",
       "progress_other": "{{days}} van {{count}} dagen",
-      "body": "Na een week met registraties tonen de Inzichten je verloop, je stemmingen en het jaar in pixels. Weekdagen en maanden komen erbij zodra er genoeg dagen voor zijn.",
+      "body": "Na een week met notities zie je hier je verloop, stemmingen en het jaar in pixels. Met meer dagen komt er meer bij.",
       "rangeDays_one": "Verschijnt zodra deze periode {{count}} dag met een registratie heeft.",
       "rangeDays_other": "Verschijnt zodra deze periode {{count}} dagen met een registratie heeft.",
       "weekdays_one": "Verschijnt zodra deze periode {{count}} dag met een registratie heeft, op minstens {{weekdays}} verschillende weekdagen.",

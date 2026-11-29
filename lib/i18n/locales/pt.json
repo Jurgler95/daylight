@@ -429,7 +429,7 @@
       "empty": "Nenhum mês ainda",
       "usual": "Sua faixa habitual: {{range}}",
       "usualSpan": "de {{from}} a {{to}}",
-      "usualHint": "Cerca de metade dos seus dias, ou mais, fica dentro desta faixa. As barras mostram quantos dias de cada mês ficaram abaixo e acima.",
+      "usualHint": "Aqui fica cerca de metade dos seus dias. As barras mostram por mês os dias abaixo e acima.",
       "usualFew": "A partir de {{days}} dias com registro, sua faixa habitual aparece aqui.",
       "mean": "Média {{value}}",
       "counts": "{{above}} acima, {{below}} abaixo",
@@ -485,13 +485,13 @@
     "links": {
       "title": "Relações estáveis",
       "window": "Dos últimos dois anos, seja qual for o período",
-      "explain": "Estável quer dizer que a relação se mantém mesmo descontando o dia da semana, a evolução das semanas próximas e os dados estreitamente ligados. Um indício é menos seguro e pode ser acaso. Os dois mostram o que aparece junto, não o que é a causa.",
+      "explain": "Estável quer dizer que a relação se mantém sem o dia da semana e a tendência. Um indício pode ser acaso. Nenhum mostra uma causa.",
       "sameDay": "No mesmo dia",
       "nextDay": "No dia seguinte",
       "stable": "Relação estável",
       "hint": "Indício",
       "describing": "Descreve o humor",
-      "describingHint": "Estes dados dizem como foi o dia. É de esperar que acompanhem o humor, por isso ficam à parte.",
+      "describingHint": "Descrevem como foi o dia, então é natural que acompanhem o humor.",
       "activity": {
         "up0": "Acompanha dias melhores",
         "down0": "Acompanha dias piores",
@@ -726,7 +726,7 @@
           "strong": "clara"
         },
         "detail": "r = {{r}}, {{count}} dias",
-        "hint": "Correlação de -1 a 1: quanto os dois sobem ou descem juntos. Ela descreve seu diário, não causa e efeito."
+        "hint": "De -1 a 1: quanto os dois sobem ou descem juntos. Não mostra uma causa."
       },
       "activities": {
         "title": "Atividades e {{name}}",
@@ -854,7 +854,7 @@
       "progress_one": "{{days}} de {{count}} dia",
       "progress_many": "{{days}} de {{count}} dias",
       "progress_other": "{{days}} de {{count}} dias",
-      "body": "Depois de uma semana de registros, as Análises mostram sua evolução, seus humores e o ano em pixels. Dias da semana e meses vêm depois, quando houver dias suficientes para eles.",
+      "body": "Depois de uma semana de registros, você verá aqui sua evolução, seus humores e o ano em pixels. Com mais dias vem mais.",
       "rangeDays_one": "Aparece quando este período tiver {{count}} dia com registro.",
       "rangeDays_many": "Aparece quando este período tiver {{count}} dias com registro.",
       "rangeDays_other": "Aparece quando este período tiver {{count}} dias com registro.",

@@ -401,7 +401,7 @@
       "empty": "Noch keine Monate",
       "usual": "Dein üblicher Bereich: {{range}}",
       "usualSpan": "{{from}} bis {{to}}",
-      "usualHint": "In diesem Bereich liegt mindestens etwa die Hälfte deiner Tage. Die Balken zeigen je Monat, wie viele Tage darunter und darüber lagen.",
+      "usualHint": "Hier liegt etwa die Hälfte deiner Tage. Die Balken zeigen je Monat die Tage darunter und darüber.",
       "usualFew": "Ab {{days}} Tagen mit Eintrag steht hier dein üblicher Bereich.",
       "mean": "Schnitt {{value}}",
       "counts": "{{above}} darüber, {{below}} darunter",
@@ -455,13 +455,13 @@
     "links": {
       "title": "Stabile Zusammenhänge",
       "window": "Aus den letzten zwei Jahren, unabhängig vom Zeitraum",
-      "explain": "Stabil heißt: Der Zusammenhang bleibt, auch wenn der Wochentag, der Verlauf der umliegenden Wochen und eng verbundene Angaben herausgerechnet sind. Ein Hinweis ist unsicherer und kann Zufall sein. Beides zeigt, was zusammen auftritt, nicht was die Ursache ist.",
+      "explain": "Stabil heißt: Der Zusammenhang hält auch ohne Wochentag und Verlauf. Ein Hinweis kann Zufall sein. Beides zeigt keine Ursache.",
       "sameDay": "Am selben Tag",
       "nextDay": "Am Folgetag",
       "stable": "Stabiler Zusammenhang",
       "hint": "Hinweis",
       "describing": "Beschreibt die Stimmung",
-      "describingHint": "Diese Angaben sagen, wie der Tag war. Dass sie zur Stimmung passen, ist zu erwarten, deshalb stehen sie für sich.",
+      "describingHint": "Sie beschreiben, wie der Tag war, und passen deshalb erwartbar zur Stimmung.",
       "activity": {
         "up0": "Geht mit besseren Tagen einher",
         "down0": "Geht mit schlechteren Tagen einher",
@@ -691,7 +691,7 @@
           "strong": "deutlich"
         },
         "detail": "r = {{r}}, {{count}} Tage",
-        "hint": "Korrelation von -1 bis 1: wie sehr beide gemeinsam steigen oder fallen. Sie beschreibt dein Tagebuch, nicht Ursache und Wirkung."
+        "hint": "Von -1 bis 1: wie sehr beide gemeinsam steigen oder fallen. Zeigt keine Ursache."
       },
       "activities": {
         "title": "Aktivitäten und {{name}}",
@@ -816,7 +816,7 @@
       "missing_other": "Noch {{count}} Tage mit Eintrag, dann erscheinen erste Muster",
       "progress_one": "{{days}} von {{count}} Tag",
       "progress_other": "{{days}} von {{count}} Tagen",
-      "body": "Ab einer Woche mit Einträgen zeigen die Einblicke deinen Verlauf, deine Stimmungen und das Jahr in Pixeln. Wochentage und Monate kommen dazu, sobald es genug Tage dafür gibt.",
+      "body": "Ab einer Woche mit Einträgen siehst du hier Verlauf, Stimmungen und das Jahr in Pixeln. Mehr kommt mit mehr Tagen.",
       "rangeDays_one": "Erscheint, sobald es in diesem Zeitraum {{count}} Tag mit Eintrag gibt.",
       "rangeDays_other": "Erscheint, sobald es in diesem Zeitraum {{count}} Tage mit Eintrag gibt.",
       "weekdays_one": "Erscheint, sobald es in diesem Zeitraum {{count}} Tag mit Eintrag an mindestens {{weekdays}} verschiedenen Wochentagen gibt.",

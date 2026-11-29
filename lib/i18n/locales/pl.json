@@ -457,7 +457,7 @@
       "empty": "Jeszcze brak miesięcy",
       "usual": "Twój zwykły zakres: {{range}}",
       "usualSpan": "od {{from}} do {{to}}",
-      "usualHint": "Mniej więcej połowa twoich dni lub więcej mieści się w tym zakresie. Paski pokazują, ile dni każdego miesiąca było poniżej i powyżej.",
+      "usualHint": "Tu mieści się mniej więcej połowa twoich dni. Słupki pokazują dla każdego miesiąca dni poniżej i powyżej.",
       "usualFew": "Od {{days}} dni z wpisem pojawi się tu Twój zwykły zakres.",
       "mean": "Średnia {{value}}",
       "counts": "{{above}} powyżej, {{below}} poniżej",
@@ -515,13 +515,13 @@
     "links": {
       "title": "Stabilne powiązania",
       "window": "Z ostatnich dwóch lat, niezależnie od okresu",
-      "explain": "Stabilne znaczy, że powiązanie utrzymuje się także po uwzględnieniu dnia tygodnia, przebiegu sąsiednich tygodni i ściśle powiązanych danych. Wskazówka jest mniej pewna i może być przypadkiem. Jedno i drugie pokazuje, co występuje razem, a nie co jest przyczyną.",
+      "explain": "Stabilne znaczy: powiązanie zostaje także bez dnia tygodnia i trendu. Wskazówka może być przypadkiem. Żadne nie pokazuje przyczyny.",
       "sameDay": "Tego samego dnia",
       "nextDay": "Następnego dnia",
       "stable": "Stabilne powiązanie",
       "hint": "Wskazówka",
       "describing": "Opisuje nastrój",
-      "describingHint": "Te dane mówią, jaki był dzień. To naturalne, że pasują do nastroju, dlatego są pokazane osobno.",
+      "describingHint": "Opisują, jaki był dzień, więc naturalnie pasują do nastroju.",
       "activity": {
         "up0": "Idzie w parze z lepszymi dniami",
         "down0": "Idzie w parze z gorszymi dniami",
@@ -761,7 +761,7 @@
           "strong": "wyraźne"
         },
         "detail": "r = {{r}}, liczba dni: {{count}}",
-        "hint": "Korelacja od -1 do 1: na ile obie wartości razem rosną lub spadają. To opis Twojego dziennika, nie przyczyna i skutek."
+        "hint": "Od -1 do 1: jak bardzo oba rosną lub spadają razem. Nie pokazuje przyczyny."
       },
       "activities": {
         "title": "Aktywności i {{name}}",
@@ -892,7 +892,7 @@
       "progress_few": "{{days}} z {{count}} dni",
       "progress_many": "{{days}} z {{count}} dni",
       "progress_other": "{{days}} z {{count}} dnia",
-      "body": "Po tygodniu z wpisami Wgląd pokaże Twój przebieg, nastroje i rok w pikselach. Dni tygodnia i miesiące dojdą, gdy będzie na nie dość dni.",
+      "body": "Po tygodniu wpisów zobaczysz tu przebieg, nastroje i rok w pikselach. Z kolejnymi dniami dojdzie więcej.",
       "rangeDays_one": "Pojawi się od {{count}} dnia z wpisem w tym okresie.",
       "rangeDays_few": "Pojawi się od {{count}} dni z wpisem w tym okresie.",
       "rangeDays_many": "Pojawi się od {{count}} dni z wpisem w tym okresie.",

@@ -429,7 +429,7 @@
       "empty": "Ancora nessun mese",
       "usual": "Il tuo intervallo abituale: {{range}}",
       "usualSpan": "da {{from}} a {{to}}",
-      "usualHint": "Circa metà dei tuoi giorni, o più, rientra in questo intervallo. Le barre mostrano quanti giorni di ogni mese sono stati sotto e sopra.",
+      "usualHint": "Qui cade circa metà dei tuoi giorni. Le barre mostrano per mese i giorni sotto e sopra.",
       "usualFew": "Da {{days}} giorni con una voce qui compare il tuo intervallo abituale.",
       "mean": "Media {{value}}",
       "counts": "{{above}} sopra, {{below}} sotto",
@@ -485,13 +485,13 @@
     "links": {
       "title": "Relazioni stabili",
       "window": "Dagli ultimi due anni, a prescindere dal periodo",
-      "explain": "Stabile significa che la relazione regge anche tolti il giorno della settimana, l’andamento delle settimane vicine e i dati strettamente collegati. Un indizio è meno sicuro e può essere un caso. Entrambi mostrano che cosa compare insieme, non quale sia la causa.",
+      "explain": "Stabile vuol dire che la relazione regge anche senza giorno della settimana e andamento. Un indizio può essere un caso. Nessuno dei due mostra una causa.",
       "sameDay": "Nello stesso giorno",
       "nextDay": "Il giorno dopo",
       "stable": "Relazione stabile",
       "hint": "Indizio",
       "describing": "Descrive l’umore",
-      "describingHint": "Questi dati dicono com’è andata la giornata. È normale che seguano l’umore, per questo stanno a parte.",
+      "describingHint": "Descrivono com’è andata la giornata, quindi è normale che seguano l’umore.",
       "activity": {
         "up0": "Si accompagna a giorni migliori",
         "down0": "Si accompagna a giorni peggiori",
@@ -726,7 +726,7 @@
           "strong": "chiara"
         },
         "detail": "r = {{r}}, {{count}} giorni",
-        "hint": "Correlazione da -1 a 1: quanto i due valori salgono o scendono insieme. Descrive il tuo diario, non causa ed effetto."
+        "hint": "Da -1 a 1: quanto salgono o scendono insieme. Non mostra una causa."
       },
       "activities": {
         "title": "Attività e {{name}}",
@@ -854,7 +854,7 @@
       "progress_one": "{{days}} di {{count}} giorno",
       "progress_many": "{{days}} di {{count}} giorni",
       "progress_other": "{{days}} di {{count}} giorni",
-      "body": "Dopo una settimana di voci, Analisi mostra il tuo andamento, i tuoi umori e l’anno in pixel. Giorni della settimana e mesi arrivano quando ci sono abbastanza giorni.",
+      "body": "Dopo una settimana di voci qui vedrai andamento, umori e l’anno in pixel. Con più giorni arriva altro.",
       "rangeDays_one": "Compare quando questo periodo ha {{count}} giorno con una voce.",
       "rangeDays_many": "Compare quando questo periodo ha {{count}} giorni con una voce.",
       "rangeDays_other": "Compare quando questo periodo ha {{count}} giorni con una voce.",
