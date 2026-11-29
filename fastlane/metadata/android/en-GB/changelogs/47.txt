@@ -1,0 +1,2 @@
+• Streak and awards can be turned off completely in the settings
+• After an update the app briefly shows the most important changes

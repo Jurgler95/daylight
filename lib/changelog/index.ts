@@ -41,6 +41,22 @@ export function changesIn(release: Release, language: Language): string[] {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.1.4',
+    date: '2026-11-29',
+    changes: {
+      de: ['Serie und Erfolge lassen sich in den Einstellungen ganz ausschalten', 'Nach einem Update zeigt die App kurz die wichtigsten Neuerungen'],
+      en: ['Streak and awards can be turned off completely in the settings', 'After an update the app briefly shows the most important changes'],
+      es: ['La racha y los logros se pueden desactivar por completo en los ajustes', 'Tras una actualización, la app muestra brevemente las novedades más importantes'],
+      pt: ['Sequência e conquistas podem ser desativadas por completo nas configurações', 'Depois de uma atualização, o app mostra rapidamente as novidades mais importantes'],
+      fr: ['La série et les succès peuvent être entièrement désactivés dans les réglages', 'Après une mise à jour, l’app montre brièvement les principales nouveautés'],
+      it: ['Serie e traguardi si possono disattivare del tutto nelle impostazioni', 'Dopo un aggiornamento l’app mostra brevemente le novità più importanti'],
+      nl: ['Reeks en beloningen kun je in de instellingen helemaal uitzetten', 'Na een update laat de app kort de belangrijkste wijzigingen zien'],
+      pl: ['Serię i nagrody można całkowicie wyłączyć w ustawieniach', 'Po aktualizacji aplikacja krótko pokazuje najważniejsze nowości'],
+      tr: ['Seri ve ödüller ayarlardan tamamen kapatılabilir', 'Bir güncellemeden sonra uygulama en önemli yenilikleri kısaca gösterir'],
+      id: ['Beruntun dan penghargaan bisa dimatikan sepenuhnya di pengaturan', 'Setelah pembaruan, aplikasi menampilkan sebentar perubahan terpenting'],
+    },
+  },
+  {
     version: '1.1.3',
     date: '2026-11-29',
     changes: {

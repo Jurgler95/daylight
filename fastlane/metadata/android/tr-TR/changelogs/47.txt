@@ -1,0 +1,2 @@
+• Seri ve ödüller ayarlardan tamamen kapatılabilir
+• Bir güncellemeden sonra uygulama en önemli yenilikleri kısaca gösterir

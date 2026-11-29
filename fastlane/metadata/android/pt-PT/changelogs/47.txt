@@ -1,0 +1,2 @@
+• Sequência e conquistas podem ser desativadas por completo nas configurações
+• Depois de uma atualização, o app mostra rapidamente as novidades mais importantes
