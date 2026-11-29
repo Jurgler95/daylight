@@ -155,6 +155,13 @@
       "when": 1795811710453,
       "tag": "0021_third_boomer",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "6",
+      "when": 1795953343207,
+      "tag": "0022_streaks_enabled",
+      "breakpoints": true
     }
   ]
 }

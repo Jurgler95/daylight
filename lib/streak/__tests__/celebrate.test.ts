@@ -70,6 +70,14 @@ describe('celebrateSave', () => {
     expect(useOverlayStore.getState()).toMatchObject({ celebration: null, chipPulse: null });
   });
 
+  it('switched off: no celebration and no pulse, but the record moves on so switching back on stays quiet', () => {
+    const { db, write } = setup(range(-9, -1));
+    useSettingsStore.getState().update({ streaks_enabled: false });
+    expect(celebrateSave(() => write(0))).toBeNull();
+    expect(useOverlayStore.getState()).toMatchObject({ celebration: null, chipPulse: null });
+    expect(JSON.parse(getSettings(db).streak_celebrated!)).toEqual({ start: day(-9), days: 10 });
+  });
+
   it('stays quiet for an ordinary day', () => {
     const { write } = setup(range(-4, -1));
     expect(celebrateSave(() => write(0))).toBeNull();

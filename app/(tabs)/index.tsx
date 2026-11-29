@@ -37,6 +37,7 @@ import { useReviewPrompt } from '@/lib/review/useReviewPrompt';
 import { formatEntryValue } from '@/lib/scales/format';
 import { useQuery } from '@/lib/store/dataVersion';
 import { useSelectedDay } from '@/lib/store/selectedDay';
+import { useStreaksEnabled } from '@/lib/streak/enabled';
 import { useChipPulse, useStreak } from '@/lib/streak/useStreak';
 import { useLowMoodNote } from '@/lib/support/useLowMoodNote';
 import { spacing, useTheme } from '@/lib/theme';
@@ -58,6 +59,7 @@ export default function TodayScreen() {
   const entries = useQuery(() => listEntryDetails(getDb(), date, date).reverse(), [date]);
   const health = useHealthDay(date);
   const streak = useStreak(now);
+  const streaksOn = useStreaksEnabled();
   const review = useReviewPrompt();
   const offerExperiment = useOffersExperimentStart(now);
 
@@ -70,8 +72,9 @@ export default function TodayScreen() {
     if (hintOnScreen) markShown();
   }, [hintOnScreen, markShown]);
   const isFuture = offset > 0;
-  // Like the cards below, the streak belongs to today only.
-  const streakChip = offset === 0 ? streak.chip : null;
+  // Like the cards below, the streak belongs to today only, and only while it is switched on.
+  const streakToday = offset === 0 && streaksOn;
+  const streakChip = streakToday ? streak.chip : null;
   const chipPulse = useChipPulse(streakChip !== null);
   const outlookDay = outlookEnabled && outlook?.status === 'ready' ? outlook.days.find((day) => day.date === date) : undefined;
   const title =
@@ -150,10 +153,10 @@ export default function TodayScreen() {
           </>
         ) : (
           <>
-            {offset === 0 && streak.state.status === 'atRisk' ? (
+            {streakToday && streak.state.status === 'atRisk' ? (
               <StreakRiskCard days={streak.state.days} onFillIn={() => fillIn(addDaysToDateString(now, -1))} />
             ) : null}
-            {offset === 0 && streak.rescue ? (
+            {streakToday && streak.rescue ? (
               <StreakRescueCard
                 missing={streak.state.missing}
                 restoredDays={streak.state.restoredDays ?? 0}

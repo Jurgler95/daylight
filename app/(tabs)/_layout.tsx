@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { haptics } from '@/lib/haptics';
 import { useSelectedDayStore } from '@/lib/store/selectedDay';
+import { useStreaksEnabled } from '@/lib/streak/enabled';
 import { useTheme } from '@/lib/theme';
 
 type Icon = keyof typeof Ionicons.glyphMap;
@@ -40,6 +41,7 @@ export default function TabsLayout() {
   const { colors } = useTheme();
   const { t, i18n } = useTranslation();
   const insets = useSafeAreaInsets();
+  const streaksOn = useStreaksEnabled();
 
   return (
     <Tabs
@@ -84,6 +86,8 @@ export default function TabsLayout() {
           name={tab.name}
           options={{
             title: t(`tabs.${tab.key}`),
+            // With "Serien und Auszeichnungen" off the achievements leave the tab bar; the screen stays registered.
+            ...(tab.name === 'achievements' && !streaksOn ? { href: null } : {}),
             // Large system fonts cut the labels to "Calendri…": grow a little, then shrink to fit.
             tabBarLabel: ({ color }) => (
               <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} maxFontSizeMultiplier={1.3} style={[styles.label, { color }]}>

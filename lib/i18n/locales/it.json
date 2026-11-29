@@ -90,6 +90,8 @@
     "designSeasonsHint": "I colori e i motivi dell'app e l'icona nella schermata Home seguono primavera, estate, autunno e inverno. L'icona cambia appena l'app passa in background.",
     "designFestivals": "Design delle feste",
     "designFestivalsHint": "Pasqua, Halloween, Natale, San Silvestro e il Capodanno cinese hanno un design apposito. Disattivo: solo la stagione.",
+    "streaks": "Serie e traguardi",
+    "streaksHint": "La serie in «Oggi», la scheda Traguardi, i festeggiamenti e le stelle. Disattivato: niente di tutto questo appare, nemmeno nei promemoria. Non viene cancellato nulla.",
     "diarySection": "Diario",
     "history": "Cronologia e ricerca",
     "turningPoints": "Svolte"

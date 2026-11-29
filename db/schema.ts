@@ -208,6 +208,12 @@ export const settings = sqliteTable('settings', {
   design_seasons: integer('design_seasons', { mode: 'boolean' }).notNull().default(true),
   /** "Designs zu Festen": festivals win over the season. Only with `design_seasons`; part of the backup like it. */
   design_festivals: integer('design_festivals', { mode: 'boolean' }).notNull().default(true),
+  /**
+   * "Serien und Auszeichnungen": the streak on "Heute" with its cards and celebrations, the achievements
+   * tab and its star messages, and the streak in the reminder texts. Off hides them, nothing is deleted;
+   * stars and records still move on quietly, so turning it back on announces nothing old. Part of the backup.
+   */
+  streaks_enabled: integer('streaks_enabled', { mode: 'boolean' }).notNull().default(true),
   /** Opt-in: a morning notification on a day the hint for a good next day pointed at. Only with `outlook_enabled`; part of the backup. */
   outlook_notify_enabled: integer('outlook_notify_enabled', { mode: 'boolean' }).notNull().default(false),
   /** "HH:mm" of that notification. Part of the backup. */

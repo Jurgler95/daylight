@@ -90,6 +90,8 @@
     "designSeasonsHint": "Les couleurs et les motifs de l'app et l'icône de l'écran d'accueil suivent le printemps, l'été, l'automne et l'hiver. L'icône change dès que l'app passe en arrière-plan.",
     "designFestivals": "Designs des fêtes",
     "designFestivalsHint": "Pâques, Halloween, Noël, la Saint-Sylvestre et le Nouvel An chinois ont un design à part. Désactivé : seulement la saison.",
+    "streaks": "Série et succès",
+    "streaksHint": "La série sur « Aujourd'hui », l'onglet Succès, les célébrations et les étoiles. Désactivé : rien de tout cela n'apparaît, pas même dans les rappels. Rien n'est supprimé.",
     "diarySection": "Journal",
     "history": "Historique et recherche",
     "turningPoints": "Tournants"
