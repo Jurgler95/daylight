@@ -9,6 +9,7 @@ import {
   MIN_YEAR_DAYS,
   parseSummaryKey,
   periodEnd,
+  seenKeyOf,
   summaryForCard,
 } from '../period';
 
@@ -107,6 +108,16 @@ describe('summaryForCard', () => {
     expect(summaryForCard(dates, d('2027-01-05'), null)?.key).toBe('2026');
     expect(summaryForCard(dates, d('2027-01-05'), '2026')).toBeNull();
     expect(summaryForCard(dates, d('2027-01-15'), null)).toBeNull();
+  });
+
+  it('offers the finished year again in January when "bisher" was seen in December (E15)', () => {
+    const dates = [...autumn, ...daysFrom('2026-12-01', 25)];
+    const year = parseSummaryKey('2026')!;
+    expect(seenKeyOf(year, d('2026-12-22'))).toBe('2026~');
+    expect(seenKeyOf(year, d('2027-01-03'))).toBe('2026');
+    expect(summaryForCard(dates, d('2026-12-22'), '2026~')).toBeNull();
+    expect(summaryForCard(dates, d('2027-01-03'), '2026~')?.key).toBe('2026');
+    expect(summaryForCard(dates, d('2027-01-03'), '2026')).toBeNull();
   });
 
   it('offers December in January when the year has too few days', () => {

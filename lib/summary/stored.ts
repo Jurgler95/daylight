@@ -5,7 +5,7 @@ import type { DateString } from '@/lib/dates';
 import { useSettingsStore } from '@/lib/store/settingsStore';
 import { readEntryDays } from '@/lib/streak/celebrate';
 
-import { summaryForCard } from './period';
+import { seenKeyOf, summaryForCard } from './period';
 
 /**
  * What the summaries keep besides the entries (E2): the days taken out of them and the summary last
@@ -27,7 +27,7 @@ export function showInSummaries(date: string): void {
   mutate(() => showSummaryDay(getDb(), date));
 }
 
-/** `settings.summary_seen`: the key of the summary last opened or put away on "Heute". */
+/** `settings.summary_seen`: the key of the summary last opened or put away on "Heute" (`seenKeyOf`). */
 export function useSummarySeen(): string | null {
   return useSettingsStore((s) => s.settings?.summary_seen ?? null);
 }
@@ -38,7 +38,9 @@ export function useSummarySeen(): string | null {
  * card of the newer period would come back.
  */
 export function markSummarySeen(key: string, today: DateString): void {
-  if (useSettingsStore.getState().settings?.summary_seen === key) return;
-  if (summaryForCard(readEntryDays(), today, null)?.key !== key) return;
-  useSettingsStore.getState().update({ summary_seen: key });
+  const offered = summaryForCard(readEntryDays(), today, null);
+  if (offered?.key !== key) return;
+  const seen = seenKeyOf(offered, today);
+  if (useSettingsStore.getState().settings?.summary_seen === seen) return;
+  useSettingsStore.getState().update({ summary_seen: seen });
 }

@@ -202,6 +202,30 @@ describe('list and card', () => {
   });
 });
 
+describe('the card of a year', () => {
+  beforeEach(() => {
+    mockDb = diary();
+    mutate(() => undefined);
+    useSettingsStore.getState().load();
+  });
+  afterEach(async () => {
+    await act(async () => useSettingsStore.getState().update({ summary_seen: null }));
+  });
+
+  it('comes again for the finished year in January after "bisher" was opened in December (E15)', async () => {
+    const december = await renderHook(() => useSummaryForCard('2026-12-21' as DateString));
+    expect(december.result.current?.key).toBe('2026');
+    await act(async () => markSummarySeen('2026', '2026-12-21' as DateString));
+    expect(useSettingsStore.getState().settings?.summary_seen).toBe('2026~');
+    expect(december.result.current).toBeNull();
+    const january = await renderHook(() => useSummaryForCard('2027-01-03' as DateString));
+    expect(january.result.current?.key).toBe('2026');
+    await act(async () => markSummarySeen('2026', '2027-01-03' as DateString));
+    expect(useSettingsStore.getState().settings?.summary_seen).toBe('2026');
+    expect(january.result.current).toBeNull();
+  });
+});
+
 describe('speed after a write (E13)', () => {
   it('reads a three year diary with several entries a day from the database and builds its year in time', () => {
     const db = createTestDb();

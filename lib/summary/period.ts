@@ -106,9 +106,19 @@ export function availableSummaries(entryDates: Iterable<string>, today: DateStri
 }
 
 /**
+ * What `settings.summary_seen` keeps for a period: its key, or "2026~" for a year seen "bisher" in
+ * December (E15). So the finished year still gets its card in January, even when "2026 bisher"
+ * was opened or put away before.
+ */
+export function seenKeyOf(period: SummaryPeriod, today: DateString): string {
+  return isSoFar(period, today) ? `${period.key}~` : period.key;
+}
+
+/**
  * The summary the card on "Heute" points to, or null. A month from the 1st to the 14th of the
  * month after it, a year from 20 December to 14 January; when both are due the year wins. Only the
- * newest such period is ever offered, so one stored key (`seenKey`, opened or put away) is enough.
+ * newest such period is ever offered, so one stored key (`seenKey`, opened or put away, see
+ * `seenKeyOf`) is enough.
  */
 export function summaryForCard(entryDates: Iterable<string>, today: DateString, seenKey: string | null): SummaryPeriod | null {
   const counts = countEntryDays(entryDates, today);
@@ -121,7 +131,7 @@ export function summaryForCard(entryDates: Iterable<string>, today: DateString, 
   if (day <= CARD_LAST_DAY) candidates.push(month === 1 ? monthPeriod(year - 1, 12) : monthPeriod(year, month - 1));
   for (const period of candidates) {
     if (!isAvailable(period, counts.get(period.key) ?? 0, today)) continue;
-    return period.key === seenKey ? null : period;
+    return seenKeyOf(period, today) === seenKey ? null : period;
   }
   return null;
 }
