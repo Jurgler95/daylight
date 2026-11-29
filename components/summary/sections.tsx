@@ -12,6 +12,7 @@ import { WordPills } from '@/components/insights/WordPills';
 import { openPhoto } from '@/components/photo/openPhoto';
 import { Photo } from '@/components/photo/Photo';
 import { AppText, Card } from '@/components/ui';
+import { CARD_FRAME, cardOutline } from '@/components/ui/Card';
 import type { MoodLevel } from '@/db/schema';
 import { levelMood, type Catalog } from '@/lib/catalog/catalog';
 import { formatMonthLong, formatShortWithYear, type DateString } from '@/lib/dates';
@@ -40,7 +41,7 @@ import {
   type YearChapter,
   type YearSummary,
 } from '@/lib/summary';
-import { radius, spacing, useTheme, withAlpha } from '@/lib/theme';
+import { radius, spacing, useTheme } from '@/lib/theme';
 
 import { MoodGround } from './MoodGround';
 import { OverviewPixels } from './OverviewPixels';
@@ -80,7 +81,7 @@ export function SummaryHero({
   const { t } = useTranslation();
   const { colors } = useTheme();
   return (
-    <View style={[styles.hero, { borderColor: withAlpha(colors.border, 0.9), backgroundColor: colors.background }]}>
+    <View style={[CARD_FRAME, styles.hero, { borderColor: cardOutline(colors), backgroundColor: colors.background }]}>
       <MoodGround tones={tones} />
       <View style={styles.headingRow}>
         <View style={styles.flex}>
@@ -392,7 +393,7 @@ const styles = StyleSheet.create({
   headingRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   eyebrow: { letterSpacing: 1 },
   // Clips the gradient to the round corners, with the same outline as every card.
-  hero: { borderRadius: radius.lg, borderWidth: 1.5, overflow: 'hidden', padding: spacing.lg, gap: spacing.md },
+  hero: { overflow: 'hidden', padding: spacing.lg, gap: spacing.md },
   panel: { borderRadius: radius.md, padding: spacing.lg, gap: spacing.sm },
   figures: { flexDirection: 'row', flexWrap: 'wrap', rowGap: spacing.md, paddingVertical: spacing.xs },
   figure: { width: '50%', paddingRight: spacing.sm, gap: 2 },
