@@ -12,6 +12,7 @@ import { iconGlyph } from '@/lib/icons/glyph';
 import { cardPrivacy, storyCard, type CardFigure, type CardPhoto, type Reveal, type ShareTarget, type StoryCardModel } from '@/lib/summary/share';
 import { palettes, ThemeContext } from '@/lib/theme';
 
+import { groundStops } from '../MoodGround';
 import { SummaryDayCard } from '../SummaryDayCard';
 import { ClosingCard, SummaryBlock, type SectionContext } from '../sections';
 import { ShareButton } from '../share';
@@ -304,13 +305,17 @@ describe('the story cards', () => {
     expect(storyCard({ kind: 'closing' }, m, context).tones).toEqual(expected);
   });
 
-  it.each(SCHEMES)('keeps text on the background of the %s scheme at 4.5:1 or more (V5)', (scheme) => {
-    const { colors, mood } = palettes[scheme];
-    const softs = ([1, 2, 3, 4, 5] as const).map((level) => mood[level].soft);
-    // Every way the background can run: one soft colour into another, then into the page; or the glow without moods.
-    const grounds = [colors.glow, colors.background];
-    for (const a of softs) for (const b of softs) for (let i = 0; i <= 10; i++) grounds.push(mix(a, b, i / 10), mix(b, colors.background, i / 10));
-    for (const fg of [colors.text, colors.textMuted]) for (const ground of grounds) expect(contrast(fg, ground)).toBeGreaterThanOrEqual(4.5);
+  it.each(SCHEMES)('keeps text on the background of the %s scheme at 4.5:1 or more, on the cards and on the screen (V5)', (scheme) => {
+    const theme = palettes[scheme];
+    const levels = [1, 2, 3, 4, 5] as const;
+    // Every way the shared background can run: no moods (the glow), one mood, or any two; each step between its stops.
+    const ways: MoodLevel[][] = [[], ...levels.map((a) => [a]), ...levels.flatMap((a) => levels.map((b) => [a, b]))];
+    const grounds: string[] = [];
+    for (const tones of ways) {
+      const stops = groundStops(tones, theme);
+      for (let s = 0; s < stops.length - 1; s++) for (let i = 0; i <= 10; i++) grounds.push(mix(stops[s]!, stops[s + 1]!, i / 10));
+    }
+    for (const fg of [theme.colors.text, theme.colors.textMuted]) for (const ground of grounds) expect(contrast(fg, ground)).toBeGreaterThanOrEqual(4.5);
   });
 
   it('names the turning points and experiments only with "Titel zeigen"', async () => {

@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import type { ReactNode } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -28,7 +28,7 @@ import {
   comparisonLines,
   experimentDetail,
   healthLines,
-  overviewFigures,
+  overviewSplit,
   phaseLines,
   shapedTitle,
   summaryTitle,
@@ -41,8 +41,10 @@ import {
   type YearChapter,
   type YearSummary,
 } from '@/lib/summary';
-import { radius, spacing, useTheme } from '@/lib/theme';
+import { periodTones } from '@/lib/summary/share';
+import { radius, spacing, useTheme, withAlpha } from '@/lib/theme';
 
+import { MoodGround } from './MoodGround';
 import { OverviewPixels } from './OverviewPixels';
 import { ShareButton } from './share';
 
@@ -58,24 +60,54 @@ function moodLabel(catalog: Catalog, level: MoodLevel): string {
   return levelMood(catalog, level).label;
 }
 
-/** Eyebrow and title, also while the model is still being worked out, so nothing jumps when it arrives. */
-export function SummaryHeading({ period, today, children }: { period: SummaryPeriod; today: DateString; children?: ReactNode }) {
+/**
+ * The top of a summary in the look of its story cards (V5): the gradient through the most common
+ * moods, eyebrow and title on it, and the overview on a panel below. Also stands while the model is
+ * still being worked out, then without moods (the glow) and without the panel, so nothing jumps
+ * when it arrives.
+ */
+export function SummaryHero({
+  period,
+  today,
+  tones = NO_TONES,
+  action,
+  children,
+}: {
+  period: SummaryPeriod;
+  today: DateString;
+  tones?: readonly MoodLevel[];
+  action?: ReactNode;
+  children?: ReactNode;
+}) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   return (
-    <View style={styles.heading}>
+    <View style={[styles.hero, { borderColor: withAlpha(colors.border, 0.9), backgroundColor: colors.background }]}>
+      <MoodGround tones={tones} />
       <View style={styles.headingRow}>
         <View style={styles.flex}>
-          <AppText variant="caption" color={colors.accent} style={styles.eyebrow}>
+          <AppText variant="caption" style={styles.eyebrow}>
             {upper(t('summary.eyebrow'))}
           </AppText>
           <AppText variant="title" accessibilityRole="header">
             {summaryTitle(t, period, today)}
           </AppText>
         </View>
-        {children}
+        {action}
       </View>
+      {children}
     </View>
+  );
+}
+
+const NO_TONES: readonly MoodLevel[] = [];
+
+/** A small heading inside a card, in capitals like the labels of the figures and the cards. */
+function SubLabel({ children, first = false }: { children: string; first?: boolean }) {
+  return (
+    <AppText variant="caption" muted style={first ? undefined : styles.subLabel}>
+      {upper(children)}
+    </AppText>
   );
 }
 
@@ -101,14 +133,14 @@ function Band({ summary, context }: { summary: MonthSummary; context: SectionCon
   );
 }
 
-/** A big figure with its label; the mean in the colour of its mood. */
-function Figure({ label, value, color }: { label: string; value: string; color?: string }) {
+/** A big figure with its label, like on the card: the mean in the colour of its mood, the others in the accent. */
+function Figure({ label, value, color }: { label: string; value: string; color: string }) {
   return (
     <View style={styles.figure} accessible accessibilityRole="text" accessibilityLabel={`${label}: ${value}`}>
-      <AppText variant="title" color={color}>
+      <AppText variant="display" color={color} numberOfLines={1} adjustsFontSizeToFit>
         {value}
       </AppText>
-      <AppText variant="caption" muted>
+      <AppText variant="caption" muted numberOfLines={2}>
         {upper(label)}
       </AppText>
     </View>
@@ -116,48 +148,51 @@ function Figure({ label, value, color }: { label: string; value: string; color?:
 }
 
 /**
- * The period at a glance (V1): title, colour band or pixels, the mean with the days above and below
- * the usual range right next to it, days, entries, photos, and the period before.
+ * The period at a glance (V1), at the top of the screen in the look of the overview card: on the
+ * gradient the title, on a panel the colour band or pixels, the four big figures (the mean always
+ * with the days above and below the usual range), the rest in one line, and the period before.
  */
 function OverviewSection({ summary, context }: { summary: Summary; context: SectionContext }) {
   const { t } = useTranslation();
-  const { mood: moodColors } = useTheme();
-  const figures = overviewFigures(t, summary);
+  const { colors, mood: moodColors } = useTheme();
+  const { big, facts } = useMemo(() => overviewSplit(t, summary), [t, summary]);
+  const tones = useMemo(() => periodTones(summary), [summary]);
   const level = summary.stats.mean !== null ? roundLevel(summary.stats.mean) : null;
-  const color = (key: FigureKey) => (key === 'mean' && level ? moodColors[level].strong : undefined);
+  const color = (key: FigureKey) => (key === 'mean' && level ? moodColors[level].strong : colors.accent);
+  const notes = [summary.usual ? t('summary.overview.usualHint') : null, facts].filter((line): line is string => line !== null);
+  const comparison = summary.comparison ? comparisonLines(t, summary.comparison, summary.usual) : [];
   return (
-    <View style={styles.titleBlock}>
-      <SummaryHeading period={summary.period} today={context.today}>
-        <ShareButton section="overview" />
-      </SummaryHeading>
-      <Card>
+    <SummaryHero period={summary.period} today={context.today} tones={tones} action={<ShareButton section="overview" />}>
+      <View style={[styles.panel, { backgroundColor: colors.surface }]}>
         {summary.kind === 'month' ? (
           <Band summary={summary} context={context} />
         ) : (
           <OverviewPixels summary={summary} catalog={context.catalog} today={context.today} openDay={context.openDay} />
         )}
         <View style={styles.figures}>
-          {figures.map((figure) => (
+          {big.map((figure) => (
             <Figure key={figure.key} label={figure.label} value={figure.value} color={color(figure.key)} />
           ))}
         </View>
-        {summary.usual ? (
-          <AppText variant="caption" muted>
-            {t('summary.overview.usualHint')}
+        {notes.map((note) => (
+          <AppText key={note} variant="caption" muted>
+            {note}
           </AppText>
-        ) : null}
-        {summary.comparison
-          ? comparisonLines(t, summary.comparison, summary.usual).map((line) => (
+        ))}
+        {comparison.length > 0 ? (
+          <View style={[styles.comparison, { borderTopColor: colors.border }]}>
+            {comparison.map((line) => (
               <View key={line.title} style={styles.line}>
                 <AppText variant="label">{line.title}</AppText>
                 <AppText variant="caption" muted>
                   {line.detail}
                 </AppText>
               </View>
-            ))
-          : null}
-      </Card>
-    </View>
+            ))}
+          </View>
+        ) : null}
+      </View>
+    </SummaryHero>
   );
 }
 
@@ -169,9 +204,7 @@ function ShapedSection({ summary, context }: { summary: Summary; context: Sectio
     <InsightCard title={shapedTitle(t, summary)} action={<ShareButton section="shaped" />}>
       {lines.length > 0 ? (
         <>
-          <AppText variant="label" muted>
-            {t('summary.activities.title')}
-          </AppText>
+          <SubLabel first>{t('summary.activities.title')}</SubLabel>
           {lines.map((line) => (
             <ActivityLine
               key={line.detail}
@@ -185,9 +218,7 @@ function ShapedSection({ summary, context }: { summary: Summary; context: Sectio
       ) : null}
       {summary.words.length > 0 ? (
         <>
-          <AppText variant="label" muted style={lines.length > 0 ? styles.subheading : undefined}>
-            {t('summary.shaped.words')}
-          </AppText>
+          <SubLabel first={lines.length === 0}>{t('summary.shaped.words')}</SubLabel>
           <WordPills words={summary.words} />
         </>
       ) : null}
@@ -362,20 +393,22 @@ export function SummaryBlock({ section, summary, context }: { section: BlockSect
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  heading: { gap: spacing.xs },
   headingRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   eyebrow: { letterSpacing: 1 },
-  titleBlock: { gap: spacing.md, marginBottom: spacing.xs },
-  figures: { flexDirection: 'row', flexWrap: 'wrap', rowGap: spacing.sm, paddingTop: spacing.xs },
-  figure: { width: '33.3%', gap: 2 },
-  subheading: { paddingTop: spacing.sm },
-  band: { flexDirection: 'row', gap: 2, height: 28 },
+  // Clips the gradient to the round corners, with the same outline as every card.
+  hero: { borderRadius: radius.lg, borderWidth: 1.5, overflow: 'hidden', padding: spacing.lg, gap: spacing.md },
+  panel: { borderRadius: radius.md, padding: spacing.lg, gap: spacing.sm },
+  figures: { flexDirection: 'row', flexWrap: 'wrap', rowGap: spacing.md, paddingVertical: spacing.xs },
+  figure: { width: '50%', paddingRight: spacing.sm, gap: 2 },
+  subLabel: { paddingTop: spacing.sm },
+  comparison: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: spacing.sm, marginTop: spacing.xs, gap: spacing.sm },
+  band: { flexDirection: 'row', gap: 2, height: 32 },
   bandCell: { flex: 1, borderRadius: 3 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   gridCell: { width: '23.5%', aspectRatio: 1 },
   gridPhoto: { width: '100%', height: '100%', borderRadius: radius.sm },
   chapter: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingTop: spacing.md },
   chapterMark: { width: 8, alignSelf: 'stretch', borderRadius: 4 },
-  timelineHead: { gap: 2, paddingTop: spacing.sm },
+  timelineHead: { gap: 2, paddingTop: spacing.md },
   line: { gap: 2 },
 });

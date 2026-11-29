@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { SummaryHeading } from '@/components/summary/sections';
+import { SummaryHero } from '@/components/summary/sections';
 import { SummaryShareProvider } from '@/components/summary/share/SummaryShareProvider';
 import { SummaryTimeline } from '@/components/summary/SummaryTimeline';
 import { EmptyState, Screen } from '@/components/ui';
@@ -14,9 +14,9 @@ import { markSummarySeen } from '@/lib/summary/stored';
 import { useSummary } from '@/lib/summary/useSummary';
 
 /**
- * One summary, month or year (E13): the title shows at once, the model is worked out right after
- * the first render (`useSummary`), and the timeline is a virtualised list. Opening it puts the card
- * on "Heute" away.
+ * One summary, month or year (E13): the title shows at once on the glow of the overview, the model
+ * is worked out right after the first render (`useSummary`), and the timeline is a virtualised
+ * list. Opening it puts the card on "Heute" away.
  */
 export default function SummaryScreen() {
   const { t } = useTranslation();
@@ -47,7 +47,7 @@ export default function SummaryScreen() {
         </SummaryShareProvider>
       ) : (
         <>
-          {state.period ? <SummaryHeading period={state.period} today={today} /> : null}
+          {state.period ? <SummaryHero period={state.period} today={today} /> : null}
           {state.status === 'missing' ? <EmptyState icon="albums-outline" label={t('summary.missing')} /> : null}
         </>
       )}

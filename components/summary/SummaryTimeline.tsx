@@ -145,6 +145,6 @@ export function SummaryTimeline({ summary, links, catalog, today, openDay }: Pro
 }
 
 const styles = StyleSheet.create({
-  list: { paddingTop: spacing.xs },
+  list: { paddingTop: 0 },
   row: { paddingBottom: spacing.md },
 });

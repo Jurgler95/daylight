@@ -1,5 +1,5 @@
 import { forwardRef, useMemo, type ReactNode } from 'react';
-import Svg, { Circle, ClipPath, Defs, G, Image, LinearGradient, parse, Rect, Stop, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, ClipPath, Defs, G, Image, parse, Rect, Text as SvgText } from 'react-native-svg';
 
 import { LogoShapes, LogoFooter } from '@/components/ui/Logo';
 import { LOGO_GRID } from '@/components/ui/logoPaths';
@@ -10,6 +10,8 @@ import { appearanceOf } from '@/lib/seasons/appearance';
 import { useDesign } from '@/lib/seasons/useDesign';
 import type { CardColours, CardFigure, CardLine, CardPeriod, CardPhoto, CardWord, StoryCardModel } from '@/lib/summary/share';
 import { useTheme, type Theme } from '@/lib/theme';
+
+import { GroundGradient } from '../MoodGround';
 
 /** A story is 1080 by 1920 pixels; the card is drawn in exactly these units and scaled as a whole on screen. */
 export const CARD_WIDTH = 1080;
@@ -66,15 +68,10 @@ interface Props {
  */
 export const StoryCard = forwardRef<Svg, Props>(function StoryCard({ card, width, height }, ref) {
   const theme = useTheme();
-  const [top, middle] = backgroundStops(card.tones, theme);
   return (
     <Svg ref={ref} width={width} height={height} viewBox={`0 0 ${CARD_WIDTH} ${CARD_HEIGHT}`}>
       <Defs>
-        <LinearGradient id="card-ground" x1="0" y1="0" x2="0.35" y2="1">
-          <Stop offset="0" stopColor={top} />
-          <Stop offset="0.6" stopColor={middle} />
-          <Stop offset="1" stopColor={theme.colors.background} />
-        </LinearGradient>
+        <GroundGradient id="card-ground" tones={card.tones} />
       </Defs>
       <Rect x={0} y={0} width={CARD_WIDTH} height={CARD_HEIGHT} fill="url(#card-ground)" />
       <Decor season={card.season} />
@@ -86,13 +83,6 @@ export const StoryCard = forwardRef<Svg, Props>(function StoryCard({ card, width
     </Svg>
   );
 });
-
-/** The soft colours of the two most common moods, top to middle; the card then fades into the page. */
-function backgroundStops(tones: readonly MoodLevel[], { colors, mood }: Theme): [string, string] {
-  const [first, second] = tones;
-  if (!first) return [colors.glow, colors.glow];
-  return [mood[first].soft, mood[second ?? first].soft];
-}
 
 /** Size of the motifs behind the card, in card units: well over the width, cut off at the right. */
 const DECOR_SIZE = 1180;

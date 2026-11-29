@@ -17,7 +17,7 @@ import {
   comparisonLines,
   experimentDetail,
   healthLines,
-  overviewFigures,
+  overviewSplit,
   phaseLines,
   shapedTitle,
   summaryTitle,
@@ -185,8 +185,6 @@ export interface CardContext {
 export const CARD_GRID_PHOTOS = 4;
 /** Activities named on the card of a day before the rest is left out. */
 export const CARD_ACTIVITIES = 8;
-/** Big figures on a card. */
-export const CARD_FIGURES = 4;
 
 /** The day of the overview card: the one with the most photos, the earliest on a tie. */
 function overviewDay(summary: Summary): SummaryDay | null {
@@ -233,15 +231,18 @@ function markOf(summary: Summary, date: DateString): CardPeriod['marked'] {
 }
 
 function periodOf(t: Translate, summary: Summary): CardPeriod {
-  return { colours: colours(summary), figures: figures(t, summary).big, marked: null };
+  return { colours: colours(summary), figures: overviewSplit(t, summary).big, marked: null };
 }
 
 function colours(summary: Summary): CardColours {
   return summary.kind === 'month' ? { kind: 'band', levels: summary.band.map((day) => day.level) } : { kind: 'pixels', months: summary.pixels };
 }
 
-/** The two most common moods of the period, most days first, the higher level on a tie. */
-function tones(summary: Summary): MoodLevel[] {
+/**
+ * The two most common moods of the period, most days first, the higher level on a tie: the
+ * background of the overview on screen and of every card runs through their colours.
+ */
+export function periodTones(summary: Summary): MoodLevel[] {
   const levels = summary.kind === 'month' ? summary.band.map((day) => day.level) : summary.pixels.flatMap((month) => month.levels);
   const counts = new Map<MoodLevel, number>();
   for (const level of levels) if (level) counts.set(level, (counts.get(level) ?? 0) + 1);
@@ -249,12 +250,6 @@ function tones(summary: Summary): MoodLevel[] {
     .sort((a, b) => b[1] - a[1] || b[0] - a[0])
     .slice(0, 2)
     .map(([level]) => level);
-}
-
-function figures(t: Translate, summary: Summary): { big: CardFigure[]; facts: string | null } {
-  const all = overviewFigures(t, summary);
-  const rest = all.slice(CARD_FIGURES);
-  return { big: all.slice(0, CARD_FIGURES), facts: rest.length ? rest.map((figure) => `${figure.value} ${figure.label}`).join(' · ') : null };
 }
 
 function activityIcon(catalog: Catalog, id: number): IconName {
@@ -299,7 +294,7 @@ export function storyCard(
   const base: CardBase = {
     eyebrow: t('summary.eyebrow'),
     title: summaryTitle(t, summary.period, today),
-    tones: tones(summary),
+    tones: periodTones(summary),
     season: summary.kind === 'month' ? seasonOf(summary.period.from) : null,
   };
   const photo = (file: string) => (reveal.photo ? (photos.get(file) ?? null) : null);
@@ -316,7 +311,7 @@ function closingCard(base: CardBase, summary: Summary, { t, today }: CardContext
     heading: closingTitle(t, summary.period, today),
     detail: closingDetail(t, summary.stats),
     colours: colours(summary),
-    figures: figures(t, summary).big,
+    figures: overviewSplit(t, summary).big,
   };
 }
 
@@ -344,7 +339,7 @@ function dayCard(base: CardBase, day: SummaryDay, summary: Summary, context: Car
 
 function overviewCard(base: CardBase, summary: Summary, context: CardContext, reveal: Reveal, photo: (file: string) => CardPhoto | null): StoryCardModel {
   const { t, catalog } = context;
-  const { big, facts } = figures(t, summary);
+  const { big, facts } = overviewSplit(t, summary);
   const lines = summary.comparison ? comparisonLines(t, summary.comparison, summary.usual) : [];
   const day = overviewDay(summary);
   const mood = day ? levelMood(catalog, day.level) : null;

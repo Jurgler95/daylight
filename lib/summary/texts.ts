@@ -68,6 +68,19 @@ export function overviewFigures(t: TFunction, summary: Summary): { key: FigureKe
   ];
 }
 
+/** Figures drawn big on the overview, on screen and on a card; the rest go into one line. */
+export const BIG_FIGURES = 4;
+
+/**
+ * The overview figures split in two: the first `BIG_FIGURES` drawn big, the rest as one line
+ * ("30 Einträge · 7 Fotos"), so the screen and the card show the same.
+ */
+export function overviewSplit(t: TFunction, summary: Summary): { big: { key: FigureKey; label: string; value: string }[]; facts: string | null } {
+  const all = overviewFigures(t, summary);
+  const rest = all.slice(BIG_FIGURES);
+  return { big: all.slice(0, BIG_FIGURES), facts: rest.length ? rest.map((figure) => `${figure.value} ${figure.label}`).join(' · ') : null };
+}
+
 /** "Oktober" for the month before (as it stands in a sentence), "2025" for the year before. */
 function previousName(comparison: PeriodComparison): string {
   return comparison.unit === 'month' ? formatMonthInText(comparison.previous) : comparison.previous.slice(0, 4);
