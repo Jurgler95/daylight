@@ -1628,6 +1628,19 @@
       "hiddenHint": "Ringkasan tidak menampilkan hari-hari ini.",
       "show": "Tampilkan lagi",
       "showLabel": "Tampilkan {{date}} lagi"
+    },
+    "share": {
+      "button": "Bagikan sebagai kartu",
+      "title": "Bagikan kartu",
+      "preview": "Pratinjau kartu",
+      "showNote": "Tampilkan catatan",
+      "showWords": "Tampilkan kata",
+      "showTitles": "Tampilkan judul",
+      "showPhoto": "Tampilkan foto",
+      "showPhotos": "Tampilkan foto-foto",
+      "privacy": "Teks dan foto dari jurnalmu hanya masuk ke kartu jika kamu menyalakannya di sini.",
+      "turningPoint": "Titik balik",
+      "experiment": "Eksperimen pribadi"
     }
   }
 }

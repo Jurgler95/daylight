@@ -1644,6 +1644,19 @@
       "hiddenHint": "Diese Tage zeigen die Zusammenfassungen nicht.",
       "show": "Wieder zeigen",
       "showLabel": "{{date}} wieder zeigen"
+    },
+    "share": {
+      "button": "Als Karte teilen",
+      "title": "Karte teilen",
+      "preview": "Vorschau der Karte",
+      "showNote": "Notiz zeigen",
+      "showWords": "Wörter zeigen",
+      "showTitles": "Titel zeigen",
+      "showPhoto": "Foto zeigen",
+      "showPhotos": "Fotos zeigen",
+      "privacy": "Texte und Fotos aus deinem Tagebuch kommen nur auf die Karte, wenn du sie hier einschaltest.",
+      "turningPoint": "Wendepunkt",
+      "experiment": "Selbstversuch"
     }
   }
 }

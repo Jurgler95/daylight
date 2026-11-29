@@ -1644,6 +1644,19 @@
       "hiddenHint": "De overzichten tonen deze dagen niet.",
       "show": "Weer tonen",
       "showLabel": "{{date}} weer tonen"
+    },
+    "share": {
+      "button": "Delen als kaart",
+      "title": "Kaart delen",
+      "preview": "Voorbeeld van de kaart",
+      "showNote": "Notitie tonen",
+      "showWords": "Woorden tonen",
+      "showTitles": "Titels tonen",
+      "showPhoto": "Foto tonen",
+      "showPhotos": "Foto's tonen",
+      "privacy": "Tekst en foto's uit je dagboek komen alleen op de kaart als je ze hier aanzet.",
+      "turningPoint": "Keerpunt",
+      "experiment": "Zelfexperiment"
     }
   }
 }

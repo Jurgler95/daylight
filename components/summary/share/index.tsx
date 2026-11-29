@@ -10,11 +10,11 @@ export type ShareTarget = { kind: 'section'; section: BlockSection } | { kind: '
 
 /**
  * Draws the share button for a target. Every section, every day and the closing card leave a place
- * for it; nothing provides one yet, so the places stay empty until the story cards exist.
+ * for it; `SummaryShareProvider` fills them on the summary screen.
  */
 export const SummaryShare = createContext<((target: ShareTarget) => ReactNode) | null>(null);
 
-/** The place for the share button of one target, empty while no `SummaryShare` is provided. */
+/** The place for the share button of one target, empty where no `SummaryShare` is provided. */
 export function ShareSlot({ target }: { target: ShareTarget }) {
   const render = use(SummaryShare);
   return render ? render(target) : null;

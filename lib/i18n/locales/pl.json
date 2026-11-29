@@ -1824,6 +1824,19 @@
       "hiddenHint": "Podsumowania nie pokazują tych dni.",
       "show": "Pokaż ponownie",
       "showLabel": "Pokaż ponownie {{date}}"
+    },
+    "share": {
+      "button": "Udostępnij jako kartę",
+      "title": "Udostępnij kartę",
+      "preview": "Podgląd karty",
+      "showNote": "Pokaż notatkę",
+      "showWords": "Pokaż słowa",
+      "showTitles": "Pokaż tytuły",
+      "showPhoto": "Pokaż zdjęcie",
+      "showPhotos": "Pokaż zdjęcia",
+      "privacy": "Teksty i zdjęcia z twojego dziennika trafiają na kartę tylko wtedy, gdy je tu włączysz.",
+      "turningPoint": "Punkt zwrotny",
+      "experiment": "Eksperyment na sobie"
     }
   }
 }

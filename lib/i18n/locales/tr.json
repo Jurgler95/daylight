@@ -1644,6 +1644,19 @@
       "hiddenHint": "Özetler bu günleri göstermez.",
       "show": "Yeniden göster",
       "showLabel": "{{date}} gününü yeniden göster"
+    },
+    "share": {
+      "button": "Kart olarak paylaş",
+      "title": "Kartı paylaş",
+      "preview": "Kart önizlemesi",
+      "showNote": "Notu göster",
+      "showWords": "Kelimeleri göster",
+      "showTitles": "Başlıkları göster",
+      "showPhoto": "Fotoğrafı göster",
+      "showPhotos": "Fotoğrafları göster",
+      "privacy": "Günlüğündeki metinler ve fotoğraflar yalnızca burada açarsan karta girer.",
+      "turningPoint": "Dönüm noktası",
+      "experiment": "Kişisel deney"
     }
   }
 }

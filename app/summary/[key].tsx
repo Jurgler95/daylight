@@ -3,6 +3,7 @@ import { useCallback, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { SummaryHeading } from '@/components/summary/sections';
+import { SummaryShareProvider } from '@/components/summary/share/SummaryShareProvider';
 import { SummaryTimeline } from '@/components/summary/SummaryTimeline';
 import { EmptyState, Screen } from '@/components/ui';
 import { useCatalog } from '@/lib/catalog/useCatalog';
@@ -41,7 +42,9 @@ export default function SummaryScreen() {
   return (
     <Screen back backLabel={t('common.back')} scroll={false}>
       {state.status === 'ready' ? (
-        <SummaryTimeline summary={state.summary} links={state.links} catalog={catalog} today={today} openDay={openDay} />
+        <SummaryShareProvider summary={state.summary} catalog={catalog} today={today}>
+          <SummaryTimeline summary={state.summary} links={state.links} catalog={catalog} today={today} openDay={openDay} />
+        </SummaryShareProvider>
       ) : (
         <>
           {state.period ? <SummaryHeading period={state.period} today={today} /> : null}

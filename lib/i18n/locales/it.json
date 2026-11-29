@@ -1734,6 +1734,19 @@
       "hiddenHint": "I riepiloghi non mostrano questi giorni.",
       "show": "Mostra di nuovo",
       "showLabel": "Mostra di nuovo {{date}}"
+    },
+    "share": {
+      "button": "Condividi come scheda",
+      "title": "Condividi scheda",
+      "preview": "Anteprima della scheda",
+      "showNote": "Mostra nota",
+      "showWords": "Mostra parole",
+      "showTitles": "Mostra titoli",
+      "showPhoto": "Mostra foto",
+      "showPhotos": "Mostra le foto",
+      "privacy": "Testi e foto del tuo diario finiscono sulla scheda solo se li attivi qui.",
+      "turningPoint": "Svolta",
+      "experiment": "Autoesperimento"
     }
   }
 }

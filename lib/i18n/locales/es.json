@@ -1734,6 +1734,19 @@
       "hiddenHint": "Los resúmenes no muestran estos días.",
       "show": "Mostrar de nuevo",
       "showLabel": "Mostrar {{date}} de nuevo"
+    },
+    "share": {
+      "button": "Compartir como tarjeta",
+      "title": "Compartir tarjeta",
+      "preview": "Vista previa de la tarjeta",
+      "showNote": "Mostrar nota",
+      "showWords": "Mostrar palabras",
+      "showTitles": "Mostrar títulos",
+      "showPhoto": "Mostrar foto",
+      "showPhotos": "Mostrar fotos",
+      "privacy": "Los textos y las fotos de tu diario solo aparecen en la tarjeta si los activas aquí.",
+      "turningPoint": "Punto de inflexión",
+      "experiment": "Autoexperimento"
     }
   }
 }
