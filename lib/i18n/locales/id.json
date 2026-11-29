@@ -1616,7 +1616,9 @@
     "usual": {
       "title": "Di luar rentang biasamu",
       "detailPrevious": "{{days}} di atas, {{below}} di bawah, pada {{month}} {{previousAbove}} dan {{previousBelow}}",
-      "detailPreviousYear": "{{days}} di atas, {{below}} di bawah, pada {{year}} {{previousAbove}} dan {{previousBelow}}"
+      "detailPreviousYear": "{{days}} di atas, {{below}} di bawah, pada {{year}} {{previousAbove}} dan {{previousBelow}}",
+      "detailPreviousShare": "{{above}} hari di atas, {{below}} di bawah, pada {{month}} {{previousAbove}} dan {{previousBelow}}",
+      "detailPreviousYearShare": "{{above}} hari di atas, {{below}} di bawah, pada {{year}} {{previousAbove}} dan {{previousBelow}}"
     },
     "phases": {
       "title": "Fase dan bulan",

@@ -129,6 +129,8 @@ export type Comparison = 'similar' | 'slightlyHigher' | 'slightlyLower' | 'highe
 export interface UsualDays {
   above: number;
   below: number;
+  /** Days with an entry in the period, for the share of a side when two periods differ in length. */
+  days: number;
 }
 
 /**
@@ -388,7 +390,7 @@ function wordCounts(data: PeriodData, days: readonly InsightDay[], minDays: numb
 /** Days above and below the usual range in `[from, to]`, hidden days included; null without a range. */
 function usualDays(allDays: readonly InsightDay[], ranges: readonly UsualRange[], from: DateString, to: DateString): UsualDays | null {
   const counts = usualCounts(allDays, ranges, { from, to });
-  return counts ? { above: counts.above, below: counts.below } : null;
+  return counts ? { above: counts.above, below: counts.below, days: counts.days } : null;
 }
 
 /** The chapter with the most days on one side, the earlier month on a tie; null below one day. */

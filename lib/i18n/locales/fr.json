@@ -1723,7 +1723,9 @@
     "usual": {
       "title": "En dehors de ta plage habituelle",
       "detailPrevious": "{{days}} au-dessus, {{below}} en dessous, en {{month}} {{previousAbove}} et {{previousBelow}}",
-      "detailPreviousYear": "{{days}} au-dessus, {{below}} en dessous, en {{year}} {{previousAbove}} et {{previousBelow}}"
+      "detailPreviousYear": "{{days}} au-dessus, {{below}} en dessous, en {{year}} {{previousAbove}} et {{previousBelow}}",
+      "detailPreviousShare": "{{above}} des jours au-dessus, {{below}} en dessous, en {{month}} {{previousAbove}} et {{previousBelow}}",
+      "detailPreviousYearShare": "{{above}} des jours au-dessus, {{below}} en dessous, en {{year}} {{previousAbove}} et {{previousBelow}}"
     },
     "phases": {
       "title": "Phases et mois",

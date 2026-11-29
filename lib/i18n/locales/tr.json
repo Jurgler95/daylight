@@ -1632,7 +1632,9 @@
     "usual": {
       "title": "Olağan aralığının dışında",
       "detailPrevious": "{{days}} üstünde, {{below}} altında, {{month}} ayında {{previousAbove}} ve {{previousBelow}}",
-      "detailPreviousYear": "{{days}} üstünde, {{below}} altında, {{year}} yılında {{previousAbove}} ve {{previousBelow}}"
+      "detailPreviousYear": "{{days}} üstünde, {{below}} altında, {{year}} yılında {{previousAbove}} ve {{previousBelow}}",
+      "detailPreviousShare": "Günlerin {{above}} kadarı üstünde, {{below}} kadarı altında, {{month}} ayında {{previousAbove}} ve {{previousBelow}}",
+      "detailPreviousYearShare": "Günlerin {{above}} kadarı üstünde, {{below}} kadarı altında, {{year}} yılında {{previousAbove}} ve {{previousBelow}}"
     },
     "phases": {
       "title": "Dönemler ve aylar",

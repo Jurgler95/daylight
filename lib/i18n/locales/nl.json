@@ -1632,7 +1632,9 @@
     "usual": {
       "title": "Buiten je gebruikelijke bereik",
       "detailPrevious": "{{days}} erboven, {{below}} eronder, in {{month}} {{previousAbove}} en {{previousBelow}}",
-      "detailPreviousYear": "{{days}} erboven, {{below}} eronder, in {{year}} {{previousAbove}} en {{previousBelow}}"
+      "detailPreviousYear": "{{days}} erboven, {{below}} eronder, in {{year}} {{previousAbove}} en {{previousBelow}}",
+      "detailPreviousShare": "{{above}} van de dagen erboven, {{below}} eronder, in {{month}} {{previousAbove}} en {{previousBelow}}",
+      "detailPreviousYearShare": "{{above}} van de dagen erboven, {{below}} eronder, in {{year}} {{previousAbove}} en {{previousBelow}}"
     },
     "phases": {
       "title": "Periodes en maanden",

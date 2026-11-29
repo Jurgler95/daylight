@@ -87,6 +87,13 @@ export function overviewSplit(t: TFunction, summary: Summary): { big: SummaryFig
   return { big: all.slice(0, BIG_FIGURES), facts: rest.length ? rest.map(fact).join(' · ') : null };
 }
 
+/** Two periods whose days with an entry differ by more than this factor compare their days above and below by share. */
+export const SHARE_RATIO = 1.25;
+
+function share(part: number, whole: number): number {
+  return whole ? part / whole : 0;
+}
+
 /** "Oktober" for the month before (as it stands in a sentence), "2025" for the year before. */
 function previousName(comparison: PeriodComparison): string {
   return comparison.unit === 'month' ? formatMonthInText(comparison.previous) : comparison.previous.slice(0, 4);
@@ -112,12 +119,18 @@ export function comparisonLines(t: TFunction, comparison: PeriodComparison, usua
   ];
   const previous = comparison.previousUsual;
   if (usual && previous) {
-    const days = t('insights.days', { count: usual.above });
-    const values = { days, below: usual.below, previousAbove: previous.above, previousBelow: previous.below };
-    lines.push({
-      title: t('summary.usual.title'),
-      detail: monthly ? t('summary.usual.detailPrevious', { ...values, month: name }) : t('summary.usual.detailPreviousYear', { ...values, year: name }),
-    });
+    // Periods of clearly different length (a year "bisher" against the whole year before) compare by share, not by count.
+    const shares = Math.max(usual.days, previous.days) > Math.min(usual.days, previous.days) * SHARE_RATIO;
+    const values = shares
+      ? {
+          above: formatPercent(share(usual.above, usual.days)),
+          below: formatPercent(share(usual.below, usual.days)),
+          previousAbove: formatPercent(share(previous.above, previous.days)),
+          previousBelow: formatPercent(share(previous.below, previous.days)),
+        }
+      : { days: t('insights.days', { count: usual.above }), below: usual.below, previousAbove: previous.above, previousBelow: previous.below };
+    const key = `summary.usual.${monthly ? 'detailPrevious' : 'detailPreviousYear'}${shares ? 'Share' : ''}`;
+    lines.push({ title: t('summary.usual.title'), detail: t(key, { ...values, ...(monthly ? { month: name } : { year: name }) }) });
   }
   return lines;
 }

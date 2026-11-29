@@ -1632,7 +1632,9 @@
     "usual": {
       "title": "Outside your usual range",
       "detailPrevious": "{{days}} above, {{below}} below, in {{month}} {{previousAbove}} and {{previousBelow}}",
-      "detailPreviousYear": "{{days}} above, {{below}} below, in {{year}} {{previousAbove}} and {{previousBelow}}"
+      "detailPreviousYear": "{{days}} above, {{below}} below, in {{year}} {{previousAbove}} and {{previousBelow}}",
+      "detailPreviousShare": "{{above}} of days above, {{below}} below, in {{month}} {{previousAbove}} and {{previousBelow}}",
+      "detailPreviousYearShare": "{{above}} of days above, {{below}} below, in {{year}} {{previousAbove}} and {{previousBelow}}"
     },
     "phases": {
       "title": "Phases and months",

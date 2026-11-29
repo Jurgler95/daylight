@@ -1814,7 +1814,9 @@
     "usual": {
       "title": "Poza Twoim zwykłym zakresem",
       "detailPrevious": "{{days}} powyżej, {{below}} poniżej, {{month}}: {{previousAbove}} i {{previousBelow}}",
-      "detailPreviousYear": "{{days}} powyżej, {{below}} poniżej, {{year}}: {{previousAbove}} i {{previousBelow}}"
+      "detailPreviousYear": "{{days}} powyżej, {{below}} poniżej, {{year}}: {{previousAbove}} i {{previousBelow}}",
+      "detailPreviousShare": "{{above}} dni powyżej, {{below}} poniżej, {{month}}: {{previousAbove}} i {{previousBelow}}",
+      "detailPreviousYearShare": "{{above}} dni powyżej, {{below}} poniżej, {{year}}: {{previousAbove}} i {{previousBelow}}"
     },
     "phases": {
       "title": "Okresy i miesiące",
