@@ -1,34 +1,46 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router } from 'expo-router';
-import { useCallback, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Svg, { Rect } from 'react-native-svg';
 
-import { ActivityLine, InsightLine } from '@/components/insights/ActivityLine';
+import { ActivityLine, InfoLine, InsightLine } from '@/components/insights/ActivityLine';
 import { METRIC_ICONS } from '@/components/insights/health/metrics';
 import { InsightCard } from '@/components/insights/InsightCard';
 import { LinkFindingRow } from '@/components/insights/LinksCard';
 import type { ActivityNames } from '@/components/insights/names';
-import { PixelsFullscreen } from '@/components/insights/PixelsFullscreen';
 import { StatTile } from '@/components/insights/StatTile';
 import { WordPills } from '@/components/insights/WordPills';
 import { openPhoto } from '@/components/photo/openPhoto';
 import { Photo } from '@/components/photo/Photo';
 import { AppText, Card } from '@/components/ui';
-import { MOOD_LEVELS, type MoodLevel } from '@/db/schema';
-import { activityLabel, levelMood, type Catalog } from '@/lib/catalog/catalog';
-import { formatMonthInText, formatMonthLong, formatRange, formatShortWithYear, type DateString } from '@/lib/dates';
-import { verdictShort } from '@/lib/experiments/view';
-import { formatMetric } from '@/lib/health/format';
+import type { MoodLevel } from '@/db/schema';
+import { levelMood, type Catalog } from '@/lib/catalog/catalog';
+import { formatMonthLong, formatShortWithYear, type DateString } from '@/lib/dates';
 import { upper } from '@/lib/i18n/language';
-import { formatDecimal, formatPercent, linkFactorKey } from '@/lib/insights';
+import { levelsSpoken, linkFactorKey } from '@/lib/insights';
 import type { LinkFinding } from '@/lib/insights/links';
-import type { IconName } from '@/lib/icons';
-import { isSoFar, type BlockSection, type MonthSummary, type Summary, type SummaryPeriod, type YearChapter, type YearSummary } from '@/lib/summary';
+import {
+  activityLines,
+  closingDetail,
+  closingTitle,
+  comparisonLine,
+  experimentDetail,
+  healthLines,
+  phaseLines,
+  summaryStats,
+  summaryTitle,
+  wordDetail,
+  type BlockSection,
+  type MonthSummary,
+  type Summary,
+  type SummaryPeriod,
+  type YearChapter,
+  type YearSummary,
+} from '@/lib/summary';
 import { radius, spacing, useTheme } from '@/lib/theme';
 
-import { ShareSlot } from './share';
+import { PixelsSection } from './PixelsSection';
+import { ShareButton } from './share';
 
 /** What every section needs besides the summary: names from the catalog and how to open a day. */
 export interface SectionContext {
@@ -40,12 +52,6 @@ export interface SectionContext {
 
 function moodLabel(catalog: Catalog, level: MoodLevel): string {
   return levelMood(catalog, level).label;
-}
-
-/** "Dein November", "Dein 2026", "Dein 2026 bisher". */
-export function summaryTitle(t: (key: string, options?: Record<string, unknown>) => string, period: SummaryPeriod, today: DateString): string {
-  if (period.kind === 'month') return t('summary.monthTitle', { month: formatMonthInText(period.from) });
-  return t(isSoFar(period, today) ? 'summary.yearTitleSoFar' : 'summary.yearTitle', { year: period.year });
 }
 
 /** Eyebrow and title, also while the model is still being worked out, so nothing jumps when it arrives. */
@@ -71,16 +77,15 @@ export function SummaryHeading({ period, today, children }: { period: SummaryPer
 
 function TitleSection({ summary, today }: { summary: Summary; today: DateString }) {
   const { t } = useTranslation();
-  const { stats } = summary;
   return (
     <View style={styles.titleBlock}>
       <SummaryHeading period={summary.period} today={today}>
-        <ShareSlot target={{ kind: 'section', section: 'title' }} />
+        <ShareButton section="title" />
       </SummaryHeading>
       <View style={styles.tiles}>
-        <StatTile label={t('insights.coverage.days')} value={String(stats.days)} />
-        <StatTile label={t('insights.coverage.entries')} value={String(stats.entries)} />
-        {stats.photos > 0 ? <StatTile label={t('photo.title')} value={String(stats.photos)} /> : null}
+        {summaryStats(t, summary.stats).map((stat) => (
+          <StatTile key={stat.label} label={stat.label} value={stat.value} />
+        ))}
       </View>
     </View>
   );
@@ -90,15 +95,13 @@ function TitleSection({ summary, today }: { summary: Summary; today: DateString 
 function BandSection({ summary, context }: { summary: MonthSummary; context: SectionContext }) {
   const { t } = useTranslation();
   const { colors, mood: moodColors } = useTheme();
-  const spoken = [...MOOD_LEVELS]
-    .reverse()
-    .flatMap((level) => {
-      const n = summary.band.filter((day) => day.level === level).length;
-      return n ? [`${t('insights.days', { count: n })} ${moodLabel(context.catalog, level)}`] : [];
-    })
-    .join(', ');
+  const spoken = levelsSpoken(
+    t,
+    summary.band.map((day) => day.level),
+    (level) => moodLabel(context.catalog, level),
+  );
   return (
-    <InsightCard title={t('summary.band.title')} action={<ShareSlot target={{ kind: 'section', section: 'band' }} />}>
+    <InsightCard title={t('summary.band.title')} action={<ShareButton section="band" />}>
       <View style={styles.band} accessible accessibilityRole="image" accessibilityLabel={spoken}>
         {summary.band.map((day) => (
           <View
@@ -114,13 +117,12 @@ function BandSection({ summary, context }: { summary: MonthSummary; context: Sec
 
 function ComparisonSection({ summary }: { summary: MonthSummary }) {
   const { t } = useTranslation();
-  const comparison = summary.comparison!;
-  const month = formatMonthInText(comparison.previousMonth);
+  const line = comparisonLine(t, summary.comparison!);
   return (
-    <InsightCard title={t('summary.comparison.title')} action={<ShareSlot target={{ kind: 'section', section: 'comparison' }} />}>
-      <AppText variant="label">{t(`summary.comparison.${comparison.comparison}`, { month })}</AppText>
+    <InsightCard title={t('summary.comparison.title')} action={<ShareButton section="comparison" />}>
+      <AppText variant="label">{line.title}</AppText>
       <AppText variant="caption" muted>
-        {t('summary.comparison.detail', { mean: formatDecimal(comparison.mean), month, previous: formatDecimal(comparison.previousMean) })}
+        {line.detail}
       </AppText>
     </InsightCard>
   );
@@ -128,25 +130,17 @@ function ComparisonSection({ summary }: { summary: MonthSummary }) {
 
 function ActivitiesSection({ summary, context }: { summary: MonthSummary; context: SectionContext }) {
   const { t } = useTranslation();
-  const { topActivity, goodDayActivity } = summary;
   return (
-    <InsightCard title={t('summary.activities.title')} action={<ShareSlot target={{ kind: 'section', section: 'activities' }} />}>
-      {topActivity ? (
+    <InsightCard title={t('summary.activities.title')} action={<ShareButton section="activities" />}>
+      {activityLines(t, summary).map((line) => (
         <ActivityLine
-          activityId={topActivity.activityId}
-          icon={context.names.icon(topActivity.activityId)}
-          title={context.names.label(topActivity.activityId)}
-          detail={t('summary.activities.top', { count: topActivity.days })}
+          key={line.detail}
+          activityId={line.activityId}
+          icon={context.names.icon(line.activityId)}
+          title={context.names.label(line.activityId)}
+          detail={line.detail}
         />
-      ) : null}
-      {goodDayActivity ? (
-        <ActivityLine
-          activityId={goodDayActivity.activityId}
-          icon={context.names.icon(goodDayActivity.activityId)}
-          title={context.names.label(goodDayActivity.activityId)}
-          detail={t('summary.activities.good', { good: formatPercent(goodDayActivity.goodShare), other: formatPercent(goodDayActivity.otherShare) })}
-        />
-      ) : null}
+      ))}
     </InsightCard>
   );
 }
@@ -155,10 +149,10 @@ function WordSection({ summary }: { summary: MonthSummary }) {
   const { t } = useTranslation();
   const word = summary.word!;
   return (
-    <InsightCard title={t('summary.word.title')} action={<ShareSlot target={{ kind: 'section', section: 'word' }} />}>
+    <InsightCard title={t('summary.word.title')} action={<ShareButton section="word" />}>
       <WordPills words={[word]} />
       <AppText variant="caption" muted>
-        {t('summary.word.detail', { count: word.days })}
+        {wordDetail(t, word)}
       </AppText>
     </InsightCard>
   );
@@ -170,7 +164,7 @@ function PhotosSection({ summary }: { summary: MonthSummary }) {
   const { colors } = useTheme();
   const files = summary.photos.map((photo) => photo.file);
   return (
-    <InsightCard title={t('summary.photos.title')} action={<ShareSlot target={{ kind: 'section', section: 'photos' }} />}>
+    <InsightCard title={t('summary.photos.title')} action={<ShareButton section="photos" />}>
       <View style={styles.grid}>
         {summary.photos.map((photo) => (
           <Pressable
@@ -191,7 +185,7 @@ function PhotosSection({ summary }: { summary: MonthSummary }) {
 function MilestonesSection({ summary }: { summary: Summary }) {
   const { t } = useTranslation();
   return (
-    <InsightCard title={t('summary.milestones.title')} action={<ShareSlot target={{ kind: 'section', section: 'milestones' }} />}>
+    <InsightCard title={t('summary.milestones.title')} action={<ShareButton section="milestones" />}>
       {summary.turningPoints.map((point) => (
         <InsightLine
           key={`turning-${point.id}`}
@@ -206,78 +200,10 @@ function MilestonesSection({ summary }: { summary: Summary }) {
           key={`experiment-${experiment.id}`}
           icon="flask-outline"
           title={experiment.title}
-          detail={[formatRange(experiment.start, experiment.end), verdictShort(t, experiment.verdict)].filter(Boolean).join(', ')}
+          detail={experimentDetail(t, experiment)}
           onPress={() => router.push({ pathname: '/experiments/[id]', params: { id: String(experiment.id) } })}
         />
       ))}
-    </InsightCard>
-  );
-}
-
-const PIXEL_ROWS = 12;
-
-/** The year in pixels, small; tapping opens the large view with its own PNG export. */
-function PixelsSection({ summary, context }: { summary: YearSummary; context: SectionContext }) {
-  const { t } = useTranslation();
-  const { colors, mood: moodColors } = useTheme();
-  const [width, setWidth] = useState(0);
-  const [expanded, setExpanded] = useState(false);
-  const close = useCallback(() => setExpanded(false), []);
-  const cell = Math.max(3, Math.floor(width / 31));
-  const label = (level: MoodLevel) => moodLabel(context.catalog, level);
-  const spoken = summary.pixels
-    .map((month) => {
-      const counts = [...MOOD_LEVELS].reverse().flatMap((level) => {
-        const n = month.levels.filter((l) => l === level).length;
-        return n ? [`${t('insights.days', { count: n })} ${label(level)}`] : [];
-      });
-      return counts.length
-        ? t('insights.pixels.a11yMonth', { month: formatMonthLong(month.month), summary: counts.join(', ') })
-        : t('insights.pixels.a11yEmpty', { month: formatMonthLong(month.month) });
-    })
-    .join('. ');
-  return (
-    <InsightCard title={t('insights.pixels.title')} action={<ShareSlot target={{ kind: 'section', section: 'pixels' }} />}>
-      <Pressable
-        onLayout={(e) => setWidth(Math.round(e.nativeEvent.layout.width))}
-        onPress={() => setExpanded(true)}
-        accessibilityRole="button"
-        accessibilityLabel={`${t('insights.pixels.expand')}. ${spoken}`}
-        style={{ height: width > 0 ? cell * PIXEL_ROWS : 0 }}
-      >
-        {width > 0 ? (
-          <Svg width={width} height={cell * PIXEL_ROWS}>
-            {summary.pixels.flatMap((month, row) =>
-              month.levels.map((level, col) => (
-                <Rect
-                  key={`${row}-${col}`}
-                  x={col * cell}
-                  y={row * cell}
-                  width={cell - 1}
-                  height={cell - 1}
-                  rx={Math.min(2, cell / 4)}
-                  fill={level ? moodColors[level].strong : colors.surfaceMuted}
-                />
-              )),
-            )}
-          </Svg>
-        ) : null}
-      </Pressable>
-      {expanded ? (
-        <PixelsFullscreen
-          visible
-          onClose={close}
-          year={summary.period.year}
-          years={[summary.period.year]}
-          onYear={() => undefined}
-          months={summary.pixels}
-          today={context.today}
-          title={t('insights.pixels.title')}
-          moodLabel={label}
-          summary={spoken}
-          onOpen={context.openDay}
-        />
-      ) : null}
     </InsightCard>
   );
 }
@@ -316,23 +242,11 @@ export function TimelineHeading() {
 
 function PhasesSection({ summary }: { summary: YearSummary }) {
   const { t } = useTranslation();
-  const { bestPhase, bestMonth } = summary;
   return (
-    <InsightCard title={t('summary.phases.title')} action={<ShareSlot target={{ kind: 'section', section: 'phases' }} />}>
-      {bestPhase ? (
-        <Fact
-          icon="weather-sunny"
-          title={t(bestPhase.streakWord ? 'summary.phases.streak' : 'summary.phases.phase')}
-          detail={t('summary.phases.phaseDetail', { days: t('insights.days', { count: bestPhase.days }), range: formatRange(bestPhase.start, bestPhase.end) })}
-        />
-      ) : null}
-      {bestMonth ? (
-        <Fact
-          icon="calendar-month-outline"
-          title={t('summary.phases.bestMonth')}
-          detail={t('summary.phases.bestMonthDetail', { month: formatMonthLong(bestMonth.month), mean: formatDecimal(bestMonth.mean) })}
-        />
-      ) : null}
+    <InsightCard title={t('summary.phases.title')} action={<ShareButton section="phases" />}>
+      {phaseLines(t, summary).map((line) => (
+        <InfoLine key={line.kind} icon={line.kind === 'phase' ? 'weather-sunny' : 'calendar-month-outline'} title={line.title} detail={line.detail} />
+      ))}
     </InsightCard>
   );
 }
@@ -340,7 +254,7 @@ function PhasesSection({ summary }: { summary: YearSummary }) {
 function WordsSection({ summary }: { summary: YearSummary }) {
   const { t } = useTranslation();
   return (
-    <InsightCard title={t('summary.words.title')} action={<ShareSlot target={{ kind: 'section', section: 'words' }} />}>
+    <InsightCard title={t('summary.words.title')} action={<ShareButton section="words" />}>
       <WordPills words={summary.words} />
     </InsightCard>
   );
@@ -349,19 +263,9 @@ function WordsSection({ summary }: { summary: YearSummary }) {
 function HealthSection({ summary }: { summary: YearSummary }) {
   const { t } = useTranslation();
   return (
-    <InsightCard title={t('summary.health.title')} action={<ShareSlot target={{ kind: 'section', section: 'health' }} />}>
-      {(summary.health ?? []).map((health) => (
-        <Fact
-          key={health.metric}
-          icon={METRIC_ICONS[health.metric]}
-          title={t(`insights.healthStats.metric.${health.metric}`)}
-          detail={[
-            t('summary.health.mean', { value: formatMetric(health.metric, health.mean) }),
-            health.most && health.least ? t('summary.health.range', { most: formatMonthInText(health.most.month), least: formatMonthInText(health.least.month) }) : null,
-          ]
-            .filter(Boolean)
-            .join('. ')}
-        />
+    <InsightCard title={t('summary.health.title')} action={<ShareButton section="health" />}>
+      {healthLines(t, summary).map((line) => (
+        <InfoLine key={line.metric} icon={METRIC_ICONS[line.metric]} title={line.title} detail={line.detail} />
       ))}
     </InsightCard>
   );
@@ -386,43 +290,20 @@ export function LinksSection({ links, context }: { links: LinkFinding[]; context
 /** The end of every summary, with the place for sharing it as a whole. */
 export function ClosingCard({ summary, today }: { summary: Summary; today: DateString }) {
   const { t } = useTranslation();
-  const { period } = summary;
-  const title =
-    period.kind === 'month'
-      ? t('summary.closing.monthTitle', { month: formatMonthInText(period.from) })
-      : t(isSoFar(period, today) ? 'summary.closing.yearTitleSoFar' : 'summary.closing.yearTitle', { year: period.year });
   return (
     <Card tone="accent">
       <View style={styles.headingRow}>
         <View style={styles.flex}>
           <AppText variant="headline" accessibilityRole="header">
-            {title}
+            {closingTitle(t, summary.period, today)}
           </AppText>
           <AppText variant="caption" muted>
-            {t('summary.closing.days', { count: summary.stats.days })}
+            {closingDetail(t, summary.stats)}
           </AppText>
         </View>
-        <ShareSlot target={{ kind: 'closing' }} />
+        <ShareButton />
       </View>
     </Card>
-  );
-}
-
-/** A plain line with an icon, a title and a detail, like a row on "Einblicke" without a page behind it. */
-function Fact({ icon, title, detail }: { icon: IconName; title: string; detail: string }) {
-  const { colors } = useTheme();
-  return (
-    <View style={styles.fact} accessible accessibilityLabel={`${title}. ${detail}`}>
-      <View style={[styles.factIcon, { backgroundColor: colors.surfaceMuted }]}>
-        <MaterialCommunityIcons name={icon} size={18} color={colors.text} />
-      </View>
-      <View style={styles.flex}>
-        <AppText variant="label">{title}</AppText>
-        <AppText variant="caption" muted>
-          {detail}
-        </AppText>
-      </View>
-    </View>
   );
 }
 
@@ -444,25 +325,14 @@ export function SummaryBlock({ section, summary, context }: { section: BlockSect
     case 'milestones':
       return <MilestonesSection summary={summary} />;
     case 'pixels':
-      return summary.kind === 'year' ? <PixelsSection summary={summary} context={context} /> : null;
+      return summary.kind === 'year' ? <PixelsSection summary={summary} catalog={context.catalog} today={context.today} openDay={context.openDay} /> : null;
     case 'phases':
       return summary.kind === 'year' ? <PhasesSection summary={summary} /> : null;
     case 'words':
       return summary.kind === 'year' ? <WordsSection summary={summary} /> : null;
     case 'health':
       return summary.kind === 'year' ? <HealthSection summary={summary} /> : null;
-    case 'links':
-      // The links come as a row of their own once `useLinks` has them (`summaryRows`).
-      return null;
   }
-}
-
-/** Activity names and icons from the catalog, as the insight cards take them. */
-export function activityNames(catalog: Catalog): ActivityNames {
-  return {
-    label: (id) => activityLabel(catalog, id),
-    icon: (id) => (catalog.activityById.get(id)?.icon ?? 'tag-outline') as IconName,
-  };
 }
 
 const styles = StyleSheet.create({
@@ -480,6 +350,4 @@ const styles = StyleSheet.create({
   chapter: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingTop: spacing.md },
   chapterMark: { width: 8, alignSelf: 'stretch', borderRadius: 4 },
   timelineHead: { gap: 2, paddingTop: spacing.sm },
-  fact: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.xs },
-  factIcon: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
 });

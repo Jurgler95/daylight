@@ -1,4 +1,7 @@
-import Svg, { Circle, G, Path } from 'react-native-svg';
+import { useTranslation } from 'react-i18next';
+import Svg, { Circle, G, Path, Text as SvgText, TSpan } from 'react-native-svg';
+
+import { useTheme } from '@/lib/theme';
 
 import { HOURS, LOGO_CENTER, LOGO_COLORS, RING, SPIRAL, SUN } from './logoPaths';
 
@@ -35,5 +38,29 @@ export function Logo({ size = 72 }: { size?: number }) {
       <Circle cx={LOGO_CENTER} cy={LOGO_CENTER} r={RADIUS} fill={LOGO_COLORS.background} />
       <LogoShapes mark={LOGO_COLORS.mark} sun={LOGO_COLORS.sun} />
     </Svg>
+  );
+}
+
+/**
+ * Logo and app name in a line, for inside an `Svg` that is shared as a picture (year in pixels,
+ * story cards), so it says where it comes from. `gap` is the room between logo and text, `lift`
+ * how far the text's baseline sits below the logo's middle.
+ */
+export function LogoFooter({ x, y, size, fontSize, gap, lift }: { x: number; y: number; size: number; fontSize: number; gap: number; lift: number }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  return (
+    <>
+      <G transform={`translate(${x} ${y}) scale(${size / (RADIUS * 2)}) translate(${RADIUS - LOGO_CENTER} ${RADIUS - LOGO_CENTER})`}>
+        <Circle cx={LOGO_CENTER} cy={LOGO_CENTER} r={RADIUS} fill={LOGO_COLORS.background} />
+        <LogoShapes mark={LOGO_COLORS.mark} sun={LOGO_COLORS.sun} />
+      </G>
+      <SvgText x={x + size + gap} y={y + size / 2 + lift} fontSize={fontSize} fill={colors.textMuted}>
+        <TSpan fontWeight="bold" fill={colors.text}>
+          Daylight
+        </TSpan>
+        {` · ${t('insights.pixels.footer')}`}
+      </SvgText>
+    </>
   );
 }

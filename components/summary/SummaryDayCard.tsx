@@ -8,36 +8,19 @@ import { MoodBadge } from '@/components/mood/MoodBadge';
 import { openPhoto } from '@/components/photo/openPhoto';
 import { Photo } from '@/components/photo/Photo';
 import { AppText, Card, PressableScale } from '@/components/ui';
-import type { Activity } from '@/db/schema';
-import { levelMood, type Catalog } from '@/lib/catalog/catalog';
+import { activitiesInOrder, levelMood, type Catalog } from '@/lib/catalog/catalog';
 import { formatLong } from '@/lib/dates';
 import { haptics } from '@/lib/haptics';
 import type { IconName } from '@/lib/icons';
 import type { SummaryDay } from '@/lib/summary';
 import { TOUCH_TARGET, radius, spacing, useTheme } from '@/lib/theme';
 
-import { ShareSlot } from './share';
+import { ShareButton } from './share';
 
 /** Activities shown on a day before "+N". */
 const SHOWN_ACTIVITIES = 6;
 /** The photo in the timeline is a thumbnail; expo-image decodes it at this size, never in full. */
 const THUMB = 96;
-
-const orderCache = new WeakMap<Catalog, Map<number, number>>();
-
-/** The day's activities in display order (group, then order inside it), not in the order they were ticked. */
-function sortedActivities(catalog: Catalog, ids: readonly number[]): Activity[] {
-  let order = orderCache.get(catalog);
-  if (!order) {
-    order = new Map(catalog.activities.map((activity, index) => [activity.id, index]));
-    orderCache.set(catalog, order);
-  }
-  const known = order;
-  return ids
-    .map((id) => catalog.activityById.get(id))
-    .filter((activity): activity is Activity => activity !== undefined)
-    .sort((a, b) => (known.get(a.id) ?? 0) - (known.get(b.id) ?? 0));
-}
 
 interface Props {
   day: SummaryDay;
@@ -55,7 +38,7 @@ export const SummaryDayCard = memo(function SummaryDayCard({ day, catalog, onOpe
   const { t } = useTranslation();
   const { colors, mood: moodColors } = useTheme();
   const mood = levelMood(catalog, day.level);
-  const activities = sortedActivities(catalog, day.activityIds);
+  const activities = activitiesInOrder(catalog, day.activityIds);
   const shown = activities.slice(0, SHOWN_ACTIVITIES);
   const date = formatLong(day.date);
   const note = day.note ? (day.noteCut ? `${day.note} …` : day.note) : null;
@@ -91,7 +74,7 @@ export const SummaryDayCard = memo(function SummaryDayCard({ day, catalog, onOpe
             </AppText>
           </View>
         </PressableScale>
-        <ShareSlot target={{ kind: 'day', day }} />
+        <ShareButton day={day} />
         <Pressable
           onPress={() => onMenu(day)}
           accessibilityRole="button"

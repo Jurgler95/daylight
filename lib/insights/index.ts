@@ -4,7 +4,7 @@ export { daysIn, inWindow, INSIGHT_RANGES, previousWindow, rangeWindow, windowLe
 export { monthMeans, moodDistribution, moodSeries, overallMean, ROLLING_DAYS, type LevelShare, type MonthMean, type MoodPoint } from './mood';
 export { orderWeekdays, weekdayProfile, type WeekdayProfile, type WeekdayStat } from './weekdays';
 export { goodStreaks, MIN_WEEK_DAYS, STREAK_MIN_LEVEL, SWING_WEEKS_SHOWN, weekStart, weeklySwings, type Streak, type Streaks, type Swings, type WeekSwing } from './swings';
-export { pixelYears, yearPixels, type PixelMonth } from './pixels';
+export { daysPerLevel, levelsSpoken, pixelsSpoken, pixelYears, yearPixels, type PixelMonth } from './pixels';
 export { activityEffects, effectMap, MIN_SHOWN_EFFECT, MIN_SIDE_DAYS, splitEffects, type ActivityEffect, type EffectOptions, type SplitEffects } from './effects';
 export {
   activityCounts,

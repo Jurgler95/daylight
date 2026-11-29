@@ -1,15 +1,12 @@
 import { forwardRef, type ReactNode } from 'react';
-import { useTranslation } from 'react-i18next';
 import Svg, { Circle, ClipPath, Defs, G, Image, Rect, Text as SvgText, TSpan } from 'react-native-svg';
 
-import { LogoShapes } from '@/components/ui/Logo';
-import { LOGO_CENTER, LOGO_COLORS } from '@/components/ui/logoPaths';
+import { LogoFooter } from '@/components/ui/Logo';
 import type { MoodLevel } from '@/db/schema';
 import { upper } from '@/lib/i18n/language';
 import type { PixelMonth } from '@/lib/insights/pixels';
+import type { CardColours, CardPhoto, LegendItem, StoryCardModel } from '@/lib/summary/share';
 import { useTheme } from '@/lib/theme';
-
-import { wrapText, type CardColours, type CardPhoto, type LegendItem, type StoryCardModel } from './model';
 
 /** A story is 1080 by 1920 pixels; the card is drawn in exactly these units and scaled as a whole on screen. */
 export const CARD_WIDTH = 1080;
@@ -58,7 +55,7 @@ export const StoryCard = forwardRef<Svg, Props>(function StoryCard({ card, width
         {upper(card.eyebrow)}
       </SvgText>
       <Body card={card} />
-      <Footer />
+      <LogoFooter x={PAD} y={FOOTER_Y} size={FOOTER_LOGO} fontSize={34} gap={20} lift={12} />
     </Svg>
   );
 });
@@ -430,22 +427,46 @@ function SectionBody({ card }: { card: Extract<StoryCardModel, { kind: 'section'
   );
 }
 
-/** Logo and app name, so a shared card says where it comes from. */
-function Footer() {
-  const { t } = useTranslation();
-  const { colors } = useTheme();
-  return (
-    <>
-      <G transform={`translate(${PAD} ${FOOTER_Y}) scale(${FOOTER_LOGO / 72}) translate(${36 - LOGO_CENTER} ${36 - LOGO_CENTER})`}>
-        <Circle cx={LOGO_CENTER} cy={LOGO_CENTER} r={36} fill={LOGO_COLORS.background} />
-        <LogoShapes mark={LOGO_COLORS.mark} sun={LOGO_COLORS.sun} />
-      </G>
-      <SvgText x={PAD + FOOTER_LOGO + 20} y={FOOTER_Y + FOOTER_LOGO / 2 + 12} fontSize={34} fill={colors.textMuted}>
-        <TSpan fontWeight="bold" fill={colors.text}>
-          Daylight
-        </TSpan>
-        {` · ${t('insights.pixels.footer')}`}
-      </SvgText>
-    </>
-  );
+/**
+ * Breaks a text into lines of about `maxChars` characters at spaces, at most `maxLines`; a cut
+ * text ends with "…". Words longer than a line are split.
+ */
+export function wrapText(text: string, maxChars: number, maxLines: number): string[] {
+  const words = text.split(/\s+/).filter(Boolean);
+  const lines: string[] = [];
+  let line = '';
+  let cut = false;
+  for (let word of words) {
+    while (word.length > maxChars) {
+      if (line) {
+        lines.push(line);
+        line = '';
+      }
+      lines.push(word.slice(0, maxChars));
+      word = word.slice(maxChars);
+    }
+    if (!line) line = word;
+    else if (line.length + 1 + word.length <= maxChars) line += ` ${word}`;
+    else {
+      lines.push(line);
+      line = word;
+    }
+    if (lines.length >= maxLines) {
+      cut = true;
+      break;
+    }
+  }
+  if (line && lines.length < maxLines) lines.push(line);
+  else if (line) cut = true;
+  if (lines.length > maxLines) {
+    lines.length = maxLines;
+    cut = true;
+  }
+  if (cut && lines.length > 0) {
+    let last = lines[lines.length - 1]!;
+    while (last.length + 2 > maxChars && last.includes(' ')) last = last.slice(0, last.lastIndexOf(' '));
+    if (last.length + 2 > maxChars) last = last.slice(0, Math.max(0, maxChars - 2));
+    lines[lines.length - 1] = `${last} …`;
+  }
+  return lines;
 }

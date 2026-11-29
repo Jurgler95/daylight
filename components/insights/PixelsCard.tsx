@@ -2,15 +2,16 @@ import { Ionicons } from '@expo/vector-icons';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Svg, { Rect, Text as SvgText } from 'react-native-svg';
+import Svg, { Text as SvgText } from 'react-native-svg';
 
 import { AppText, Chip } from '@/components/ui';
 import { MOOD_LEVELS, type MoodLevel } from '@/db/schema';
-import { formatMonthLong, formatMonthNarrow, type DateString } from '@/lib/dates';
-import { yearPixels, type InsightDay } from '@/lib/insights';
+import { formatMonthNarrow, type DateString } from '@/lib/dates';
+import { pixelsSpoken, yearPixels, type InsightDay } from '@/lib/insights';
 import { TOUCH_TARGET, spacing, useTheme } from '@/lib/theme';
 
 import { InsightCard } from './InsightCard';
+import { PixelCells } from './PixelCells';
 import { PixelsFullscreen } from './PixelsFullscreen';
 
 interface Props {
@@ -41,17 +42,7 @@ export function PixelsCard({ days, years, today, moodLabel, onOpen }: Props) {
   const months = useMemo(() => yearPixels(days, year), [days, year]);
   const cell = Math.max(4, Math.floor((width - LABEL) / 31));
 
-  const summary = months
-    .map((month) => {
-      const counts = [...MOOD_LEVELS].reverse().flatMap((level) => {
-        const n = month.levels.filter((l) => l === level).length;
-        return n ? [`${t('insights.days', { count: n })} ${moodLabel(level)}`] : [];
-      });
-      return counts.length
-        ? t('insights.pixels.a11yMonth', { month: formatMonthLong(month.month), summary: counts.join(', ') })
-        : t('insights.pixels.a11yEmpty', { month: formatMonthLong(month.month) });
-    })
-    .join('. ');
+  const summary = pixelsSpoken(t, months, moodLabel);
 
   const open = (x: number, y: number) => {
     const row = Math.floor(y / cell);
@@ -101,23 +92,7 @@ export function PixelsCard({ days, years, today, moodLabel, onOpen }: Props) {
                 {formatMonthNarrow(month.month)}
               </SvgText>
             ))}
-            {months.flatMap((month, row) =>
-              month.levels.map((level, col) => {
-                const date = `${month.month.slice(0, 8)}${String(col + 1).padStart(2, '0')}`;
-                return (
-                  <Rect
-                    key={date}
-                    x={LABEL + col * cell}
-                    y={row * cell}
-                    width={cell - GAP}
-                    height={cell - GAP}
-                    rx={Math.min(3, cell / 4)}
-                    fill={level ? moodColors[level].strong : colors.surfaceMuted}
-                    opacity={date > today ? 0.4 : 1}
-                  />
-                );
-              }),
-            )}
+            <PixelCells months={months} cell={cell} gap={GAP} maxRadius={3} left={LABEL} today={today} />
           </Svg>
         ) : null}
       </Pressable>

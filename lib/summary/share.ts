@@ -1,15 +1,19 @@
 import type { TFunction } from 'i18next';
 
-import { MOOD_LEVELS, type MoodLevel } from '@/db/schema';
-import { activityLabel, levelMood, type Catalog } from '@/lib/catalog/catalog';
-import { formatLong, formatMonthInText, formatMonthLong, formatMonthShort, formatRange, formatShortWithYear, type DateString } from '@/lib/dates';
-import { verdictShort } from '@/lib/experiments/view';
-import { formatMetric } from '@/lib/health/format';
-import { formatDecimal, formatPercent } from '@/lib/insights';
-import type { PixelMonth } from '@/lib/insights/pixels';
-import { isSoFar, type BlockSection, type Summary, type SummaryDay } from '@/lib/summary';
+import type { MoodLevel } from '@/db/schema';
+import { activitiesInOrder, activityLabel, levelMood, type Catalog } from '@/lib/catalog/catalog';
+import { formatLong, formatMonthShort, formatShortWithYear, type DateString } from '@/lib/dates';
+import { daysPerLevel, type PixelMonth } from '@/lib/insights/pixels';
 
-import type { ShareTarget } from './index';
+import type { Summary, SummaryDay } from './build';
+import type { BlockSection } from './rows';
+import { activityLines, closingDetail, closingTitle, comparisonLine, experimentDetail, healthLines, phaseLines, summaryStats, summaryTitle, wordDetail } from './texts';
+
+/**
+ * What a share button on the summary screen turns into a story card (E4, E11): a section, a single
+ * day or the end of the summary.
+ */
+export type ShareTarget = { kind: 'section'; section: BlockSection } | { kind: 'day'; day: SummaryDay } | { kind: 'closing' };
 
 /**
  * What a story card shows (E4, E11), worked out from the summary when the preview opens. Pure, so
@@ -141,21 +145,12 @@ function gridPhotos(files: readonly string[]): string[] {
   return Array.from({ length: CARD_GRID_PHOTOS }, (_, i) => files[Math.floor((i * files.length) / CARD_GRID_PHOTOS)]!);
 }
 
-function periodTitle(t: Translate, summary: Summary, today: DateString): string {
-  const { period } = summary;
-  if (period.kind === 'month') return t('summary.monthTitle', { month: formatMonthInText(period.from) });
-  return t(isSoFar(period, today) ? 'summary.yearTitleSoFar' : 'summary.yearTitle', { year: period.year });
-}
-
 function colours(summary: Summary): CardColours {
   return summary.kind === 'month' ? { kind: 'band', levels: summary.band.map((day) => day.level) } : { kind: 'pixels', months: summary.pixels };
 }
 
 function legend(levels: readonly (MoodLevel | null)[], context: CardContext): LegendItem[] {
-  return [...MOOD_LEVELS].reverse().flatMap((level) => {
-    const n = levels.filter((l) => l === level).length;
-    return n ? [{ level, label: levelMood(context.catalog, level).label, days: context.t('insights.days', { count: n }) }] : [];
-  });
+  return daysPerLevel(levels).map(({ level, days }) => ({ level, label: levelMood(context.catalog, level).label, days: context.t('insights.days', { count: days }) }));
 }
 
 /**
@@ -170,7 +165,7 @@ export function storyCard(
   photos: ReadonlyMap<string, CardPhoto> = new Map(),
 ): StoryCardModel {
   const { t, today } = context;
-  const base: CardBase = { eyebrow: t('summary.eyebrow'), title: periodTitle(t, summary, today) };
+  const base: CardBase = { eyebrow: t('summary.eyebrow'), title: summaryTitle(t, summary.period, today) };
   const photo = (file: string) => (reveal.photo ? (photos.get(file) ?? null) : null);
 
   if (target.kind === 'day') return dayCard(base, target.day, context, reveal, photo);
@@ -179,21 +174,14 @@ export function storyCard(
 }
 
 function closingCard(base: CardBase, summary: Summary, { t, today }: CardContext): StoryCardModel {
-  const { period } = summary;
-  const heading =
-    period.kind === 'month'
-      ? t('summary.closing.monthTitle', { month: formatMonthInText(period.from) })
-      : t(isSoFar(period, today) ? 'summary.closing.yearTitleSoFar' : 'summary.closing.yearTitle', { year: period.year });
-  return { ...base, kind: 'closing', heading, detail: t('summary.closing.days', { count: summary.stats.days }), colours: colours(summary) };
+  return { ...base, kind: 'closing', heading: closingTitle(t, summary.period, today), detail: closingDetail(t, summary.stats), colours: colours(summary) };
 }
 
 function dayCard(base: CardBase, day: SummaryDay, context: CardContext, reveal: Reveal, photo: (file: string) => CardPhoto | null): StoryCardModel {
   const { catalog } = context;
-  const order = new Map(catalog.activities.map((activity, index) => [activity.id, index]));
-  const ids = [...new Set(day.activityIds)]
-    .filter((id) => catalog.activityById.has(id))
-    .sort((a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0))
-    .slice(0, CARD_ACTIVITIES);
+  const ids = activitiesInOrder(catalog, day.activityIds)
+    .slice(0, CARD_ACTIVITIES)
+    .map((activity) => activity.id);
   return {
     ...base,
     kind: 'day',
@@ -222,20 +210,7 @@ function sectionCard(
   photo: (file: string) => CardPhoto | null,
 ): StoryCardModel {
   const { t, catalog } = context;
-  if (name === 'title' || name === 'links') {
-    // "links" has no button of its own; should one ever come, it gets the title card.
-    const { stats } = summary;
-    return {
-      ...base,
-      kind: 'title',
-      stats: [
-        { label: t('insights.coverage.days'), value: String(stats.days) },
-        { label: t('insights.coverage.entries'), value: String(stats.entries) },
-        ...(stats.photos > 0 ? [{ label: t('photo.title'), value: String(stats.photos) }] : []),
-      ],
-      colours: colours(summary),
-    };
-  }
+  if (name === 'title') return { ...base, kind: 'title', stats: summaryStats(t, summary.stats), colours: colours(summary) };
   if (summary.kind === 'month') {
     switch (name) {
       case 'band': {
@@ -243,36 +218,19 @@ function sectionCard(
         return { ...base, kind: 'band', heading: t('summary.band.title'), levels, legend: legend(levels, context) };
       }
       case 'comparison': {
-        const comparison = summary.comparison;
-        if (!comparison) break;
-        const month = formatMonthInText(comparison.previousMonth);
-        return section(base, t('summary.comparison.title'), [
-          {
-            title: t(`summary.comparison.${comparison.comparison}`, { month }),
-            detail: t('summary.comparison.detail', { mean: formatDecimal(comparison.mean), month, previous: formatDecimal(comparison.previousMean) }),
-          },
-        ]);
+        if (!summary.comparison) break;
+        return section(base, t('summary.comparison.title'), [comparisonLine(t, summary.comparison)]);
       }
       case 'activities': {
-        const lines: CardLine[] = [];
         // Without "Aktivitäten zeigen" (E14) a neutral word stands for the name.
         const name = (id: number) => (reveal.activities ? activityLabel(catalog, id) : t('summary.share.activity'));
-        if (summary.topActivity) {
-          lines.push({ title: name(summary.topActivity.activityId), detail: t('summary.activities.top', { count: summary.topActivity.days }) });
-        }
-        if (summary.goodDayActivity) {
-          const good = summary.goodDayActivity;
-          lines.push({
-            title: name(good.activityId),
-            detail: t('summary.activities.good', { good: formatPercent(good.goodShare), other: formatPercent(good.otherShare) }),
-          });
-        }
+        const lines = activityLines(t, summary).map((line) => ({ title: name(line.activityId), detail: line.detail }));
         return section(base, t('summary.activities.title'), lines);
       }
       case 'word': {
         const word = summary.word;
         if (!word) break;
-        return section(base, t('summary.word.title'), [{ title: '', detail: t('summary.word.detail', { count: word.days }) }], {
+        return section(base, t('summary.word.title'), [{ title: '', detail: wordDetail(t, word) }], {
           words: reveal.text ? [word.word] : null,
           hiddenWords: reveal.text ? 0 : 1,
         });
@@ -296,21 +254,12 @@ function sectionCard(
           legend: legend(levels, context),
         };
       }
-      case 'phases': {
-        const lines: CardLine[] = [];
-        const { bestPhase, bestMonth } = summary;
-        if (bestPhase) {
-          lines.push({
-            // Without "Serie und Erfolge" the phase is named without the streak word.
-            title: t(bestPhase.streakWord ? 'summary.phases.streak' : 'summary.phases.phase'),
-            detail: t('summary.phases.phaseDetail', { days: t('insights.days', { count: bestPhase.days }), range: formatRange(bestPhase.start, bestPhase.end) }),
-          });
-        }
-        if (bestMonth) {
-          lines.push({ title: t('summary.phases.bestMonth'), detail: t('summary.phases.bestMonthDetail', { month: formatMonthLong(bestMonth.month), mean: formatDecimal(bestMonth.mean) }) });
-        }
-        return section(base, t('summary.phases.title'), lines);
-      }
+      case 'phases':
+        return section(
+          base,
+          t('summary.phases.title'),
+          phaseLines(t, summary).map(({ title, detail }) => ({ title, detail })),
+        );
       case 'words':
         return section(base, t('summary.words.title'), [], {
           words: reveal.text ? summary.words.map((word) => word.word) : null,
@@ -320,15 +269,7 @@ function sectionCard(
         return section(
           base,
           t('summary.health.title'),
-          (summary.health ?? []).map((health) => ({
-            title: t(`insights.healthStats.metric.${health.metric}`),
-            detail: [
-              t('summary.health.mean', { value: formatMetric(health.metric, health.mean) }),
-              health.most && health.least ? t('summary.health.range', { most: formatMonthInText(health.most.month), least: formatMonthInText(health.least.month) }) : null,
-            ]
-              .filter(Boolean)
-              .join('. '),
-          })),
+          healthLines(t, summary).map(({ title, detail }) => ({ title, detail })),
         );
     }
   }
@@ -337,55 +278,11 @@ function sectionCard(
       ...summary.turningPoints.map((point) => ({ title: reveal.text ? point.title : t('summary.share.turningPoint'), detail: formatShortWithYear(point.date) })),
       ...summary.experiments.map((experiment) => ({
         title: reveal.text ? experiment.title : t('summary.share.experiment'),
-        detail: [formatRange(experiment.start, experiment.end), verdictShort(t, experiment.verdict)].filter(Boolean).join(', '),
+        detail: experimentDetail(t, experiment),
       })),
     ];
     return section(base, t('summary.milestones.title'), lines);
   }
   // A section that does not fit the summary (never offered): the title card.
   return sectionCard(base, 'title', summary, context, reveal, photo);
-}
-
-/**
- * Breaks a text into lines of about `maxChars` characters at spaces, at most `maxLines`; a cut
- * text ends with "…". Words longer than a line are split.
- */
-export function wrapText(text: string, maxChars: number, maxLines: number): string[] {
-  const words = text.split(/\s+/).filter(Boolean);
-  const lines: string[] = [];
-  let line = '';
-  let cut = false;
-  for (let word of words) {
-    while (word.length > maxChars) {
-      if (line) {
-        lines.push(line);
-        line = '';
-      }
-      lines.push(word.slice(0, maxChars));
-      word = word.slice(maxChars);
-    }
-    if (!line) line = word;
-    else if (line.length + 1 + word.length <= maxChars) line += ` ${word}`;
-    else {
-      lines.push(line);
-      line = word;
-    }
-    if (lines.length >= maxLines) {
-      cut = true;
-      break;
-    }
-  }
-  if (line && lines.length < maxLines) lines.push(line);
-  else if (line) cut = true;
-  if (lines.length > maxLines) {
-    lines.length = maxLines;
-    cut = true;
-  }
-  if (cut && lines.length > 0) {
-    let last = lines[lines.length - 1]!;
-    while (last.length + 2 > maxChars && last.includes(' ')) last = last.slice(0, last.lastIndexOf(' '));
-    if (last.length + 2 > maxChars) last = last.slice(0, Math.max(0, maxChars - 2));
-    lines[lines.length - 1] = `${last} …`;
-  }
-  return lines;
 }

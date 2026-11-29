@@ -91,15 +91,20 @@ export function isAvailable(period: SummaryPeriod, entryDays: number, today: Dat
   return today >= availableFrom(period) && entryDays >= minDays(period);
 }
 
+/** A summary in the list, with the days that have an entry. */
+export interface AvailableSummary extends SummaryPeriod {
+  days: number;
+}
+
 /** Every summary that can be opened today: years first, then months, newest first in each (E1). */
-export function availableSummaries(entryDates: Iterable<string>, today: DateString): SummaryPeriod[] {
+export function availableSummaries(entryDates: Iterable<string>, today: DateString): AvailableSummary[] {
   const counts = countEntryDays(entryDates, today);
-  const years: SummaryPeriod[] = [];
-  const months: SummaryPeriod[] = [];
+  const years: AvailableSummary[] = [];
+  const months: AvailableSummary[] = [];
   for (const [key, days] of counts) {
     const period = parseSummaryKey(key)!;
     if (!isAvailable(period, days, today)) continue;
-    (period.kind === 'year' ? years : months).push(period);
+    (period.kind === 'year' ? years : months).push({ ...period, days });
   }
   const newestFirst = (a: SummaryPeriod, b: SummaryPeriod) => (a.key < b.key ? 1 : -1);
   return [...years.sort(newestFirst), ...months.sort(newestFirst)];

@@ -4,6 +4,7 @@ import { Alert, FlatList, StyleSheet, useWindowDimensions, View, type CellRender
 import Animated, { useAnimatedScrollHandler, useAnimatedStyle, useReducedMotion, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { activityNames } from '@/components/insights/names';
 import type { Catalog } from '@/lib/catalog/catalog';
 import { formatLong, type DateString } from '@/lib/dates';
 import type { LinkFinding } from '@/lib/insights/links';
@@ -11,7 +12,7 @@ import { summaryRows, type Summary, type SummaryDay, type SummaryRow } from '@/l
 import { hideFromSummaries } from '@/lib/summary/stored';
 import { spacing } from '@/lib/theme';
 
-import { activityNames, ChapterRow, ClosingCard, LinksSection, SummaryBlock, TimelineHeading, type SectionContext } from './sections';
+import { ChapterRow, ClosingCard, LinksSection, SummaryBlock, TimelineHeading, type SectionContext } from './sections';
 import { SummaryDayCard } from './SummaryDayCard';
 
 /** A row rises this far while it fades in at the bottom edge. */

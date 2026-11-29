@@ -18,7 +18,7 @@ import { readTurningPoints } from '@/lib/turning/useTurningPoints';
 import { useSummariesEnabled } from './enabled';
 import { readSummaryHiddenDays, useSummarySeen } from './stored';
 import { buildSummary, summaryLinks, yearShowsLinks, type Summary, type SummarySource } from './build';
-import { availableSummaries, countEntryDays, isAvailable, parseSummaryKey, summaryForCard, type SummaryPeriod } from './period';
+import { availableSummaries, countEntryDays, isAvailable, parseSummaryKey, summaryForCard, type AvailableSummary, type SummaryPeriod } from './period';
 
 export interface SummaryOptions {
   streaksEnabled: boolean;
@@ -64,6 +64,8 @@ export function readSummary(key: string, today: DateString, options: SummaryOpti
   });
 }
 
+const NO_LINKS: LinkFinding[] = [];
+
 export type SummaryState =
   /** Not computed yet: show the frame and the title from `period`. */
   | { status: 'loading'; period: SummaryPeriod | null }
@@ -108,28 +110,25 @@ export function useSummary(key: string, today: DateString): SummaryState {
   const wantsLinks = shown?.summary?.kind === 'year' && yearShowsLinks(shown.summary.period.year, today);
   const links = useLinks(catalog, today, wantsLinks);
 
+  // The same array as long as `useLinks` has nothing new, so the rows of the list stay put.
+  const shownLinks = useMemo(() => (wantsLinks ? (links ? summaryLinks(links) : null) : NO_LINKS), [wantsLinks, links]);
+
   if (!shown) return { status: 'loading', period };
   if (!shown.summary) return { status: 'missing', period };
-  return {
-    status: 'ready',
-    period: shown.summary.period,
-    summary: shown.summary,
-    links: wantsLinks ? (links ? summaryLinks(links) : null) : [],
-  };
+  return { status: 'ready', period: shown.summary.period, summary: shown.summary, links: shownLinks };
 }
 
 /** Every summary that can be opened today, for the list under "Mehr": only the cached entry days, no model. */
-export function useSummaryList(today: DateString): SummaryPeriod[] {
+export function useSummaryList(today: DateString): AvailableSummary[] {
   return useQuery(() => availableSummaries(readEntryDays(), today), [today]);
 }
 
 /**
- * The summary the card on "Heute" offers, from the cached entry days only. `seenKey` defaults to
- * `settings.summary_seen` (`markSummarySeen`). Null while the summaries are turned off (E10).
+ * The summary the card on "Heute" offers, from the cached entry days only, unless it was seen
+ * (`settings.summary_seen`, `markSummarySeen`). Null while the summaries are turned off (E10).
  */
-export function useSummaryForCard(today: DateString, seenKey?: string | null): SummaryPeriod | null {
-  const stored = useSummarySeen();
-  const seen = seenKey === undefined ? stored : seenKey;
+export function useSummaryForCard(today: DateString): SummaryPeriod | null {
+  const seen = useSummarySeen();
   const enabled = useSummariesEnabled();
   return useQuery(() => (enabled ? summaryForCard(readEntryDays(), today, seen) : null), [today, seen, enabled]);
 }

@@ -176,7 +176,7 @@ describe('list and card', () => {
   it('come from the entry days alone, without a model', async () => {
     const list = await renderHook(() => useSummaryList(today));
     expect(list.result.current.map((period) => period.key)).toEqual(['2026-11', '2026-10']);
-    const card = await renderHook(() => useSummaryForCard(today, null));
+    const card = await renderHook(() => useSummaryForCard(today));
     expect(card.result.current?.key).toBe('2026-11');
     expect(builds()).toBe(0);
   });

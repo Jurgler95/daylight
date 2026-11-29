@@ -11,10 +11,9 @@ import type { DateString } from '@/lib/dates';
 import { exportErrorMessage, saveBase64ToPickedDirectory, shareBase64 } from '@/lib/export/files';
 import { useCloseOnLock } from '@/lib/lock/useCloseOnLock';
 import type { Summary } from '@/lib/summary';
+import { cardPrivacy, HIDDEN, storyCard, type CardPhoto, type Reveal, type ShareTarget } from '@/lib/summary/share';
 import { TOUCH_TARGET, spacing, useTheme } from '@/lib/theme';
 
-import type { ShareTarget } from './index';
-import { cardPrivacy, HIDDEN, storyCard, type CardPhoto, type Reveal } from './model';
 import { loadSharePhoto } from './photo';
 import { CARD_HEIGHT, CARD_WIDTH, StoryCard } from './StoryCard';
 

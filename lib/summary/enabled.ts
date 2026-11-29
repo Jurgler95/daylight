@@ -7,8 +7,3 @@ import { useSettingsStore } from '@/lib/store/settingsStore';
 export function useSummariesEnabled(): boolean {
   return useSettingsStore((s) => s.settings?.summaries_enabled ?? true);
 }
-
-/** The same outside React. */
-export function summariesEnabled(): boolean {
-  return useSettingsStore.getState().settings?.summaries_enabled ?? true;
-}

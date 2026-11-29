@@ -163,7 +163,7 @@ describe('year', () => {
   it('has a chapter per month with entries, the longest good phase and the best month', () => {
     const summary = year(source(diary(), { today: d('2027-01-02') }));
     expect(summary.chapters.map((chapter) => chapter.month.slice(5, 7))).toEqual(['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12']);
-    expect(summary.chapters.every((chapter) => chapter.day === null || chapter.day.date.startsWith(chapter.month.slice(0, 7)))).toBe(true);
+    expect(summary.timeline.every((day) => summary.chapters.some((chapter) => day.date.startsWith(chapter.month.slice(0, 7))))).toBe(true);
     // Ten days at "Gut" with a "Super" day on either side (days 99 and 110).
     expect(summary.bestPhase).toMatchObject({ start: '2026-04-10', days: 12, streakWord: true });
     expect(summary.bestMonth).not.toBeNull();

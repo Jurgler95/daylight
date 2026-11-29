@@ -56,6 +56,24 @@ export function InsightLine({ icon, title, detail, spokenDetail, trailing, onPre
   );
 }
 
+/** The same row without a page behind it: an icon, a title and a detail, read as one. */
+export function InfoLine({ icon, title, detail }: { icon: IconName; title: string; detail: string }) {
+  const { colors } = useTheme();
+  return (
+    <View style={styles.row} accessible accessibilityLabel={`${title}. ${detail}`}>
+      <View style={[styles.icon, { backgroundColor: colors.surfaceMuted }]}>
+        <MaterialCommunityIcons name={icon} size={18} color={colors.text} />
+      </View>
+      <View style={styles.text}>
+        <AppText variant="label">{title}</AppText>
+        <AppText variant="caption" muted>
+          {detail}
+        </AppText>
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: TOUCH_TARGET, paddingVertical: spacing.xs },
   icon: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },

@@ -1,5 +1,7 @@
-import type { MoodLevel } from '@/db/schema';
-import { addDaysToDateString, type DateString } from '@/lib/dates';
+import type { TFunction } from 'i18next';
+
+import { MOOD_LEVELS, type MoodLevel } from '@/db/schema';
+import { addDaysToDateString, formatMonthLong, type DateString } from '@/lib/dates';
 
 import type { InsightDay } from './days';
 
@@ -27,4 +29,31 @@ export function yearPixels(days: readonly InsightDay[], year: number): PixelMont
     row.levels.push(levels.get(day) ?? null);
   }
   return months;
+}
+
+/** How many days had each mood, best first, moods without a day left out. */
+export function daysPerLevel(levels: readonly (MoodLevel | null)[]): { level: MoodLevel; days: number }[] {
+  return [...MOOD_LEVELS].reverse().flatMap((level) => {
+    const days = levels.filter((l) => l === level).length;
+    return days ? [{ level, days }] : [];
+  });
+}
+
+/** "3 Tage Super, 5 Tage Gut": the days per mood for a screen reader. */
+export function levelsSpoken(t: TFunction, levels: readonly (MoodLevel | null)[], moodLabel: (level: MoodLevel) => string): string {
+  return daysPerLevel(levels)
+    .map(({ level, days }) => `${t('insights.days', { count: days })} ${moodLabel(level)}`)
+    .join(', ');
+}
+
+/** The year in pixels for a screen reader, month by month. */
+export function pixelsSpoken(t: TFunction, months: readonly PixelMonth[], moodLabel: (level: MoodLevel) => string): string {
+  return months
+    .map((month) => {
+      const counts = levelsSpoken(t, month.levels, moodLabel);
+      return counts
+        ? t('insights.pixels.a11yMonth', { month: formatMonthLong(month.month), summary: counts })
+        : t('insights.pixels.a11yEmpty', { month: formatMonthLong(month.month) });
+    })
+    .join('. ');
 }

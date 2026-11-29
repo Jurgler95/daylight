@@ -7,8 +7,7 @@ import { formatMonthYear, formatShortWithYear, type DateString } from '@/lib/dat
 import { useToday } from '@/lib/dates/useToday';
 import { upper } from '@/lib/i18n/language';
 import { useQuery } from '@/lib/store/dataVersion';
-import { readEntryDays } from '@/lib/streak/celebrate';
-import { countEntryDays, isSoFar, MIN_MONTH_DAYS, type SummaryPeriod } from '@/lib/summary';
+import { isSoFar, MIN_MONTH_DAYS, type AvailableSummary } from '@/lib/summary';
 import { readSummaryHiddenDays, showInSummaries } from '@/lib/summary/stored';
 import { useSummaryList } from '@/lib/summary/useSummary';
 import { spacing } from '@/lib/theme';
@@ -21,17 +20,16 @@ export default function SummariesScreen() {
   const { t } = useTranslation();
   const today = useToday();
   const periods = useSummaryList(today);
-  const counts = useQuery(() => countEntryDays(readEntryDays(), today), [today]);
   const hidden = useQuery(() => [...readSummaryHiddenDays()].sort().reverse() as DateString[], []);
   const years = periods.filter((period) => period.kind === 'year');
   const months = periods.filter((period) => period.kind === 'month');
 
-  const row = (period: SummaryPeriod) => (
+  const row = (period: AvailableSummary) => (
     <ListRow
       key={period.key}
       icon={period.kind === 'year' ? 'albums-outline' : 'calendar-outline'}
       label={period.kind === 'year' ? (isSoFar(period, today) ? t('summary.list.yearSoFar', { year: period.year }) : String(period.year)) : formatMonthYear(period.from)}
-      value={t('insights.days', { count: counts.get(period.key) ?? 0 })}
+      value={t('insights.days', { count: period.days })}
       onPress={() => router.push({ pathname: '/summary/[key]', params: { key: period.key } })}
     />
   );

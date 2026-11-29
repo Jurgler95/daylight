@@ -143,7 +143,8 @@ export interface SummaryWord {
 }
 
 export type MonthSection = 'title' | 'band' | 'timeline' | 'comparison' | 'activities' | 'word' | 'photos' | 'milestones';
-export type YearSection = 'title' | 'pixels' | 'chapters' | 'phases' | 'milestones' | 'links' | 'words' | 'health' | 'closing';
+/** "Was gute Tage ausmacht" is no section here: its rows join later from `useLinks` (`summaryRows`). */
+export type YearSection = 'title' | 'pixels' | 'chapters' | 'phases' | 'milestones' | 'words' | 'health' | 'closing';
 
 export interface MonthSummary {
   kind: 'month';
@@ -171,8 +172,6 @@ export interface YearChapter {
   days: number;
   mean: number;
   level: MoodLevel;
-  /** The strongest day of the month, null when none reaches the minimum score. */
-  day: SummaryDay | null;
 }
 
 export type HealthMetricKey = 'sleep' | 'steps';
@@ -445,10 +444,6 @@ function yearSummary(source: SummarySource, allDays: readonly InsightDay[], peri
   const data = periodData(source, allDays, period);
   const highlights = yearHighlights(scoreDays(allDays, period.from, data.end, data.extras));
   const timeline = highlights.map((highlight) => summaryDay(data, highlight));
-  const chapterDays = new Map<string, SummaryDay>();
-  highlights.forEach((highlight, i) => {
-    if (highlight.chapter) chapterDays.set(highlight.chapter, timeline[i]!);
-  });
 
   const byMonth = new Map<string, number[]>();
   for (const day of data.days) {
@@ -461,7 +456,7 @@ function yearSummary(source: SummarySource, allDays: readonly InsightDay[], peri
     .sort(([a], [b]) => (a < b ? -1 : 1))
     .map(([key, means]) => {
       const average = mean(means)!;
-      return { month: `${key}-01` as DateString, days: means.length, mean: average, level: roundLevel(average), day: chapterDays.get(key) ?? null };
+      return { month: `${key}-01` as DateString, days: means.length, mean: average, level: roundLevel(average) };
     });
 
   const longest = goodStreaks(data.days, data.end).longest;

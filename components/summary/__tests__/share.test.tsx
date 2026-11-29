@@ -2,18 +2,19 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import { processColor, TurboModuleRegistry } from 'react-native';
 
+import { activityNames } from '@/components/insights/names';
 import i18n from '@/lib/i18n';
 import type { Activity, ActivityGroup, Mood } from '@/db/schema';
 import { buildCatalog, type Catalog } from '@/lib/catalog/catalog';
 import { addDaysToDateString, type DateString } from '@/lib/dates';
 import { buildSummary, parseSummaryKey, type MonthSummary, type Summary, type SummaryEntry, type SummarySource, type YearSummary } from '@/lib/summary';
+import { cardPrivacy, storyCard, type CardPhoto, type Reveal, type ShareTarget, type StoryCardModel } from '@/lib/summary/share';
 import { palettes, ThemeContext } from '@/lib/theme';
 
 import { SummaryDayCard } from '../SummaryDayCard';
-import { activityNames, ClosingCard, SummaryBlock, type SectionContext } from '../sections';
-import { ShareSlot, type ShareTarget } from '../share';
-import { cardPrivacy, storyCard, wrapText, type CardPhoto, type Reveal, type StoryCardModel } from '../share/model';
-import { CARD_HEIGHT, CARD_WIDTH, CONTENT_BOTTOM, StoryCard } from '../share/StoryCard';
+import { ClosingCard, SummaryBlock, type SectionContext } from '../sections';
+import { ShareButton } from '../share';
+import { CARD_HEIGHT, CARD_WIDTH, CONTENT_BOTTOM, StoryCard, wrapText } from '../share/StoryCard';
 import { SummaryShareProvider } from '../share/SummaryShareProvider';
 
 jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
@@ -321,7 +322,7 @@ describe('the share buttons', () => {
     const summary = month();
     await render(
       <Context summary={summary}>
-        <ShareSlot target={{ kind: 'closing' }} />
+        <ShareButton />
       </Context>,
     );
     expect(screen.queryByText('Karte teilen')).toBeNull();
@@ -335,7 +336,7 @@ describe('the preview', () => {
   async function open(summary: Summary, target: ShareTarget) {
     await render(
       <Context summary={summary}>
-        <ShareSlot target={target} />
+        <ShareButton section={target.kind === 'section' ? target.section : undefined} day={target.kind === 'day' ? target.day : undefined} />
       </Context>,
     );
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Als Karte teilen' })));
