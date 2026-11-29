@@ -146,6 +146,8 @@ describe('the same mean with days outside the usual range that moved', () => {
     expect(usualShift({ recent: counts(2, 0, 21), before: counts(0, 0, 50) })).toBeNull();
     expect(usualShift({ recent: counts(0, 0, 20), before: counts(5, 3, 50) })).toBe('less');
     expect(usualShift({ recent: counts(4, 0, 20), before: counts(0, 5, 50) })).toBe('mixed');
+    // 25 % above instead of 10 %, below 0 % instead of 2 %: a small counter-move, still "more".
+    expect(usualShift({ recent: counts(5, 0, 20), before: counts(5, 1, 50) })).toBe('more');
     expect(usualShift({ recent: counts(4, 0, 13), before: counts(0, 0, 50) })).toBeNull();
     expect(usualShift({ recent: counts(4, 0, 20), before: counts(0, 0, 41) })).toBeNull();
     expect(usualShift(null)).toBeNull();

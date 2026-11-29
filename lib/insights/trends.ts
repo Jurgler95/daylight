@@ -224,9 +224,11 @@ export function usualShift(usual: TrendUsual | null): UsualShift | null {
   const below = change('below');
   // Shares are fractions of different day counts; the tolerance keeps exactly 10 points on the inside.
   if (Math.max(Math.abs(above), Math.abs(below)) < USUAL_SHARE_MIN_CHANGE - 1e-9) return null;
-  if (above >= 0 && below >= 0) return 'more';
-  if (above <= 0 && below <= 0) return 'less';
-  return 'mixed';
+  // "Anders verteilt" only when both shares moved clearly against each other; a small counter-move
+  // does not hide that the days outside the range grew or shrank as a whole.
+  const clear = (change: number) => Math.abs(change) >= USUAL_SHARE_MIN_CHANGE - 1e-9;
+  if (clear(above) && clear(below) && Math.sign(above) !== Math.sign(below)) return 'mixed';
+  return above + below >= 0 ? 'more' : 'less';
 }
 
 function nearTurningPoint(run: TrendRun | null, points: TrendsInput['turningPoints']): TrendItem['turningPoint'] {
