@@ -41,6 +41,22 @@ export function changesIn(release: Release, language: Language): string[] {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.1.7',
+    date: '2026-11-29',
+    changes: {
+      de: ['Zusammenfassungen beginnen mit einem Überblick: große Zahlen, Tage über und unter deinem üblichen Bereich und der Vergleich mit dem Vormonat', 'Neuer Abschnitt mit deinen drei häufigsten Aktivitäten und Wörtern des Monats', 'Neue Überblick-Karte zum Teilen, die auch ohne Notizen, Namen und Fotos voll wirkt'],
+      en: ['Summaries start with an overview: big numbers, days above and below your usual range and the comparison with the previous month', 'New section with your top three activities and words of the month', 'New overview card to share that looks full even without notes, names and photos'],
+      es: ['Los resúmenes empiezan con una vista general: cifras grandes, días por encima y por debajo de tu rango habitual y la comparación con el mes anterior', 'Nueva sección con tus tres actividades y palabras más frecuentes del mes', 'Nueva tarjeta de vista general para compartir, completa incluso sin notas, nombres ni fotos'],
+      pt: ['Os resumos começam com uma visão geral: números grandes, dias acima e abaixo da sua faixa habitual e a comparação com o mês anterior', 'Nova seção com suas três atividades e palavras mais frequentes do mês', 'Novo cartão de visão geral para compartilhar, completo mesmo sem notas, nomes e fotos'],
+      fr: ['Les bilans commencent par une vue d’ensemble : grands chiffres, jours au-dessus et en dessous de ta plage habituelle et la comparaison avec le mois précédent', 'Nouvelle section avec tes trois activités et mots les plus fréquents du mois', 'Nouvelle carte de vue d’ensemble à partager, bien remplie même sans notes, noms ni photos'],
+      it: ['I riepiloghi iniziano con una panoramica: numeri grandi, giorni sopra e sotto il tuo intervallo abituale e il confronto con il mese precedente', 'Nuova sezione con le tue tre attività e parole più frequenti del mese', 'Nuova scheda panoramica da condividere, piena anche senza note, nomi e foto'],
+      nl: ['Overzichten beginnen met een samenvatting: grote cijfers, dagen boven en onder je gebruikelijke bereik en de vergelijking met de vorige maand', 'Nieuw onderdeel met je drie meest voorkomende activiteiten en woorden van de maand', 'Nieuwe overzichtskaart om te delen, ook vol zonder notities, namen en foto’s'],
+      pl: ['Podsumowania zaczynają się od przeglądu: duże liczby, dni powyżej i poniżej Twojego zwykłego zakresu i porównanie z poprzednim miesiącem', 'Nowa sekcja z Twoimi trzema najczęstszymi aktywnościami i słowami miesiąca', 'Nowa karta przeglądu do udostępniania, pełna nawet bez notatek, nazw i zdjęć'],
+      tr: ['Özetler bir genel bakışla başlar: büyük sayılar, olağan aralığının üstündeki ve altındaki günler ve önceki ayla karşılaştırma', 'Ayın en sık üç etkinliği ve kelimesiyle yeni bölüm', 'Notlar, adlar ve fotoğraflar olmadan da dolu görünen, paylaşılabilir yeni genel bakış kartı'],
+      id: ['Ringkasan dimulai dengan ikhtisar: angka besar, hari di atas dan di bawah rentang biasamu, dan perbandingan dengan bulan sebelumnya', 'Bagian baru dengan tiga aktivitas dan kata tersering bulan ini', 'Kartu ikhtisar baru untuk dibagikan, tetap penuh tanpa catatan, nama, dan foto'],
+    },
+  },
+  {
     version: '1.1.6',
     date: '2026-11-29',
     changes: {
