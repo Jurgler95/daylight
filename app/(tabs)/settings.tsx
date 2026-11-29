@@ -64,6 +64,7 @@ export default function MoreScreen() {
         <ListRow icon="list-outline" label={t('settings.history')} onPress={go('/more/history')} />
         <ListRow icon="flag-outline" label={t('settings.turningPoints')} onPress={go('/more/history?turning=1')} />
         <ListRow icon="flask-outline" label={t('experiments.title')} onPress={go('/experiments')} />
+        {summariesEnabled ? <ListRow icon="albums-outline" label={t('settings.summaries')} onPress={go('/more/summaries')} /> : null}
       </Card>
       <Card>
         <AppText variant="caption" muted>

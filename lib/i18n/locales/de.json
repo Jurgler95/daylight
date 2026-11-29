@@ -1549,5 +1549,101 @@
       "start": "Selbstversuch starten",
       "startHint": "Nimm dir ein paar Wochen etwas vor und sieh deine Einträge davor und währenddessen nebeneinander"
     }
+  },
+  "summary": {
+    "eyebrow": "Zusammenfassung",
+    "monthTitle": "Dein {{month}}",
+    "yearTitle": "Dein {{year}}",
+    "yearTitleSoFar": "Dein {{year}} bisher",
+    "missing": "Diese Zusammenfassung gibt es nicht. Sie braucht genug Tage mit Eintrag und kommt erst nach dem Ende des Zeitraums.",
+    "band": {
+      "title": "Dein Monat in Farben"
+    },
+    "timeline": {
+      "title": "Tage, die herausstechen",
+      "hint": "Tippe auf einen Tag, um ihn zu öffnen."
+    },
+    "day": {
+      "recovered": "Danach wieder im üblichen Bereich",
+      "turning": "Wendepunkt: {{title}}",
+      "experimentStarted": "Selbstversuch beginnt: {{title}}",
+      "experimentEnded": "Selbstversuch endet: {{title}}",
+      "more": "+{{more}}",
+      "menu": "Optionen für {{date}}",
+      "hide": "Nicht in Zusammenfassungen zeigen",
+      "hideText": "Der Tag erscheint in keiner Zusammenfassung mehr, weder im Monat noch im Jahr. Unter Mehr › Zusammenfassungen holst du ihn zurück."
+    },
+    "comparison": {
+      "title": "Im Vergleich zum Vormonat",
+      "similar": "Im Schnitt ähnlich wie im {{month}}",
+      "slightlyHigher": "Im Schnitt etwas höher als im {{month}}",
+      "slightlyLower": "Im Schnitt etwas niedriger als im {{month}}",
+      "higher": "Im Schnitt höher als im {{month}}",
+      "lower": "Im Schnitt niedriger als im {{month}}",
+      "detail": "Stimmung im Schnitt {{mean}}, im {{month}} {{previous}}"
+    },
+    "activities": {
+      "title": "Aktivitäten",
+      "top_one": "Am häufigsten, an {{count}} Tag",
+      "top_other": "Am häufigsten, an {{count}} Tagen",
+      "good": "An guten Tagen öfter: {{good}} der guten Tage, {{other}} der übrigen"
+    },
+    "word": {
+      "title": "Wort des Monats",
+      "detail_one": "An {{count}} Tag in deinen Notizen",
+      "detail_other": "An {{count}} Tagen in deinen Notizen"
+    },
+    "photos": {
+      "title": "Fotos des Monats"
+    },
+    "milestones": {
+      "title": "Wendepunkte und Selbstversuche"
+    },
+    "chapter": "{{days}}, im Schnitt {{mood}}",
+    "phases": {
+      "title": "Gute Phasen",
+      "streak": "Längste Serie guter Tage",
+      "phase": "Längste gute Phase",
+      "phaseDetail": "{{days}}, {{range}}",
+      "bestMonth": "Höchstes Monatsmittel",
+      "bestMonthDetail": "{{month}}, im Schnitt {{mean}}"
+    },
+    "links": {
+      "title": "Was gute Tage ausmacht",
+      "hint": "Aus deinen Einträgen der letzten zwei Jahre. Das zeigt, was zusammen auftritt, nicht was die Ursache ist."
+    },
+    "words": {
+      "title": "Wörter des Jahres"
+    },
+    "health": {
+      "title": "Gesundheit",
+      "mean": "Im Schnitt {{value}}",
+      "range": "Am meisten im {{most}}, am wenigsten im {{least}}"
+    },
+    "closing": {
+      "monthTitle": "Das war dein {{month}}",
+      "yearTitle": "Das war dein {{year}}",
+      "yearTitleSoFar": "Das war dein {{year}} bis heute",
+      "days_one": "{{count}} Tag mit Eintrag",
+      "days_other": "{{count}} Tage mit Eintrag"
+    },
+    "card": {
+      "month": "Deine {{month}}-Zusammenfassung ist fertig",
+      "year": "Deine Jahres-Zusammenfassung {{year}} ist fertig",
+      "body": "Ein Rückblick auf deine Tage, in Ruhe zum Durchscrollen.",
+      "open": "Ansehen",
+      "dismiss": "Ausblenden",
+      "dismissHint": "Die Karte kommt für diese Zusammenfassung nicht wieder. Du findest sie unter Mehr."
+    },
+    "list": {
+      "years": "Jahre",
+      "months": "Monate",
+      "yearSoFar": "{{year}} bisher",
+      "empty": "Nach jedem Monat mit mindestens {{days}} Tagen mit Eintrag findest du hier einen Rückblick.",
+      "hidden": "Ausgeblendete Tage",
+      "hiddenHint": "Diese Tage zeigen die Zusammenfassungen nicht.",
+      "show": "Wieder zeigen",
+      "showLabel": "{{date}} wieder zeigen"
+    }
   }
 }

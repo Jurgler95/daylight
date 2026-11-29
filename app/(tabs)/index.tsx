@@ -20,6 +20,7 @@ import { ReviewCard } from '@/components/today/ReviewCard';
 import { StreakChip } from '@/components/today/StreakChip';
 import { StreakRescueCard } from '@/components/today/StreakRescueCard';
 import { StreakRiskCard } from '@/components/today/StreakRiskCard';
+import { SummaryCard } from '@/components/today/SummaryCard';
 import { TurningDayCard } from '@/components/turning/TurningDayCard';
 import { AppText, Button, Card, CardMotion, EmptyState, Screen } from '@/components/ui';
 import { getDb } from '@/db';
@@ -187,6 +188,7 @@ export default function TodayScreen() {
             {offset === 0 && hint && !morning ? <GoodTomorrowCard hint={hint} catalog={catalog} /> : null}
             {entries.length > 0 ? <TurningDayCard date={date} extra={offset === 0 && offerExperiment ? <ExperimentStartRow /> : null} /> : null}
             {offset === 0 ? <LookbackCard date={date} catalog={catalog} onOpenDay={setDate} /> : null}
+            {offset === 0 ? <SummaryCard today={now} /> : null}
             {offset === 0 && lowMood.show ? <LowMoodCard onDismiss={lowMood.dismiss} /> : null}
             {offset === 0 ? <BackupCard /> : null}
           </>

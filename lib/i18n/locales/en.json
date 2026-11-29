@@ -1549,5 +1549,101 @@
       "start": "Start a self-experiment",
       "startHint": "Take something on for a few weeks and see your entries from before and during it side by side"
     }
+  },
+  "summary": {
+    "eyebrow": "Summary",
+    "monthTitle": "Your {{month}}",
+    "yearTitle": "Your {{year}}",
+    "yearTitleSoFar": "Your {{year}} so far",
+    "missing": "This summary does not exist. It needs enough days with an entry and only comes once the period is over.",
+    "band": {
+      "title": "Your month in colours"
+    },
+    "timeline": {
+      "title": "Days that stand out",
+      "hint": "Tap a day to open it."
+    },
+    "day": {
+      "recovered": "Back in the usual range afterwards",
+      "turning": "Turning point: {{title}}",
+      "experimentStarted": "Self-experiment starts: {{title}}",
+      "experimentEnded": "Self-experiment ends: {{title}}",
+      "more": "+{{more}}",
+      "menu": "Options for {{date}}",
+      "hide": "Don't show in summaries",
+      "hideText": "The day no longer appears in any summary, neither the month nor the year. You can bring it back under More › Summaries."
+    },
+    "comparison": {
+      "title": "Compared with the month before",
+      "similar": "On average similar to {{month}}",
+      "slightlyHigher": "On average a little higher than in {{month}}",
+      "slightlyLower": "On average a little lower than in {{month}}",
+      "higher": "On average higher than in {{month}}",
+      "lower": "On average lower than in {{month}}",
+      "detail": "Average mood {{mean}}, in {{month}} {{previous}}"
+    },
+    "activities": {
+      "title": "Activities",
+      "top_one": "Most frequent, on {{count}} day",
+      "top_other": "Most frequent, on {{count}} days",
+      "good": "More often on good days: {{good}} of the good days, {{other}} of the others"
+    },
+    "word": {
+      "title": "Word of the month",
+      "detail_one": "On {{count}} day in your notes",
+      "detail_other": "On {{count}} days in your notes"
+    },
+    "photos": {
+      "title": "Photos of the month"
+    },
+    "milestones": {
+      "title": "Turning points and self-experiments"
+    },
+    "chapter": "{{days}}, on average {{mood}}",
+    "phases": {
+      "title": "Good stretches",
+      "streak": "Longest streak of good days",
+      "phase": "Longest good stretch",
+      "phaseDetail": "{{days}}, {{range}}",
+      "bestMonth": "Highest monthly average",
+      "bestMonthDetail": "{{month}}, on average {{mean}}"
+    },
+    "links": {
+      "title": "What makes good days",
+      "hint": "From your entries of the last two years. It shows what occurs together, not what causes what."
+    },
+    "words": {
+      "title": "Words of the year"
+    },
+    "health": {
+      "title": "Health",
+      "mean": "On average {{value}}",
+      "range": "Most in {{most}}, least in {{least}}"
+    },
+    "closing": {
+      "monthTitle": "That was your {{month}}",
+      "yearTitle": "That was your {{year}}",
+      "yearTitleSoFar": "That was your {{year}} up to today",
+      "days_one": "{{count}} day with an entry",
+      "days_other": "{{count}} days with an entry"
+    },
+    "card": {
+      "month": "Your {{month}} summary is ready",
+      "year": "Your {{year}} year summary is ready",
+      "body": "A look back at your days, to scroll through at your own pace.",
+      "open": "View",
+      "dismiss": "Hide",
+      "dismissHint": "The card won't come back for this summary. You'll find it under More."
+    },
+    "list": {
+      "years": "Years",
+      "months": "Months",
+      "yearSoFar": "{{year}} so far",
+      "empty": "After every month with at least {{days}} days with an entry, you'll find a look back here.",
+      "hidden": "Hidden days",
+      "hiddenHint": "The summaries don't show these days.",
+      "show": "Show again",
+      "showLabel": "Show {{date}} again"
+    }
   }
 }

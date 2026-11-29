@@ -1549,5 +1549,101 @@
       "start": "Kişisel deney başlat",
       "startHint": "Birkaç hafta boyunca bir şey dene ve öncesindeki kayıtlarınla o süredeki kayıtlarını yan yana gör"
     }
+  },
+  "summary": {
+    "eyebrow": "Özet",
+    "monthTitle": "Senin {{month}} ayın",
+    "yearTitle": "Senin {{year}} yılın",
+    "yearTitleSoFar": "Senin {{year}} yılın, şimdiye kadar",
+    "missing": "Bu özet yok. Yeterli kayıtlı gün gerekir ve ancak dönem bittikten sonra gelir.",
+    "band": {
+      "title": "Renklerle ayın"
+    },
+    "timeline": {
+      "title": "Öne çıkan günler",
+      "hint": "Açmak için bir güne dokun."
+    },
+    "day": {
+      "recovered": "Sonrasında yeniden olağan aralığında",
+      "turning": "Dönüm noktası: {{title}}",
+      "experimentStarted": "Kişisel deney başlıyor: {{title}}",
+      "experimentEnded": "Kişisel deney bitiyor: {{title}}",
+      "more": "+{{more}}",
+      "menu": "{{date}} için seçenekler",
+      "hide": "Özetlerde gösterme",
+      "hideText": "Bu gün artık hiçbir özette, ne ayda ne yılda görünmez. Diğer › Özetler bölümünden geri getirebilirsin."
+    },
+    "comparison": {
+      "title": "Önceki aya göre",
+      "similar": "Ortalamada {{month}} ile benzer",
+      "slightlyHigher": "Ortalamada {{month}} ayından biraz daha yüksek",
+      "slightlyLower": "Ortalamada {{month}} ayından biraz daha düşük",
+      "higher": "Ortalamada {{month}} ayından daha yüksek",
+      "lower": "Ortalamada {{month}} ayından daha düşük",
+      "detail": "Ortalama ruh hâli {{mean}}, {{month}} ayında {{previous}}"
+    },
+    "activities": {
+      "title": "Aktiviteler",
+      "top_one": "En sık, {{count}} gün",
+      "top_other": "En sık, {{count}} gün",
+      "good": "İyi günlerde daha sık: iyi günlerin {{good}} kadarında, diğerlerinin {{other}} kadarında"
+    },
+    "word": {
+      "title": "Ayın kelimesi",
+      "detail_one": "Notlarında {{count}} gün",
+      "detail_other": "Notlarında {{count}} gün"
+    },
+    "photos": {
+      "title": "Ayın fotoğrafları"
+    },
+    "milestones": {
+      "title": "Dönüm noktaları ve kişisel deneyler"
+    },
+    "chapter": "{{days}}, ortalama {{mood}}",
+    "phases": {
+      "title": "İyi dönemler",
+      "streak": "En uzun iyi gün serisi",
+      "phase": "En uzun iyi dönem",
+      "phaseDetail": "{{days}}, {{range}}",
+      "bestMonth": "En yüksek aylık ortalama",
+      "bestMonthDetail": "{{month}}, ortalama {{mean}}"
+    },
+    "links": {
+      "title": "İyi günlere neler eşlik ediyor",
+      "hint": "Son iki yıldaki kayıtlarından. Neyin birlikte görüldüğünü gösterir, nedenin ne olduğunu değil."
+    },
+    "words": {
+      "title": "Yılın kelimeleri"
+    },
+    "health": {
+      "title": "Sağlık",
+      "mean": "Ortalama {{value}}",
+      "range": "En çok {{most}}, en az {{least}}"
+    },
+    "closing": {
+      "monthTitle": "İşte {{month}} ayın böyleydi",
+      "yearTitle": "İşte {{year}} yılın böyleydi",
+      "yearTitleSoFar": "İşte {{year}} yılın bugüne kadar böyleydi",
+      "days_one": "Kayıtlı {{count}} gün",
+      "days_other": "Kayıtlı {{count}} gün"
+    },
+    "card": {
+      "month": "{{month}} özetin hazır",
+      "year": "{{year}} yıl özetin hazır",
+      "body": "Günlerine bir bakış, sakin sakin kaydırmak için.",
+      "open": "Gör",
+      "dismiss": "Gizle",
+      "dismissHint": "Bu özet için kart tekrar gelmez. Onu Diğer bölümünde bulursun."
+    },
+    "list": {
+      "years": "Yıllar",
+      "months": "Aylar",
+      "yearSoFar": "{{year}}, şimdiye kadar",
+      "empty": "En az {{days}} kayıtlı günü olan her aydan sonra burada bir özet bulursun.",
+      "hidden": "Gizlenen günler",
+      "hiddenHint": "Özetler bu günleri göstermez.",
+      "show": "Yeniden göster",
+      "showLabel": "{{date}} gününü yeniden göster"
+    }
   }
 }

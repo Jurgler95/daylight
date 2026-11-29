@@ -179,3 +179,8 @@ export function formatMonthLong(value: DateString): string {
 export function formatMonthNarrow(value: DateString): string {
   return capitalized(format(parseDateString(value), 'LLLLL', { locale: locale() }));
 }
+
+/** "November", "noviembre": the month name inside a sentence, capitalised only where the language does it. */
+export function formatMonthInText(value: DateString): string {
+  return format(parseDateString(value), 'LLLL', { locale: locale() });
+}

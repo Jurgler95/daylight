@@ -1636,5 +1636,104 @@
       "start": "Lancer une auto-expérience",
       "startHint": "Fixe-toi quelque chose pour quelques semaines et vois tes entrées d'avant et de pendant côte à côte"
     }
+  },
+  "summary": {
+    "eyebrow": "Bilan",
+    "monthTitle": "Ton {{month}}",
+    "yearTitle": "Ton année {{year}}",
+    "yearTitleSoFar": "Ton année {{year}} jusqu'ici",
+    "missing": "Ce bilan n'existe pas. Il faut assez de jours avec une entrée, et il n'arrive qu'à la fin de la période.",
+    "band": {
+      "title": "Ton mois en couleurs"
+    },
+    "timeline": {
+      "title": "Les jours qui ressortent",
+      "hint": "Touche un jour pour l'ouvrir."
+    },
+    "day": {
+      "recovered": "Ensuite, de retour dans ta plage habituelle",
+      "turning": "Tournant : {{title}}",
+      "experimentStarted": "Début de l'auto-expérience : {{title}}",
+      "experimentEnded": "Fin de l'auto-expérience : {{title}}",
+      "more": "+{{more}}",
+      "menu": "Options pour le {{date}}",
+      "hide": "Ne pas montrer dans les bilans",
+      "hideText": "Ce jour n'apparaît plus dans aucun bilan, ni du mois ni de l'année. Tu peux le faire revenir dans Plus › Bilans."
+    },
+    "comparison": {
+      "title": "Par rapport au mois précédent",
+      "similar": "En moyenne, semblable à {{month}}",
+      "slightlyHigher": "En moyenne, un peu plus haut qu'en {{month}}",
+      "slightlyLower": "En moyenne, un peu plus bas qu'en {{month}}",
+      "higher": "En moyenne, plus haut qu'en {{month}}",
+      "lower": "En moyenne, plus bas qu'en {{month}}",
+      "detail": "Humeur moyenne {{mean}}, en {{month}} {{previous}}"
+    },
+    "activities": {
+      "title": "Activités",
+      "top_one": "La plus fréquente, {{count}} jour",
+      "top_many": "La plus fréquente, {{count}} jours",
+      "top_other": "La plus fréquente, {{count}} jours",
+      "good": "Plus souvent les bons jours : {{good}} des bons jours, {{other}} des autres"
+    },
+    "word": {
+      "title": "Mot du mois",
+      "detail_one": "{{count}} jour dans tes notes",
+      "detail_many": "{{count}} jours dans tes notes",
+      "detail_other": "{{count}} jours dans tes notes"
+    },
+    "photos": {
+      "title": "Photos du mois"
+    },
+    "milestones": {
+      "title": "Tournants et auto-expériences"
+    },
+    "chapter": "{{days}}, en moyenne {{mood}}",
+    "phases": {
+      "title": "Bonnes périodes",
+      "streak": "Plus longue série de bons jours",
+      "phase": "Plus longue bonne période",
+      "phaseDetail": "{{days}}, {{range}}",
+      "bestMonth": "Moyenne mensuelle la plus haute",
+      "bestMonthDetail": "{{month}}, en moyenne {{mean}}"
+    },
+    "links": {
+      "title": "Ce qui accompagne les bons jours",
+      "hint": "D'après tes entrées des deux dernières années. Cela montre ce qui va ensemble, pas ce qui en est la cause."
+    },
+    "words": {
+      "title": "Mots de l'année"
+    },
+    "health": {
+      "title": "Santé",
+      "mean": "En moyenne {{value}}",
+      "range": "Le plus en {{most}}, le moins en {{least}}"
+    },
+    "closing": {
+      "monthTitle": "C'était ton {{month}}",
+      "yearTitle": "C'était ton année {{year}}",
+      "yearTitleSoFar": "C'était ton année {{year}} jusqu'à aujourd'hui",
+      "days_one": "{{count}} jour avec une entrée",
+      "days_many": "{{count}} jours avec une entrée",
+      "days_other": "{{count}} jours avec une entrée"
+    },
+    "card": {
+      "month": "Ton bilan mensuel est prêt : {{month}}",
+      "year": "Ton bilan de l'année {{year}} est prêt",
+      "body": "Un regard sur tes jours, à parcourir tranquillement.",
+      "open": "Voir",
+      "dismiss": "Masquer",
+      "dismissHint": "La carte ne reviendra pas pour ce bilan. Tu le trouveras dans Plus."
+    },
+    "list": {
+      "years": "Années",
+      "months": "Mois",
+      "yearSoFar": "{{year}} jusqu'ici",
+      "empty": "Après chaque mois avec au moins {{days}} jours avec une entrée, tu trouveras ici un bilan.",
+      "hidden": "Jours masqués",
+      "hiddenHint": "Les bilans ne montrent pas ces jours.",
+      "show": "Montrer à nouveau",
+      "showLabel": "Montrer à nouveau le {{date}}"
+    }
   }
 }

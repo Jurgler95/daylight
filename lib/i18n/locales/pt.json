@@ -1636,5 +1636,104 @@
       "start": "Começar um autoexperimento",
       "startHint": "Proponha-se algo por algumas semanas e veja seus registros de antes e de durante lado a lado"
     }
+  },
+  "summary": {
+    "eyebrow": "Resumo",
+    "monthTitle": "Seu {{month}}",
+    "yearTitle": "Seu {{year}}",
+    "yearTitleSoFar": "Seu {{year}} até agora",
+    "missing": "Este resumo não existe. Ele precisa de dias suficientes com registro e só chega quando o período termina.",
+    "band": {
+      "title": "Seu mês em cores"
+    },
+    "timeline": {
+      "title": "Dias que se destacam",
+      "hint": "Toque em um dia para abri-lo."
+    },
+    "day": {
+      "recovered": "Depois, de volta à sua faixa habitual",
+      "turning": "Ponto de virada: {{title}}",
+      "experimentStarted": "Começa o autoexperimento: {{title}}",
+      "experimentEnded": "Termina o autoexperimento: {{title}}",
+      "more": "+{{more}}",
+      "menu": "Opções para {{date}}",
+      "hide": "Não mostrar nos resumos",
+      "hideText": "O dia não aparece mais em nenhum resumo, nem do mês nem do ano. Você pode trazê-lo de volta em Mais › Resumos."
+    },
+    "comparison": {
+      "title": "Em comparação com o mês anterior",
+      "similar": "Em média, parecido com {{month}}",
+      "slightlyHigher": "Em média, um pouco mais alto que em {{month}}",
+      "slightlyLower": "Em média, um pouco mais baixo que em {{month}}",
+      "higher": "Em média, mais alto que em {{month}}",
+      "lower": "Em média, mais baixo que em {{month}}",
+      "detail": "Humor médio {{mean}}, em {{month}} {{previous}}"
+    },
+    "activities": {
+      "title": "Atividades",
+      "top_one": "A mais frequente, em {{count}} dia",
+      "top_many": "A mais frequente, em {{count}} dias",
+      "top_other": "A mais frequente, em {{count}} dias",
+      "good": "Mais vezes nos dias bons: {{good}} dos dias bons, {{other}} dos demais"
+    },
+    "word": {
+      "title": "Palavra do mês",
+      "detail_one": "Em {{count}} dia nas suas notas",
+      "detail_many": "Em {{count}} dias nas suas notas",
+      "detail_other": "Em {{count}} dias nas suas notas"
+    },
+    "photos": {
+      "title": "Fotos do mês"
+    },
+    "milestones": {
+      "title": "Pontos de virada e autoexperimentos"
+    },
+    "chapter": "{{days}}, em média {{mood}}",
+    "phases": {
+      "title": "Boas fases",
+      "streak": "Sequência mais longa de dias bons",
+      "phase": "Fase boa mais longa",
+      "phaseDetail": "{{days}}, {{range}}",
+      "bestMonth": "Maior média mensal",
+      "bestMonthDetail": "{{month}}, em média {{mean}}"
+    },
+    "links": {
+      "title": "O que acompanha os dias bons",
+      "hint": "Dos seus registros dos últimos dois anos. Mostra o que aparece junto, não qual é a causa."
+    },
+    "words": {
+      "title": "Palavras do ano"
+    },
+    "health": {
+      "title": "Saúde",
+      "mean": "Em média {{value}}",
+      "range": "Mais em {{most}}, menos em {{least}}"
+    },
+    "closing": {
+      "monthTitle": "Esse foi o seu {{month}}",
+      "yearTitle": "Esse foi o seu {{year}}",
+      "yearTitleSoFar": "Esse foi o seu {{year}} até hoje",
+      "days_one": "{{count}} dia com registro",
+      "days_many": "{{count}} dias com registro",
+      "days_other": "{{count}} dias com registro"
+    },
+    "card": {
+      "month": "Seu resumo de {{month}} está pronto",
+      "year": "Seu resumo do ano {{year}} está pronto",
+      "body": "Um olhar sobre os seus dias, para percorrer com calma.",
+      "open": "Ver",
+      "dismiss": "Ocultar",
+      "dismissHint": "O cartão não volta para este resumo. Você o encontra em Mais."
+    },
+    "list": {
+      "years": "Anos",
+      "months": "Meses",
+      "yearSoFar": "{{year}} até agora",
+      "empty": "Depois de cada mês com pelo menos {{days}} dias com registro, você encontra aqui um resumo.",
+      "hidden": "Dias ocultos",
+      "hiddenHint": "Os resumos não mostram estes dias.",
+      "show": "Mostrar de novo",
+      "showLabel": "Mostrar {{date}} de novo"
+    }
   }
 }

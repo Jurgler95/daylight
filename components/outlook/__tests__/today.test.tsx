@@ -267,11 +267,14 @@ describe('switch for the summaries under "Mehr"', () => {
     const db = createTestDb();
     await use(db);
     await show(<SettingsScreen />);
-    const toggle = screen.getByLabelText('Zusammenfassungen');
+    // The row under "Tagebuch" carries the same name; the switch is the one with a value.
+    const toggle = screen.getByRole('switch', { name: 'Zusammenfassungen' });
     expect(toggle.props.value).toBe(true);
+    expect(screen.getByRole('button', { name: 'Zusammenfassungen' })).toBeTruthy();
     await act(async () => fireEvent(toggle, 'valueChange', false));
     expect(getSettings(db).summaries_enabled).toBe(false);
-    await act(async () => fireEvent(screen.getByLabelText('Zusammenfassungen'), 'valueChange', true));
+    expect(screen.queryByRole('button', { name: 'Zusammenfassungen' })).toBeNull();
+    await act(async () => fireEvent(screen.getByRole('switch', { name: 'Zusammenfassungen' }), 'valueChange', true));
     expect(getSettings(db).summaries_enabled).toBe(true);
   });
 });
