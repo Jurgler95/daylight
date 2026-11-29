@@ -1,0 +1,126 @@
+# Zusammenfassungen
+
+Stand: 2026-11-29, Status: Plan, offene Fragen unten
+
+## Kurzfassung
+
+Nach jedem Monat und zum Jahresende gibt es eine Zusammenfassung: ein langer, scrollbarer Zeitstrahl mit den Tagen, die am meisten herausstechen, mit Notiz und Foto, dazu Stimmungsverlauf, Wendepunkte, Selbstversuche und was gute Tage ausmacht. Gesammelt unter Mehr › Tagebuch › „Zusammenfassungen“. Eine dezente Karte auf „Heute“ sagt: „Deine November-Zusammenfassung ist fertig.“ Zum Teilen erzeugt die App Story-Karten (1080 × 1920) als PNG, standardmäßig ohne Texte und Fotos. Alles wird beim Öffnen aus den Einträgen berechnet, nichts davon wird gespeichert.
+
+Anlass: Viele hören laut Reddit-Auswertung nach zwei, drei Wochen auf, weil die Daten nichts erzählen; „An diesem Tag“ ist ein häufig genannter Bleibegrund; im Januar laden die meisten Leute Tagebuch-Apps, und Rückblicke werden zum Jahreswechsel geteilt.
+
+## Ausgangslage
+
+- **Tage als Einheit:** `lib/insights/days.ts` (`InsightDay`: Tagesmittel, Aktivitäten, Skalen). Mehrere Einträge pro Tag gibt es seit 1.1.0.
+- **Üblicher Bereich:** `lib/insights/usual.ts` (`usualRanges`, `usualPosition`) misst, ob ein Tag für diese Person auffällt. Grundlage für die Auswahl der Tage.
+- **Pixel und PNG:** `lib/insights/pixels.ts` (`yearPixels`) und `components/insights/PixelsFullscreen.tsx`: SVG mit `toDataURL`, dann `shareBase64` oder `saveBase64ToPickedDirectory`, Logo-Fußzeile. Muster für die Teilen-Karten.
+- **Gute Serien:** `lib/insights/swings.ts` (`goodStreaks`). **Wörter:** `lib/insights/words.ts` (`noteWords`). **Zusammenhänge:** `lib/insights/links.ts`. **Wendepunkte:** `lib/turning/`. **Selbstversuche:** `lib/experiments/` (`view.ts`, `compare.ts`). **Gesundheit:** `lib/insights/healthStats.ts`.
+- **PDF-Bericht:** `lib/report/model.ts` baut aus einer `ReportSource` einen Zeitraum. Teile davon (Tagesliste mit Einträgen und Fotos) lassen sich wiederverwenden.
+- **Fotos:** Dateien im privaten App-Ordner (`lib/photos`), Tabelle `entry_photos`. `expo-image-manipulator` ist schon im Projekt.
+- **Karten auf Heute:** `components/today/` (z. B. `BackupCard.tsx` mit Wegtippen über ein Datum in den Settings).
+- **Schalter „Serie und Erfolge“:** seit 1.1.4 (`lib/streak/enabled.ts`). Die Zusammenfassungen hängen nicht daran, nennen aber bei ausgeschaltetem Schalter keine Serien.
+- **Migrationen:** letzte ist `drizzle/0023_soft_baron_zemo.sql`. Erzeugen mit `npm run db:generate`.
+
+## Entscheidungen
+
+| Nr. | Entscheidung | Begründung | von |
+|---|---|---|---|
+| E1 | Unter Mehr › Tagebuch ein Eintrag „Zusammenfassungen“: Liste mit Jahren oben, darunter Monate, neueste zuerst. | Gehört zum Tagebuch wie Verlauf, Wendepunkte und Selbstversuche. | Paul, 2026-11-29 |
+| E2 | Berechnung erst beim Öffnen einer Zusammenfassung, nichts gespeichert außer „angesehen“ und ausgeblendeten Tagen. Nachgetragene oder geänderte Einträge sind sofort drin. | Schnell genug, immer aktuell, keine doppelten Daten. | Paul, 2026-11-29 |
+| E3 | Karte auf Heute: „Deine November-Zusammenfassung ist fertig“ bzw. „Deine Jahres-Zusammenfassung 2026 ist fertig“. Keine Push-Benachrichtigung. | Wortlaut von Paul; kein Push, damit es keinen Druck macht. | Paul (Wortlaut), 2026-11-29 |
+| E4 | Teilen nur als einzelne Story-Karten. Texte und Fotos kommen nur auf eine Karte, wenn man sie für diese Karte einschaltet. Logo-Fußzeile wie beim Jahr in Pixeln. | Das Tagebuch ist privat; ein Versehen auf Instagram lässt sich nicht zurücknehmen. | Vorschlag |
+| E5 | Keine wertenden Wörter („schlechtester Tag“), keine Aussage über Ursachen. Hochs stehen im Vordergrund. | Reddit-Kritik an wertenden Apps, gleiche Haltung wie Selbstversuche. | Vorschlag |
+| E6 | Jeder Tag lässt sich aus allen Zusammenfassungen nehmen („Nicht in Zusammenfassungen zeigen“). Gilt für Monat und Jahr zugleich. | Einfach zu verstehen; ein Tag, den man im Monat nicht sehen will, will man im Jahr auch nicht sehen. | Vorschlag |
+| E7 | Keine neuen Berechtigungen, kein Internet, keine neuen Pakete. | Haltung der App. | Grundsatz |
+| E8 | Texte in allen zehn Sprachen. | Wie überall. | Grundsatz |
+| E9 | Kein Push, kein Pull Request, keine Versionsnummer, keine Updatehistorie. | Macht später `/deploy`. | Grundsatz |
+
+## Zielbild
+
+### Zeiträume und Verfügbarkeit (`lib/summary/period.ts`, rein)
+
+- Schlüssel: `"2026-11"` für einen Monat, `"2026"` für ein Jahr.
+- **Monat** verfügbar ab dem 1. des Folgemonats, wenn er mindestens 5 Tage mit Eintrag hat (`MIN_MONTH_DAYS`).
+- **Jahr** verfügbar ab dem 20. Dezember mit dem Zusatz „bisher“, ab dem 1. Januar ohne Zusatz, wenn es mindestens 30 Tage mit Eintrag hat (`MIN_YEAR_DAYS`).
+- Die Liste zeigt alle verfügbaren Zeiträume. Leere Monate fehlen.
+
+### Karte auf Heute (`components/today/SummaryCard.tsx`)
+
+- Monat: vom 1. bis 14. des Folgemonats, solange noch nicht geöffnet oder weggetippt.
+- Jahr: vom 20. Dezember bis 14. Januar. Liegt beides an (1. bis 14. Januar), gewinnt das Jahr; der Dezember steht trotzdem in der Liste.
+- Gespeichert wird nur der Schlüssel der zuletzt angesehenen oder weggetippten Zusammenfassung (`settings.summary_seen`, gerätelokal, nicht in der Sicherung). Weil die Karte nur für den jüngsten Zeitraum und nur 14 Tage lang kommt, reicht ein Wert; eine eingespielte Sicherung bringt keine Karten für alte Monate.
+- Nur auf der Seite von heute, wie die anderen Karten. Bei aktiver App-Sperre unverändert sichtbar (der Text verrät nichts aus dem Tagebuch).
+
+### Auswahl der Tage (`lib/summary/highlights.ts`, rein)
+
+Jeder Tag im Zeitraum bekommt eine Punktzahl, ausgeblendete Tage sind raus:
+- Abstand des Tagesmittels zum eigenen üblichen Bereich (`usualRanges`), nach oben deutlich stärker gewichtet als nach unten.
+- Notiz vorhanden, längere Notiz etwas mehr (gedeckelt).
+- Foto vorhanden.
+- Wendepunkt an dem Tag, Start oder Ende eines Selbstversuchs.
+
+Dann gleichmäßig verteilen: höchstens ein Tag aus drei aufeinanderfolgenden. Monat: bis zu 5 Tage. Jahr: je Monat der stärkste Tag (wenn er eine Mindestpunktzahl hat), dazu die 5 stärksten des Jahres, ohne Doppel. Reihenfolge immer nach Datum.
+
+Tiefe Tage: siehe offene Frage F1.
+
+### Aufbau einer Zusammenfassung (`lib/summary/build.ts`, rein, ein Modell für Monat und Jahr)
+
+Monat:
+1. Titel: „Dein November“, Tage mit Eintrag, Einträge, Fotos.
+2. Farbband des Monats (ein Kästchen je Tag, Stimmungsfarbe).
+3. Zeitstrahl: die ausgewählten Tage mit Datum, Stimmung, Aktivitäten, Notizanfang und erstem Foto. Antippen öffnet den Tag.
+4. Im Vergleich zum Vormonat: ehrlich und vorsichtig („ähnlich wie im Oktober“, „etwas höher als im Oktober“), nur mit genug Tagen auf beiden Seiten.
+5. Aktivität des Monats (am häufigsten) und Aktivität, die an guten Tagen öfter vorkam (nur wenn deutlich, Schwelle wie in `activityShifts`).
+6. Wort des Monats aus den Notizen (`noteWords`), nur wenn es genug Tage trägt.
+7. Fotos des Monats als Raster, wenn mindestens 4.
+8. Wendepunkte und Selbstversuche, die in den Monat fallen, mit Verweis auf ihre Seite.
+
+Jahr:
+1. Titel: „Dein 2026“ (bis 31.12. „Dein 2026 bisher“), Kennzahlen.
+2. Jahr in Pixeln, klein (`yearPixels`), antippbar zur großen Ansicht.
+3. Kapitel je Monat: Monatsfarbe (Mittel), stärkster Tag mit Notiz und Foto.
+4. Die längste Phase guter Tage (`goodStreaks`) und der Monat mit dem höchsten Mittel. Bei ausgeschaltetem Schalter „Serie und Erfolge“ heißt sie „längste gute Phase“, ohne Serienwort.
+5. Wendepunkte und Selbstversuche des Jahres mit Ergebnis-Kurzsatz (`verdictShort`).
+6. Was gute Tage ausmacht: die stärksten Zusammenhänge aus `buildLinks`, im Wortlaut der Einblicke (keine Ursache).
+7. Wörter des Jahres.
+8. Gesundheit, wenn Health Connect an ist: Schlaf und Schritte im Jahresmittel, besser und schlechter Monat ohne Wertung („meiste Schritte im Juni“).
+9. Abschluss: Zusammenfassungskarte mit Teilen-Knopf.
+
+Abschnitte ohne genug Daten fallen weg statt leer zu stehen.
+
+### Bildschirme
+
+- `app/more/summaries.tsx`: Liste (E1).
+- `app/summary/[key].tsx`: der Zeitstrahl. Einblendungen beim Scrollen (Reanimated, `useReducedMotion` beachten), Farben aus dem Theme, hell und dunkel. Je Tag im Zeitstrahl ein Menü mit „Nicht in Zusammenfassungen zeigen“.
+- Teilen-Knopf je Abschnitt und am Ende: öffnet eine Vorschau der Story-Karte mit zwei Schaltern „Notiz zeigen“ und „Foto zeigen“ (beide aus), dann Teilen oder Speichern.
+
+### Teilen-Karten (`components/summary/share/`)
+
+- 1080 × 1920, SVG mit `toDataURL` wie `PixelsFullscreen`, Fußzeile mit Logo und „Daylight“.
+- Kartentypen: Titelkarte mit Kennzahlen, Farbband bzw. Jahr in Pixeln, ein einzelner Tag, Abschluss.
+- Fotos: über `expo-image-manipulator` verkleinert (lange Seite 1080) und als Base64 ins SVG gelegt. Ob `toDataURL` eingebettete Bilder auf Android mitnimmt, klärt Phase 0.
+
+### Daten und Sicherung (eine Migration)
+
+- `settings.summary_seen` text, gerätelokal, nicht in der Sicherung.
+- Tabelle `summary_hidden_days` (`date` text, Primärschlüssel, `created_at`). In die JSON-Sicherung als optionales Feld ohne Versionssprung, wie `turning_points`. Ersetzen übernimmt die Liste der Sicherung, Zusammenführen vereinigt beide.
+- Eintrag gelöscht: der Tag bleibt ausgeblendet, das schadet nicht.
+
+## Phasen
+
+| Phase | Inhalt | Prüfung | Agentenzeit |
+|---|---|---|---|
+| 0 | Probe: SVG mit eingebettetem Foto per `toDataURL` als PNG auf dem Gerät. Fällt sie durch, Alternative mit eigenem Modul (Android-Canvas in `modules/`) vorschlagen, bevor weitergebaut wird. | Paul schaut das PNG an | 20 min, plus Gerätetest |
+| 1 | `lib/summary/` rein: Zeiträume, Verfügbarkeit, Auswahl der Tage, Modell für Monat und Jahr. Tests mit Beispieldaten (`lib/dev/sample`) und Randfällen (Monatsgrenze, Schaltjahr, ausgeblendete Tage, wenige Tage). | Prüf-Agent | 45 min |
+| 2 | Migration, Repository, Sicherung (Export, Ersetzen, Zusammenführen) mit Tests. | Prüf-Agent | 20 min |
+| 3 | Liste unter Mehr, Zeitstrahl-Bildschirm, Karte auf Heute, Texte in zehn Sprachen. | Prüf-Agent, Screenshots hell und dunkel | 60 min |
+| 4 | Teilen-Karten mit Vorschau und Schaltern. | Prüf-Agent, PNGs ansehen | 40 min |
+| 5 | Gesamtprüfung: Typecheck, alle Tests, `check-manifest`, Datenschutz (keine Notiz, kein Foto ohne Schalter auf einer Karte), Wortwahl. | Fix-Agent | 20 min |
+
+Zusammen etwa 3,5 Stunden Agentenzeit. Gerätetests durch Paul kommen dazu.
+
+## Offene Fragen
+
+- **F1 Tiefe Tage:** Sollen sehr schwere Tage im Zeitstrahl vorkommen? Vorschlag: In der App ja, aber nur als „schwere Zeit“ mit dem, was danach kam („danach ging es wieder aufwärts“), wenn es so war; auf Teilen-Karten nie automatisch. Alternative: gar nicht, nur Hochs.
+- **F2 Monatskarte abschaltbar?** Vorschlag: kein eigener Schalter, die Karte lässt sich wegtippen und kommt höchstens einmal im Monat.
+- **F3 Zusätzlich ein langes Bild?** Vorschlag: nein, nur Story-Karten. Ein sehr langes PNG wird auf Social Media klein und unlesbar.
+- **F4 Jahr ab 20. Dezember?** Vorschlag: ja, mit „bisher“, damit man vor Silvester teilen kann.
