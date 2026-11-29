@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
 import { processColor, TurboModuleRegistry } from 'react-native';
 
@@ -658,7 +658,7 @@ describe('the preview', () => {
   }
   const tree = () => JSON.stringify(screen.toJSON());
 
-  it('starts with every switch off, loads the photo only once it is switched on and drops it again', async () => {
+  it('starts with every switch on, loads the photo right away and drops each part when switched off', async () => {
     const summary = month();
     const day = summary.timeline.find((d) => d.note && d.photo && d.activityIds.length)!;
     await open(summary, { kind: 'day', day });
@@ -666,38 +666,33 @@ describe('the preview', () => {
     const note = screen.getByRole('switch', { name: 'Notiz zeigen' });
     const photo = screen.getByRole('switch', { name: 'Foto zeigen' });
     const activities = screen.getByRole('switch', { name: 'Aktivitäten zeigen' });
-    expect(note.props.value).toBe(false);
-    expect(photo.props.value).toBe(false);
-    expect(activities.props.value).toBe(false);
-    expect(tree()).toContain('Daylight');
-    expect(tree()).not.toContain('Meeresrauschen');
-    expect(tree()).not.toContain('Spazieren');
-    expect(tree()).not.toContain('data:image');
-    expect(loadSharePhoto()).not.toHaveBeenCalled();
-
-    await act(async () => fireEvent(activities, 'valueChange', true));
-    expect(tree()).toContain('Spazieren');
-    expect(tree()).not.toContain('Meeresrauschen');
-    await act(async () => fireEvent(note, 'valueChange', true));
-    expect(tree()).toContain('Meeresrauschen');
-    await act(async () => fireEvent(photo, 'valueChange', true));
+    expect(note.props.value).toBe(true);
+    expect(activities.props.value).toBe(true);
+    await waitFor(() => expect(tree()).toContain(`data:image/jpeg;base64,${SECRET_PHOTO}`));
+    expect(screen.getByRole('switch', { name: 'Foto zeigen' }).props.value).toBe(true);
     expect(loadSharePhoto()).toHaveBeenCalledWith(day.photo!.file);
-    expect(tree()).toContain(`data:image/jpeg;base64,${SECRET_PHOTO}`);
-    await act(async () => fireEvent(screen.getByRole('switch', { name: 'Foto zeigen' }), 'valueChange', false));
+    expect(tree()).toContain('Meeresrauschen');
+    expect(tree()).toContain('Spazieren');
+
+    await act(async () => fireEvent(activities, 'valueChange', false));
+    expect(tree()).not.toContain('Spazieren');
+    await act(async () => fireEvent(note, 'valueChange', false));
+    expect(tree()).not.toContain('Meeresrauschen');
+    await act(async () => fireEvent(photo, 'valueChange', false));
     expect(tree()).not.toContain('data:image');
   });
 
-  it('opens every card with every switch off again', async () => {
+  it('opens every card with every switch on again', async () => {
     const summary = month();
     const day = summary.timeline.find((d) => d.note && d.activityIds.length)!;
     await open(summary, { kind: 'day', day });
-    await act(async () => fireEvent(screen.getByRole('switch', { name: 'Notiz zeigen' }), 'valueChange', true));
-    await act(async () => fireEvent(screen.getByRole('switch', { name: 'Aktivitäten zeigen' }), 'valueChange', true));
+    await act(async () => fireEvent(screen.getByRole('switch', { name: 'Notiz zeigen' }), 'valueChange', false));
+    await act(async () => fireEvent(screen.getByRole('switch', { name: 'Aktivitäten zeigen' }), 'valueChange', false));
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Schließen' })));
     expect(screen.queryByText('Karte teilen')).toBeNull();
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Als Karte teilen' })));
-    expect(screen.getByRole('switch', { name: 'Notiz zeigen' }).props.value).toBe(false);
-    expect(screen.getByRole('switch', { name: 'Aktivitäten zeigen' }).props.value).toBe(false);
+    expect(screen.getByRole('switch', { name: 'Notiz zeigen' }).props.value).toBe(true);
+    expect(screen.getByRole('switch', { name: 'Aktivitäten zeigen' }).props.value).toBe(true);
   });
 
   it('names the switch after what it shows and has none on a card without anything private', async () => {
@@ -708,9 +703,10 @@ describe('the preview', () => {
     await open(month(), { kind: 'closing' });
     expect(screen.queryByRole('switch')).toBeNull();
     await screen.unmount();
-    // The overview offers all three (V3, V4), every one off.
+    // The overview offers all three (V3, V4), every one on from the start.
     await open(month(), { kind: 'section', section: 'overview' });
-    for (const name of ['Wörter zeigen', 'Aktivitäten zeigen', 'Foto zeigen']) expect(screen.getByRole('switch', { name }).props.value).toBe(false);
+    for (const name of ['Wörter zeigen', 'Aktivitäten zeigen']) expect(screen.getByRole('switch', { name }).props.value).toBe(true);
+    await waitFor(() => expect(screen.getByRole('switch', { name: 'Foto zeigen' }).props.value).toBe(true));
   });
 
   it('shares the card as a PNG of 1080 by 1920', async () => {

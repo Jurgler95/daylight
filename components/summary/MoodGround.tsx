@@ -1,5 +1,5 @@
-import { memo } from 'react';
-import { StyleSheet } from 'react-native';
+import { memo, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import type { MoodLevel } from '@/db/schema';
@@ -34,15 +34,27 @@ export function GroundGradient({ id, tones }: { id: string; tones: readonly Mood
 
 /**
  * The gradient filling its parent, behind the content. Drawn once with react-native-svg (no new
- * package) and only redrawn when the moods or the theme change, never while scrolling.
+ * package) and only redrawn when the moods, the theme or its size change, never while scrolling.
+ * It measures its parent and draws in numbers: with "100%" Android kept the size of the first
+ * layout, so the gradient ended short of the card's right and bottom edge.
  */
 export const MoodGround = memo(function MoodGround({ tones }: { tones: readonly MoodLevel[] }) {
+  const [size, setSize] = useState({ width: 0, height: 0 });
   return (
-    <Svg testID="mood-ground" style={StyleSheet.absoluteFill} width="100%" height="100%" pointerEvents="none">
-      <Defs>
-        <GroundGradient id="summary-ground" tones={tones} />
-      </Defs>
-      <Rect x={0} y={0} width="100%" height="100%" fill="url(#summary-ground)" />
-    </Svg>
+    <View
+      style={StyleSheet.absoluteFill}
+      pointerEvents="none"
+      onLayout={({ nativeEvent: { layout } }) => {
+        if (layout.width !== size.width || layout.height !== size.height) setSize({ width: layout.width, height: layout.height });
+      }}
+    >
+      {/* "100%" only until the first layout is known, so there is never a frame without colour. */}
+      <Svg testID="mood-ground" width={size.width || '100%'} height={size.height || '100%'}>
+        <Defs>
+          <GroundGradient id="summary-ground" tones={tones} />
+        </Defs>
+        <Rect x={0} y={0} width={size.width || '100%'} height={size.height || '100%'} fill="url(#summary-ground)" />
+      </Svg>
+    </View>
   );
 });

@@ -60,6 +60,8 @@ export interface Reveal {
 }
 
 export const HIDDEN: Reveal = { text: false, photo: false, activities: false };
+/** What a preview starts with (Paul, 2026-11-29): everything shown; each switch can still take it off. */
+export const SHOWN: Reveal = { text: true, photo: true, activities: true };
 
 /** Which switch a card offers and under which label. */
 export type TextKind = 'note' | 'words' | 'titles';

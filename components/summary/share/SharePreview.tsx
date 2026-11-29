@@ -11,7 +11,7 @@ import type { DateString } from '@/lib/dates';
 import { exportErrorMessage, saveBase64ToPickedDirectory, shareBase64 } from '@/lib/export/files';
 import { useCloseOnLock } from '@/lib/lock/useCloseOnLock';
 import type { Summary } from '@/lib/summary';
-import { cardPrivacy, HIDDEN, storyCard, type CardPhoto, type Reveal, type ShareTarget } from '@/lib/summary/share';
+import { cardPrivacy, SHOWN, storyCard, type CardPhoto, type Reveal, type ShareTarget } from '@/lib/summary/share';
 import { TOUCH_TARGET, spacing, useTheme } from '@/lib/theme';
 
 import { loadSharePhoto } from './photo';
@@ -32,8 +32,8 @@ function fileName(target: ShareTarget, summary: Summary): string {
 
 /**
  * The preview of one story card (E4, E11). It is only mounted while open, so no card is built on
- * the summary screen (E13). Every switch starts off for every card; a photo is only read and scaled
- * once "Foto zeigen" is switched on, and switching it off drops it again.
+ * the summary screen (E13). Every switch starts on (Paul, 2026-11-29) and can be switched off for
+ * this card; the photos are read and scaled when the preview opens, and switching them off drops them.
  */
 export function SharePreview({ target, summary, catalog, today, onClose }: Props) {
   const { t } = useTranslation();
@@ -41,7 +41,7 @@ export function SharePreview({ target, summary, catalog, today, onClose }: Props
   const insets = useSafeAreaInsets();
   const svg = useRef<Svg>(null);
   const [area, setArea] = useState({ width: 0, height: 0 });
-  const [reveal, setReveal] = useState<Reveal>(HIDDEN);
+  const [reveal, setReveal] = useState<Reveal>({ ...SHOWN, photo: false });
   const [photos, setPhotos] = useState<ReadonlyMap<string, CardPhoto>>(new Map());
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -83,6 +83,13 @@ export function SharePreview({ target, summary, catalog, today, onClose }: Props
       if (run === generation.current) setLoading(false);
     }
   };
+
+  // Photos are on from the start: load them once when the preview opens.
+  useEffect(() => {
+    if (privacy.photos.length > 0) void setPhoto(true);
+    // Only on opening; the switch handles every later change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   /** Renders the card as a PNG and hands it to `deliver`: saving it in a folder or sharing it. */
   const render = useCallback(

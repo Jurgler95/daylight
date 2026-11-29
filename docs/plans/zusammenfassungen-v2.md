@@ -23,6 +23,7 @@ Paul nach dem ersten Test von 1.1.5/1.1.6: Die Zusammenfassungen wirken zu leer.
 | V4 | Datenschutz unverändert: Aktivitätsnamen, Wörter, Notizen, Titel und Fotos nur per Schalter, je Karte neu aus. Ohne Schalter bleibt die Karte trotzdem voll: Symbole der Aktivitäten statt Namen, Anzahl statt Wörter, Platzhalter mit Stimmungsfarbe statt Foto. | E4, E14 gelten weiter; die Karte soll auch ohne Privates nicht leer wirken. | Grundsatz |
 | V5 | Look: kräftiger und magazinartiger. Hintergrund mit einem Verlauf aus den Stimmungsfarben des Zeitraums, große Zahlen, Panels mit runden Ecken, klare Hierarchie, Motive der Jahreszeit wo es passt (`lib/seasons`). Hell und dunkel aus dem Theme, Kontrast mindestens 4,5:1 für Text. | Paul: insgesamt cooler. | Paul (Ziel), Umsetzung Vorschlag |
 | V6 | Keine neuen Pakete, keine Migration, keine neuen Berechtigungen. | Haltung der App. | Grundsatz |
+| V7 | Beim Teilen stehen alle Schalter (Notiz, Wörter, Titel, Aktivitäten, Foto) von Anfang an auf an, jeder lässt sich je Karte ausschalten. Ersetzt den Standard „aus“ aus E4 und E14. | Paul nach dem Test auf dem Gerät. | Paul, 2026-11-29 |
 
 ## Phasen
 
