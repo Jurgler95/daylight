@@ -41,6 +41,22 @@ export function changesIn(release: Release, language: Language): string[] {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.1.5',
+    date: '2026-11-29',
+    changes: {
+      de: ['Neu: Zusammenfassungen nach jedem Monat und zum Jahresende, mit deinen wichtigsten Tagen, unter „Mehr“ › „Tagebuch“', 'Einzelne Karten daraus lassen sich als Bild teilen, Notiz, Foto und Aktivitäten nur, wenn du sie einschaltest', 'Die Symbole sind beim Öffnen der App sofort da', 'Kürzere Hinweistexte in der ganzen App'],
+      en: ['New: summaries after every month and at the end of the year, with your most important days, under “More” › “Diary”', 'You can share single cards from them as an image, with note, photo and activities only if you turn them on', 'Icons show up right away when you open the app', 'Shorter hint texts throughout the app'],
+      es: ['Nuevo: resúmenes después de cada mes y al final del año, con tus días más importantes, en «Más» › «Diario»', 'Puedes compartir tarjetas sueltas como imagen, con nota, foto y actividades solo si las activas', 'Los iconos aparecen al instante al abrir la app', 'Textos de ayuda más cortos en toda la app'],
+      pt: ['Novo: resumos depois de cada mês e no fim do ano, com seus dias mais importantes, em “Mais” › “Diário”', 'Você pode compartilhar cartões avulsos como imagem, com nota, foto e atividades só se você ativar', 'Os ícones aparecem na hora ao abrir o app', 'Textos de ajuda mais curtos em todo o app'],
+      fr: ['Nouveau : des bilans après chaque mois et en fin d’année, avec tes jours les plus marquants, dans « Plus » › « Journal »', 'Tu peux partager des cartes en image, avec note, photo et activités seulement si tu les actives', 'Les icônes s’affichent tout de suite à l’ouverture de l’app', 'Des textes d’aide plus courts dans toute l’app'],
+      it: ['Novità: riepiloghi dopo ogni mese e a fine anno, con i tuoi giorni più importanti, in «Altro» › «Diario»', 'Puoi condividere singole schede come immagine, con nota, foto e attività solo se le attivi', 'Le icone compaiono subito all’apertura dell’app', 'Testi di aiuto più brevi in tutta l’app'],
+      nl: ['Nieuw: overzichten na elke maand en aan het eind van het jaar, met je belangrijkste dagen, onder ‘Meer’ › ‘Dagboek’', 'Losse kaarten kun je als afbeelding delen, met notitie, foto en activiteiten alleen als je ze aanzet', 'Pictogrammen staan er meteen als je de app opent', 'Kortere hulpteksten in de hele app'],
+      pl: ['Nowość: podsumowania po każdym miesiącu i na koniec roku, z twoimi najważniejszymi dniami, w „Więcej” › „Dziennik”', 'Pojedyncze karty możesz udostępnić jako obraz, z notatką, zdjęciem i aktywnościami tylko po ich włączeniu', 'Ikony są widoczne od razu po otwarciu aplikacji', 'Krótsze teksty pomocy w całej aplikacji'],
+      tr: ['Yeni: Her ayın ardından ve yıl sonunda en önemli günlerinle özetler, “Diğer” › “Günlük” altında', 'Tek tek kartları resim olarak paylaşabilirsin, not, fotoğraf ve etkinlikler yalnızca açarsan görünür', 'Uygulamayı açınca simgeler hemen görünür', 'Uygulamanın her yerinde daha kısa yardım metinleri'],
+      id: ['Baru: ringkasan setelah setiap bulan dan di akhir tahun, dengan hari-hari terpentingmu, di “Lainnya” › “Buku harian”', 'Kartu satu per satu bisa dibagikan sebagai gambar, catatan, foto, dan aktivitas hanya jika kamu menyalakannya', 'Ikon langsung muncul saat aplikasi dibuka', 'Teks petunjuk lebih pendek di seluruh aplikasi'],
+    },
+  },
+  {
     version: '1.1.4',
     date: '2026-11-29',
     changes: {
