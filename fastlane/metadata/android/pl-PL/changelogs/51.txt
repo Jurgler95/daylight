@@ -1,0 +1,2 @@
+• Przy udostępnianiu karty notatka, słowa, aktywności i zdjęcie są od razu włączone, każde możesz wyłączyć
+• Gradient kolorów w przeglądzie podsumowania wypełnia całą powierzchnię

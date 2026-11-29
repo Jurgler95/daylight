@@ -41,6 +41,22 @@ export function changesIn(release: Release, language: Language): string[] {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.1.8',
+    date: '2026-11-29',
+    changes: {
+      de: ['Beim Teilen einer Karte sind Notiz, Wörter, Aktivitäten und Foto gleich eingeschaltet, du kannst sie einzeln ausschalten', 'Der Farbverlauf im Überblick der Zusammenfassung füllt die ganze Fläche'],
+      en: ['When you share a card, note, words, activities and photo are switched on right away, and you can turn each one off', 'The colour gradient in the summary overview fills the whole area'],
+      es: ['Al compartir una tarjeta, la nota, las palabras, las actividades y la foto ya están activadas y puedes desactivarlas una a una', 'El degradado de color del resumen ocupa toda la superficie'],
+      pt: ['Ao compartilhar um cartão, nota, palavras, atividades e foto já vêm ativados, e você pode desativar cada um', 'O degradê de cores na visão geral do resumo preenche toda a área'],
+      fr: ['Quand tu partages une carte, la note, les mots, les activités et la photo sont activés d’emblée, tu peux les désactiver un par un', 'Le dégradé de couleurs de l’aperçu du bilan remplit toute la surface'],
+      it: ['Quando condividi una scheda, nota, parole, attività e foto sono già attive e puoi disattivarle una per una', 'La sfumatura di colore nella panoramica del riepilogo riempie tutta l’area'],
+      nl: ['Als je een kaart deelt, staan notitie, woorden, activiteiten en foto meteen aan en kun je ze een voor een uitzetten', 'Het kleurverloop in het overzicht vult het hele vlak'],
+      pl: ['Przy udostępnianiu karty notatka, słowa, aktywności i zdjęcie są od razu włączone, każde możesz wyłączyć', 'Gradient kolorów w przeglądzie podsumowania wypełnia całą powierzchnię'],
+      tr: ['Bir kartı paylaşırken not, kelimeler, etkinlikler ve fotoğraf baştan açıktır, her birini tek tek kapatabilirsin', 'Özetin genel bakışındaki renk geçişi tüm alanı doldurur'],
+      id: ['Saat membagikan kartu, catatan, kata, aktivitas, dan foto langsung aktif, dan kamu bisa mematikannya satu per satu', 'Gradasi warna di ikhtisar ringkasan mengisi seluruh area'],
+    },
+  },
+  {
     version: '1.1.7',
     date: '2026-11-29',
     changes: {
