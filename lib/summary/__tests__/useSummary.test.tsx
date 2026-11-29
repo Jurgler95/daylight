@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 import type { Database } from '@/db';
-import { createEntry, listMoods, listSummaryHiddenDays } from '@/db/repositories';
+import { createActivity, createEntry, createGroup, listMoods, listSummaryHiddenDays } from '@/db/repositories';
 import { createTestDb } from '@/db/testDb';
 import { addDaysToDateString, type DateString } from '@/lib/dates';
 import { resetLinks } from '@/lib/insights/useLinks';
@@ -10,7 +10,7 @@ import { useSettingsStore } from '@/lib/store/settingsStore';
 
 import * as build from '../build';
 import { hideFromSummaries, markSummarySeen, showInSummaries } from '../stored';
-import { useSummary, useSummaryForCard, useSummaryList } from '../useSummary';
+import { readSummary, useSummary, useSummaryForCard, useSummaryList } from '../useSummary';
 
 /** The bridge (E13): the model only after the first render, once per key and data version. */
 let mockDb: Database | null = null;
@@ -193,5 +193,36 @@ describe('list and card', () => {
     expect(card.result.current).toBeNull();
     await act(async () => useSettingsStore.getState().update({ summaries_enabled: true }));
     expect(card.result.current?.key).toBe('2026-11');
+  });
+});
+
+describe('speed after a write (E13)', () => {
+  it('reads a three year diary with several entries a day from the database and builds its year in time', () => {
+    const db = createTestDb();
+    const moods = new Map(listMoods(db).map((mood) => [mood.level, mood.id]));
+    const group = createGroup(db, 'Alltag');
+    const activities = Array.from({ length: 14 }, (_, i) => createActivity(db, { group_id: group.id, name: `Aktivität ${i}` }).id);
+    const note = 'Heute mit Freunden im Park gewesen, danach etwas Arbeit am Projekt und abends lange gelesen. '.repeat(4);
+    db.transaction((tx) => {
+      for (let i = 0; i < 3 * 365; i++) {
+        const date = addDaysToDateString('2024-01-01' as DateString, i);
+        for (let k = 0; k < 3; k++) {
+          createEntry(tx as unknown as Database, { date, time: `${10 + k * 4}:00`, mood_id: moods.get(1 + ((i * 7 + k * 3) % 5))!, note: k === 0 ? `${note}${i % 50}` : null, activity_ids: [activities[i % 4]!, activities[4 + (i % 7)]!, activities[11 + k]!] });
+        }
+      }
+    });
+    mockDb = db;
+    const options = { streaksEnabled: true, healthEnabled: false };
+    const end = '2026-12-30' as DateString;
+    // Warm up the code paths once, as a screen opened before would have.
+    readSummary('2025', end, options);
+    // A write: every cache is gone, the source is read again from the database.
+    mutate(() => undefined);
+    const started = performance.now();
+    const summary = readSummary('2026', end, options);
+    const took = performance.now() - started;
+    expect(summary?.kind).toBe('year');
+    // About 40 ms here; the database read comes on top of the model, so a little more room than the 100 ms of the model alone.
+    expect(took).toBeLessThan(150);
   });
 });
