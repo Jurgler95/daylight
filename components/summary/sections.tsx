@@ -201,9 +201,9 @@ function ShapedSection({ summary, context }: { summary: Summary; context: Sectio
       {lines.length > 0 ? (
         <>
           <SubLabel first>{t('summary.activities.title')}</SubLabel>
-          {lines.map((line) => (
+          {lines.map((line, i) => (
             <ActivityLine
-              key={line.detail}
+              key={`${line.activityId}-${i}`}
               activityId={line.activityId}
               icon={context.names.icon(line.activityId)}
               title={context.names.label(line.activityId)}

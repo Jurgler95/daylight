@@ -528,6 +528,21 @@ describe('the share buttons', () => {
     expect(screen.getAllByRole('button', { name: 'Als Karte teilen' })).toHaveLength(blocks.length + summary.timeline.length + 1);
   });
 
+  it('draws what shaped the month without a doubled key when activities tie', async () => {
+    const m = month();
+    // Two activities on as many days give the same detail; the one of good days may be one of the most common.
+    const tied: Summary = { ...m, topActivities: [{ activityId: 7, days: 12 }, { activityId: 8, days: 5 }, { activityId: 9, days: 5 }], goodDayActivity: { activityId: 7, goodShare: 0.8, otherShare: 0.2 } };
+    const error = jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    await render(
+      <Context summary={tied}>
+        <SummaryBlock section="shaped" summary={tied} context={sectionContext()} />
+      </Context>,
+    );
+    expect(screen.getAllByText('An 5 Tagen')).toHaveLength(2);
+    expect(error.mock.calls.filter((call) => String(call[0]).includes('same key'))).toEqual([]);
+    error.mockRestore();
+  });
+
   it('builds no card before the preview opens', async () => {
     const summary = month();
     await render(
