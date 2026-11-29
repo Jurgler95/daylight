@@ -632,3 +632,22 @@ export function summaryLinks(links: Links | null): LinkFinding[] {
 export function yearShowsLinks(year: number, today: DateString): boolean {
   return year >= Number(today.slice(0, 4)) - 1;
 }
+
+/** Days of the period per mood level, hidden days included like the colours. */
+export function moodDays(summary: Summary): Map<MoodLevel, number> {
+  const levels = summary.kind === 'month' ? summary.band.map((day) => day.level) : summary.pixels.flatMap((month) => month.levels);
+  const counts = new Map<MoodLevel, number>();
+  for (const level of levels) if (level) counts.set(level, (counts.get(level) ?? 0) + 1);
+  return counts;
+}
+
+/**
+ * The two most common moods of the period, most days first, the higher level on a tie: the
+ * background of the overview on screen and of every card runs through their colours.
+ */
+export function periodTones(summary: Summary): MoodLevel[] {
+  return [...moodDays(summary).entries()]
+    .sort((a, b) => b[1] - a[1] || b[0] - a[0])
+    .slice(0, 2)
+    .map(([level]) => level);
+}

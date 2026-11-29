@@ -28,6 +28,7 @@ import {
   experimentDetail,
   healthLines,
   overviewSplit,
+  periodTones,
   phaseLines,
   shapedTitle,
   summaryTitle,
@@ -39,7 +40,6 @@ import {
   type YearChapter,
   type YearSummary,
 } from '@/lib/summary';
-import { periodTones } from '@/lib/summary/share';
 import { radius, spacing, useTheme, withAlpha } from '@/lib/theme';
 
 import { MoodGround } from './MoodGround';

@@ -8,7 +8,7 @@ import type { PixelMonth } from '@/lib/insights/pixels';
 import { seasonOf } from '@/lib/seasons/calendar';
 import type { SeasonKey } from '@/lib/seasons/designs';
 
-import type { Summary, SummaryDay } from './build';
+import { moodDays, periodTones, type Summary, type SummaryDay } from './build';
 import { overviewLayout } from './cardLayout';
 import type { BlockSection } from './rows';
 import {
@@ -253,20 +253,6 @@ function colours(summary: Summary): CardColours {
   return summary.kind === 'month' ? { kind: 'band', levels: summary.band.map((day) => day.level) } : { kind: 'pixels', months: summary.pixels };
 }
 
-/**
- * The two most common moods of the period, most days first, the higher level on a tie: the
- * background of the overview on screen and of every card runs through their colours.
- */
-export function periodTones(summary: Summary): MoodLevel[] {
-  const levels = summary.kind === 'month' ? summary.band.map((day) => day.level) : summary.pixels.flatMap((month) => month.levels);
-  const counts = new Map<MoodLevel, number>();
-  for (const level of levels) if (level) counts.set(level, (counts.get(level) ?? 0) + 1);
-  return [...counts.entries()]
-    .sort((a, b) => b[1] - a[1] || b[0] - a[0])
-    .slice(0, 2)
-    .map(([level]) => level);
-}
-
 function activityIcon(catalog: Catalog, id: number): IconName {
   return (catalog.activityById.get(id)?.icon as IconName | undefined) ?? FALLBACK_ACTIVITY_ICON;
 }
@@ -354,9 +340,7 @@ function dayCard(base: CardBase, day: SummaryDay, summary: Summary, context: Car
 
 /** Every level from the highest down with its days in the period, hidden days included like the colours. */
 function cardMoods(t: Translate, summary: Summary, catalog: Catalog): CardMood[] {
-  const levels = summary.kind === 'month' ? summary.band.map((day) => day.level) : summary.pixels.flatMap((month) => month.levels);
-  const counts = new Map<MoodLevel, number>();
-  for (const level of levels) if (level) counts.set(level, (counts.get(level) ?? 0) + 1);
+  const counts = moodDays(summary);
   if (!counts.size) return [];
   return ([5, 4, 3, 2, 1] as const).map((level) => {
     const mood = levelMood(catalog, level);
