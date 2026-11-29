@@ -2,7 +2,8 @@ import type { HealthDay } from '@/db/schema';
 import { addDaysToDateString } from '@/lib/dates';
 
 import { buildDays, type EntryFacts } from '../days';
-import { buildTrends, MOOD_MIN_CHANGE, seriesTrend, type TrendPoint } from '../trends';
+import { buildTrends, MOOD_MIN_CHANGE, seriesTrend, trendUsual, type TrendPoint } from '../trends';
+import { usualRanges } from '../usual';
 import { d } from './fixtures';
 
 const today = d('2026-11-23');
@@ -81,5 +82,36 @@ describe('buildTrends', () => {
     const short = health.map((row) => (row.date === today ? { ...row, steps: 100 } : row));
     const [, stepsTrend] = buildTrends({ allDays: buildDays(entries), scales: [], health: short, turningPoints: [], today });
     expect(stepsTrend!.run!.to).toBe(6000);
+  });
+});
+
+describe('days above and below the usual range in a mood shift', () => {
+  /**
+   * Sixteen weeks ending today: the quarter before on "Gut" with "Super" every seventh day, the last
+   * four weeks every other day "Schlecht". The usual range stays "Gut" throughout.
+   */
+  const entries: EntryFacts[] = Array.from({ length: 112 }, (_, age) => {
+    const level = age < 28 ? (age % 2 ? 2 : 4) : age % 7 === 0 ? 5 : 4;
+    return { date: addDaysToDateString(today, -age), time: '20:00', level, activity_ids: [] };
+  }).reverse();
+  const allDays = buildDays(entries);
+
+  it('counts both stretches against ranges worked out over the whole diary', () => {
+    const [mood] = buildTrends({ allDays, scales: [], health: [], turningPoints: [], today });
+    expect(mood!.shift).toMatchObject({ direction: 'down' });
+    expect(mood!.usual).toEqual({ recent: { above: 0, below: 14, days: 28 }, before: { above: 12, below: 0, days: 84 } });
+  });
+
+  it('takes the ranges at hand and gives the same counts', () => {
+    const ranges = usualRanges(allDays);
+    const [mood] = buildTrends({ allDays, scales: [], health: [], turningPoints: [], today, ranges });
+    expect(mood!.usual).toEqual(trendUsual(allDays, ranges, today));
+  });
+
+  it('is left out without a usual range, without a shift and for health values', () => {
+    expect(trendUsual(allDays, [], today)).toBeNull();
+    const steady = buildTrends({ allDays: buildDays(weekly([5, 4, 4, 3]).map((point) => ({ date: point.date, time: '20:00', level: point.value, activity_ids: [] }))), scales: [], health: [], turningPoints: [], today });
+    expect(steady[0]!.shift).toBeNull();
+    expect(steady[0]!.usual).toBeNull();
   });
 });

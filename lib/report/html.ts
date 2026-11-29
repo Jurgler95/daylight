@@ -181,13 +181,21 @@ function firstPage(report: Report, t: Translate): string {
     )
     .join('');
 
-  const monthHead = [t('report.month'), t('report.meanMood'), ...(report.sleep ? [t('report.meanSleep')] : []), ...report.scales.map((scale) => `Ø ${scale.name}`)];
+  const hasUsual = report.months.some((month) => month.usual !== null);
+  const monthHead = [
+    t('report.month'),
+    t('report.meanMood'),
+    ...(hasUsual ? [t('report.usualColumn')] : []),
+    ...(report.sleep ? [t('report.meanSleep')] : []),
+    ...report.scales.map((scale) => `Ø ${scale.name}`),
+  ];
   const tooFew = `<span class="faint">${escapeHtml(t('report.tooFew'))}</span>`;
   const monthRows = report.months
     .map((month) => {
       const cells = [
         escapeHtml(formatMonthLong(month.month)),
         month.mean === null ? '' : formatDecimal(month.mean),
+        ...(hasUsual ? [month.usual === null || month.days === 0 ? '' : `${month.usual.above} / ${month.usual.below}`] : []),
         ...(report.sleep ? [month.sleep === null ? tooFew : sleepValue(month.sleep)] : []),
         ...report.scales.map((scale, index) => {
           const value = month.scales[index];
@@ -197,6 +205,9 @@ function firstPage(report: Report, t: Translate): string {
       return `<tr>${cells.map((cell, index) => `<td${index ? ' class="num"' : ''}>${cell}</td>`).join('')}</tr>`;
     })
     .join('');
+  const monthsNote = [hasUsual ? t('report.usualNote') : '', report.sleep || report.scales.length ? t('report.monthsNote', { min: MIN_MONTH_VALUES }) : '']
+    .filter(Boolean)
+    .join(' ');
   const turning = report.turningPoints.length
     ? `<h2>${escapeHtml(t('report.turningPoints'))}</h2><div class="turning">${report.turningPoints
         .map((point, index) => `<div><b>${index + 1}</b> ${escapeHtml(formatShort(point.date))}: ${escapeHtml(point.title)}</div>`)
@@ -216,7 +227,7 @@ ${talking}
 <div class="note">${escapeHtml(t('report.chartNote'))}</div>
 <div class="two"><div><h2>${escapeHtml(t('report.distribution'))}</h2>${distribution}</div>
 <div><h2>${escapeHtml(t('report.months'))}</h2><table><thead><tr>${monthHead.map((head, index) => `<th${index ? ' class="num"' : ''}>${escapeHtml(head)}</th>`).join('')}</tr></thead><tbody>${monthRows}</tbody></table>
-${report.sleep || report.scales.length ? `<div class="note">${escapeHtml(t('report.monthsNote', { min: MIN_MONTH_VALUES }))}</div>` : ''}${turning}</div></div>
+${monthsNote ? `<div class="note">${escapeHtml(monthsNote)}</div>` : ''}${turning}</div></div>
 </section>`;
 }
 

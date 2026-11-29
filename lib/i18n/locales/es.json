@@ -460,6 +460,7 @@
       },
       "runDetail": "Media semanal de {{from}} a {{to}}",
       "shiftDetail": "Últimas 4 semanas {{recent}}, trimestre anterior {{before}}",
+      "usualDetail": "Por encima de tu rango habitual {{aboveRecent}} frente a {{aboveBefore}}, por debajo {{belowRecent}} frente a {{belowBefore}}",
       "turning": "Empezó en torno a «{{title}}»"
     },
     "swings": {
@@ -1467,9 +1468,11 @@
     "months": "Por meses",
     "month": "Mes",
     "meanMood": "Ánimo medio",
+    "usualColumn": "Encima / debajo",
     "meanSleep": "Sueño medio",
     "tooFew": "pocos datos",
     "monthsNote": "Valores mensuales de sueño y escalas solo a partir de {{min}} valores.",
+    "usualNote": "Encima / debajo: días fuera del rango habitual, donde cae cerca de la mitad de los días.",
     "turningPoints": "Puntos de inflexión propios",
     "activities": "Actividades y estado de ánimo",
     "activity": "Actividad",

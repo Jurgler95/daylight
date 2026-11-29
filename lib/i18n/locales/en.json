@@ -430,6 +430,7 @@
       },
       "runDetail": "Weekly average from {{from}} to {{to}}",
       "shiftDetail": "Last 4 weeks {{recent}}, the quarter before {{before}}",
+      "usualDetail": "Above your usual range {{aboveRecent}} vs. {{aboveBefore}}, below {{belowRecent}} vs. {{belowBefore}}",
       "turning": "Started around “{{title}}”"
     },
     "swings": {
@@ -1392,9 +1393,11 @@
     "months": "By month",
     "month": "Month",
     "meanMood": "Avg. mood",
+    "usualColumn": "Above / below",
     "meanSleep": "Avg. sleep",
     "tooFew": "too few",
     "monthsNote": "Monthly values for sleep and scales only from {{min}} values.",
+    "usualNote": "Above / below: days above and below the usual range, where about half of all days fall.",
     "turningPoints": "Own turning points",
     "activities": "Activities and mood",
     "activity": "Activity",

@@ -122,6 +122,7 @@ export function useTrends(insights: Insights, scales: readonly ScaleFacts[], tod
         health: cached('healthDays', () => listHealthDays(getDb())),
         turningPoints: cached('turningPoints', () => listTurningPoints(getDb())),
         today,
+        ranges: readUsualRanges(),
       }),
     [insights.allDays, scales, today],
   );

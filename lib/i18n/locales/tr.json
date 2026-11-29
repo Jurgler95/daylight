@@ -430,6 +430,7 @@
       },
       "runDetail": "{{from}} ile {{to}} arası haftalık ortalama",
       "shiftDetail": "Son 4 hafta {{recent}}, önceki çeyrek {{before}}",
+      "usualDetail": "Olağan aralığının üstünde {{aboveRecent}} (önce {{aboveBefore}}), altında {{belowRecent}} (önce {{belowBefore}})",
       "turning": "Başlangıç: “{{title}}” civarı"
     },
     "swings": {
@@ -1392,9 +1393,11 @@
     "months": "Aylara göre",
     "month": "Ay",
     "meanMood": "Ort. ruh hali",
+    "usualColumn": "Üstünde / altında",
     "meanSleep": "Ort. uyku",
     "tooFew": "çok az",
     "monthsNote": "Uyku ve ölçeklerin aylık değerleri ancak {{min}} değerden itibaren.",
+    "usualNote": "Üstünde / altında: olağan aralığın dışındaki günler; günlerin yaklaşık yarısı bu aralıkta.",
     "turningPoints": "Kendi dönüm noktaları",
     "activities": "Etkinlikler ve ruh hali",
     "activity": "Etkinlik",

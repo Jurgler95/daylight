@@ -8,6 +8,8 @@ import { addDaysToDateString, type DateString } from '@/lib/dates';
 import { generateSample } from '@/lib/dev/generateSample';
 import { applySample } from '@/lib/dev/sample';
 import { setCurrentLanguage, LANGUAGES } from '@/lib/i18n/language';
+import { buildDays } from '@/lib/insights/days';
+import { usualRanges } from '@/lib/insights/usual';
 
 import { renderReportHtml, type Translate } from '../html';
 import { buildReport, defaultReportOptions, reportWindow, type ReportEntry, type ReportOptions, type ReportSource } from '../model';
@@ -159,6 +161,51 @@ describe('renderReportHtml', () => {
   it('has no script, no external resource and no NaN', () => {
     const html = renderReportHtml(buildReport(source(), options({ notes: true })), de, name, 'de');
     expect(html).not.toMatch(/<script|https?:\/\/(?!www\.w3\.org\/2000\/svg)|NaN|undefined|Infinity|\{\{/);
+  });
+});
+
+describe('days above and below the usual range per month', () => {
+  /**
+   * The ten days of `source`, "Super" on the empty 19th, and sixty days of "Gut" in September and
+   * October, before the 28 days of the period. The usual range is "Gut" throughout.
+   */
+  function longer(): ReportSource {
+    const base = source();
+    const older = Array.from({ length: 60 }, (_, i) => entry(addDaysToDateString('2026-08-31' as DateString, i), '20:00', 4, []));
+    return { ...base, entries: [...older, ...base.entries, entry('2026-11-19', '20:00', 5, [])] };
+  }
+  const name = (id: number) => source().catalog.activityById.get(id)?.name ?? '';
+
+  it('counts the days of each month against ranges of the whole diary, also with few days in the period', () => {
+    const src = longer();
+    const report = buildReport(src, { ...defaultReportOptions(src), period: '28' });
+    expect(report.months.map((month) => [month.month, month.days, month.usual])).toEqual([
+      ['2026-10-01', 0, { above: 0, below: 0 }],
+      // Hard on the 17th, 23rd and 26th; the 20th rounds to "Gut".
+      ['2026-11-01', 10, { above: 1, below: 3 }],
+    ]);
+  });
+
+  it('gives the same counts with days and ranges at hand', () => {
+    const src = longer();
+    const allDays = buildDays(src.entries);
+    const chosen = { ...defaultReportOptions(src), period: '28' as const };
+    expect(buildReport({ ...src, usual: { allDays, ranges: usualRanges(allDays) } }, chosen).months).toEqual(buildReport(src, chosen).months);
+  });
+
+  it('prints them as a column with a neutral note', () => {
+    const src = longer();
+    const html = renderReportHtml(buildReport(src, { ...defaultReportOptions(src), period: '28' }), de, name, 'de');
+    expect(html).toContain('<th class="num">Über / unter</th>');
+    expect(html).toContain('<td class="num">1 / 3</td>');
+    expect(html).toContain('Über / unter: Tage über und unter dem üblichen Bereich, in dem etwa die Hälfte der Tage liegt.');
+  });
+
+  it('leaves the column and the note out while the diary has no usual range', () => {
+    const report = buildReport(source(), options());
+    expect(report.months[0]!.usual).toBeNull();
+    const html = renderReportHtml(report, de, name, 'de');
+    expect(html).not.toContain('Über / unter');
   });
 });
 

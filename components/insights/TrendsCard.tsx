@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText, PressableScale } from '@/components/ui';
 import { formatMetric } from '@/lib/health/format';
-import { formatDecimal, type TrendItem, type TrendSubject } from '@/lib/insights';
+import { formatDecimal, formatPercent, type TrendItem, type TrendSubject, type UsualCounts } from '@/lib/insights';
 import { formatScaleValue } from '@/lib/scales/format';
 import { spacing, useTheme } from '@/lib/theme';
 
@@ -43,7 +43,8 @@ export function TrendsCard({ trends, onOpen }: Props) {
         {t('insights.trends.hint')}
       </AppText>
       {trends.map((item) => {
-        const { subject, run, shift, turningPoint } = item;
+        const { subject, run, shift, usual, turningPoint } = item;
+        const share = (counts: UsualCounts, key: 'above' | 'below') => formatPercent(counts[key] / counts.days);
         const direction = run?.direction ?? shift!.direction;
         const headline = run
           ? t(`insights.trends.run.${run.direction}`, { name: name(subject), count: run.weeks })
@@ -51,6 +52,14 @@ export function TrendsCard({ trends, onOpen }: Props) {
         const lines = [
           run ? t('insights.trends.runDetail', { from: format(subject, run.from), to: format(subject, run.to) }) : null,
           shift ? t('insights.trends.shiftDetail', { recent: format(subject, shift.recent), before: format(subject, shift.before) }) : null,
+          usual
+            ? t('insights.trends.usualDetail', {
+                aboveRecent: share(usual.recent, 'above'),
+                aboveBefore: share(usual.before, 'above'),
+                belowRecent: share(usual.recent, 'below'),
+                belowBefore: share(usual.before, 'below'),
+              })
+            : null,
           turningPoint ? t('insights.trends.turning', { title: turningPoint.title }) : null,
         ].filter((line): line is string => line !== null);
         const key = subject.kind === 'scale' ? `scale-${subject.scale.id}` : subject.kind === 'health' ? subject.metric : 'mood';

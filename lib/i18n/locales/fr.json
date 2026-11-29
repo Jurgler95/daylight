@@ -460,6 +460,7 @@
       },
       "runDetail": "Moyenne hebdomadaire de {{from}} à {{to}}",
       "shiftDetail": "4 dernières semaines {{recent}}, trimestre précédent {{before}}",
+      "usualDetail": "Au-dessus de ta plage habituelle {{aboveRecent}} contre {{aboveBefore}}, en dessous {{belowRecent}} contre {{belowBefore}}",
       "turning": "A commencé autour de « {{title}} »"
     },
     "swings": {
@@ -1467,9 +1468,11 @@
     "months": "Par mois",
     "month": "Mois",
     "meanMood": "Humeur moy.",
+    "usualColumn": "Dessus / dessous",
     "meanSleep": "Sommeil moy.",
     "tooFew": "trop peu",
     "monthsNote": "Valeurs mensuelles du sommeil et des échelles à partir de {{min}} valeurs.",
+    "usualNote": "Dessus / dessous : jours hors de la plage habituelle, qui contient environ la moitié des jours.",
     "turningPoints": "Tournants personnels",
     "activities": "Activités et humeur",
     "activity": "Activité",

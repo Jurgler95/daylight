@@ -430,6 +430,7 @@
       },
       "runDetail": "Im Wochenschnitt von {{from}} auf {{to}}",
       "shiftDetail": "Letzte 4 Wochen {{recent}}, im Vierteljahr davor {{before}}",
+      "usualDetail": "Über deinem üblichen Bereich {{aboveRecent}} statt {{aboveBefore}}, darunter {{belowRecent}} statt {{belowBefore}}",
       "turning": "Begann rund um „{{title}}“"
     },
     "swings": {
@@ -1392,9 +1393,11 @@
     "months": "Nach Monaten",
     "month": "Monat",
     "meanMood": "Ø Stimmung",
+    "usualColumn": "Über / unter",
     "meanSleep": "Ø Schlaf",
     "tooFew": "zu wenig",
     "monthsNote": "Monatswerte für Schlaf und Skalen erst ab {{min}} Werten.",
+    "usualNote": "Über / unter: Tage über und unter dem üblichen Bereich, in dem etwa die Hälfte der Tage liegt.",
     "turningPoints": "Eigene Wendepunkte",
     "activities": "Aktivitäten und Stimmung",
     "activity": "Aktivität",

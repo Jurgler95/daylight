@@ -9,7 +9,7 @@ import { useCatalog } from '@/lib/catalog/useCatalog';
 import { discardFile, saveBase64ToPickedDirectory, shareBase64 } from '@/lib/export/files';
 import type { DateString } from '@/lib/dates';
 import { currentLanguage } from '@/lib/i18n/language';
-import { readInsightEntries } from '@/lib/insights/useInsights';
+import { readInsightDays, readInsightEntries, readUsualRanges } from '@/lib/insights/useInsights';
 import { cached, useQuery } from '@/lib/store/dataVersion';
 
 import { PAGE_HEIGHT, PAGE_WIDTH, renderReportHtml, type Translate } from './html';
@@ -23,6 +23,7 @@ export function useReportSource(today: DateString): ReportSource {
       entries: readInsightEntries(),
       health: cached('reportHealth', () => listHealthDays(getDb())),
       turningPoints: cached('reportTurningPoints', () => listTurningPoints(getDb())),
+      usual: { allDays: readInsightDays(), ranges: readUsualRanges() },
     }),
     [],
   );

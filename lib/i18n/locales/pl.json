@@ -490,6 +490,7 @@
       },
       "runDetail": "Średnia tygodniowa od {{from}} do {{to}}",
       "shiftDetail": "Ostatnie 4 tygodnie {{recent}}, kwartał wcześniej {{before}}",
+      "usualDetail": "Powyżej Twojego zwykłego zakresu {{aboveRecent}} zamiast {{aboveBefore}}, poniżej {{belowRecent}} zamiast {{belowBefore}}",
       "turning": "Zaczęło się około „{{title}}”"
     },
     "swings": {
@@ -1542,9 +1543,11 @@
     "months": "Według miesięcy",
     "month": "Miesiąc",
     "meanMood": "Śr. nastrój",
+    "usualColumn": "Powyżej / poniżej",
     "meanSleep": "Śr. sen",
     "tooFew": "za mało",
     "monthsNote": "Wartości miesięczne snu i skal dopiero od {{min}} wartości.",
+    "usualNote": "Powyżej / poniżej: dni poza zwykłym zakresem, w którym mieści się około połowy dni.",
     "turningPoints": "Własne punkty zwrotne",
     "activities": "Aktywności i nastrój",
     "activity": "Aktywność",

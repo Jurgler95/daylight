@@ -131,10 +131,12 @@ export {
   seriesTrend,
   TREND_BLOCKS,
   TREND_METRICS,
+  trendUsual,
   type Trend,
   type TrendDirection,
   type TrendItem,
   type TrendRun,
   type TrendShift,
   type TrendSubject,
+  type TrendUsual,
 } from './trends';

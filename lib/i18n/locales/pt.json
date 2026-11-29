@@ -460,6 +460,7 @@
       },
       "runDetail": "Média semanal de {{from}} a {{to}}",
       "shiftDetail": "Últimas 4 semanas {{recent}}, trimestre anterior {{before}}",
+      "usualDetail": "Acima da sua faixa habitual {{aboveRecent}} contra {{aboveBefore}}, abaixo {{belowRecent}} contra {{belowBefore}}",
       "turning": "Começou por volta de “{{title}}”"
     },
     "swings": {
@@ -1467,9 +1468,11 @@
     "months": "Por mês",
     "month": "Mês",
     "meanMood": "Humor médio",
+    "usualColumn": "Acima / abaixo",
     "meanSleep": "Sono médio",
     "tooFew": "poucos dados",
     "monthsNote": "Valores mensais de sono e escalas só a partir de {{min}} valores.",
+    "usualNote": "Acima / abaixo: dias acima e abaixo da faixa habitual, onde fica cerca de metade dos dias.",
     "turningPoints": "Marcos próprios",
     "activities": "Atividades e humor",
     "activity": "Atividade",

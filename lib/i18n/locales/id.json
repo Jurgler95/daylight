@@ -430,6 +430,7 @@
       },
       "runDetail": "Rata-rata mingguan dari {{from}} sampai {{to}}",
       "shiftDetail": "4 minggu terakhir {{recent}}, tiga bulan sebelumnya {{before}}",
+      "usualDetail": "Di atas rentang biasamu {{aboveRecent}} dibanding {{aboveBefore}}, di bawah {{belowRecent}} dibanding {{belowBefore}}",
       "turning": "Dimulai sekitar “{{title}}”"
     },
     "swings": {
@@ -1387,9 +1388,11 @@
     "months": "Per bulan",
     "month": "Bulan",
     "meanMood": "Rata-rata suasana hati",
+    "usualColumn": "Atas / bawah",
     "meanSleep": "Rata-rata tidur",
     "tooFew": "terlalu sedikit",
     "monthsNote": "Nilai bulanan tidur dan skala baru dari {{min}} nilai.",
+    "usualNote": "Atas / bawah: hari di atas dan di bawah rentang biasa, tempat sekitar separuh hari berada.",
     "turningPoints": "Titik balik sendiri",
     "activities": "Aktivitas dan suasana hati",
     "activity": "Aktivitas",

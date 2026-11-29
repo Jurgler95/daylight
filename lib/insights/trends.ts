@@ -6,6 +6,7 @@ import { settledValue, type HealthMetric } from './healthStats';
 import { scaleDayValue, type ScaleFacts } from './scales';
 import { MIN_WEEK_DAYS } from './swings';
 import { mean } from './stats';
+import { usualCounts, usualRanges, type UsualCounts, type UsualRange } from './usual';
 
 /**
  * Where mood, scales and health values are heading right now, over the last weeks and independent
@@ -54,8 +55,19 @@ export interface Trend {
 
 export type TrendSubject = { kind: 'mood' } | { kind: 'scale'; scale: ScaleFacts } | { kind: 'health'; metric: HealthMetric };
 
+/** Days above and below the usual range in the two stretches of a mood shift. */
+export interface TrendUsual {
+  recent: UsualCounts;
+  before: UsualCounts;
+}
+
 export interface TrendItem extends Trend {
   subject: TrendSubject;
+  /**
+   * Only for a mood shift: the means alone can hide very different stretches. Null for scales and
+   * health values, without a shift, and while there is no usual range.
+   */
+  usual: TrendUsual | null;
   /** A turning point near the start of the run, the newest when there are several. */
   turningPoint: { date: DateString; title: string } | null;
 }
@@ -164,6 +176,27 @@ export interface TrendsInput {
   health: readonly HealthDay[];
   turningPoints: readonly { date: string; title: string }[];
   today: DateString;
+  /** `usualRanges(allDays)` when it is already at hand (`readUsualRanges`); worked out here otherwise, and only for a mood shift. */
+  ranges?: readonly UsualRange[];
+}
+
+/** The two stretches of `findShift` as day windows. */
+function shiftWindows(today: DateString): { recent: { from: DateString; to: DateString }; before: { from: DateString; to: DateString } } {
+  return {
+    recent: { from: addDaysToDateString(today, 1 - RECENT_DAYS), to: today },
+    before: { from: addDaysToDateString(today, 1 - RECENT_DAYS - BEFORE_DAYS), to: addDaysToDateString(today, -RECENT_DAYS) },
+  };
+}
+
+/**
+ * Days above and below the usual range in the last four weeks and in the quarter before. The ranges
+ * hold for the whole diary and are only cut to the two stretches.
+ */
+export function trendUsual(allDays: readonly InsightDay[], ranges: readonly UsualRange[], today: DateString): TrendUsual | null {
+  const windows = shiftWindows(today);
+  const recent = usualCounts(allDays, ranges, windows.recent);
+  const before = usualCounts(allDays, ranges, windows.before);
+  return recent && before && recent.days && before.days ? { recent, before } : null;
 }
 
 function nearTurningPoint(run: TrendRun | null, points: TrendsInput['turningPoints']): TrendItem['turningPoint'] {
@@ -178,7 +211,7 @@ function nearTurningPoint(run: TrendRun | null, points: TrendsInput['turningPoin
 }
 
 /** Everything with a run or a shift: mood first, then the scales in their order, then the health values. */
-export function buildTrends({ allDays, scales, health, turningPoints, today }: TrendsInput): TrendItem[] {
+export function buildTrends({ allDays, scales, health, turningPoints, today, ranges }: TrendsInput): TrendItem[] {
   const candidates: { subject: TrendSubject; points: TrendPoint[]; minChange: MinChange }[] = [
     { subject: { kind: 'mood' }, points: allDays.map((day) => ({ date: day.date, value: day.mean })), minChange: MOOD_MIN_CHANGE },
   ];
@@ -199,6 +232,7 @@ export function buildTrends({ allDays, scales, health, turningPoints, today }: T
   return candidates.flatMap(({ subject, points, minChange }) => {
     const trend = seriesTrend(points, today, minChange);
     if (!trend.run && !trend.shift) return [];
-    return [{ subject, ...trend, turningPoint: nearTurningPoint(trend.run, turningPoints) }];
+    const usual = subject.kind === 'mood' && trend.shift ? trendUsual(allDays, ranges?.length === allDays.length ? ranges : usualRanges(allDays), today) : null;
+    return [{ subject, ...trend, usual, turningPoint: nearTurningPoint(trend.run, turningPoints) }];
   });
 }
