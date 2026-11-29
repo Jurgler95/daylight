@@ -38,6 +38,12 @@ export function cached<T>(key: string, read: () => T): T {
   return value;
 }
 
+/** What `cached` holds for `key` in the current data version, without computing it. */
+export function peekCached<T>(key: string): T | undefined {
+  if (useDataVersion.getState().version !== sharedVersion) return undefined;
+  return shared.get(key) as T | undefined;
+}
+
 /** Runs a write and notifies every `useQuery` subscriber. */
 export function mutate<T>(write: () => T): T {
   const result = write();
