@@ -1,0 +1,2 @@
+• Las comparaciones muestran, además de la media, los días por encima y por debajo de tu rango habitual, en resúmenes, tendencias, puntos de inflexión, experimentos y el informe PDF
+• Las tendencias también aparecen cuando la media no cambia pero sí los días fuera de tu rango habitual

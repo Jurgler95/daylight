@@ -1,0 +1,2 @@
+• Karşılaştırmalar ortalamanın yanında olağan aralığının üstündeki ve altındaki günleri de gösterir: özetlerde, eğilimlerde, dönüm noktalarında, deneylerde ve PDF raporunda
+• Ortalama aynı kalsa da olağan aralığının dışındaki günler değişirse eğilimler yine görünür

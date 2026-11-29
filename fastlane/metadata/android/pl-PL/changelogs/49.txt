@@ -1,0 +1,2 @@
+• Porównania pokazują obok średniej także dni powyżej i poniżej Twojego zwykłego zakresu, w podsumowaniach, trendach, punktach zwrotnych, eksperymentach i raporcie PDF
+• Trendy pojawiają się też wtedy, gdy średnia się nie zmienia, ale przesuwają się dni poza Twoim zwykłym zakresem

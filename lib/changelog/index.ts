@@ -41,6 +41,22 @@ export function changesIn(release: Release, language: Language): string[] {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.1.6',
+    date: '2026-11-29',
+    changes: {
+      de: ['Vergleiche zeigen neben dem Schnitt auch die Tage über und unter deinem üblichen Bereich, in Zusammenfassungen, Trends, Wendepunkten, Selbstversuchen und im PDF-Bericht', 'Trends erscheinen auch, wenn der Schnitt gleich bleibt, aber sich die Tage außerhalb deines üblichen Bereichs verschieben'],
+      en: ['Comparisons show the days above and below your usual range next to the average, in summaries, trends, turning points, self-experiments and the PDF report', 'Trends also appear when the average stays the same but the days outside your usual range shift'],
+      es: ['Las comparaciones muestran, además de la media, los días por encima y por debajo de tu rango habitual, en resúmenes, tendencias, puntos de inflexión, experimentos y el informe PDF', 'Las tendencias también aparecen cuando la media no cambia pero sí los días fuera de tu rango habitual'],
+      pt: ['As comparações mostram, além da média, os dias acima e abaixo da sua faixa habitual, em resumos, tendências, pontos de virada, experimentos e no relatório em PDF', 'As tendências também aparecem quando a média fica igual, mas os dias fora da sua faixa habitual mudam'],
+      fr: ['Les comparaisons montrent, en plus de la moyenne, les jours au-dessus et en dessous de ta plage habituelle, dans les bilans, tendances, tournants, expériences et le rapport PDF', 'Les tendances apparaissent aussi quand la moyenne ne bouge pas mais que les jours hors de ta plage habituelle changent'],
+      it: ['I confronti mostrano, oltre alla media, i giorni sopra e sotto il tuo intervallo abituale, in riepiloghi, tendenze, svolte, esperimenti e nel report PDF', 'Le tendenze compaiono anche quando la media resta uguale ma cambiano i giorni fuori dal tuo intervallo abituale'],
+      nl: ['Vergelijkingen tonen naast het gemiddelde ook de dagen boven en onder je gebruikelijke bereik, in overzichten, trends, keerpunten, experimenten en het pdf-rapport', 'Trends verschijnen ook als het gemiddelde gelijk blijft maar de dagen buiten je gebruikelijke bereik verschuiven'],
+      pl: ['Porównania pokazują obok średniej także dni powyżej i poniżej Twojego zwykłego zakresu, w podsumowaniach, trendach, punktach zwrotnych, eksperymentach i raporcie PDF', 'Trendy pojawiają się też wtedy, gdy średnia się nie zmienia, ale przesuwają się dni poza Twoim zwykłym zakresem'],
+      tr: ['Karşılaştırmalar ortalamanın yanında olağan aralığının üstündeki ve altındaki günleri de gösterir: özetlerde, eğilimlerde, dönüm noktalarında, deneylerde ve PDF raporunda', 'Ortalama aynı kalsa da olağan aralığının dışındaki günler değişirse eğilimler yine görünür'],
+      id: ['Perbandingan menampilkan hari di atas dan di bawah rentang biasamu di samping rata-rata, di ringkasan, tren, titik balik, eksperimen, dan laporan PDF', 'Tren juga muncul saat rata-rata tetap, tetapi hari di luar rentang biasamu bergeser'],
+    },
+  },
+  {
     version: '1.1.5',
     date: '2026-11-29',
     changes: {

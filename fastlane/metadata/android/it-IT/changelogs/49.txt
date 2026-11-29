@@ -1,0 +1,2 @@
+• I confronti mostrano, oltre alla media, i giorni sopra e sotto il tuo intervallo abituale, in riepiloghi, tendenze, svolte, esperimenti e nel report PDF
+• Le tendenze compaiono anche quando la media resta uguale ma cambiano i giorni fuori dal tuo intervallo abituale

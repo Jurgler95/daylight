@@ -1,0 +1,2 @@
+• Perbandingan menampilkan hari di atas dan di bawah rentang biasamu di samping rata-rata, di ringkasan, tren, titik balik, eksperimen, dan laporan PDF
+• Tren juga muncul saat rata-rata tetap, tetapi hari di luar rentang biasamu bergeser

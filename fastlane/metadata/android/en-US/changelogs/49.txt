@@ -1,0 +1,2 @@
+• Comparisons show the days above and below your usual range next to the average, in summaries, trends, turning points, self-experiments and the PDF report
+• Trends also appear when the average stays the same but the days outside your usual range shift

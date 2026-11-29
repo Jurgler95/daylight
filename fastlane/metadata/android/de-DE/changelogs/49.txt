@@ -1,0 +1,2 @@
+• Vergleiche zeigen neben dem Schnitt auch die Tage über und unter deinem üblichen Bereich, in Zusammenfassungen, Trends, Wendepunkten, Selbstversuchen und im PDF-Bericht
+• Trends erscheinen auch, wenn der Schnitt gleich bleibt, aber sich die Tage außerhalb deines üblichen Bereichs verschieben
