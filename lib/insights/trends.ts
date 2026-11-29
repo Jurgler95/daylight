@@ -25,6 +25,11 @@ export const BEFORE_DAYS = 84;
 /** Half of each stretch needs values, or the comparison is left out. */
 export const MIN_RECENT_VALUES = 14;
 export const MIN_BEFORE_VALUES = 42;
+/**
+ * With the mean unchanged, the mood still counts as a trend when the share of days above or below
+ * the usual range differs by this much (10 percentage points) between the two stretches.
+ */
+export const USUAL_SHARE_MIN_CHANGE = 0.1;
 /** A turning point this many days before or after the start of a run is named with it. */
 export const TURNING_NEAR_DAYS = 7;
 
@@ -55,19 +60,27 @@ export interface Trend {
 
 export type TrendSubject = { kind: 'mood' } | { kind: 'scale'; scale: ScaleFacts } | { kind: 'health'; metric: HealthMetric };
 
-/** Days above and below the usual range in the two stretches of a mood shift. */
+/** Days above and below the usual range in the two stretches of the mood comparison. */
 export interface TrendUsual {
   recent: UsualCounts;
   before: UsualCounts;
 }
 
+/**
+ * How the days outside the usual range moved while the mean did not: both shares up or level
+ * (`more`), both down or level (`less`), or one up and one down (`mixed`).
+ */
+export type UsualShift = 'more' | 'less' | 'mixed';
+
 export interface TrendItem extends Trend {
   subject: TrendSubject;
   /**
-   * Only for a mood shift: the means alone can hide very different stretches. Null for scales and
-   * health values, without a shift, and while there is no usual range.
+   * Only for mood, with a shift of the mean or a `usualShift`: the means alone can hide very
+   * different stretches. Null for scales and health values and while there is no usual range.
    */
   usual: TrendUsual | null;
+  /** Only for mood without a shift of the mean, when a share moved by `USUAL_SHARE_MIN_CHANGE` or more. */
+  usualShift: UsualShift | null;
   /** A turning point near the start of the run, the newest when there are several. */
   turningPoint: { date: DateString; title: string } | null;
 }
@@ -176,7 +189,7 @@ export interface TrendsInput {
   health: readonly HealthDay[];
   turningPoints: readonly { date: string; title: string }[];
   today: DateString;
-  /** `usualRanges(allDays)` when it is already at hand (`readUsualRanges`); worked out here otherwise, and only for a mood shift. */
+  /** `usualRanges(allDays)` when it is already at hand (`readUsualRanges`); worked out here otherwise, only once for mood. */
   ranges?: readonly UsualRange[];
 }
 
@@ -199,6 +212,23 @@ export function trendUsual(allDays: readonly InsightDay[], ranges: readonly Usua
   return recent && before && recent.days && before.days ? { recent, before } : null;
 }
 
+/**
+ * Whether the days outside the usual range moved enough to be a trend of their own, with as many
+ * days in each stretch as the comparison of means needs. Null when neither share moved by
+ * `USUAL_SHARE_MIN_CHANGE`.
+ */
+export function usualShift(usual: TrendUsual | null): UsualShift | null {
+  if (!usual || usual.recent.days < MIN_RECENT_VALUES || usual.before.days < MIN_BEFORE_VALUES) return null;
+  const change = (key: 'above' | 'below') => usual.recent[key] / usual.recent.days - usual.before[key] / usual.before.days;
+  const above = change('above');
+  const below = change('below');
+  // Shares are fractions of different day counts; the tolerance keeps exactly 10 points on the inside.
+  if (Math.max(Math.abs(above), Math.abs(below)) < USUAL_SHARE_MIN_CHANGE - 1e-9) return null;
+  if (above >= 0 && below >= 0) return 'more';
+  if (above <= 0 && below <= 0) return 'less';
+  return 'mixed';
+}
+
 function nearTurningPoint(run: TrendRun | null, points: TrendsInput['turningPoints']): TrendItem['turningPoint'] {
   if (!run) return null;
   let found: TrendItem['turningPoint'] = null;
@@ -210,7 +240,7 @@ function nearTurningPoint(run: TrendRun | null, points: TrendsInput['turningPoin
   return found;
 }
 
-/** Everything with a run or a shift: mood first, then the scales in their order, then the health values. */
+/** Everything with a run or a shift, mood also with a `usualShift`: mood first, then the scales in their order, then the health values. */
 export function buildTrends({ allDays, scales, health, turningPoints, today, ranges }: TrendsInput): TrendItem[] {
   const candidates: { subject: TrendSubject; points: TrendPoint[]; minChange: MinChange }[] = [
     { subject: { kind: 'mood' }, points: allDays.map((day) => ({ date: day.date, value: day.mean })), minChange: MOOD_MIN_CHANGE },
@@ -231,8 +261,14 @@ export function buildTrends({ allDays, scales, health, turningPoints, today, ran
   }
   return candidates.flatMap(({ subject, points, minChange }) => {
     const trend = seriesTrend(points, today, minChange);
-    if (!trend.run && !trend.shift) return [];
-    const usual = subject.kind === 'mood' && trend.shift ? trendUsual(allDays, ranges?.length === allDays.length ? ranges : usualRanges(allDays), today) : null;
-    return [{ subject, ...trend, usual, turningPoint: nearTurningPoint(trend.run, turningPoints) }];
+    let usual: TrendUsual | null = null;
+    let shiftOfUsual: UsualShift | null = null;
+    if (subject.kind === 'mood') {
+      const counts = trendUsual(allDays, ranges?.length === allDays.length ? ranges : usualRanges(allDays), today);
+      shiftOfUsual = trend.shift ? null : usualShift(counts);
+      usual = trend.shift || shiftOfUsual ? counts : null;
+    }
+    if (!trend.run && !trend.shift && !shiftOfUsual) return [];
+    return [{ subject, ...trend, usual, usualShift: shiftOfUsual, turningPoint: nearTurningPoint(trend.run, turningPoints) }];
   });
 }

@@ -491,6 +491,11 @@
       "runDetail": "Średnia tygodniowa od {{from}} do {{to}}",
       "shiftDetail": "Ostatnie 4 tygodnie {{recent}}, kwartał wcześniej {{before}}",
       "usualDetail": "Powyżej Twojego zwykłego zakresu {{aboveRecent}} zamiast {{aboveBefore}}, poniżej {{belowRecent}} zamiast {{belowBefore}}",
+      "usualShift": {
+        "more": "{{name}}: średnio bez zmian, ale częściej poza Twoim zwykłym zakresem",
+        "less": "{{name}}: średnio bez zmian, ale rzadziej poza Twoim zwykłym zakresem",
+        "mixed": "{{name}}: średnio bez zmian, ale inaczej rozłożony"
+      },
       "turning": "Zaczęło się około „{{title}}”"
     },
     "swings": {

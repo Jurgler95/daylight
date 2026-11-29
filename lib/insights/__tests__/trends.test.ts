@@ -2,7 +2,7 @@ import type { HealthDay } from '@/db/schema';
 import { addDaysToDateString } from '@/lib/dates';
 
 import { buildDays, type EntryFacts } from '../days';
-import { buildTrends, MOOD_MIN_CHANGE, seriesTrend, trendUsual, type TrendPoint } from '../trends';
+import { buildTrends, MOOD_MIN_CHANGE, seriesTrend, trendUsual, usualShift, type TrendPoint } from '../trends';
 import { usualRanges } from '../usual';
 import { d } from './fixtures';
 
@@ -113,5 +113,41 @@ describe('days above and below the usual range in a mood shift', () => {
     const steady = buildTrends({ allDays: buildDays(weekly([5, 4, 4, 3]).map((point) => ({ date: point.date, time: '20:00', level: point.value, activity_ids: [] }))), scales: [], health: [], turningPoints: [], today });
     expect(steady[0]!.shift).toBeNull();
     expect(steady[0]!.usual).toBeNull();
+  });
+});
+
+describe('the same mean with days outside the usual range that moved', () => {
+  /** Sixteen weeks of "Gut"; in the last four weeks `extra(age)` may give another level. */
+  function diary(extra: (age: number) => number | null) {
+    const entries: EntryFacts[] = Array.from({ length: 112 }, (_, age) => ({
+      date: addDaysToDateString(today, -age),
+      time: '20:00',
+      level: (age < 28 ? extra(age) : null) ?? 4,
+      activity_ids: [],
+    })).reverse();
+    return buildDays(entries);
+  }
+
+  it('shows mood when the share outside moved although the mean did not', () => {
+    // One "Super" and one "Ok" in each of the last four weeks: weekly means stay at 4.
+    const allDays = diary((age) => (age % 7 === 1 ? 5 : age % 7 === 2 ? 3 : null));
+    const [mood] = buildTrends({ allDays, scales: [], health: [], turningPoints: [], today });
+    expect(mood).toMatchObject({ subject: { kind: 'mood' }, run: null, shift: null, usualShift: 'more' });
+    expect(mood!.usual).toEqual({ recent: { above: 4, below: 4, days: 28 }, before: { above: 0, below: 0, days: 84 } });
+  });
+
+  it('shows nothing when neither the mean nor the days outside moved', () => {
+    expect(buildTrends({ allDays: diary(() => null), scales: [], health: [], turningPoints: [], today })).toEqual([]);
+  });
+
+  it('needs 10 percentage points on one side and the days of the mean comparison', () => {
+    const counts = (above: number, below: number, days: number) => ({ above, below, days });
+    expect(usualShift({ recent: counts(2, 0, 20), before: counts(0, 0, 50) })).toBe('more');
+    expect(usualShift({ recent: counts(2, 0, 21), before: counts(0, 0, 50) })).toBeNull();
+    expect(usualShift({ recent: counts(0, 0, 20), before: counts(5, 3, 50) })).toBe('less');
+    expect(usualShift({ recent: counts(4, 0, 20), before: counts(0, 5, 50) })).toBe('mixed');
+    expect(usualShift({ recent: counts(4, 0, 13), before: counts(0, 0, 50) })).toBeNull();
+    expect(usualShift({ recent: counts(4, 0, 20), before: counts(0, 0, 41) })).toBeNull();
+    expect(usualShift(null)).toBeNull();
   });
 });

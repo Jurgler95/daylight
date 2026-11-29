@@ -431,6 +431,11 @@
       "runDetail": "Weekly average from {{from}} to {{to}}",
       "shiftDetail": "Last 4 weeks {{recent}}, the quarter before {{before}}",
       "usualDetail": "Above your usual range {{aboveRecent}} vs. {{aboveBefore}}, below {{belowRecent}} vs. {{belowBefore}}",
+      "usualShift": {
+        "more": "{{name}}: same on average, but more often outside your usual range",
+        "less": "{{name}}: same on average, but less often outside your usual range",
+        "mixed": "{{name}}: same on average, but spread differently"
+      },
       "turning": "Started around “{{title}}”"
     },
     "swings": {

@@ -461,6 +461,11 @@
       "runDetail": "Moyenne hebdomadaire de {{from}} à {{to}}",
       "shiftDetail": "4 dernières semaines {{recent}}, trimestre précédent {{before}}",
       "usualDetail": "Au-dessus de ta plage habituelle {{aboveRecent}} contre {{aboveBefore}}, en dessous {{belowRecent}} contre {{belowBefore}}",
+      "usualShift": {
+        "more": "{{name}} : pareil en moyenne, mais plus souvent hors de ta plage habituelle",
+        "less": "{{name}} : pareil en moyenne, mais moins souvent hors de ta plage habituelle",
+        "mixed": "{{name}} : pareil en moyenne, mais réparti autrement"
+      },
       "turning": "A commencé autour de « {{title}} »"
     },
     "swings": {

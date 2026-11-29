@@ -19,6 +19,7 @@ const shift: TrendItem = {
   run: null,
   shift: { direction: 'up', recent: 4.2, before: 3.8 },
   usual: { recent: { above: 5, below: 1, days: 28 }, before: { above: 8, below: 10, days: 84 } },
+  usualShift: null,
   turningPoint: null,
 };
 
@@ -33,5 +34,12 @@ describe('TrendsCard', () => {
     await render(<TrendsCard trends={[{ ...shift, usual: null }]} onOpen={jest.fn()} />);
     expect(screen.getByText('Letzte 4 Wochen 4,2, im Vierteljahr davor 3,8')).toBeTruthy();
     expect(screen.queryByText(/üblichen Bereich/)).toBeNull();
+  });
+
+  it('names days outside the usual range that moved while the mean stayed', async () => {
+    await render(<TrendsCard trends={[{ ...shift, shift: null, usualShift: 'mixed' }]} onOpen={jest.fn()} />);
+    expect(screen.getByText('Stimmung: im Schnitt gleich, aber anders verteilt')).toBeTruthy();
+    expect(screen.getByText('Über deinem üblichen Bereich 18 % statt 10 %, darunter 4 % statt 12 %')).toBeTruthy();
+    expect(screen.queryByText(/Letzte 4 Wochen/)).toBeNull();
   });
 });

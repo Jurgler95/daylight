@@ -132,6 +132,8 @@ export {
   TREND_BLOCKS,
   TREND_METRICS,
   trendUsual,
+  USUAL_SHARE_MIN_CHANGE,
+  usualShift,
   type Trend,
   type TrendDirection,
   type TrendItem,
@@ -139,4 +141,5 @@ export {
   type TrendShift,
   type TrendSubject,
   type TrendUsual,
+  type UsualShift,
 } from './trends';

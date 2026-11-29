@@ -461,6 +461,11 @@
       "runDetail": "Media settimanale da {{from}} a {{to}}",
       "shiftDetail": "Ultime 4 settimane {{recent}}, trimestre precedente {{before}}",
       "usualDetail": "Sopra il tuo intervallo abituale {{aboveRecent}} invece di {{aboveBefore}}, sotto {{belowRecent}} invece di {{belowBefore}}",
+      "usualShift": {
+        "more": "{{name}}: uguale in media, ma più spesso fuori dal tuo intervallo abituale",
+        "less": "{{name}}: uguale in media, ma meno spesso fuori dal tuo intervallo abituale",
+        "mixed": "{{name}}: uguale in media, ma distribuito diversamente"
+      },
       "turning": "Iniziato intorno a «{{title}}»"
     },
     "swings": {

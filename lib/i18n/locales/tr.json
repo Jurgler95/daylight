@@ -431,6 +431,11 @@
       "runDetail": "{{from}} ile {{to}} arası haftalık ortalama",
       "shiftDetail": "Son 4 hafta {{recent}}, önceki çeyrek {{before}}",
       "usualDetail": "Olağan aralığının üstünde {{aboveRecent}} (önce {{aboveBefore}}), altında {{belowRecent}} (önce {{belowBefore}})",
+      "usualShift": {
+        "more": "{{name}}: ortalama aynı, ama daha sık olağan aralığının dışında",
+        "less": "{{name}}: ortalama aynı, ama daha seyrek olağan aralığının dışında",
+        "mixed": "{{name}}: ortalama aynı, ama dağılım farklı"
+      },
       "turning": "Başlangıç: “{{title}}” civarı"
     },
     "swings": {

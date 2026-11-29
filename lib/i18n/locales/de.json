@@ -431,6 +431,11 @@
       "runDetail": "Im Wochenschnitt von {{from}} auf {{to}}",
       "shiftDetail": "Letzte 4 Wochen {{recent}}, im Vierteljahr davor {{before}}",
       "usualDetail": "Über deinem üblichen Bereich {{aboveRecent}} statt {{aboveBefore}}, darunter {{belowRecent}} statt {{belowBefore}}",
+      "usualShift": {
+        "more": "{{name}}: im Schnitt gleich, aber öfter außerhalb deines üblichen Bereichs",
+        "less": "{{name}}: im Schnitt gleich, aber seltener außerhalb deines üblichen Bereichs",
+        "mixed": "{{name}}: im Schnitt gleich, aber anders verteilt"
+      },
       "turning": "Begann rund um „{{title}}“"
     },
     "swings": {

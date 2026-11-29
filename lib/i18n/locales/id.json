@@ -431,6 +431,11 @@
       "runDetail": "Rata-rata mingguan dari {{from}} sampai {{to}}",
       "shiftDetail": "4 minggu terakhir {{recent}}, tiga bulan sebelumnya {{before}}",
       "usualDetail": "Di atas rentang biasamu {{aboveRecent}} dibanding {{aboveBefore}}, di bawah {{belowRecent}} dibanding {{belowBefore}}",
+      "usualShift": {
+        "more": "{{name}}: rata-rata sama, tetapi lebih sering di luar rentang biasamu",
+        "less": "{{name}}: rata-rata sama, tetapi lebih jarang di luar rentang biasamu",
+        "mixed": "{{name}}: rata-rata sama, tetapi sebarannya berbeda"
+      },
       "turning": "Dimulai sekitar “{{title}}”"
     },
     "swings": {
