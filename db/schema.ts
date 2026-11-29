@@ -234,6 +234,16 @@ export const settings = sqliteTable('settings', {
   backup_hint_dismissed_on: text('backup_hint_dismissed_on'),
   /** Version whose changes the "Neu in dieser Version" sheet last showed or skipped (`lib/changelog/whatsNew.ts`). Device-local, never exported. */
   changelog_seen: text('changelog_seen'),
+  /**
+   * "Zusammenfassungen": a summary after every month and year, its card on "Heute" and its row under "Mehr".
+   * Off hides them; the hidden days stay. Part of the backup.
+   */
+  summaries_enabled: integer('summaries_enabled', { mode: 'boolean' }).notNull().default(true),
+  /**
+   * Key of the summary last opened or put away on "Heute" ("2026-11" or "2026", `lib/summary/period.ts`).
+   * One value is enough, the card only offers the latest period. Device-local, never exported.
+   */
+  summary_seen: text('summary_seen'),
   ...timestamps,
 });
 
@@ -314,6 +324,16 @@ export const tomorrowHints = sqliteTable('tomorrow_hints', {
   hint: text('hint'),
 });
 
+/**
+ * Days taken out of every summary, month and year alike ("Nicht in Zusammenfassungen zeigen", E6 in
+ * `docs/plans/zusammenfassungen.md`). A day stays here when its entries go; that does no harm.
+ * Part of the JSON backup (`summary_hidden_days`, optional).
+ */
+export const summaryHiddenDays = sqliteTable('summary_hidden_days', {
+  date: text('date').primaryKey(),
+  created_at: timestamps.created_at,
+});
+
 export type Mood = typeof moods.$inferSelect;
 export type NewMood = typeof moods.$inferInsert;
 export type ActivityGroup = typeof activityGroups.$inferSelect;
@@ -328,6 +348,7 @@ export type PlannedActivity = typeof plannedActivities.$inferSelect;
 export type Settings = typeof settings.$inferSelect;
 export type HealthDay = typeof healthDays.$inferSelect;
 export type TurningPoint = typeof turningPoints.$inferSelect;
+export type SummaryHiddenDay = typeof summaryHiddenDays.$inferSelect;
 export type Experiment = typeof experiments.$inferSelect;
 export type ExperimentDay = typeof experimentDays.$inferSelect;
 export type EntrySource = (typeof ENTRY_SOURCES)[number];

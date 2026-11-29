@@ -89,6 +89,8 @@
     "designFestivalsHint": "Een eigen design voor Pasen, Halloween, Kerstmis, oudejaarsavond en het maanjaar.",
     "streaks": "Reeks en beloningen",
     "streaksHint": "Reeks, Beloningen, vieringen en sterren. Uit: alles verborgen, ook in herinneringen. Er wordt niets verwijderd.",
+    "summaries": "Overzichten",
+    "summariesHint": "Een terugblik na elke maand en aan het eind van het jaar, met een melding op ‘Vandaag’. Uit: geen melding en geen regel onder ‘Meer’. Er wordt niets verwijderd.",
     "diarySection": "Dagboek",
     "history": "Geschiedenis en zoeken",
     "turningPoints": "Keerpunten"
@@ -1546,6 +1548,117 @@
       "a11y": "Zelfexperiment {{title}}, dag {{day}} van {{total}}, tussenstand bekijken",
       "start": "Zelfexperiment starten",
       "startHint": "Neem je een paar weken iets voor en zie je registraties van ervoor en van tijdens naast elkaar"
+    }
+  },
+  "summary": {
+    "eyebrow": "Overzicht",
+    "monthTitle": "Jouw {{month}}",
+    "yearTitle": "Jouw {{year}}",
+    "yearTitleSoFar": "Jouw {{year}} tot nu toe",
+    "missing": "Dit overzicht bestaat niet. Het heeft genoeg dagen met een invoer nodig en komt pas als de periode voorbij is.",
+    "band": {
+      "title": "Je maand in kleuren"
+    },
+    "timeline": {
+      "title": "Dagen die opvallen",
+      "hint": "Tik op een dag om hem te openen."
+    },
+    "day": {
+      "recovered": "Daarna weer binnen je gebruikelijke bereik",
+      "turning": "Keerpunt: {{title}}",
+      "experimentStarted": "Zelfexperiment begint: {{title}}",
+      "experimentEnded": "Zelfexperiment eindigt: {{title}}",
+      "more": "+{{more}}",
+      "menu": "Opties voor {{date}}",
+      "hide": "Niet in overzichten tonen",
+      "hideText": "De dag verschijnt in geen enkel overzicht meer, niet in de maand en niet in het jaar. Onder Meer › Overzichten haal je hem terug."
+    },
+    "comparison": {
+      "title": "Vergeleken met de vorige maand",
+      "similar": "Gemiddeld vergelijkbaar met {{month}}",
+      "slightlyHigher": "Gemiddeld iets hoger dan in {{month}}",
+      "slightlyLower": "Gemiddeld iets lager dan in {{month}}",
+      "higher": "Gemiddeld hoger dan in {{month}}",
+      "lower": "Gemiddeld lager dan in {{month}}",
+      "detail": "Gemiddelde stemming {{mean}}, in {{month}} {{previous}}"
+    },
+    "activities": {
+      "title": "Activiteiten",
+      "top_one": "Het vaakst, op {{count}} dag",
+      "top_other": "Het vaakst, op {{count}} dagen",
+      "good": "Vaker op goede dagen: {{good}} van de goede dagen, {{other}} van de andere"
+    },
+    "word": {
+      "title": "Woord van de maand",
+      "detail_one": "Op {{count}} dag in je notities",
+      "detail_other": "Op {{count}} dagen in je notities"
+    },
+    "photos": {
+      "title": "Foto's van de maand"
+    },
+    "milestones": {
+      "title": "Keerpunten en zelfexperimenten"
+    },
+    "chapter": "{{days}}, gemiddeld {{mood}}",
+    "phases": {
+      "title": "Goede periodes",
+      "streak": "Langste reeks goede dagen",
+      "phase": "Langste goede periode",
+      "phaseDetail": "{{days}}, {{range}}",
+      "bestMonth": "Hoogste maandgemiddelde",
+      "bestMonthDetail": "{{month}}, gemiddeld {{mean}}"
+    },
+    "links": {
+      "title": "Wat samengaat met goede dagen",
+      "hint": "Uit je invoer van de laatste twee jaar. Het laat zien wat samen voorkomt, niet wat de oorzaak is."
+    },
+    "words": {
+      "title": "Woorden van het jaar"
+    },
+    "health": {
+      "title": "Gezondheid",
+      "mean": "Gemiddeld {{value}}",
+      "range": "Het meest in {{most}}, het minst in {{least}}"
+    },
+    "closing": {
+      "monthTitle": "Dat was jouw {{month}}",
+      "yearTitle": "Dat was jouw {{year}}",
+      "yearTitleSoFar": "Dat was jouw {{year}} tot vandaag",
+      "days_one": "{{count}} dag met een invoer",
+      "days_other": "{{count}} dagen met een invoer"
+    },
+    "card": {
+      "month": "Je overzicht van {{month}} is klaar",
+      "year": "Je jaaroverzicht {{year}} is klaar",
+      "body": "Een terugblik op je dagen, rustig om door te scrollen.",
+      "open": "Bekijken",
+      "dismiss": "Verbergen",
+      "dismissHint": "De kaart komt voor dit overzicht niet terug. Je vindt het onder Meer."
+    },
+    "list": {
+      "years": "Jaren",
+      "months": "Maanden",
+      "yearSoFar": "{{year}} tot nu toe",
+      "empty": "Na elke maand met minstens {{days}} dagen met een invoer vind je hier een terugblik.",
+      "hidden": "Verborgen dagen",
+      "hiddenHint": "De overzichten tonen deze dagen niet.",
+      "show": "Weer tonen",
+      "showLabel": "{{date}} weer tonen"
+    },
+    "share": {
+      "button": "Delen als kaart",
+      "title": "Kaart delen",
+      "preview": "Voorbeeld van de kaart",
+      "showNote": "Notitie tonen",
+      "showWords": "Woorden tonen",
+      "showTitles": "Titels tonen",
+      "showPhoto": "Foto tonen",
+      "showPhotos": "Foto's tonen",
+      "showActivities": "Activiteiten tonen",
+      "privacy": "Tekst, activiteiten en foto's uit je dagboek komen alleen op de kaart als je ze hier aanzet.",
+      "turningPoint": "Keerpunt",
+      "experiment": "Zelfexperiment",
+      "activity": "Activiteit"
     }
   }
 }

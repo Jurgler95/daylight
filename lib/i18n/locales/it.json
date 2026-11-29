@@ -92,6 +92,8 @@
     "designFestivalsHint": "Design apposito per Pasqua, Halloween, Natale, San Silvestro e Capodanno cinese.",
     "streaks": "Serie e traguardi",
     "streaksHint": "Serie, Traguardi, festeggiamenti e stelle. Disattivato: tutto nascosto, anche nei promemoria. Non si cancella nulla.",
+    "summaries": "Riepiloghi",
+    "summariesHint": "Uno sguardo indietro dopo ogni mese e a fine anno, con un avviso in «Oggi». Disattivato: né avviso né voce in «Altro». Non viene cancellato nulla.",
     "diarySection": "Diario",
     "history": "Cronologia e ricerca",
     "turningPoints": "Svolte"
@@ -1633,6 +1635,120 @@
       "a11y": "Autoesperimento {{title}}, giorno {{day}} di {{total}}, vedi risultato parziale",
       "start": "Inizia un autoesperimento",
       "startHint": "Proponiti qualcosa per qualche settimana e guarda le tue voci di prima e di durante una accanto all'altra"
+    }
+  },
+  "summary": {
+    "eyebrow": "Riepilogo",
+    "monthTitle": "Il tuo {{month}}",
+    "yearTitle": "Il tuo {{year}}",
+    "yearTitleSoFar": "Il tuo {{year}} finora",
+    "missing": "Questo riepilogo non esiste. Servono abbastanza giorni con una voce e arriva solo alla fine del periodo.",
+    "band": {
+      "title": "Il tuo mese a colori"
+    },
+    "timeline": {
+      "title": "Giorni che spiccano",
+      "hint": "Tocca un giorno per aprirlo."
+    },
+    "day": {
+      "recovered": "Poi di nuovo nel tuo intervallo abituale",
+      "turning": "Svolta: {{title}}",
+      "experimentStarted": "Inizia l'autoesperimento: {{title}}",
+      "experimentEnded": "Finisce l'autoesperimento: {{title}}",
+      "more": "+{{more}}",
+      "menu": "Opzioni per {{date}}",
+      "hide": "Non mostrare nei riepiloghi",
+      "hideText": "Il giorno non compare più in nessun riepilogo, né del mese né dell'anno. Puoi farlo tornare in Altro › Riepiloghi."
+    },
+    "comparison": {
+      "title": "Rispetto al mese precedente",
+      "similar": "In media simile a {{month}}",
+      "slightlyHigher": "In media un po' più alto che a {{month}}",
+      "slightlyLower": "In media un po' più basso che a {{month}}",
+      "higher": "In media più alto che a {{month}}",
+      "lower": "In media più basso che a {{month}}",
+      "detail": "Umore medio {{mean}}, a {{month}} {{previous}}"
+    },
+    "activities": {
+      "title": "Attività",
+      "top_one": "La più frequente, {{count}} giorno",
+      "top_many": "La più frequente, {{count}} giorni",
+      "top_other": "La più frequente, {{count}} giorni",
+      "good": "Più spesso nei giorni buoni: {{good}} dei giorni buoni, {{other}} degli altri"
+    },
+    "word": {
+      "title": "Parola del mese",
+      "detail_one": "In {{count}} giorno nelle tue note",
+      "detail_many": "In {{count}} giorni nelle tue note",
+      "detail_other": "In {{count}} giorni nelle tue note"
+    },
+    "photos": {
+      "title": "Foto del mese"
+    },
+    "milestones": {
+      "title": "Svolte e autoesperimenti"
+    },
+    "chapter": "{{days}}, in media {{mood}}",
+    "phases": {
+      "title": "Periodi buoni",
+      "streak": "Serie più lunga di giorni buoni",
+      "phase": "Periodo buono più lungo",
+      "phaseDetail": "{{days}}, {{range}}",
+      "bestMonth": "Media mensile più alta",
+      "bestMonthDetail": "{{month}}, in media {{mean}}"
+    },
+    "links": {
+      "title": "Cosa accompagna i giorni buoni",
+      "hint": "Dalle tue voci degli ultimi due anni. Mostra cosa compare insieme, non quale sia la causa."
+    },
+    "words": {
+      "title": "Parole dell'anno"
+    },
+    "health": {
+      "title": "Salute",
+      "mean": "In media {{value}}",
+      "range": "Di più a {{most}}, di meno a {{least}}"
+    },
+    "closing": {
+      "monthTitle": "Questo è stato il tuo {{month}}",
+      "yearTitle": "Questo è stato il tuo {{year}}",
+      "yearTitleSoFar": "Questo è stato il tuo {{year}} fino a oggi",
+      "days_one": "{{count}} giorno con una voce",
+      "days_many": "{{count}} giorni con una voce",
+      "days_other": "{{count}} giorni con una voce"
+    },
+    "card": {
+      "month": "Il tuo riepilogo di {{month}} è pronto",
+      "year": "Il tuo riepilogo dell'anno {{year}} è pronto",
+      "body": "Uno sguardo ai tuoi giorni, da scorrere con calma.",
+      "open": "Guarda",
+      "dismiss": "Nascondi",
+      "dismissHint": "La scheda non tornerà per questo riepilogo. Lo trovi in Altro."
+    },
+    "list": {
+      "years": "Anni",
+      "months": "Mesi",
+      "yearSoFar": "{{year}} finora",
+      "empty": "Dopo ogni mese con almeno {{days}} giorni con una voce, qui trovi un riepilogo.",
+      "hidden": "Giorni nascosti",
+      "hiddenHint": "I riepiloghi non mostrano questi giorni.",
+      "show": "Mostra di nuovo",
+      "showLabel": "Mostra di nuovo {{date}}"
+    },
+    "share": {
+      "button": "Condividi come scheda",
+      "title": "Condividi scheda",
+      "preview": "Anteprima della scheda",
+      "showNote": "Mostra nota",
+      "showWords": "Mostra parole",
+      "showTitles": "Mostra titoli",
+      "showPhoto": "Mostra foto",
+      "showPhotos": "Mostra le foto",
+      "showActivities": "Mostra attività",
+      "privacy": "Testi, attività e foto del tuo diario finiscono sulla scheda solo se li attivi qui.",
+      "turningPoint": "Svolta",
+      "experiment": "Autoesperimento",
+      "activity": "Attività"
     }
   }
 }

@@ -16,6 +16,7 @@ import { sweepPhotos } from '@/lib/photos/store';
 import { useRateApp } from '@/lib/review/useReviewPrompt';
 import { mutate, useQuery } from '@/lib/store/dataVersion';
 import { useSettingsStore } from '@/lib/store/settingsStore';
+import { useSummariesEnabled } from '@/lib/summary/enabled';
 
 export default function MoreScreen() {
   const { t } = useTranslation();
@@ -41,6 +42,7 @@ export default function MoreScreen() {
   const designSeasons = useSettingsStore((s) => s.settings?.design_seasons ?? true);
   const designFestivals = useSettingsStore((s) => s.settings?.design_festivals ?? true);
   const streaksEnabled = useSettingsStore((s) => s.settings?.streaks_enabled ?? true);
+  const summariesEnabled = useSummariesEnabled();
   const colorScheme = useSettingsStore((s) => s.settings?.color_scheme ?? 'system');
   const backup = useBackupStatus();
   const rateApp = useRateApp();
@@ -62,6 +64,7 @@ export default function MoreScreen() {
         <ListRow icon="list-outline" label={t('settings.history')} onPress={go('/more/history')} />
         <ListRow icon="flag-outline" label={t('settings.turningPoints')} onPress={go('/more/history?turning=1')} />
         <ListRow icon="flask-outline" label={t('experiments.title')} onPress={go('/experiments')} />
+        {summariesEnabled ? <ListRow icon="albums-outline" label={t('settings.summaries')} onPress={go('/more/summaries')} /> : null}
       </Card>
       <Card>
         <AppText variant="caption" muted>
@@ -133,6 +136,12 @@ export default function MoreScreen() {
           hint={t('settings.streaksHint')}
           value={streaksEnabled}
           onChange={(streaks_enabled) => updateSettings({ streaks_enabled })}
+        />
+        <ToggleRow
+          label={t('settings.summaries')}
+          hint={t('settings.summariesHint')}
+          value={summariesEnabled}
+          onChange={(summaries_enabled) => updateSettings({ summaries_enabled })}
         />
       </Card>
       <Card>

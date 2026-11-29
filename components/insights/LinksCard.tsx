@@ -1,4 +1,3 @@
-import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
@@ -7,9 +6,9 @@ import { AppText, Button } from '@/components/ui';
 import { upper } from '@/lib/i18n/language';
 import { linkFactorKey, MIN_LINK_DAYS, type LinkFinding, type Links } from '@/lib/insights';
 import type { IconName } from '@/lib/icons';
-import { TOUCH_TARGET, spacing, useTheme } from '@/lib/theme';
+import { spacing } from '@/lib/theme';
 
-import { ActivityLine } from './ActivityLine';
+import { ActivityLine, InfoLine } from './ActivityLine';
 import { METRIC_ICONS } from './health/metrics';
 import { InsightCard } from './InsightCard';
 import type { ActivityNames } from './names';
@@ -34,36 +33,14 @@ const SHOWN = 4;
  */
 export function LinksCard({ links, names, scaleName }: Props) {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const [all, setAll] = useState(false);
   const title = t('insights.links.title');
   if (!links) return <InsightCard title={title} empty={t('outlook.computing')} />;
   if (links.days < MIN_LINK_DAYS) return <InsightCard title={title} empty={t('insights.links.few', { days: MIN_LINK_DAYS })} />;
 
-  const row = (finding: LinkFinding) => {
-    const { factor } = finding;
-    const direction = t(`insights.links.${factor.kind === 'activity' ? 'activity' : 'value'}.${finding.direction}${finding.lag}`);
-    const detail = t('insights.links.row', { direction, days: t('insights.days', { count: finding.days }) });
-    const key = `${linkFactorKey(factor)}-${finding.lag}`;
-    if (factor.kind === 'activity') {
-      return <ActivityLine key={key} activityId={factor.id} icon={names.icon(factor.id)} title={names.label(factor.id)} detail={detail} />;
-    }
-    const name = factor.kind === 'scale' ? scaleName(factor.id) : t(`insights.healthStats.metric.${factor.metric}`);
-    const icon: IconName = factor.kind === 'scale' ? 'tune-vertical' : METRIC_ICONS[factor.metric];
-    return (
-      <View key={key} style={styles.row} accessible accessibilityLabel={`${name}. ${detail}`}>
-        <View style={[styles.icon, { backgroundColor: colors.surfaceMuted }]}>
-          <MaterialCommunityIcons name={icon} size={18} color={colors.text} />
-        </View>
-        <View style={styles.text}>
-          <AppText variant="label">{name}</AppText>
-          <AppText variant="caption" muted>
-            {detail}
-          </AppText>
-        </View>
-      </View>
-    );
-  };
+  const row = (finding: LinkFinding) => (
+    <LinkFindingRow key={`${linkFactorKey(finding.factor)}-${finding.lag}`} finding={finding} names={names} scaleName={scaleName} />
+  );
   const list = (heading: string, findings: LinkFinding[]) =>
     findings.length ? (
       <View key={heading} style={styles.list}>
@@ -118,11 +95,21 @@ export function LinksCard({ links, names, scaleName }: Props) {
   );
 }
 
+/** One finding: what goes together with better or worse days, and the days behind it. Also in the year summary. */
+export function LinkFindingRow({ finding, names, scaleName }: { finding: LinkFinding; names: ActivityNames; scaleName: (id: number) => string }) {
+  const { t } = useTranslation();
+  const { factor } = finding;
+  const direction = t(`insights.links.${factor.kind === 'activity' ? 'activity' : 'value'}.${finding.direction}${finding.lag}`);
+  const detail = t('insights.links.row', { direction, days: t('insights.days', { count: finding.days }) });
+  if (factor.kind === 'activity') {
+    return <ActivityLine activityId={factor.id} icon={names.icon(factor.id)} title={names.label(factor.id)} detail={detail} />;
+  }
+  const name = factor.kind === 'scale' ? scaleName(factor.id) : t(`insights.healthStats.metric.${factor.metric}`);
+  const icon: IconName = factor.kind === 'scale' ? 'tune-vertical' : METRIC_ICONS[factor.metric];
+  return <InfoLine icon={icon} title={name} detail={detail} />;
+}
+
 const styles = StyleSheet.create({
   section: { gap: spacing.xs, paddingTop: spacing.sm },
   list: { gap: spacing.xs },
-  // Same measures as `ActivityLine`, so a scale lines up with the activities around it.
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: TOUCH_TARGET, paddingVertical: spacing.xs },
-  icon: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  text: { flex: 1, gap: 2 },
 });

@@ -92,6 +92,8 @@
     "designFestivalsHint": "Diseño propio para Pascua, Halloween, Navidad, Nochevieja y el Año Nuevo chino.",
     "streaks": "Racha y logros",
     "streaksHint": "Racha, Logros, celebraciones y estrellas. Desactivado: todo oculto, también en los recordatorios. No se borra nada.",
+    "summaries": "Resúmenes",
+    "summariesHint": "Un repaso después de cada mes y al final del año, con un aviso en «Hoy». Desactivado: ni aviso ni entrada en «Más». No se borra nada.",
     "diarySection": "Diario",
     "history": "Historial y búsqueda",
     "turningPoints": "Puntos de inflexión"
@@ -1633,6 +1635,120 @@
       "a11y": "Autoexperimento {{title}}, día {{day}} de {{total}}, ver resultado parcial",
       "start": "Empezar un autoexperimento",
       "startHint": "Proponte algo durante unas semanas y mira tus entradas de antes y de durante, una junto a otra"
+    }
+  },
+  "summary": {
+    "eyebrow": "Resumen",
+    "monthTitle": "Tu {{month}}",
+    "yearTitle": "Tu {{year}}",
+    "yearTitleSoFar": "Tu {{year}} hasta ahora",
+    "missing": "Este resumen no existe. Necesita suficientes días con registro y solo llega cuando termina el periodo.",
+    "band": {
+      "title": "Tu mes en colores"
+    },
+    "timeline": {
+      "title": "Días que destacan",
+      "hint": "Toca un día para abrirlo."
+    },
+    "day": {
+      "recovered": "Después, de nuevo en tu rango habitual",
+      "turning": "Punto de inflexión: {{title}}",
+      "experimentStarted": "Empieza el autoexperimento: {{title}}",
+      "experimentEnded": "Termina el autoexperimento: {{title}}",
+      "more": "+{{more}}",
+      "menu": "Opciones para {{date}}",
+      "hide": "No mostrar en los resúmenes",
+      "hideText": "El día ya no aparece en ningún resumen, ni en el del mes ni en el del año. Puedes recuperarlo en Más › Resúmenes."
+    },
+    "comparison": {
+      "title": "En comparación con el mes anterior",
+      "similar": "De media, parecido a {{month}}",
+      "slightlyHigher": "De media, algo más alto que en {{month}}",
+      "slightlyLower": "De media, algo más bajo que en {{month}}",
+      "higher": "De media, más alto que en {{month}}",
+      "lower": "De media, más bajo que en {{month}}",
+      "detail": "Estado de ánimo medio {{mean}}, en {{month}} {{previous}}"
+    },
+    "activities": {
+      "title": "Actividades",
+      "top_one": "La más frecuente, {{count}} día",
+      "top_many": "La más frecuente, {{count}} días",
+      "top_other": "La más frecuente, {{count}} días",
+      "good": "Más a menudo en días buenos: {{good}} de los días buenos, {{other}} de los demás"
+    },
+    "word": {
+      "title": "Palabra del mes",
+      "detail_one": "En {{count}} día en tus notas",
+      "detail_many": "En {{count}} días en tus notas",
+      "detail_other": "En {{count}} días en tus notas"
+    },
+    "photos": {
+      "title": "Fotos del mes"
+    },
+    "milestones": {
+      "title": "Puntos de inflexión y autoexperimentos"
+    },
+    "chapter": "{{days}}, de media {{mood}}",
+    "phases": {
+      "title": "Etapas buenas",
+      "streak": "Racha más larga de días buenos",
+      "phase": "Etapa buena más larga",
+      "phaseDetail": "{{days}}, {{range}}",
+      "bestMonth": "Media mensual más alta",
+      "bestMonthDetail": "{{month}}, de media {{mean}}"
+    },
+    "links": {
+      "title": "Qué acompaña a los días buenos",
+      "hint": "De tus registros de los últimos dos años. Muestra lo que aparece junto, no cuál es la causa."
+    },
+    "words": {
+      "title": "Palabras del año"
+    },
+    "health": {
+      "title": "Salud",
+      "mean": "De media {{value}}",
+      "range": "Más en {{most}}, menos en {{least}}"
+    },
+    "closing": {
+      "monthTitle": "Así fue tu {{month}}",
+      "yearTitle": "Así fue tu {{year}}",
+      "yearTitleSoFar": "Así fue tu {{year}} hasta hoy",
+      "days_one": "{{count}} día con registro",
+      "days_many": "{{count}} días con registro",
+      "days_other": "{{count}} días con registro"
+    },
+    "card": {
+      "month": "Tu resumen de {{month}} está listo",
+      "year": "Tu resumen del año {{year}} está listo",
+      "body": "Un repaso de tus días, para recorrer con calma.",
+      "open": "Ver",
+      "dismiss": "Ocultar",
+      "dismissHint": "La tarjeta no volverá para este resumen. Lo encontrarás en Más."
+    },
+    "list": {
+      "years": "Años",
+      "months": "Meses",
+      "yearSoFar": "{{year}} hasta ahora",
+      "empty": "Después de cada mes con al menos {{days}} días con registro, aquí encontrarás un repaso.",
+      "hidden": "Días ocultos",
+      "hiddenHint": "Los resúmenes no muestran estos días.",
+      "show": "Mostrar de nuevo",
+      "showLabel": "Mostrar {{date}} de nuevo"
+    },
+    "share": {
+      "button": "Compartir como tarjeta",
+      "title": "Compartir tarjeta",
+      "preview": "Vista previa de la tarjeta",
+      "showNote": "Mostrar nota",
+      "showWords": "Mostrar palabras",
+      "showTitles": "Mostrar títulos",
+      "showPhoto": "Mostrar foto",
+      "showPhotos": "Mostrar fotos",
+      "showActivities": "Mostrar actividades",
+      "privacy": "Los textos, las actividades y las fotos de tu diario solo aparecen en la tarjeta si los activas aquí.",
+      "turningPoint": "Punto de inflexión",
+      "experiment": "Autoexperimento",
+      "activity": "Actividad"
     }
   }
 }

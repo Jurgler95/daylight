@@ -99,3 +99,19 @@ export function activityLabel(catalog: Catalog, id: number): string {
   const group = catalog.groups.find((candidate) => candidate.id === activity.group_id);
   return ambiguous.has(fold(activity.name)) && group ? `${activity.name} (${group.name})` : activity.name;
 }
+
+const activityOrder = new WeakMap<Catalog, Map<number, number>>();
+
+/** The known activities among `ids`, each once, in display order (group, then order inside it), not in the order they were ticked. */
+export function activitiesInOrder(catalog: Catalog, ids: Iterable<number>): Activity[] {
+  let order = activityOrder.get(catalog);
+  if (!order) {
+    order = new Map(catalog.activities.map((activity, index) => [activity.id, index]));
+    activityOrder.set(catalog, order);
+  }
+  const known = order;
+  return [...new Set(ids)]
+    .map((id) => catalog.activityById.get(id))
+    .filter((activity): activity is Activity => activity !== undefined)
+    .sort((a, b) => (known.get(a.id) ?? 0) - (known.get(b.id) ?? 0));
+}

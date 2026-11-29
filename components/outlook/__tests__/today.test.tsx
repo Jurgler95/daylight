@@ -262,6 +262,23 @@ describe('rating card on "Heute"', () => {
   });
 });
 
+describe('switch for the summaries under "Mehr"', () => {
+  it('is on by default and turns them off and on again', async () => {
+    const db = createTestDb();
+    await use(db);
+    await show(<SettingsScreen />);
+    // The row under "Tagebuch" carries the same name; the switch is the one with a value.
+    const toggle = screen.getByRole('switch', { name: 'Zusammenfassungen' });
+    expect(toggle.props.value).toBe(true);
+    expect(screen.getByRole('button', { name: 'Zusammenfassungen' })).toBeTruthy();
+    await act(async () => fireEvent(toggle, 'valueChange', false));
+    expect(getSettings(db).summaries_enabled).toBe(false);
+    expect(screen.queryByRole('button', { name: 'Zusammenfassungen' })).toBeNull();
+    await act(async () => fireEvent(screen.getByRole('switch', { name: 'Zusammenfassungen' }), 'valueChange', true));
+    expect(getSettings(db).summaries_enabled).toBe(true);
+  });
+});
+
 describe('several entries a day on "Heute"', () => {
   /** Entries on a day, as [offset from today, time, note]. */
   async function diary(rows: [number, string, string][]) {

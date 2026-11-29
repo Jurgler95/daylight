@@ -19,6 +19,7 @@ import {
   plannedActivities,
   scales,
   settings,
+  summaryHiddenDays,
   turningPoints,
 } from '@/db/schema';
 import type { Database } from '@/db/types';
@@ -162,7 +163,7 @@ function restoreHealth(tx: Database, payload: ExportPayload): void {
   updateSettings(tx, { health_in_backup: true });
 }
 
-/** Restores the snapshot 1:1, ids included. The device-local `last_export_at` survives. */
+/** Restores the snapshot 1:1, ids included. The device-local `last_export_at` and `summary_seen` survive. */
 function replaceAll(tx: Database, payload: ExportPayload): { added: number; duplicates: number } {
   clearJournal(tx);
   tx.update(settings).set(payload.settings).run();
@@ -181,6 +182,11 @@ function replaceAll(tx: Database, payload: ExportPayload): { added: number; dupl
   insert(onEntryDays(payload.turning_points ?? [], payload.entries), (rows) => tx.insert(turningPoints).values(rows).run());
   insert(payload.experiments ?? [], (rows) => tx.insert(experiments).values(rows).run());
   insert(payload.experiment_days ?? [], (rows) => tx.insert(experimentDays).values(rows).run());
+  // The backup's list of hidden days; a backup from before the summaries leaves this device's alone.
+  if (payload.summary_hidden_days) {
+    tx.delete(summaryHiddenDays).run();
+    insert(payload.summary_hidden_days, (rows) => tx.insert(summaryHiddenDays).values(rows).run());
+  }
   ensureDefaults(tx);
   return { added: payload.entries.length, duplicates: 0 };
 }

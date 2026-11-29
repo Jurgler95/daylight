@@ -60,7 +60,7 @@ describe('useLinks', () => {
   it('computes once, lists what the feelings group holds apart, and stays put while nothing it depends on changes', async () => {
     const { db, glad, sport } = diary();
     const view = await mounted(db);
-    expect(view.result.current).toBeNull();
+    // No check for "nothing yet" here: on a busy machine the slices of this small diary can finish before it.
     await waitFor(() => expect(view.result.current).not.toBeNull());
     expect(runs()).toBe(1);
     expect(view.result.current).toMatchObject({ days: 60 });

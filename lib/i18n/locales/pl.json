@@ -95,6 +95,8 @@
     "designFestivalsHint": "Własny wygląd na Wielkanoc, Halloween, Boże Narodzenie, sylwestra i Księżycowy Nowy Rok.",
     "streaks": "Seria i nagrody",
     "streaksHint": "Seria, Nagrody, świętowanie i gwiazdki. Wyłączone: wszystko ukryte, także w przypomnieniach. Nic nie jest usuwane.",
+    "summaries": "Podsumowania",
+    "summariesHint": "Spojrzenie wstecz po każdym miesiącu i na koniec roku, z informacją na „Dziś”. Wyłączone: bez informacji i bez pozycji w „Więcej”. Nic nie jest usuwane.",
     "diarySection": "Dziennik",
     "history": "Historia i wyszukiwanie",
     "turningPoints": "Punkty zwrotne"
@@ -1720,6 +1722,123 @@
       "a11y": "Eksperyment na sobie {{title}}, dzień {{day}} z {{total}}, zobacz stan pośredni",
       "start": "Zacznij eksperyment na sobie",
       "startHint": "Postanów coś na kilka tygodni i zobacz obok siebie swoje wpisy sprzed tego czasu i z jego trwania"
+    }
+  },
+  "summary": {
+    "eyebrow": "Podsumowanie",
+    "monthTitle": "Twój {{month}}",
+    "yearTitle": "Twój rok {{year}}",
+    "yearTitleSoFar": "Twój rok {{year}} do tej pory",
+    "missing": "To podsumowanie nie istnieje. Potrzebuje wystarczająco wielu dni z wpisem i pojawia się dopiero po końcu okresu.",
+    "band": {
+      "title": "Twój miesiąc w kolorach"
+    },
+    "timeline": {
+      "title": "Dni, które się wyróżniają",
+      "hint": "Dotknij dnia, aby go otworzyć."
+    },
+    "day": {
+      "recovered": "Potem znów w zwykłym zakresie",
+      "turning": "Punkt zwrotny: {{title}}",
+      "experimentStarted": "Początek eksperymentu na sobie: {{title}}",
+      "experimentEnded": "Koniec eksperymentu na sobie: {{title}}",
+      "more": "+{{more}}",
+      "menu": "Opcje dla {{date}}",
+      "hide": "Nie pokazuj w podsumowaniach",
+      "hideText": "Ten dzień nie pojawi się już w żadnym podsumowaniu, ani miesiąca, ani roku. Przywrócisz go w Więcej › Podsumowania."
+    },
+    "comparison": {
+      "title": "W porównaniu z poprzednim miesiącem",
+      "similar": "Średnio podobnie jak w poprzednim miesiącu ({{month}})",
+      "slightlyHigher": "Średnio nieco wyżej niż w poprzednim miesiącu ({{month}})",
+      "slightlyLower": "Średnio nieco niżej niż w poprzednim miesiącu ({{month}})",
+      "higher": "Średnio wyżej niż w poprzednim miesiącu ({{month}})",
+      "lower": "Średnio niżej niż w poprzednim miesiącu ({{month}})",
+      "detail": "Średni nastrój {{mean}}, {{month}}: {{previous}}"
+    },
+    "activities": {
+      "title": "Aktywności",
+      "top_one": "Najczęściej, w {{count}} dniu",
+      "top_few": "Najczęściej, w {{count}} dniach",
+      "top_many": "Najczęściej, w {{count}} dniach",
+      "top_other": "Najczęściej, w {{count}} dniach",
+      "good": "Częściej w dobre dni: {{good}} dobrych dni, {{other}} pozostałych"
+    },
+    "word": {
+      "title": "Słowo miesiąca",
+      "detail_one": "W {{count}} dniu w twoich notatkach",
+      "detail_few": "W {{count}} dniach w twoich notatkach",
+      "detail_many": "W {{count}} dniach w twoich notatkach",
+      "detail_other": "W {{count}} dniach w twoich notatkach"
+    },
+    "photos": {
+      "title": "Zdjęcia miesiąca"
+    },
+    "milestones": {
+      "title": "Punkty zwrotne i eksperymenty na sobie"
+    },
+    "chapter": "{{days}}, średnio {{mood}}",
+    "phases": {
+      "title": "Dobre okresy",
+      "streak": "Najdłuższa seria dobrych dni",
+      "phase": "Najdłuższy dobry okres",
+      "phaseDetail": "{{days}}, {{range}}",
+      "bestMonth": "Najwyższa średnia miesięczna",
+      "bestMonthDetail": "{{month}}, średnio {{mean}}"
+    },
+    "links": {
+      "title": "Co towarzyszy dobrym dniom",
+      "hint": "Z twoich wpisów z ostatnich dwóch lat. Pokazuje, co występuje razem, a nie co jest przyczyną."
+    },
+    "words": {
+      "title": "Słowa roku"
+    },
+    "health": {
+      "title": "Zdrowie",
+      "mean": "Średnio {{value}}",
+      "range": "Najwięcej: {{most}}, najmniej: {{least}}"
+    },
+    "closing": {
+      "monthTitle": "Tak minął twój {{month}}",
+      "yearTitle": "Tak minął twój rok {{year}}",
+      "yearTitleSoFar": "Tak minął twój rok {{year}} do dziś",
+      "days_one": "{{count}} dzień z wpisem",
+      "days_few": "{{count}} dni z wpisem",
+      "days_many": "{{count}} dni z wpisem",
+      "days_other": "{{count}} dnia z wpisem"
+    },
+    "card": {
+      "month": "Twoje podsumowanie za {{month}} jest gotowe",
+      "year": "Twoje podsumowanie roku {{year}} jest gotowe",
+      "body": "Spojrzenie wstecz na twoje dni, do spokojnego przewijania.",
+      "open": "Zobacz",
+      "dismiss": "Ukryj",
+      "dismissHint": "Karta nie wróci dla tego podsumowania. Znajdziesz je w Więcej."
+    },
+    "list": {
+      "years": "Lata",
+      "months": "Miesiące",
+      "yearSoFar": "{{year}} do tej pory",
+      "empty": "Po każdym miesiącu z co najmniej {{days}} dniami z wpisem znajdziesz tu podsumowanie.",
+      "hidden": "Ukryte dni",
+      "hiddenHint": "Podsumowania nie pokazują tych dni.",
+      "show": "Pokaż ponownie",
+      "showLabel": "Pokaż ponownie {{date}}"
+    },
+    "share": {
+      "button": "Udostępnij jako kartę",
+      "title": "Udostępnij kartę",
+      "preview": "Podgląd karty",
+      "showNote": "Pokaż notatkę",
+      "showWords": "Pokaż słowa",
+      "showTitles": "Pokaż tytuły",
+      "showPhoto": "Pokaż zdjęcie",
+      "showPhotos": "Pokaż zdjęcia",
+      "showActivities": "Pokaż aktywności",
+      "privacy": "Teksty, aktywności i zdjęcia z twojego dziennika trafiają na kartę tylko wtedy, gdy je tu włączysz.",
+      "turningPoint": "Punkt zwrotny",
+      "experiment": "Eksperyment na sobie",
+      "activity": "Aktywność"
     }
   }
 }

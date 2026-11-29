@@ -3,11 +3,10 @@ import { useCallback, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Modal, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, G, Rect, Text as SvgText, TSpan } from 'react-native-svg';
+import Svg, { G, Rect, Text as SvgText } from 'react-native-svg';
 
 import { Button, Chip } from '@/components/ui';
-import { LogoShapes } from '@/components/ui/Logo';
-import { LOGO_CENTER, LOGO_COLORS } from '@/components/ui/logoPaths';
+import { LogoFooter } from '@/components/ui/Logo';
 import { MOOD_LEVELS, type MoodLevel } from '@/db/schema';
 import { formatMonthShort, type DateString } from '@/lib/dates';
 import { exportErrorMessage, saveBase64ToPickedDirectory, shareBase64 } from '@/lib/export/files';
@@ -177,16 +176,7 @@ export function PixelsFullscreen({ visible, onClose, year, years, onYear, months
                     </SvgText>
                   </G>
                 ))}
-                <G transform={`translate(${GRID_X} ${FOOTER_Y}) scale(${FOOTER_LOGO / 72}) translate(${36 - LOGO_CENTER} ${36 - LOGO_CENTER})`}>
-                  <Circle cx={LOGO_CENTER} cy={LOGO_CENTER} r={36} fill={LOGO_COLORS.background} />
-                  <LogoShapes mark={LOGO_COLORS.mark} sun={LOGO_COLORS.sun} />
-                </G>
-                <SvgText x={GRID_X + FOOTER_LOGO + 6} y={FOOTER_Y + FOOTER_LOGO / 2 + 4} fontSize={11} fill={colors.textMuted}>
-                  <TSpan fontWeight="bold" fill={colors.text}>
-                    Daylight
-                  </TSpan>
-                  {` · ${t('insights.pixels.footer')}`}
-                </SvgText>
+                <LogoFooter x={GRID_X} y={FOOTER_Y} size={FOOTER_LOGO} fontSize={11} gap={6} lift={4} />
               </Svg>
             </Pressable>
           ) : null}

@@ -23,7 +23,7 @@ import { LinksCard } from '@/components/insights/LinksCard';
 import { MonthCard } from '@/components/insights/MonthCard';
 import { NotesCard, TopWordsCard } from '@/components/insights/NotesCard';
 import { MoodLineChart } from '@/components/insights/MoodLineChart';
-import type { ActivityNames, GroupActivities } from '@/components/insights/names';
+import { activityNames, type GroupActivities } from '@/components/insights/names';
 import { PairsCard } from '@/components/insights/PairsCard';
 import { PixelsCard } from '@/components/insights/PixelsCard';
 import { ReadinessCard } from '@/components/insights/ReadinessCard';
@@ -37,7 +37,7 @@ import { TrendsCard } from '@/components/insights/TrendsCard';
 import { WeekdayCard } from '@/components/insights/WeekdayCard';
 import { WordsCard } from '@/components/insights/WordsCard';
 import { AppText, EmptyState, Screen, Segmented, Tabs } from '@/components/ui';
-import { activityLabel, levelMood } from '@/lib/catalog/catalog';
+import { levelMood } from '@/lib/catalog/catalog';
 import { useCatalog } from '@/lib/catalog/useCatalog';
 import { weekdayLabels, type DateString } from '@/lib/dates';
 import { useToday } from '@/lib/dates/useToday';
@@ -108,13 +108,7 @@ export default function InsightsScreen() {
   const turningPoints = useTurningPoints();
   const marks = useMemo(() => turningPoints.map((point) => point.date as DateString), [turningPoints]);
 
-  const names: ActivityNames = useMemo(
-    () => ({
-      label: (id) => activityLabel(catalog, id),
-      icon: (id) => (catalog.activityById.get(id)?.icon ?? 'tag-outline') as IconName,
-    }),
-    [catalog],
-  );
+  const names = useMemo(() => activityNames(catalog), [catalog]);
   const groups: GroupActivities[] = useMemo(
     () =>
       catalog.groups.map((group) => ({
