@@ -1,6 +1,6 @@
 # Zusammenfassungen
 
-Stand: 2026-11-29, Status: Plan, offene Fragen unten
+Stand: 2026-11-29, Status: Plan freigegeben, Bau startet (Branch `feature/zusammenfassungen` von `integration/2026-11-27`)
 
 ## Kurzfassung
 
@@ -28,10 +28,13 @@ Anlass: Viele hören laut Reddit-Auswertung nach zwei, drei Wochen auf, weil die
 | E2 | Berechnung erst beim Öffnen einer Zusammenfassung, nichts gespeichert außer „angesehen“ und ausgeblendeten Tagen. Nachgetragene oder geänderte Einträge sind sofort drin. | Schnell genug, immer aktuell, keine doppelten Daten. | Paul, 2026-11-29 |
 | E3 | Karte auf Heute: „Deine November-Zusammenfassung ist fertig“ bzw. „Deine Jahres-Zusammenfassung 2026 ist fertig“. Keine Push-Benachrichtigung. | Wortlaut von Paul; kein Push, damit es keinen Druck macht. | Paul (Wortlaut), 2026-11-29 |
 | E4 | Teilen nur als einzelne Story-Karten. Texte und Fotos kommen nur auf eine Karte, wenn man sie für diese Karte einschaltet. Logo-Fußzeile wie beim Jahr in Pixeln. | Das Tagebuch ist privat; ein Versehen auf Instagram lässt sich nicht zurücknehmen. | Vorschlag |
-| E5 | Keine wertenden Wörter („schlechtester Tag“), keine Aussage über Ursachen. Hochs stehen im Vordergrund. | Reddit-Kritik an wertenden Apps, gleiche Haltung wie Selbstversuche. | Vorschlag |
+| E5 | Alle wichtigen Tage kommen in den Zeitstrahl, auch sehr schwere. Keine wertenden Wörter („schlechtester Tag“), keine Aussage über Ursachen. | Weil man jeden Tag herausnehmen kann (E6), wird nichts vorab versteckt. Wortwahl wie bei den Selbstversuchen. | Paul, 2026-11-29 |
 | E6 | Jeder Tag lässt sich aus allen Zusammenfassungen nehmen („Nicht in Zusammenfassungen zeigen“). Gilt für Monat und Jahr zugleich. | Einfach zu verstehen; ein Tag, den man im Monat nicht sehen will, will man im Jahr auch nicht sehen. | Vorschlag |
 | E7 | Keine neuen Berechtigungen, kein Internet, keine neuen Pakete. | Haltung der App. | Grundsatz |
 | E8 | Texte in allen zehn Sprachen. | Wie überall. | Grundsatz |
+| E10 | Zusammenfassungen lassen sich ganz ausschalten: Schalter „Zusammenfassungen“ unter Mehr › Design neben „Serie und Erfolge“, Standard an. Aus: keine Karte auf Heute, kein Eintrag unter Mehr › Tagebuch. Spalte `settings.summaries_enabled`, Teil der Sicherung (optional, ältere Sicherungen lassen sie in Ruhe). | Wer keine Rückblicke will, soll sie nicht sehen. | Paul, 2026-11-29 |
+| E11 | Teilen nur als Story-Karten, kein langes Gesamtbild. | Ein langes Bild wird auf Social Media unlesbar. | Paul, 2026-11-29 |
+| E12 | Jahres-Zusammenfassung ab 20. Dezember mit „bisher“. | Teilen vor Silvester. | Paul, 2026-11-29 |
 | E9 | Kein Push, kein Pull Request, keine Versionsnummer, keine Updatehistorie. | Macht später `/deploy`. | Grundsatz |
 
 ## Zielbild
@@ -53,14 +56,14 @@ Anlass: Viele hören laut Reddit-Auswertung nach zwei, drei Wochen auf, weil die
 ### Auswahl der Tage (`lib/summary/highlights.ts`, rein)
 
 Jeder Tag im Zeitraum bekommt eine Punktzahl, ausgeblendete Tage sind raus:
-- Abstand des Tagesmittels zum eigenen üblichen Bereich (`usualRanges`), nach oben deutlich stärker gewichtet als nach unten.
+- Abstand des Tagesmittels zum eigenen üblichen Bereich (`usualRanges`), nach oben und unten gleich gewichtet (E5).
 - Notiz vorhanden, längere Notiz etwas mehr (gedeckelt).
 - Foto vorhanden.
 - Wendepunkt an dem Tag, Start oder Ende eines Selbstversuchs.
 
 Dann gleichmäßig verteilen: höchstens ein Tag aus drei aufeinanderfolgenden. Monat: bis zu 5 Tage. Jahr: je Monat der stärkste Tag (wenn er eine Mindestpunktzahl hat), dazu die 5 stärksten des Jahres, ohne Doppel. Reihenfolge immer nach Datum.
 
-Tiefe Tage: siehe offene Frage F1.
+Sehr schwere Tage stehen wie alle anderen im Zeitstrahl, mit neutralem Text. Liegt danach eine Erholung (Tagesmittel wieder im üblichen Bereich innerhalb von 14 Tagen), darf der Zeitstrahl das sachlich zeigen („danach wieder im üblichen Bereich“).
 
 ### Aufbau einer Zusammenfassung (`lib/summary/build.ts`, rein, ein Modell für Monat und Jahr)
 
@@ -102,6 +105,7 @@ Abschnitte ohne genug Daten fallen weg statt leer zu stehen.
 ### Daten und Sicherung (eine Migration)
 
 - `settings.summary_seen` text, gerätelokal, nicht in der Sicherung.
+- `settings.summaries_enabled` boolean, Standard true, Teil der Sicherung (E10).
 - Tabelle `summary_hidden_days` (`date` text, Primärschlüssel, `created_at`). In die JSON-Sicherung als optionales Feld ohne Versionssprung, wie `turning_points`. Ersetzen übernimmt die Liste der Sicherung, Zusammenführen vereinigt beide.
 - Eintrag gelöscht: der Tag bleibt ausgeblendet, das schadet nicht.
 
@@ -120,7 +124,4 @@ Zusammen etwa 3,5 Stunden Agentenzeit. Gerätetests durch Paul kommen dazu.
 
 ## Offene Fragen
 
-- **F1 Tiefe Tage:** Sollen sehr schwere Tage im Zeitstrahl vorkommen? Vorschlag: In der App ja, aber nur als „schwere Zeit“ mit dem, was danach kam („danach ging es wieder aufwärts“), wenn es so war; auf Teilen-Karten nie automatisch. Alternative: gar nicht, nur Hochs.
-- **F2 Monatskarte abschaltbar?** Vorschlag: kein eigener Schalter, die Karte lässt sich wegtippen und kommt höchstens einmal im Monat.
-- **F3 Zusätzlich ein langes Bild?** Vorschlag: nein, nur Story-Karten. Ein sehr langes PNG wird auf Social Media klein und unlesbar.
-- **F4 Jahr ab 20. Dezember?** Vorschlag: ja, mit „bisher“, damit man vor Silvester teilen kann.
+Keine. F1 bis F4 sind als E5, E10, E11 und E12 entschieden (Paul, 2026-11-29).
