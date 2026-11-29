@@ -401,7 +401,7 @@
       "empty": "Belum ada bulan",
       "usual": "Rentang biasamu: {{range}}",
       "usualSpan": "{{from}} sampai {{to}}",
-      "usualHint": "Sekitar separuh harimu atau lebih berada dalam rentang ini. Batang menunjukkan berapa hari tiap bulan yang berada di bawah dan di atasnya.",
+      "usualHint": "Sekitar separuh harimu ada di sini. Batang menunjukkan hari di bawah dan di atasnya per bulan.",
       "usualFew": "Mulai {{days}} hari dengan entri, rentang biasamu muncul di sini.",
       "mean": "Rata-rata {{value}}",
       "counts": "{{above}} di atas, {{below}} di bawah",
@@ -455,13 +455,13 @@
     "links": {
       "title": "Hubungan yang stabil",
       "window": "Dari dua tahun terakhir, apa pun periodenya",
-      "explain": "Stabil berarti hubungannya tetap ada meski hari dalam seminggu, perkembangan minggu-minggu di sekitarnya, dan data yang berkaitan erat sudah diperhitungkan. Petunjuk lebih tidak pasti dan bisa jadi kebetulan. Keduanya menunjukkan apa yang muncul bersamaan, bukan apa penyebabnya.",
+      "explain": "Stabil berarti hubungannya tetap ada tanpa hari dan tren. Petunjuk bisa kebetulan. Keduanya tidak menunjukkan sebab.",
       "sameDay": "Di hari yang sama",
       "nextDay": "Di hari berikutnya",
       "stable": "Hubungan stabil",
       "hint": "Petunjuk",
       "describing": "Menggambarkan suasana hati",
-      "describingHint": "Data ini menyatakan bagaimana harimu terasa. Wajar jika sejalan dengan suasana hati, karena itu ditampilkan terpisah.",
+      "describingHint": "Ini menggambarkan harimu, jadi wajar jika cocok dengan suasana hatimu.",
       "activity": {
         "up0": "Sejalan dengan hari yang lebih baik",
         "down0": "Sejalan dengan hari yang lebih buruk",
@@ -691,7 +691,7 @@
           "strong": "jelas"
         },
         "detail": "r = {{r}}, {{count}} hari",
-        "hint": "Korelasi dari -1 sampai 1: seberapa kuat keduanya naik atau turun bersama. Ini menggambarkan jurnalmu, bukan sebab dan akibat."
+        "hint": "Dari -1 sampai 1: seberapa kuat keduanya naik atau turun bersama. Tidak menunjukkan sebab."
       },
       "activities": {
         "title": "Aktivitas dan {{name}}",
@@ -814,7 +814,7 @@
     "ready": {
       "missing_other": "{{count}} hari lagi dengan entri, lalu pola pertama muncul",
       "progress_other": "{{days}} dari {{count}} hari",
-      "body": "Setelah seminggu berisi entri, Wawasan menampilkan tren, suasana hati, dan tahun dalam piksel. Hari dalam seminggu dan bulan menyusul setelah harinya cukup.",
+      "body": "Setelah seminggu catatan, kamu akan melihat tren, suasana hati, dan tahun dalam piksel di sini. Lebih banyak hari, lebih banyak isi.",
       "rangeDays_other": "Muncul setelah periode ini punya {{count}} hari dengan entri.",
       "weekdays_other": "Muncul setelah periode ini punya {{count}} hari dengan entri di setidaknya {{weekdays}} hari berbeda dalam seminggu.",
       "months_other": "Muncul setelah {{count}} bulan dalam periode ini punya entri."

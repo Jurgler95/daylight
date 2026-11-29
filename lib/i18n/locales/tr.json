@@ -401,7 +401,7 @@
       "empty": "Henüz ay yok",
       "usual": "Olağan aralığın: {{range}}",
       "usualSpan": "{{from}} ile {{to}} arası",
-      "usualHint": "Günlerinin yaklaşık yarısı veya daha fazlası bu aralıkta kalıyor. Çubuklar her ay kaç günün bunun altında ve üstünde kaldığını gösterir.",
+      "usualHint": "Günlerinin yaklaşık yarısı burada. Çubuklar her ay için altında ve üstünde kalan günleri gösterir.",
       "usualFew": "Kaydı olan {{days}} günden itibaren olağan aralığın burada görünür.",
       "mean": "Ortalama {{value}}",
       "counts": "{{above}} üstünde, {{below}} altında",
@@ -455,13 +455,13 @@
     "links": {
       "title": "İstikrarlı bağlantılar",
       "window": "Son iki yıldan, seçili dönemden bağımsız",
-      "explain": "İstikrarlı demek, haftanın günü, çevredeki haftaların seyri ve yakından bağlantılı veriler hesaptan düşüldüğünde de bağlantının sürmesi demektir. İpucu daha az kesindir ve tesadüf olabilir. İkisi de neyin birlikte görüldüğünü gösterir, neyin neden olduğunu değil.",
+      "explain": "İstikrarlı: bağlantı, haftanın günü ve gidişat olmadan da sürer. İpucu tesadüf olabilir. İkisi de bir neden göstermez.",
       "sameDay": "Aynı gün",
       "nextDay": "Ertesi gün",
       "stable": "İstikrarlı bağlantı",
       "hint": "İpucu",
       "describing": "Ruh halini anlatır",
-      "describingHint": "Bu veriler günün nasıl geçtiğini söyler. Ruh haliyle uyuşmaları beklenir, bu yüzden ayrı durur.",
+      "describingHint": "Günün nasıl geçtiğini anlatırlar, bu yüzden ruh halinle örtüşmeleri beklenir.",
       "activity": {
         "up0": "Daha iyi günlerle birlikte görülüyor",
         "down0": "Daha kötü günlerle birlikte görülüyor",
@@ -691,7 +691,7 @@
           "strong": "belirgin"
         },
         "detail": "r = {{r}}, {{count}} gün",
-        "hint": "-1 ile 1 arasında korelasyon: ikisinin ne kadar birlikte yükselip düştüğü. Günlüğünü betimler, neden ve sonuç ilişkisini değil."
+        "hint": "-1 ile 1 arası: ikisinin ne kadar birlikte artıp azaldığı. Bir neden göstermez."
       },
       "activities": {
         "title": "Aktiviteler ve {{name}}",
@@ -816,7 +816,7 @@
       "missing_other": "Kaydı olan {{count}} gün daha, sonra ilk örüntüler görünür",
       "progress_one": "{{count}} günün {{days}} günü",
       "progress_other": "{{count}} günün {{days}} günü",
-      "body": "Bir haftalık kayıttan sonra İçgörüler seyrini, ruh hallerini ve piksellerle yılı gösterir. Haftanın günleri ve aylar, yeterli gün olunca eklenir.",
+      "body": "Bir haftalık kayıttan sonra burada gidişatı, ruh hallerini ve piksellerle yılı görürsün. Gün arttıkça daha fazlası gelir.",
       "rangeDays_one": "Bu dönemde kaydı olan {{count}} gün olunca görünür.",
       "rangeDays_other": "Bu dönemde kaydı olan {{count}} gün olunca görünür.",
       "weekdays_one": "Bu dönemde haftanın en az {{weekdays}} farklı gününe yayılmış, kaydı olan {{count}} gün olunca görünür.",

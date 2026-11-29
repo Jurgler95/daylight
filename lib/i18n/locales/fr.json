@@ -429,7 +429,7 @@
       "empty": "Pas encore de mois",
       "usual": "Ta plage habituelle : {{range}}",
       "usualSpan": "de {{from}} à {{to}}",
-      "usualHint": "Environ la moitié de tes journées, ou plus, se situent dans cette plage. Les barres montrent combien de jours de chaque mois étaient en dessous et au-dessus.",
+      "usualHint": "Environ la moitié de tes jours se trouve ici. Les barres montrent par mois les jours en dessous et au-dessus.",
       "usualFew": "À partir de {{days}} jours avec entrée, ta plage habituelle s’affiche ici.",
       "mean": "Moyenne {{value}}",
       "counts": "{{above}} au-dessus, {{below}} en dessous",
@@ -485,13 +485,13 @@
     "links": {
       "title": "Liens stables",
       "window": "Sur les deux dernières années, quelle que soit la période",
-      "explain": "Stable signifie que le lien tient même une fois pris en compte le jour de la semaine, l’évolution des semaines voisines et les éléments étroitement liés. Un indice est moins sûr et peut relever du hasard. Les deux montrent ce qui va ensemble, pas ce qui en est la cause.",
+      "explain": "Stable : le lien tient même sans le jour de la semaine ni la tendance. Un indice peut être un hasard. Aucun ne montre une cause.",
       "sameDay": "Le même jour",
       "nextDay": "Le lendemain",
       "stable": "Lien stable",
       "hint": "Indice",
       "describing": "Décrit l’humeur",
-      "describingHint": "Ces éléments disent comment la journée a été vécue. Il est normal qu’ils suivent l’humeur, c’est pourquoi ils sont à part.",
+      "describingHint": "Elles décrivent la journée, il est donc normal qu’elles suivent ton humeur.",
       "activity": {
         "up0": "Va de pair avec de meilleurs jours",
         "down0": "Va de pair avec des jours moins bons",
@@ -726,7 +726,7 @@
           "strong": "net"
         },
         "detail": "r = {{r}}, {{count}} jours",
-        "hint": "Corrélation de -1 à 1 : à quel point les deux montent ou baissent ensemble. Elle décrit ton journal, pas un lien de cause à effet."
+        "hint": "De -1 à 1 : à quel point les deux montent ou baissent ensemble. Ne montre pas de cause."
       },
       "activities": {
         "title": "Activités et {{name}}",
@@ -854,7 +854,7 @@
       "progress_one": "{{days}} sur {{count}} jour",
       "progress_many": "{{days}} sur {{count}} jours",
       "progress_other": "{{days}} sur {{count}} jours",
-      "body": "Après une semaine d’entrées, les Aperçus montrent ton évolution, tes humeurs et l’année en pixels. Les jours de la semaine et les mois suivent dès qu’il y a assez de jours pour eux.",
+      "body": "Après une semaine d’entrées, tu verras ici ta courbe, tes humeurs et l’année en pixels. Plus de jours, plus de contenu.",
       "rangeDays_one": "S’affiche dès que cette période compte {{count}} jour avec une entrée.",
       "rangeDays_many": "S’affiche dès que cette période compte {{count}} jours avec une entrée.",
       "rangeDays_other": "S’affiche dès que cette période compte {{count}} jours avec une entrée.",

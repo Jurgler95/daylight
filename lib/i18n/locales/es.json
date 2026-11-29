@@ -429,7 +429,7 @@
       "empty": "Aún no hay meses",
       "usual": "Tu rango habitual: {{range}}",
       "usualSpan": "de {{from}} a {{to}}",
-      "usualHint": "Aproximadamente la mitad de tus días, o más, quedan dentro de este rango. Las barras muestran cuántos días de cada mes quedaron por debajo y por encima.",
+      "usualHint": "Aquí cae más o menos la mitad de tus días. Las barras muestran por mes los días por debajo y por encima.",
       "usualFew": "A partir de {{days}} días con entrada verás aquí tu rango habitual.",
       "mean": "Promedio {{value}}",
       "counts": "{{above}} por encima, {{below}} por debajo",
@@ -485,13 +485,13 @@
     "links": {
       "title": "Relaciones estables",
       "window": "De los últimos dos años, sea cual sea el periodo",
-      "explain": "Estable significa que la relación se mantiene aunque se descuenten el día de la semana, la evolución de las semanas cercanas y los datos estrechamente ligados. Un indicio es menos seguro y puede ser casualidad. Ambos muestran qué aparece junto, no qué es la causa.",
+      "explain": "Estable significa que la relación se mantiene sin el día de la semana ni la tendencia. Un indicio puede ser casualidad. Ninguno muestra una causa.",
       "sameDay": "El mismo día",
       "nextDay": "Al día siguiente",
       "stable": "Relación estable",
       "hint": "Indicio",
       "describing": "Describe el ánimo",
-      "describingHint": "Estos datos dicen cómo fue el día. Es de esperar que encajen con el ánimo, por eso van aparte.",
+      "describingHint": "Describen cómo fue el día, así que es lógico que coincidan con tu estado de ánimo.",
       "activity": {
         "up0": "Coincide con días mejores",
         "down0": "Coincide con días peores",
@@ -726,7 +726,7 @@
           "strong": "clara"
         },
         "detail": "r = {{r}}, {{count}} días",
-        "hint": "Correlación de -1 a 1: cuánto suben o bajan ambos a la vez. Describe tu diario, no causas ni efectos."
+        "hint": "De -1 a 1: cuánto suben o bajan juntos. No muestra una causa."
       },
       "activities": {
         "title": "Actividades y {{name}}",
@@ -854,7 +854,7 @@
       "progress_one": "{{days}} de {{count}} día",
       "progress_many": "{{days}} de {{count}} días",
       "progress_other": "{{days}} de {{count}} días",
-      "body": "Tras una semana de entradas, Análisis muestra tu evolución, tus estados de ánimo y el año en píxeles. Los días de la semana y los meses llegan cuando haya suficientes días para ellos.",
+      "body": "Tras una semana de entradas verás aquí tu evolución, tus estados de ánimo y el año en píxeles. Con más días llega más.",
       "rangeDays_one": "Aparece cuando este período tenga {{count}} día con entrada.",
       "rangeDays_many": "Aparece cuando este período tenga {{count}} días con entrada.",
       "rangeDays_other": "Aparece cuando este período tenga {{count}} días con entrada.",
