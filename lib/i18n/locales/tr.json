@@ -398,6 +398,11 @@
       "a11y": "{{day}}: {{mean}}, {{count}} gün, ortalamaya göre {{diff}}",
       "none": "{{day}}: kayıt yok"
     },
+    "usual": {
+      "above": "Olağan aralığının üstünde",
+      "below": "Olağan aralığının altında",
+      "share": "{{days}} ({{percent}})"
+    },
     "months": {
       "title": "Aylar",
       "empty": "Henüz ay yok",
@@ -1600,13 +1605,22 @@
       "title": "Dönüm noktaları ve kişisel deneyler"
     },
     "chapter": "{{days}}, ortalama {{mood}}",
+    "usual": {
+      "section": "Olağan aralığın",
+      "title": "Olağan aralığının dışında",
+      "detail": "{{days}} üstünde, {{below}} altında",
+      "detailPrevious": "{{days}} üstünde, {{below}} altında, {{month}} ayında {{previousAbove}} ve {{previousBelow}}"
+    },
     "phases": {
       "title": "İyi dönemler",
       "streak": "En uzun iyi gün serisi",
       "phase": "En uzun iyi dönem",
       "phaseDetail": "{{days}}, {{range}}",
       "bestMonth": "En yüksek aylık ortalama",
-      "bestMonthDetail": "{{month}}, ortalama {{mean}}"
+      "bestMonthDetail": "{{month}}, ortalama {{mean}}",
+      "mostAbove": "Olağan aralığının üstünde en çok gün",
+      "mostBelow": "Olağan aralığının altında en çok gün",
+      "usualDetail": "{{month}}, {{days}}"
     },
     "links": {
       "title": "İyi günlere neler eşlik ediyor",

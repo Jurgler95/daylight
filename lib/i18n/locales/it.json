@@ -426,6 +426,11 @@
       "a11y": "{{day}}: {{mean}}, {{count}} giorni, {{diff}} rispetto alla media",
       "none": "{{day}}: nessuna voce"
     },
+    "usual": {
+      "above": "Sopra il tuo intervallo abituale",
+      "below": "Sotto il tuo intervallo abituale",
+      "share": "{{days}} ({{percent}})"
+    },
     "months": {
       "title": "Mesi",
       "empty": "Ancora nessun mese",
@@ -1689,13 +1694,22 @@
       "title": "Svolte e autoesperimenti"
     },
     "chapter": "{{days}}, in media {{mood}}",
+    "usual": {
+      "section": "Il tuo intervallo abituale",
+      "title": "Fuori dal tuo intervallo abituale",
+      "detail": "{{days}} sopra, {{below}} sotto",
+      "detailPrevious": "{{days}} sopra, {{below}} sotto, a {{month}} {{previousAbove}} e {{previousBelow}}"
+    },
     "phases": {
       "title": "Periodi buoni",
       "streak": "Serie più lunga di giorni buoni",
       "phase": "Periodo buono più lungo",
       "phaseDetail": "{{days}}, {{range}}",
       "bestMonth": "Media mensile più alta",
-      "bestMonthDetail": "{{month}}, in media {{mean}}"
+      "bestMonthDetail": "{{month}}, in media {{mean}}",
+      "mostAbove": "Più giorni sopra il tuo intervallo abituale",
+      "mostBelow": "Più giorni sotto il tuo intervallo abituale",
+      "usualDetail": "{{month}}, {{days}}"
     },
     "links": {
       "title": "Cosa accompagna i giorni buoni",

@@ -198,6 +198,20 @@ describe('the story cards', () => {
     expect(storyCard({ kind: 'closing' }, y, context)).toMatchObject({ kind: 'closing', heading: 'Das war dein 2026 bis heute' });
   });
 
+  it('puts the days outside the usual range next to the mean on the comparison and the phases card', () => {
+    const context = { t, catalog: catalog(), today };
+    const m = month();
+    expect(m.sections).toContain('comparison');
+    const comparison = storyCard({ kind: 'section', section: 'comparison' }, m, context);
+    expect(comparison).toMatchObject({ kind: 'section', heading: 'Im Vergleich zum Vormonat' });
+    const lines = comparison.kind === 'section' ? comparison.lines : [];
+    expect(lines).toHaveLength(2);
+    expect(lines[1]).toEqual({ title: 'Außerhalb deines üblichen Bereichs', detail: expect.stringMatching(/^\d+ Tage? darüber, \d+ darunter, im Oktober \d+ und \d+$/) });
+    const phases = storyCard({ kind: 'section', section: 'phases' }, year(), context);
+    const titles = phases.kind === 'section' ? phases.lines.map((line) => line.title) : [];
+    expect(titles).toEqual(expect.arrayContaining(['Die meisten Tage über deinem üblichen Bereich', 'Die meisten Tage unter deinem üblichen Bereich']));
+  });
+
   it('names no streak without "Serie und Erfolge"', async () => {
     const off = year(source({ streaksEnabled: false }));
     expect(off.bestPhase).not.toBeNull();

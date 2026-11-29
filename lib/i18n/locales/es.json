@@ -426,6 +426,11 @@
       "a11y": "{{day}}: {{mean}}, {{count}} días, {{diff}} respecto al promedio",
       "none": "{{day}}: sin entradas"
     },
+    "usual": {
+      "above": "Por encima de tu rango habitual",
+      "below": "Por debajo de tu rango habitual",
+      "share": "{{days}} ({{percent}})"
+    },
     "months": {
       "title": "Meses",
       "empty": "Aún no hay meses",
@@ -1689,13 +1694,22 @@
       "title": "Puntos de inflexión y autoexperimentos"
     },
     "chapter": "{{days}}, de media {{mood}}",
+    "usual": {
+      "section": "Tu rango habitual",
+      "title": "Fuera de tu rango habitual",
+      "detail": "{{days}} por encima, {{below}} por debajo",
+      "detailPrevious": "{{days}} por encima, {{below}} por debajo, en {{month}} {{previousAbove}} y {{previousBelow}}"
+    },
     "phases": {
       "title": "Etapas buenas",
       "streak": "Racha más larga de días buenos",
       "phase": "Etapa buena más larga",
       "phaseDetail": "{{days}}, {{range}}",
       "bestMonth": "Media mensual más alta",
-      "bestMonthDetail": "{{month}}, de media {{mean}}"
+      "bestMonthDetail": "{{month}}, de media {{mean}}",
+      "mostAbove": "Más días por encima de tu rango habitual",
+      "mostBelow": "Más días por debajo de tu rango habitual",
+      "usualDetail": "{{month}}, {{days}}"
     },
     "links": {
       "title": "Qué acompaña a los días buenos",

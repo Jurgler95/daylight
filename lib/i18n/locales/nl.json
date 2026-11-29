@@ -398,6 +398,11 @@
       "a11y": "{{day}}: {{mean}}, {{count}} dagen, {{diff}} ten opzichte van het gemiddelde",
       "none": "{{day}}: geen registraties"
     },
+    "usual": {
+      "above": "Boven je gebruikelijke bereik",
+      "below": "Onder je gebruikelijke bereik",
+      "share": "{{days}} ({{percent}})"
+    },
     "months": {
       "title": "Maanden",
       "empty": "Nog geen maanden",
@@ -1600,13 +1605,22 @@
       "title": "Keerpunten en zelfexperimenten"
     },
     "chapter": "{{days}}, gemiddeld {{mood}}",
+    "usual": {
+      "section": "Je gebruikelijke bereik",
+      "title": "Buiten je gebruikelijke bereik",
+      "detail": "{{days}} erboven, {{below}} eronder",
+      "detailPrevious": "{{days}} erboven, {{below}} eronder, in {{month}} {{previousAbove}} en {{previousBelow}}"
+    },
     "phases": {
       "title": "Goede periodes",
       "streak": "Langste reeks goede dagen",
       "phase": "Langste goede periode",
       "phaseDetail": "{{days}}, {{range}}",
       "bestMonth": "Hoogste maandgemiddelde",
-      "bestMonthDetail": "{{month}}, gemiddeld {{mean}}"
+      "bestMonthDetail": "{{month}}, gemiddeld {{mean}}",
+      "mostAbove": "Meeste dagen boven je gebruikelijke bereik",
+      "mostBelow": "Meeste dagen onder je gebruikelijke bereik",
+      "usualDetail": "{{month}}, {{days}}"
     },
     "links": {
       "title": "Wat samengaat met goede dagen",

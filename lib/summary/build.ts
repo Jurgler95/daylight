@@ -11,6 +11,7 @@ import { yearPixels, type PixelMonth } from '@/lib/insights/pixels';
 import type { ScaleFacts } from '@/lib/insights/scales';
 import { mean } from '@/lib/insights/stats';
 import { goodStreaks } from '@/lib/insights/swings';
+import { usualCounts, usualRanges, type UsualRange } from '@/lib/insights/usual';
 import { GOOD_LEVEL, MIN_WORD_DAYS, words } from '@/lib/insights/words';
 import { roundLevel } from '@/lib/mood/dayMood';
 import { activityShifts } from '@/lib/turning/compare';
@@ -60,6 +61,8 @@ export interface SummarySource {
   entries: readonly SummaryEntry[];
   /** `buildDays(entries)` when it is already at hand (`readInsightDays`); built here otherwise. */
   allDays?: readonly InsightDay[];
+  /** `usualRanges(allDays)` when it is already at hand (`readUsualRanges`); worked out once per build otherwise. */
+  ranges?: readonly UsualRange[];
   turningPoints: readonly { id: number; date: string; title: string }[];
   experiments: readonly ExperimentFacts[];
   /** Health Connect rows, null while it is off. */
@@ -120,12 +123,28 @@ export interface SummaryStats {
 
 export type Comparison = 'similar' | 'slightlyHigher' | 'slightlyLower' | 'higher' | 'lower';
 
+/** Days above and below the usual range in a month. */
+export interface MonthUsual {
+  above: number;
+  below: number;
+}
+
+/**
+ * The month next to the month before. The means only with `MIN_MONTH_DAYS` days on both sides;
+ * the days above and below the usual range also without a month before, as long as there is a
+ * usual range. A mean alone can hide very different months, so both show where both exist.
+ */
 export interface MonthComparison {
   /** First day of the month before. */
   previousMonth: DateString;
   mean: number;
-  previousMean: number;
-  comparison: Comparison;
+  /** Null without enough days in the month before: then only `usual` shows, without a comparison. */
+  previousMean: number | null;
+  comparison: Comparison | null;
+  /** Null without a usual range (too few days in the diary). */
+  usual: MonthUsual | null;
+  /** The month before, only next to a comparison of the means. */
+  previousUsual: MonthUsual | null;
 }
 
 export interface SummaryExperiment {
@@ -172,6 +191,8 @@ export interface YearChapter {
   days: number;
   mean: number;
   level: MoodLevel;
+  /** Days above and below the usual range; null without a usual range. */
+  usual: MonthUsual | null;
 }
 
 export type HealthMetricKey = 'sleep' | 'steps';
@@ -200,6 +221,9 @@ export interface YearSummary {
   /** `streakWord` false: "längste gute Phase" without the word streak. */
   bestPhase: { start: DateString; end: DateString; days: number; streakWord: boolean } | null;
   bestMonth: { month: DateString; mean: number } | null;
+  /** The months with the most days above and below the usual range; null below one such day or without a range. */
+  mostAbove: { month: DateString; days: number } | null;
+  mostBelow: { month: DateString; days: number } | null;
   turningPoints: { id: number; date: DateString; title: string }[];
   experiments: SummaryExperiment[];
   words: SummaryWord[];
@@ -338,32 +362,58 @@ function wordCounts(data: PeriodData, days: readonly InsightDay[], minDays: numb
     .sort((a, b) => b.days - a.days || (a.word < b.word ? -1 : 1));
 }
 
-function milestones(data: PeriodData, source: SummarySource, allDays: readonly InsightDay[], verdicts: boolean) {
+/** Days above and below the usual range in `[from, to]`, hidden days included; null without a range. */
+function monthUsual(allDays: readonly InsightDay[], ranges: readonly UsualRange[], from: DateString, to: DateString): MonthUsual | null {
+  const counts = usualCounts(allDays, ranges, { from, to });
+  return counts ? { above: counts.above, below: counts.below } : null;
+}
+
+/** The chapter with the most days on one side, the earlier month on a tie; null below one day. */
+function mostDays(chapters: readonly YearChapter[], side: keyof MonthUsual): { month: DateString; days: number } | null {
+  let best: { month: DateString; days: number } | null = null;
+  for (const chapter of chapters) {
+    const days = chapter.usual?.[side] ?? 0;
+    if (days >= 1 && (!best || days > best.days)) best = { month: chapter.month, days };
+  }
+  return best;
+}
+
+function milestones(data: PeriodData, source: SummarySource, allDays: readonly InsightDay[], ranges: readonly UsualRange[], verdicts: boolean) {
   const turningPoints = [...data.turningByDate].map(([date, point]) => ({ id: point.id, date: date as DateString, title: point.title })).sort((a, b) => (a.date < b.date ? -1 : 1));
   const experiments = data.experiments.map((experiment): SummaryExperiment => {
     let verdict: NoiseVerdict | null = null;
     if (verdicts && experimentState(experiment, source.today) === 'over') {
       verdict =
-        compareExperiment({ experiment, experiments: source.experiments, days: allDays, health: source.health ?? [], scales: source.scales, today: source.today }).mood?.verdict ?? null;
+        compareExperiment({ experiment, experiments: source.experiments, days: allDays, health: source.health ?? [], scales: source.scales, today: source.today, ranges })
+          .mood?.verdict ?? null;
     }
     return { id: experiment.id, title: experiment.title, start: experiment.start_date as DateString, end: experiment.end_date as DateString, verdict };
   });
   return { turningPoints, experiments };
 }
 
-function monthSummary(source: SummarySource, allDays: readonly InsightDay[], period: SummaryPeriod): MonthSummary {
+function monthSummary(source: SummarySource, allDays: readonly InsightDay[], ranges: readonly UsualRange[], period: SummaryPeriod): MonthSummary {
   const data = periodData(source, allDays, period);
   const band: MonthSummary['band'] = [];
   for (let date = period.from; date <= period.to; date = addDaysToDateString(date, 1)) band.push({ date, level: data.dayByDate.get(date)?.level ?? null });
-  const timeline = monthHighlights(scoreDays(allDays, period.from, data.end, data.extras)).map((highlight) => summaryDay(data, highlight));
+  const timeline = monthHighlights(scoreDays(allDays, period.from, data.end, data.extras, ranges)).map((highlight) => summaryDay(data, highlight));
 
   const previous = monthPeriod(period.month === 1 ? period.year - 1 : period.year, period.month === 1 ? 12 : period.month! - 1);
   const previousDays = allDays.filter((day) => day.date >= previous.from && day.date <= previous.to);
   const currentMean = mean(data.days.map((day) => day.mean));
   const previousMean = mean(previousDays.map((day) => day.mean));
-  const comparison =
-    data.days.length >= MIN_MONTH_DAYS && previousDays.length >= MIN_MONTH_DAYS && currentMean !== null && previousMean !== null
-      ? { previousMonth: previous.from, mean: currentMean, previousMean, comparison: compare(currentMean, previousMean) }
+  const comparable = data.days.length >= MIN_MONTH_DAYS && previousDays.length >= MIN_MONTH_DAYS && currentMean !== null && previousMean !== null;
+  const usual = monthUsual(allDays, ranges, period.from, data.end);
+  const comparison: MonthComparison | null =
+    currentMean !== null && (comparable || usual)
+      ? {
+          previousMonth: previous.from,
+          mean: currentMean,
+          previousMean: comparable ? previousMean : null,
+          comparison: comparable ? compare(currentMean, previousMean!) : null,
+          usual,
+          previousUsual: comparable ? monthUsual(allDays, ranges, previous.from, previous.to) : null,
+        }
       : null;
 
   const counts = new Map<number, number>();
@@ -386,7 +436,7 @@ function monthSummary(source: SummarySource, allDays: readonly InsightDay[], per
     for (const file of entry.photos ?? []) gridPhotos.push({ date: entry.date as DateString, entryId: entry.id, file });
   }
   const photos = gridPhotos.length >= MIN_GRID_PHOTOS ? gridPhotos.slice(0, MAX_GRID_PHOTOS) : [];
-  const { turningPoints, experiments } = milestones(data, source, allDays, false);
+  const { turningPoints, experiments } = milestones(data, source, allDays, ranges, false);
 
   const summary: Omit<MonthSummary, 'sections'> = {
     kind: 'month',
@@ -440,9 +490,9 @@ function yearHealth(source: SummarySource, period: SummaryPeriod, end: DateStrin
   return result.length ? result : null;
 }
 
-function yearSummary(source: SummarySource, allDays: readonly InsightDay[], period: SummaryPeriod): YearSummary {
+function yearSummary(source: SummarySource, allDays: readonly InsightDay[], ranges: readonly UsualRange[], period: SummaryPeriod): YearSummary {
   const data = periodData(source, allDays, period);
-  const highlights = yearHighlights(scoreDays(allDays, period.from, data.end, data.extras));
+  const highlights = yearHighlights(scoreDays(allDays, period.from, data.end, data.extras, ranges));
   const timeline = highlights.map((highlight) => summaryDay(data, highlight));
 
   const byMonth = new Map<string, number[]>();
@@ -456,14 +506,18 @@ function yearSummary(source: SummarySource, allDays: readonly InsightDay[], peri
     .sort(([a], [b]) => (a < b ? -1 : 1))
     .map(([key, means]) => {
       const average = mean(means)!;
-      return { month: `${key}-01` as DateString, days: means.length, mean: average, level: roundLevel(average) };
+      const month = `${key}-01` as DateString;
+      const last = monthPeriod(Number(key.slice(0, 4)), Number(key.slice(5, 7))).to;
+      return { month, days: means.length, mean: average, level: roundLevel(average), usual: monthUsual(allDays, ranges, month, last < data.end ? last : data.end) };
     });
 
   const longest = goodStreaks(data.days, data.end).longest;
   const bestPhase = longest && longest.days >= MIN_PHASE_DAYS ? { ...longest, streakWord: source.streaksEnabled } : null;
   const fullMonths = chapters.filter((chapter) => chapter.days >= MIN_MONTH_DAYS);
   const best = fullMonths.length >= 2 ? [...fullMonths].sort((a, b) => b.mean - a.mean || (a.month < b.month ? -1 : 1))[0]! : null;
-  const { turningPoints, experiments } = milestones(data, source, allDays, true);
+  const { turningPoints, experiments } = milestones(data, source, allDays, ranges, true);
+  const mostAbove = mostDays(chapters, 'above');
+  const mostBelow = mostDays(chapters, 'below');
   const yearWords = wordCounts(data, data.shown, MIN_YEAR_WORD_DAYS).slice(0, YEAR_WORDS);
   const health = yearHealth(source, period, data.end);
 
@@ -477,6 +531,8 @@ function yearSummary(source: SummarySource, allDays: readonly InsightDay[], peri
     timeline,
     bestPhase,
     bestMonth: best ? { month: best.month, mean: best.mean } : null,
+    mostAbove,
+    mostBelow,
     turningPoints,
     experiments,
     words: yearWords,
@@ -484,7 +540,7 @@ function yearSummary(source: SummarySource, allDays: readonly InsightDay[], peri
   };
   const sections: YearSection[] = ['title', 'pixels'];
   if (chapters.length) sections.push('chapters');
-  if (bestPhase || summary.bestMonth) sections.push('phases');
+  if (bestPhase || summary.bestMonth || mostAbove || mostBelow) sections.push('phases');
   if (turningPoints.length || experiments.length) sections.push('milestones');
   // "links" depends on `useLinks` and joins once its result is there, see `summaryLinks`.
   if (yearWords.length) sections.push('words');
@@ -496,7 +552,9 @@ function yearSummary(source: SummarySource, allDays: readonly InsightDay[], peri
 /** The summary of a period. Availability (enough days, the day it opens) is up to `period.ts`. */
 export function buildSummary(source: SummarySource, period: SummaryPeriod): Summary {
   const allDays = source.allDays ?? buildDays(source.entries);
-  return period.kind === 'month' ? monthSummary(source, allDays, period) : yearSummary(source, allDays, period);
+  // Over the whole diary, once per build: the timeline, the counts and the experiment verdicts share it (E13).
+  const ranges = source.ranges ?? usualRanges(allDays);
+  return period.kind === 'month' ? monthSummary(source, allDays, ranges, period) : yearSummary(source, allDays, ranges, period);
 }
 
 /**

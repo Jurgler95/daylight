@@ -398,6 +398,11 @@
       "a11y": "{{day}}: {{mean}}, {{count}} days, {{diff}} compared to the average",
       "none": "{{day}}: no entries"
     },
+    "usual": {
+      "above": "Above your usual range",
+      "below": "Below your usual range",
+      "share": "{{days}} ({{percent}})"
+    },
     "months": {
       "title": "Months",
       "empty": "No months yet",
@@ -1600,13 +1605,22 @@
       "title": "Turning points and self-experiments"
     },
     "chapter": "{{days}}, on average {{mood}}",
+    "usual": {
+      "section": "Your usual range",
+      "title": "Outside your usual range",
+      "detail": "{{days}} above, {{below}} below",
+      "detailPrevious": "{{days}} above, {{below}} below, in {{month}} {{previousAbove}} and {{previousBelow}}"
+    },
     "phases": {
       "title": "Good stretches",
       "streak": "Longest streak of good days",
       "phase": "Longest good stretch",
       "phaseDetail": "{{days}}, {{range}}",
       "bestMonth": "Highest monthly average",
-      "bestMonthDetail": "{{month}}, on average {{mean}}"
+      "bestMonthDetail": "{{month}}, on average {{mean}}",
+      "mostAbove": "Most days above your usual range",
+      "mostBelow": "Most days below your usual range",
+      "usualDetail": "{{month}}, {{days}}"
     },
     "links": {
       "title": "What goes with good days",

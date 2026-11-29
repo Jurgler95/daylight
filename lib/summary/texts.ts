@@ -5,7 +5,7 @@ import { verdictShort } from '@/lib/experiments/view';
 import { formatMetric } from '@/lib/health/format';
 import { formatDecimal, formatPercent } from '@/lib/insights/format';
 
-import type { HealthMetricKey, MonthComparison, MonthSummary, SummaryExperiment, SummaryStats, SummaryWord, YearSummary } from './build';
+import type { HealthMetricKey, MonthComparison, MonthSummary, MonthUsual, SummaryExperiment, SummaryStats, SummaryWord, YearChapter, YearSummary } from './build';
 import { isSoFar, type SummaryPeriod } from './period';
 
 /**
@@ -45,12 +45,46 @@ export function summaryStats(t: TFunction, stats: SummaryStats): { label: string
   ];
 }
 
-export function comparisonLine(t: TFunction, comparison: MonthComparison): TextLine {
+/** "Im Vergleich zum Vormonat", or without a month before to compare with "Dein üblicher Bereich". */
+export function comparisonHeading(t: TFunction, comparison: MonthComparison): string {
+  return t(comparison.comparison ? 'summary.comparison.title' : 'summary.usual.section');
+}
+
+/**
+ * The mean next to the month before, then the days above and below the usual range, with the
+ * month before where the means are compared. Each line only when its numbers are there.
+ */
+export function comparisonLines(t: TFunction, comparison: MonthComparison): TextLine[] {
   const month = formatMonthInText(comparison.previousMonth);
-  return {
-    title: t(`summary.comparison.${comparison.comparison}`, { month }),
-    detail: t('summary.comparison.detail', { mean: formatDecimal(comparison.mean), month, previous: formatDecimal(comparison.previousMean) }),
-  };
+  const lines: TextLine[] = [];
+  if (comparison.comparison && comparison.previousMean !== null) {
+    lines.push({
+      title: t(`summary.comparison.${comparison.comparison}`, { month }),
+      detail: t('summary.comparison.detail', { mean: formatDecimal(comparison.mean), month, previous: formatDecimal(comparison.previousMean) }),
+    });
+  }
+  const { usual, previousUsual: previous } = comparison;
+  if (usual) {
+    const days = t('insights.days', { count: usual.above });
+    lines.push({
+      title: t('summary.usual.title'),
+      detail: previous
+        ? t('summary.usual.detailPrevious', { days, below: usual.below, month, previousAbove: previous.above, previousBelow: previous.below })
+        : t('summary.usual.detail', { days, below: usual.below }),
+    });
+  }
+  return lines;
+}
+
+/** "3 darüber, 1 darunter" or "Alle Tage im üblichen Bereich", as on the month card of "Einblicke". */
+export function usualCountsText(t: TFunction, usual: MonthUsual): string {
+  return usual.above + usual.below === 0 ? t('insights.months.allUsual') : t('insights.months.counts', { above: usual.above, below: usual.below });
+}
+
+/** A month of the year: "20 Tage, im Schnitt Gut", and with a usual range "· 3 darüber, 1 darunter". */
+export function chapterDetail(t: TFunction, chapter: YearChapter, mood: string): string {
+  const main = t('summary.chapter', { days: t('insights.days', { count: chapter.days }), mood });
+  return chapter.usual ? `${main} · ${usualCountsText(t, chapter.usual)}` : main;
 }
 
 /** The activity of the month and the one of good days, each with its detail; the name is the caller's. */
@@ -71,10 +105,12 @@ export function experimentDetail(t: TFunction, experiment: SummaryExperiment): s
   return [formatRange(experiment.start, experiment.end), verdictShort(t, experiment.verdict)].filter(Boolean).join(', ');
 }
 
-/** The longest good phase and the month with the highest mean. */
-export function phaseLines(t: TFunction, summary: YearSummary): (TextLine & { kind: 'phase' | 'month' })[] {
-  const { bestPhase, bestMonth } = summary;
-  const lines: (TextLine & { kind: 'phase' | 'month' })[] = [];
+export type PhaseKind = 'phase' | 'month' | 'above' | 'below';
+
+/** The longest good phase, the month with the highest mean and the months with the most days above and below the usual range. */
+export function phaseLines(t: TFunction, summary: YearSummary): (TextLine & { kind: PhaseKind })[] {
+  const { bestPhase, bestMonth, mostAbove, mostBelow } = summary;
+  const lines: (TextLine & { kind: PhaseKind })[] = [];
   if (bestPhase) {
     lines.push({
       kind: 'phase',
@@ -86,6 +122,13 @@ export function phaseLines(t: TFunction, summary: YearSummary): (TextLine & { ki
   if (bestMonth) {
     lines.push({ kind: 'month', title: t('summary.phases.bestMonth'), detail: t('summary.phases.bestMonthDetail', { month: formatMonthLong(bestMonth.month), mean: formatDecimal(bestMonth.mean) }) });
   }
+  const most = (kind: 'above' | 'below', value: { month: DateString; days: number }) => ({
+    kind,
+    title: t(kind === 'above' ? 'summary.phases.mostAbove' : 'summary.phases.mostBelow'),
+    detail: t('summary.phases.usualDetail', { month: formatMonthLong(value.month), days: t('insights.days', { count: value.days }) }),
+  });
+  if (mostAbove) lines.push(most('above', mostAbove));
+  if (mostBelow) lines.push(most('below', mostBelow));
   return lines;
 }
 

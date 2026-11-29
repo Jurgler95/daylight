@@ -17,13 +17,16 @@ import type { MoodLevel } from '@/db/schema';
 import { levelMood, type Catalog } from '@/lib/catalog/catalog';
 import { formatMonthLong, formatShortWithYear, type DateString } from '@/lib/dates';
 import { upper } from '@/lib/i18n/language';
+import type { IconName } from '@/lib/icons';
 import { levelsSpoken, linkFactorKey } from '@/lib/insights';
 import type { LinkFinding } from '@/lib/insights/links';
 import {
   activityLines,
+  chapterDetail,
   closingDetail,
   closingTitle,
-  comparisonLine,
+  comparisonHeading,
+  comparisonLines,
   experimentDetail,
   healthLines,
   phaseLines,
@@ -32,6 +35,7 @@ import {
   wordDetail,
   type BlockSection,
   type MonthSummary,
+  type PhaseKind,
   type Summary,
   type SummaryPeriod,
   type YearChapter,
@@ -117,13 +121,17 @@ function BandSection({ summary, context }: { summary: MonthSummary; context: Sec
 
 function ComparisonSection({ summary }: { summary: MonthSummary }) {
   const { t } = useTranslation();
-  const line = comparisonLine(t, summary.comparison!);
+  const comparison = summary.comparison!;
   return (
-    <InsightCard title={t('summary.comparison.title')} action={<ShareButton section="comparison" />}>
-      <AppText variant="label">{line.title}</AppText>
-      <AppText variant="caption" muted>
-        {line.detail}
-      </AppText>
+    <InsightCard title={comparisonHeading(t, comparison)} action={<ShareButton section="comparison" />}>
+      {comparisonLines(t, comparison).map((line) => (
+        <View key={line.title} style={styles.line}>
+          <AppText variant="label">{line.title}</AppText>
+          <AppText variant="caption" muted>
+            {line.detail}
+          </AppText>
+        </View>
+      ))}
     </InsightCard>
   );
 }
@@ -218,7 +226,7 @@ export function ChapterRow({ chapter, catalog }: { chapter: YearChapter; catalog
       <View style={styles.flex}>
         <AppText variant="headline">{formatMonthLong(chapter.month)}</AppText>
         <AppText variant="caption" muted>
-          {t('summary.chapter', { days: t('insights.days', { count: chapter.days }), mood: moodLabel(catalog, chapter.level) })}
+          {chapterDetail(t, chapter, moodLabel(catalog, chapter.level))}
         </AppText>
       </View>
     </View>
@@ -240,12 +248,19 @@ export function TimelineHeading() {
   );
 }
 
+const PHASE_ICONS: Record<PhaseKind, IconName> = {
+  phase: 'weather-sunny',
+  month: 'calendar-month-outline',
+  above: 'arrow-up-circle-outline',
+  below: 'arrow-down-circle-outline',
+};
+
 function PhasesSection({ summary }: { summary: YearSummary }) {
   const { t } = useTranslation();
   return (
     <InsightCard title={t('summary.phases.title')} action={<ShareButton section="phases" />}>
       {phaseLines(t, summary).map((line) => (
-        <InfoLine key={line.kind} icon={line.kind === 'phase' ? 'weather-sunny' : 'calendar-month-outline'} title={line.title} detail={line.detail} />
+        <InfoLine key={line.kind} icon={PHASE_ICONS[line.kind]} title={line.title} detail={line.detail} />
       ))}
     </InsightCard>
   );
@@ -350,4 +365,5 @@ const styles = StyleSheet.create({
   chapter: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingTop: spacing.md },
   chapterMark: { width: 8, alignSelf: 'stretch', borderRadius: 4 },
   timelineHead: { gap: 2, paddingTop: spacing.sm },
+  line: { gap: 2 },
 });

@@ -355,6 +355,10 @@ describe('the comparison', () => {
     expect(screen.queryByText(/Vorläufig/)).toBeNull();
     expect(screen.queryByText(/Zwischenstand/)).toBeNull();
     expect(screen.getByText(/es zeigt keine Ursache/)).toBeTruthy();
+    // Every day of the experiment at "Super" lies above the usual range, with count and share on both sides.
+    expect(screen.getByText('Über deinem üblichen Bereich')).toBeTruthy();
+    expect(screen.getByText(/^\d+ Tage? \(\d+\s?%\) → 28 Tage \(100\s?%\)$/)).toBeTruthy();
+    expect(screen.getByText('Unter deinem üblichen Bereich')).toBeTruthy();
     expect(screen.queryByText('Jetzt beenden')).toBeNull();
     expect(screen.queryByText(BROKEN)).toBeNull();
     expect(getExperiment(db, over.id)!.result_seen).toBe(true);

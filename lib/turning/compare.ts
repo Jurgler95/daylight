@@ -1,6 +1,6 @@
 import type { HealthDay } from '@/db/schema';
 import { addDaysToDateString, daysBetween, type DateString } from '@/lib/dates';
-import { daysIn, mean, moodDistribution, type DayWindow, type InsightDay, type LevelShare } from '@/lib/insights';
+import { daysIn, mean, moodDistribution, usualCounts, usualRanges, type DayWindow, type InsightDay, type LevelShare, type UsualCounts, type UsualRange } from '@/lib/insights';
 import { HEALTH_METRICS, settledValue, type HealthMetric } from '@/lib/insights/healthStats';
 
 /**
@@ -32,6 +32,23 @@ export interface ActivityShift {
   afterShare: number;
 }
 
+/** Days above and below the usual range before and after (or in an experiment: `after` is "im Experiment"). */
+export interface SideCounts {
+  before: UsualCounts;
+  after: UsualCounts;
+}
+
+/**
+ * Days above and below the usual range on both sides. The ranges are those of the whole diary
+ * (`usualRanges`), only then cut to the windows. Null without both windows or without a range.
+ */
+export function sideCounts(days: readonly InsightDay[], ranges: readonly UsualRange[], before: DayWindow | null, after: DayWindow | null): SideCounts | null {
+  if (!before || !after) return null;
+  const b = usualCounts(days, ranges, before);
+  const a = usualCounts(days, ranges, after);
+  return b && a ? { before: b, after: a } : null;
+}
+
 export interface HealthShift {
   metric: HealthMetric;
   before: number;
@@ -50,6 +67,8 @@ export interface TurningComparison {
   beforeMean: number | null;
   afterMean: number | null;
   distribution: { before: LevelShare[]; after: LevelShare[] };
+  /** Days above and below the usual range on each side; null without both windows or without a usual range. */
+  usual: SideCounts | null;
   activities: ActivityShift[];
   health: HealthShift[];
   /** The two windows sit in different seasons, so part of any difference may simply be the time of year. */
@@ -77,9 +96,11 @@ export interface TurningInput {
   date: DateString;
   span: TurningSpan;
   today: DateString;
+  /** `usualRanges(days)` when it is already at hand (`readUsualRanges`); worked out here otherwise. */
+  ranges?: readonly UsualRange[];
 }
 
-export function compareTurningPoint({ days, health, date, span, today }: TurningInput): TurningComparison {
+export function compareTurningPoint({ days, health, date, span, today, ranges }: TurningInput): TurningComparison {
   const first = days[0]?.date ?? date;
   const available = Math.min(Math.max(0, daysBetween(first, date)), Math.max(0, daysBetween(date, today)));
   const length = span === 'all' ? available : Math.min(Number(span), available);
@@ -99,6 +120,7 @@ export function compareTurningPoint({ days, health, date, span, today }: Turning
     beforeMean: mean(beforeDays.map((day) => day.mean)),
     afterMean: mean(afterDays.map((day) => day.mean)),
     distribution: { before: moodDistribution(beforeDays, null), after: moodDistribution(afterDays, null) },
+    usual: enough ? sideCounts(days, ranges ?? usualRanges(days), before, after) : null,
     activities: enough ? activityShifts(beforeDays, afterDays) : [],
     health: before && after ? healthShifts(health, before, after, today) : [],
     seasons: !!before && !!after && differentSeasons(before, after),

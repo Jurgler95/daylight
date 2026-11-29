@@ -426,6 +426,11 @@
       "a11y": "{{day}}: {{mean}}, {{count}} dias, {{diff}} em relação à média",
       "none": "{{day}}: nenhum registro"
     },
+    "usual": {
+      "above": "Acima da sua faixa habitual",
+      "below": "Abaixo da sua faixa habitual",
+      "share": "{{days}} ({{percent}})"
+    },
     "months": {
       "title": "Meses",
       "empty": "Nenhum mês ainda",
@@ -1689,13 +1694,22 @@
       "title": "Pontos de virada e autoexperimentos"
     },
     "chapter": "{{days}}, em média {{mood}}",
+    "usual": {
+      "section": "Sua faixa habitual",
+      "title": "Fora da sua faixa habitual",
+      "detail": "{{days}} acima, {{below}} abaixo",
+      "detailPrevious": "{{days}} acima, {{below}} abaixo, em {{month}} {{previousAbove}} e {{previousBelow}}"
+    },
     "phases": {
       "title": "Boas fases",
       "streak": "Sequência mais longa de dias bons",
       "phase": "Fase boa mais longa",
       "phaseDetail": "{{days}}, {{range}}",
       "bestMonth": "Maior média mensal",
-      "bestMonthDetail": "{{month}}, em média {{mean}}"
+      "bestMonthDetail": "{{month}}, em média {{mean}}",
+      "mostAbove": "Mais dias acima da sua faixa habitual",
+      "mostBelow": "Mais dias abaixo da sua faixa habitual",
+      "usualDetail": "{{month}}, {{days}}"
     },
     "links": {
       "title": "O que acompanha os dias bons",

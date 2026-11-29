@@ -1,6 +1,6 @@
 import type { HealthDay } from '@/db/schema';
 import { addDaysToDateString, daysBetween, type DateString } from '@/lib/dates';
-import { daysIn, mean, moodDistribution, windowLength, type DayWindow, type InsightDay, type LevelShare } from '@/lib/insights';
+import { daysIn, mean, moodDistribution, usualRanges, windowLength, type DayWindow, type InsightDay, type LevelShare, type UsualRange } from '@/lib/insights';
 import { settledValue, type HealthMetric } from '@/lib/insights/healthStats';
 import { scaleDayValue, type ScaleFacts } from '@/lib/insights/scales';
 import {
@@ -9,8 +9,10 @@ import {
   healthShifts,
   MIN_HEALTH_DAYS,
   MIN_SIDE_DAYS,
+  sideCounts,
   type ActivityShift,
   type HealthShift,
+  type SideCounts,
 } from '@/lib/turning/compare';
 
 import { noiseCheck, type NoiseVerdict } from './noise';
@@ -82,6 +84,8 @@ export interface ExperimentComparison {
   enough: boolean;
   mood: ValueComparison | null;
   distribution: { before: LevelShare[]; during: LevelShare[] };
+  /** Days above and below the usual range before and in the experiment (`after` is "im Experiment"); null without enough days or without a usual range. */
+  usual: SideCounts | null;
   scales: ScaleShift[];
   health: HealthComparison[];
   /** `after` there means "im Experiment" here. */
@@ -106,9 +110,11 @@ export interface ExperimentInput {
   /** Active scales in display order. */
   scales: readonly ScaleFacts[];
   today: DateString;
+  /** `usualRanges(days)` when it is already at hand; worked out here otherwise, and only with enough days. */
+  ranges?: readonly UsualRange[];
 }
 
-export function compareExperiment({ experiment, experiments, days, health, scales, today }: ExperimentInput): ExperimentComparison {
+export function compareExperiment({ experiment, experiments, days, health, scales, today, ranges }: ExperimentInput): ExperimentComparison {
   const start = experiment.start_date as DateString;
   const end = experiment.end_date as DateString;
   const state = experimentState(experiment, today);
@@ -155,6 +161,7 @@ export function compareExperiment({ experiment, experiments, days, health, scale
     enough,
     mood,
     distribution: { before: moodDistribution(beforeList, null), during: moodDistribution(duringList, null) },
+    usual: enough ? sideCounts(days, ranges ?? usualRanges(days), before, during) : null,
     scales: scaleShifts,
     health: healthComparisons,
     activities: enough ? activityShifts(beforeList, duringList) : [],

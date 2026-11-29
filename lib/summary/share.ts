@@ -7,7 +7,7 @@ import { daysPerLevel, type PixelMonth } from '@/lib/insights/pixels';
 
 import type { Summary, SummaryDay } from './build';
 import type { BlockSection } from './rows';
-import { activityLines, closingDetail, closingTitle, comparisonLine, experimentDetail, healthLines, phaseLines, summaryStats, summaryTitle, wordDetail } from './texts';
+import { activityLines, closingDetail, closingTitle, comparisonHeading, comparisonLines, experimentDetail, healthLines, phaseLines, summaryStats, summaryTitle, wordDetail } from './texts';
 
 /**
  * What a share button on the summary screen turns into a story card (E4, E11): a section, a single
@@ -219,7 +219,7 @@ function sectionCard(
       }
       case 'comparison': {
         if (!summary.comparison) break;
-        return section(base, t('summary.comparison.title'), [comparisonLine(t, summary.comparison)]);
+        return section(base, comparisonHeading(t, summary.comparison), comparisonLines(t, summary.comparison));
       }
       case 'activities': {
         // Without "Aktivitäten zeigen" (E14) a neutral word stands for the name.

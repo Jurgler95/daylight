@@ -165,3 +165,29 @@ export function usualView(allDays: readonly InsightDay[], window: DayWindow): Us
       })),
   };
 }
+
+/** Days of a stretch above and below the usual range of their day, out of `days` with an entry. */
+export interface UsualCounts {
+  above: number;
+  below: number;
+  /** Days with an entry in the stretch, for the share of a side when two stretches differ in length. */
+  days: number;
+}
+
+/**
+ * Days of `window` above and below the usual range that held on them. `ranges` comes from
+ * `usualRanges(allDays)` over the whole diary, so a range is never worked out on the cut window.
+ * Null while there is no usual range (fewer than `USUAL_MIN_DAYS` days in the diary).
+ */
+export function usualCounts(allDays: readonly InsightDay[], ranges: readonly UsualRange[], window: DayWindow): UsualCounts | null {
+  if (!ranges.length) return null;
+  const counts: UsualCounts = { above: 0, below: 0, days: 0 };
+  allDays.forEach((day, i) => {
+    if (!inWindow(day.date, window)) return;
+    counts.days += 1;
+    const position = usualPosition(day.level, ranges[i]!);
+    if (position === 'above') counts.above += 1;
+    else if (position === 'below') counts.below += 1;
+  });
+  return counts;
+}

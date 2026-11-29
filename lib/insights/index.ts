@@ -48,7 +48,7 @@ export {
 } from './detail';
 export { formatCount, formatDecimal, formatPercent, formatRatio, formatSigned } from './format';
 export { buildInsights, type Insights, type InsightsInput } from './overview';
-export { USUAL_MIN_DAYS, usualPosition, usualRanges, usualView, type UsualMonth, type UsualPosition, type UsualRange, type UsualView } from './usual';
+export { USUAL_MIN_DAYS, usualCounts, usualPosition, usualRanges, usualView, type UsualCounts, type UsualMonth, type UsualPosition, type UsualRange, type UsualView } from './usual';
 export {
   analyzeLinks,
   buildLinks,

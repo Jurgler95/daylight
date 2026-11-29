@@ -7,7 +7,7 @@ import { readCatalogFromDb, useCatalog } from '@/lib/catalog/useCatalog';
 import type { DateString } from '@/lib/dates';
 import { readExperiments } from '@/lib/experiments/useExperiments';
 import type { LinkFinding } from '@/lib/insights/links';
-import { readInsightDays, readInsightEntries } from '@/lib/insights/useInsights';
+import { readInsightDays, readInsightEntries, readUsualRanges } from '@/lib/insights/useInsights';
 import { useLinks } from '@/lib/insights/useLinks';
 import { cached, peekCached, useDataVersion, useQuery } from '@/lib/store/dataVersion';
 import { useSettingsStore } from '@/lib/store/settingsStore';
@@ -35,6 +35,7 @@ export function readSummarySource(today: DateString, options: SummaryOptions): S
   return {
     entries: readInsightEntries(),
     allDays: readInsightDays(),
+    ranges: readUsualRanges(),
     turningPoints: readTurningPoints(),
     experiments: readExperiments(),
     health: options.healthEnabled ? cached('healthDays', () => listHealthDays(getDb())) : null,

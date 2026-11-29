@@ -2,6 +2,8 @@ import type { HealthDay } from '@/db/schema';
 import { addDaysToDateString, type DateString } from '@/lib/dates';
 import { buildDays, type EntryFacts } from '@/lib/insights';
 
+import { usualRanges } from '@/lib/insights/usual';
+
 import { compareTurningPoint, MIN_SIDE_DAYS, seasonOf } from '../compare';
 import { roomInYear } from '../rules';
 
@@ -100,5 +102,33 @@ describe('roomInYear', () => {
   it('counts the year of the date', () => {
     expect(roomInYear(['2025-01-01', '2025-02-01', '2026-01-01'], '2025-12-31')).toBe(2);
     expect(roomInYear(['2025-01-01', '2025-02-01', '2025-03-01', '2025-04-01'], '2025-12-31')).toBe(0);
+  });
+});
+
+describe('days above and below the usual range', () => {
+  // "Ok" for months; before the turning point three days at "Gut", after it five at "Gut" and five at "Mies":
+  // the same mean on both sides, very different stretches.
+  const plain = buildDays(
+    diary(d('2026-01-01'), 240, (date) => {
+      const before = ['2026-05-10', '2026-05-15', '2026-05-20'];
+      const above = ['2026-06-05', '2026-06-08', '2026-06-11', '2026-06-14', '2026-06-17'];
+      const below = ['2026-06-06', '2026-06-09', '2026-06-12', '2026-06-15', '2026-06-18'];
+      return { level: before.includes(date) || above.includes(date) ? 4 : below.includes(date) ? 2 : 3 };
+    }),
+  );
+
+  it('counts them on each side, worked out over the whole diary', () => {
+    const result = compareTurningPoint({ days: plain, health: [], date: turn, span: '30', today: d('2026-09-01') });
+    expect(result.usual).toEqual({ before: { above: 3, below: 0, days: 30 }, after: { above: 5, below: 5, days: 30 } });
+    expect(result.afterMean).toBeCloseTo(3);
+    const handed = compareTurningPoint({ days: plain, health: [], date: turn, span: '30', today: d('2026-09-01'), ranges: usualRanges(plain) });
+    expect(handed.usual).toEqual(result.usual);
+  });
+
+  it('counts nothing without enough days or without a usual range', () => {
+    expect(compareTurningPoint({ days: plain, health: [], date: turn, span: '30', today: addDaysToDateString(turn, 3) }).usual).toBeNull();
+    const short = buildDays(diary(d('2026-05-27'), 12, () => ({ level: 3 })));
+    expect(short.length).toBeLessThan(14);
+    expect(compareTurningPoint({ days: short, health: [], date: turn, span: '30', today: d('2026-06-07') }).usual).toBeNull();
   });
 });

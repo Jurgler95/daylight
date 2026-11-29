@@ -398,6 +398,11 @@
       "a11y": "{{day}}: {{mean}}, {{count}} Tage, {{diff}} gegenüber dem Schnitt",
       "none": "{{day}}: keine Einträge"
     },
+    "usual": {
+      "above": "Über deinem üblichen Bereich",
+      "below": "Unter deinem üblichen Bereich",
+      "share": "{{days}} ({{percent}})"
+    },
     "months": {
       "title": "Monate",
       "empty": "Noch keine Monate",
@@ -1600,13 +1605,22 @@
       "title": "Wendepunkte und Selbstversuche"
     },
     "chapter": "{{days}}, im Schnitt {{mood}}",
+    "usual": {
+      "section": "Dein üblicher Bereich",
+      "title": "Außerhalb deines üblichen Bereichs",
+      "detail": "{{days}} darüber, {{below}} darunter",
+      "detailPrevious": "{{days}} darüber, {{below}} darunter, im {{month}} {{previousAbove}} und {{previousBelow}}"
+    },
     "phases": {
       "title": "Gute Phasen",
       "streak": "Längste Serie guter Tage",
       "phase": "Längste gute Phase",
       "phaseDetail": "{{days}}, {{range}}",
       "bestMonth": "Höchstes Monatsmittel",
-      "bestMonthDetail": "{{month}}, im Schnitt {{mean}}"
+      "bestMonthDetail": "{{month}}, im Schnitt {{mean}}",
+      "mostAbove": "Die meisten Tage über deinem üblichen Bereich",
+      "mostBelow": "Die meisten Tage unter deinem üblichen Bereich",
+      "usualDetail": "{{month}}, {{days}}"
     },
     "links": {
       "title": "Was gute Tage begleitet",
