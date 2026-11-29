@@ -152,6 +152,10 @@ describe('the comparison', () => {
     expect(screen.getByText('Umzug')).toBeTruthy();
     expect(screen.getByText(/In den 90 Tagen danach lag deine Stimmung im Schnitt bei 4,0, davor bei 2,0/)).toBeTruthy();
     expect(screen.getByText(/keine Ursache/)).toBeTruthy();
+    // Next to the mean, the days above and below the usual range on both sides, with count and share.
+    expect(screen.getByText('Über deinem üblichen Bereich')).toBeTruthy();
+    expect(screen.getByText('Unter deinem üblichen Bereich')).toBeTruthy();
+    expect(screen.getAllByText(/^\d+ Tage? \(\d+\s?%\) → \d+ Tage? \(\d+\s?%\)$/)).toHaveLength(2);
     expect(screen.queryByText(BROKEN)).toBeNull();
   });
 });

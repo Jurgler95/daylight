@@ -4,11 +4,14 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText, PressableScale } from '@/components/ui';
 import { formatMetric } from '@/lib/health/format';
-import { formatDecimal, type TrendItem, type TrendSubject } from '@/lib/insights';
+import { formatDecimal, formatPercent, type TrendItem, type TrendSubject, type UsualCounts } from '@/lib/insights';
 import { formatScaleValue } from '@/lib/scales/format';
 import { spacing, useTheme } from '@/lib/theme';
 
 import { InsightCard } from './InsightCard';
+
+/** The mean stayed, the days outside the usual range moved. */
+const USUAL_ICON = { more: 'arrow-expand-vertical', less: 'arrow-collapse-vertical', mixed: 'swap-vertical' } as const;
 
 interface Props {
   trends: TrendItem[];
@@ -18,7 +21,8 @@ interface Props {
 
 /**
  * Only what currently stands out: a run of weekly means in one direction, the last four weeks
- * against the quarter before, or both. Hidden while nothing does, so it never fills the page with
+ * against the quarter before, or both; for mood also days outside the usual range that moved while
+ * the mean stayed. Hidden while nothing does, so it never fills the page with
  * "no trend".
  */
 export function TrendsCard({ trends, onOpen }: Props) {
@@ -43,20 +47,31 @@ export function TrendsCard({ trends, onOpen }: Props) {
         {t('insights.trends.hint')}
       </AppText>
       {trends.map((item) => {
-        const { subject, run, shift, turningPoint } = item;
-        const direction = run?.direction ?? shift!.direction;
+        const { subject, run, shift, usual, usualShift, turningPoint } = item;
+        const share = (counts: UsualCounts, key: 'above' | 'below') => formatPercent(counts[key] / counts.days);
+        const direction = run?.direction ?? shift?.direction ?? null;
         const headline = run
           ? t(`insights.trends.run.${run.direction}`, { name: name(subject), count: run.weeks })
-          : t(`insights.trends.shift.${shift!.direction}`, { name: name(subject) });
+          : shift
+            ? t(`insights.trends.shift.${shift.direction}`, { name: name(subject) })
+            : t(`insights.trends.usualShift.${usualShift!}`, { name: name(subject) });
         const lines = [
           run ? t('insights.trends.runDetail', { from: format(subject, run.from), to: format(subject, run.to) }) : null,
           shift ? t('insights.trends.shiftDetail', { recent: format(subject, shift.recent), before: format(subject, shift.before) }) : null,
+          usual
+            ? t('insights.trends.usualDetail', {
+                aboveRecent: share(usual.recent, 'above'),
+                aboveBefore: share(usual.before, 'above'),
+                belowRecent: share(usual.recent, 'below'),
+                belowBefore: share(usual.before, 'below'),
+              })
+            : null,
           turningPoint ? t('insights.trends.turning', { title: turningPoint.title }) : null,
         ].filter((line): line is string => line !== null);
         const key = subject.kind === 'scale' ? `scale-${subject.scale.id}` : subject.kind === 'health' ? subject.metric : 'mood';
         const content = (
           <>
-            <MaterialCommunityIcons name={direction === 'up' ? 'trending-up' : 'trending-down'} size={20} color={colors.accent} />
+            <MaterialCommunityIcons name={direction ? (direction === 'up' ? 'trending-up' : 'trending-down') : USUAL_ICON[usualShift!]} size={20} color={colors.accent} />
             <View style={styles.text}>
               <AppText variant="label">{headline}</AppText>
               {lines.map((line) => (

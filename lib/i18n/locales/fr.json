@@ -426,6 +426,11 @@
       "a11y": "{{day}} : {{mean}}, {{count}} jours, {{diff}} par rapport à la moyenne",
       "none": "{{day}} : aucune entrée"
     },
+    "usual": {
+      "above": "Au-dessus de ta plage habituelle",
+      "below": "En dessous de ta plage habituelle",
+      "share": "{{days}} ({{percent}})"
+    },
     "months": {
       "title": "Mois",
       "empty": "Pas encore de mois",
@@ -455,6 +460,12 @@
       },
       "runDetail": "Moyenne hebdomadaire de {{from}} à {{to}}",
       "shiftDetail": "4 dernières semaines {{recent}}, trimestre précédent {{before}}",
+      "usualDetail": "Au-dessus de ta plage habituelle {{aboveRecent}} contre {{aboveBefore}}, en dessous {{belowRecent}} contre {{belowBefore}}",
+      "usualShift": {
+        "more": "{{name}} : pareil en moyenne, mais plus souvent hors de ta plage habituelle",
+        "less": "{{name}} : pareil en moyenne, mais moins souvent hors de ta plage habituelle",
+        "mixed": "{{name}} : pareil en moyenne, mais réparti autrement"
+      },
       "turning": "A commencé autour de « {{title}} »"
     },
     "swings": {
@@ -1462,9 +1473,11 @@
     "months": "Par mois",
     "month": "Mois",
     "meanMood": "Humeur moy.",
+    "usualColumn": "Dessus / dessous",
     "meanSleep": "Sommeil moy.",
     "tooFew": "trop peu",
     "monthsNote": "Valeurs mensuelles du sommeil et des échelles à partir de {{min}} valeurs.",
+    "usualNote": "Dessus / dessous : jours hors de la plage habituelle, qui contient environ la moitié des jours.",
     "turningPoints": "Tournants personnels",
     "activities": "Activités et humeur",
     "activity": "Activité",
@@ -1689,13 +1702,22 @@
       "title": "Tournants et auto-expériences"
     },
     "chapter": "{{days}}, en moyenne {{mood}}",
+    "usual": {
+      "section": "Ta plage habituelle",
+      "title": "En dehors de ta plage habituelle",
+      "detail": "{{days}} au-dessus, {{below}} en dessous",
+      "detailPrevious": "{{days}} au-dessus, {{below}} en dessous, en {{month}} {{previousAbove}} et {{previousBelow}}"
+    },
     "phases": {
-      "title": "Bonnes périodes",
+      "title": "Phases et mois",
       "streak": "Plus longue série de bons jours",
       "phase": "Plus longue bonne période",
       "phaseDetail": "{{days}}, {{range}}",
       "bestMonth": "Moyenne mensuelle la plus haute",
-      "bestMonthDetail": "{{month}}, en moyenne {{mean}}"
+      "bestMonthDetail": "{{month}}, en moyenne {{mean}}",
+      "mostAbove": "Le plus de jours au-dessus de ta plage habituelle",
+      "mostBelow": "Le plus de jours en dessous de ta plage habituelle",
+      "usualDetail": "{{month}}, {{days}}"
     },
     "links": {
       "title": "Ce qui accompagne les bons jours",

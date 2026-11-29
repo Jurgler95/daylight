@@ -3,6 +3,8 @@ import { addDaysToDateString, type DateString } from '@/lib/dates';
 import { buildDays, type EntryFacts } from '@/lib/insights';
 import type { ScaleFacts } from '@/lib/insights/scales';
 
+import { usualRanges } from '@/lib/insights/usual';
+
 import { checkInCounts, compareExperiment, type ExperimentFacts } from '../compare';
 
 const d = (value: string) => value as DateString;
@@ -138,5 +140,23 @@ describe('checkInCounts', () => {
     expect(checkInCounts({ start_date: '2026-06-01', end_date: '2026-06-01' }, [{ date: '2026-06-01', kept: false }]).endedByNo).toBe('2026-06-01');
     expect(checkInCounts(experiment, [{ date: '2026-06-02', kept: true }])).toEqual({ answered: 1, kept: 1, endedByNo: null, lastAnswered: '2026-06-02' });
     expect(checkInCounts(experiment, [])).toEqual({ answered: 0, kept: 0, endedByNo: null, lastAnswered: null });
+  });
+});
+
+describe('days above and below the usual range', () => {
+  // "Ok" for months; two days at "Mies" before the experiment, four at "Gut" and one at "Mies" in it, and days left out in it.
+  const odd: Record<string, number> = { '2026-05-10': 2, '2026-05-20': 2, '2026-06-03': 4, '2026-06-07': 4, '2026-06-11': 4, '2026-06-15': 4, '2026-06-19': 2 };
+  const gaps = new Set(['2026-06-21', '2026-06-22', '2026-06-23', '2026-06-24']);
+  const plain = buildDays(diary(d('2026-01-01'), 240, (date) => ({ level: odd[date] ?? 3 })).filter((entry) => !gaps.has(entry.date)));
+
+  it('counts them before and in the experiment, out of the days with an entry on each side', () => {
+    const result = compareExperiment({ ...input, days: plain, scales: [], today: d('2026-09-01') });
+    expect(result.usual).toEqual({ before: { above: 0, below: 2, days: 28 }, after: { above: 4, below: 1, days: 24 } });
+    const handed = compareExperiment({ ...input, days: plain, scales: [], today: d('2026-09-01'), ranges: usualRanges(plain) });
+    expect(handed.usual).toEqual(result.usual);
+  });
+
+  it('counts nothing while there are too few days', () => {
+    expect(compareExperiment({ ...input, days: plain, scales: [], today: d('2026-06-04') }).usual).toBeNull();
   });
 });

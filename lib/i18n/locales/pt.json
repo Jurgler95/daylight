@@ -426,6 +426,11 @@
       "a11y": "{{day}}: {{mean}}, {{count}} dias, {{diff}} em relação à média",
       "none": "{{day}}: nenhum registro"
     },
+    "usual": {
+      "above": "Acima da sua faixa habitual",
+      "below": "Abaixo da sua faixa habitual",
+      "share": "{{days}} ({{percent}})"
+    },
     "months": {
       "title": "Meses",
       "empty": "Nenhum mês ainda",
@@ -455,6 +460,12 @@
       },
       "runDetail": "Média semanal de {{from}} a {{to}}",
       "shiftDetail": "Últimas 4 semanas {{recent}}, trimestre anterior {{before}}",
+      "usualDetail": "Acima da sua faixa habitual {{aboveRecent}} contra {{aboveBefore}}, abaixo {{belowRecent}} contra {{belowBefore}}",
+      "usualShift": {
+        "more": "{{name}}: igual na média, mas mais vezes fora da sua faixa habitual",
+        "less": "{{name}}: igual na média, mas menos vezes fora da sua faixa habitual",
+        "mixed": "{{name}}: igual na média, mas distribuído de outro jeito"
+      },
       "turning": "Começou por volta de “{{title}}”"
     },
     "swings": {
@@ -1462,9 +1473,11 @@
     "months": "Por mês",
     "month": "Mês",
     "meanMood": "Humor médio",
+    "usualColumn": "Acima / abaixo",
     "meanSleep": "Sono médio",
     "tooFew": "poucos dados",
     "monthsNote": "Valores mensais de sono e escalas só a partir de {{min}} valores.",
+    "usualNote": "Acima / abaixo: dias acima e abaixo da faixa habitual, onde fica cerca de metade dos dias.",
     "turningPoints": "Marcos próprios",
     "activities": "Atividades e humor",
     "activity": "Atividade",
@@ -1689,13 +1702,22 @@
       "title": "Pontos de virada e autoexperimentos"
     },
     "chapter": "{{days}}, em média {{mood}}",
+    "usual": {
+      "section": "Sua faixa habitual",
+      "title": "Fora da sua faixa habitual",
+      "detail": "{{days}} acima, {{below}} abaixo",
+      "detailPrevious": "{{days}} acima, {{below}} abaixo, em {{month}} {{previousAbove}} e {{previousBelow}}"
+    },
     "phases": {
-      "title": "Boas fases",
+      "title": "Fases e meses",
       "streak": "Sequência mais longa de dias bons",
       "phase": "Fase boa mais longa",
       "phaseDetail": "{{days}}, {{range}}",
       "bestMonth": "Maior média mensal",
-      "bestMonthDetail": "{{month}}, em média {{mean}}"
+      "bestMonthDetail": "{{month}}, em média {{mean}}",
+      "mostAbove": "Mais dias acima da sua faixa habitual",
+      "mostBelow": "Mais dias abaixo da sua faixa habitual",
+      "usualDetail": "{{month}}, {{days}}"
     },
     "links": {
       "title": "O que acompanha os dias bons",

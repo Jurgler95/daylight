@@ -398,6 +398,11 @@
       "a11y": "{{day}}: {{mean}}, {{count}} days, {{diff}} compared to the average",
       "none": "{{day}}: no entries"
     },
+    "usual": {
+      "above": "Above your usual range",
+      "below": "Below your usual range",
+      "share": "{{days}} ({{percent}})"
+    },
     "months": {
       "title": "Months",
       "empty": "No months yet",
@@ -425,6 +430,12 @@
       },
       "runDetail": "Weekly average from {{from}} to {{to}}",
       "shiftDetail": "Last 4 weeks {{recent}}, the quarter before {{before}}",
+      "usualDetail": "Above your usual range {{aboveRecent}} vs. {{aboveBefore}}, below {{belowRecent}} vs. {{belowBefore}}",
+      "usualShift": {
+        "more": "{{name}}: same on average, but more often outside your usual range",
+        "less": "{{name}}: same on average, but less often outside your usual range",
+        "mixed": "{{name}}: same on average, but spread differently"
+      },
       "turning": "Started around “{{title}}”"
     },
     "swings": {
@@ -1387,9 +1398,11 @@
     "months": "By month",
     "month": "Month",
     "meanMood": "Avg. mood",
+    "usualColumn": "Above / below",
     "meanSleep": "Avg. sleep",
     "tooFew": "too few",
     "monthsNote": "Monthly values for sleep and scales only from {{min}} values.",
+    "usualNote": "Above / below: days above and below the usual range, where about half of all days fall.",
     "turningPoints": "Own turning points",
     "activities": "Activities and mood",
     "activity": "Activity",
@@ -1600,13 +1613,22 @@
       "title": "Turning points and self-experiments"
     },
     "chapter": "{{days}}, on average {{mood}}",
+    "usual": {
+      "section": "Your usual range",
+      "title": "Outside your usual range",
+      "detail": "{{days}} above, {{below}} below",
+      "detailPrevious": "{{days}} above, {{below}} below, in {{month}} {{previousAbove}} and {{previousBelow}}"
+    },
     "phases": {
-      "title": "Good stretches",
+      "title": "Phases and months",
       "streak": "Longest streak of good days",
       "phase": "Longest good stretch",
       "phaseDetail": "{{days}}, {{range}}",
       "bestMonth": "Highest monthly average",
-      "bestMonthDetail": "{{month}}, on average {{mean}}"
+      "bestMonthDetail": "{{month}}, on average {{mean}}",
+      "mostAbove": "Most days above your usual range",
+      "mostBelow": "Most days below your usual range",
+      "usualDetail": "{{month}}, {{days}}"
     },
     "links": {
       "title": "What goes with good days",

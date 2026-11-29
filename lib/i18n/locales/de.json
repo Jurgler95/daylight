@@ -398,6 +398,11 @@
       "a11y": "{{day}}: {{mean}}, {{count}} Tage, {{diff}} gegenüber dem Schnitt",
       "none": "{{day}}: keine Einträge"
     },
+    "usual": {
+      "above": "Über deinem üblichen Bereich",
+      "below": "Unter deinem üblichen Bereich",
+      "share": "{{days}} ({{percent}})"
+    },
     "months": {
       "title": "Monate",
       "empty": "Noch keine Monate",
@@ -425,6 +430,12 @@
       },
       "runDetail": "Im Wochenschnitt von {{from}} auf {{to}}",
       "shiftDetail": "Letzte 4 Wochen {{recent}}, im Vierteljahr davor {{before}}",
+      "usualDetail": "Über deinem üblichen Bereich {{aboveRecent}} statt {{aboveBefore}}, darunter {{belowRecent}} statt {{belowBefore}}",
+      "usualShift": {
+        "more": "{{name}}: im Schnitt gleich, aber öfter außerhalb deines üblichen Bereichs",
+        "less": "{{name}}: im Schnitt gleich, aber seltener außerhalb deines üblichen Bereichs",
+        "mixed": "{{name}}: im Schnitt gleich, aber anders verteilt"
+      },
       "turning": "Begann rund um „{{title}}“"
     },
     "swings": {
@@ -1387,9 +1398,11 @@
     "months": "Nach Monaten",
     "month": "Monat",
     "meanMood": "Ø Stimmung",
+    "usualColumn": "Über / unter",
     "meanSleep": "Ø Schlaf",
     "tooFew": "zu wenig",
     "monthsNote": "Monatswerte für Schlaf und Skalen erst ab {{min}} Werten.",
+    "usualNote": "Über / unter: Tage über und unter dem üblichen Bereich, in dem etwa die Hälfte der Tage liegt.",
     "turningPoints": "Eigene Wendepunkte",
     "activities": "Aktivitäten und Stimmung",
     "activity": "Aktivität",
@@ -1600,13 +1613,22 @@
       "title": "Wendepunkte und Selbstversuche"
     },
     "chapter": "{{days}}, im Schnitt {{mood}}",
+    "usual": {
+      "section": "Dein üblicher Bereich",
+      "title": "Außerhalb deines üblichen Bereichs",
+      "detail": "{{days}} darüber, {{below}} darunter",
+      "detailPrevious": "{{days}} darüber, {{below}} darunter, im {{month}} {{previousAbove}} und {{previousBelow}}"
+    },
     "phases": {
-      "title": "Gute Phasen",
+      "title": "Phasen und Monate",
       "streak": "Längste Serie guter Tage",
       "phase": "Längste gute Phase",
       "phaseDetail": "{{days}}, {{range}}",
       "bestMonth": "Höchstes Monatsmittel",
-      "bestMonthDetail": "{{month}}, im Schnitt {{mean}}"
+      "bestMonthDetail": "{{month}}, im Schnitt {{mean}}",
+      "mostAbove": "Die meisten Tage über deinem üblichen Bereich",
+      "mostBelow": "Die meisten Tage unter deinem üblichen Bereich",
+      "usualDetail": "{{month}}, {{days}}"
     },
     "links": {
       "title": "Was gute Tage begleitet",

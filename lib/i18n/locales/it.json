@@ -426,6 +426,11 @@
       "a11y": "{{day}}: {{mean}}, {{count}} giorni, {{diff}} rispetto alla media",
       "none": "{{day}}: nessuna voce"
     },
+    "usual": {
+      "above": "Sopra il tuo intervallo abituale",
+      "below": "Sotto il tuo intervallo abituale",
+      "share": "{{days}} ({{percent}})"
+    },
     "months": {
       "title": "Mesi",
       "empty": "Ancora nessun mese",
@@ -455,6 +460,12 @@
       },
       "runDetail": "Media settimanale da {{from}} a {{to}}",
       "shiftDetail": "Ultime 4 settimane {{recent}}, trimestre precedente {{before}}",
+      "usualDetail": "Sopra il tuo intervallo abituale {{aboveRecent}} invece di {{aboveBefore}}, sotto {{belowRecent}} invece di {{belowBefore}}",
+      "usualShift": {
+        "more": "{{name}}: uguale in media, ma più spesso fuori dal tuo intervallo abituale",
+        "less": "{{name}}: uguale in media, ma meno spesso fuori dal tuo intervallo abituale",
+        "mixed": "{{name}}: uguale in media, ma distribuito diversamente"
+      },
       "turning": "Iniziato intorno a «{{title}}»"
     },
     "swings": {
@@ -1462,9 +1473,11 @@
     "months": "Per mese",
     "month": "Mese",
     "meanMood": "Umore medio",
+    "usualColumn": "Sopra / sotto",
     "meanSleep": "Sonno medio",
     "tooFew": "troppo pochi",
     "monthsNote": "Valori mensili di sonno e scale solo da {{min}} valori.",
+    "usualNote": "Sopra / sotto: giorni sopra e sotto l'intervallo abituale, che contiene circa metà dei giorni.",
     "turningPoints": "Svolte personali",
     "activities": "Attività e umore",
     "activity": "Attività",
@@ -1689,13 +1702,22 @@
       "title": "Svolte e autoesperimenti"
     },
     "chapter": "{{days}}, in media {{mood}}",
+    "usual": {
+      "section": "Il tuo intervallo abituale",
+      "title": "Fuori dal tuo intervallo abituale",
+      "detail": "{{days}} sopra, {{below}} sotto",
+      "detailPrevious": "{{days}} sopra, {{below}} sotto, a {{month}} {{previousAbove}} e {{previousBelow}}"
+    },
     "phases": {
-      "title": "Periodi buoni",
+      "title": "Fasi e mesi",
       "streak": "Serie più lunga di giorni buoni",
       "phase": "Periodo buono più lungo",
       "phaseDetail": "{{days}}, {{range}}",
       "bestMonth": "Media mensile più alta",
-      "bestMonthDetail": "{{month}}, in media {{mean}}"
+      "bestMonthDetail": "{{month}}, in media {{mean}}",
+      "mostAbove": "Più giorni sopra il tuo intervallo abituale",
+      "mostBelow": "Più giorni sotto il tuo intervallo abituale",
+      "usualDetail": "{{month}}, {{days}}"
     },
     "links": {
       "title": "Cosa accompagna i giorni buoni",

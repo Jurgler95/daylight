@@ -4,6 +4,7 @@ import { addDaysToDateString, type DateString } from '@/lib/dates';
 import { buildDays, type EntryFacts, type InsightDay } from '@/lib/insights/days';
 import { scaleDayValue, type ScaleFacts } from '@/lib/insights/scales';
 import { mean } from '@/lib/insights/stats';
+import { usualCounts, usualRanges, type UsualRange } from '@/lib/insights/usual';
 
 /**
  * The report for a doctor or therapist: what the diary says about a period, as numbers and a
@@ -59,6 +60,11 @@ export interface ReportSource {
   turningPoints: readonly { date: string; title: string }[];
   catalog: Catalog;
   today: DateString;
+  /**
+   * Every day of the diary (`buildDays(entries)`) and `usualRanges` of them, when already at hand
+   * (`readInsightDays`, `readUsualRanges`); worked out from `entries` otherwise.
+   */
+  usual?: { allDays: readonly InsightDay[]; ranges: readonly UsualRange[] };
 }
 
 export interface ReportDay {
@@ -99,6 +105,11 @@ export interface ReportMonth {
   sleep: number | null;
   /** Per chosen scale, in the order of `scales`; null when too few values. */
   scales: (number | null)[];
+  /**
+   * Days of the month (inside the period) above and below the usual range that held on them, the
+   * ranges worked out over the whole diary. Null while the diary has no usual range.
+   */
+  usual: { above: number; below: number } | null;
 }
 
 export interface ReportActivityRow {
@@ -244,6 +255,12 @@ function meanOrNull(values: readonly number[], minimum = 1): number | null {
   return values.length >= minimum ? mean(values) : null;
 }
 
+/** Every day of the diary with the usual range that held on it, when the caller has none at hand. */
+function diaryRanges(entries: readonly ReportEntry[]): NonNullable<ReportSource['usual']> {
+  const allDays = buildDays(entries);
+  return { allDays, ranges: usualRanges(allDays) };
+}
+
 export function buildReport(source: ReportSource, options: ReportOptions): Report {
   const { catalog, today } = source;
   const { from, to } = reportWindow(options.period, today, firstEntryDate(source.entries));
@@ -299,10 +316,12 @@ export function buildReport(source: ReportSource, options: ReportOptions): Repor
     };
   });
 
+  const usualSource = source.usual ?? diaryRanges(source.entries);
   const monthKeys = [...new Set(days.map((day) => day.date.slice(0, 7)))];
   const months: ReportMonth[] = monthKeys.map((key) => {
     const inMonth = days.filter((day) => day.date.startsWith(key));
     const moods = inMonth.map((day) => day.mean).filter((value): value is number => value !== null);
+    const counts = usualCounts(usualSource.allDays, usualSource.ranges, { from: inMonth[0]!.date, to: inMonth[inMonth.length - 1]!.date });
     return {
       month: `${key}-01` as DateString,
       days: moods.length,
@@ -311,6 +330,7 @@ export function buildReport(source: ReportSource, options: ReportOptions): Repor
       scales: scales.map((scale) =>
         meanOrNull(inMonth.map((day) => day.scales.get(scale.id)).filter((value): value is number => value !== undefined), MIN_MONTH_VALUES),
       ),
+      usual: counts ? { above: counts.above, below: counts.below } : null,
     };
   });
 

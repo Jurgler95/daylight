@@ -398,6 +398,11 @@
       "a11y": "{{day}}: {{mean}}, {{count}} dagen, {{diff}} ten opzichte van het gemiddelde",
       "none": "{{day}}: geen registraties"
     },
+    "usual": {
+      "above": "Boven je gebruikelijke bereik",
+      "below": "Onder je gebruikelijke bereik",
+      "share": "{{days}} ({{percent}})"
+    },
     "months": {
       "title": "Maanden",
       "empty": "Nog geen maanden",
@@ -425,6 +430,12 @@
       },
       "runDetail": "Weekgemiddelde van {{from}} tot {{to}}",
       "shiftDetail": "Laatste 4 weken {{recent}}, het kwartaal ervoor {{before}}",
+      "usualDetail": "Boven je gebruikelijke bereik {{aboveRecent}} tegen {{aboveBefore}}, eronder {{belowRecent}} tegen {{belowBefore}}",
+      "usualShift": {
+        "more": "{{name}}: gemiddeld gelijk, maar vaker buiten je gebruikelijke bereik",
+        "less": "{{name}}: gemiddeld gelijk, maar minder vaak buiten je gebruikelijke bereik",
+        "mixed": "{{name}}: gemiddeld gelijk, maar anders verdeeld"
+      },
       "turning": "Begonnen rond “{{title}}”"
     },
     "swings": {
@@ -1387,9 +1398,11 @@
     "months": "Per maand",
     "month": "Maand",
     "meanMood": "Gem. stemming",
+    "usualColumn": "Boven / onder",
     "meanSleep": "Gem. slaap",
     "tooFew": "te weinig",
     "monthsNote": "Maandwaarden voor slaap en schalen pas vanaf {{min}} waarden.",
+    "usualNote": "Boven / onder: dagen boven en onder het gebruikelijke bereik, met ongeveer de helft van de dagen.",
     "turningPoints": "Eigen keerpunten",
     "activities": "Activiteiten en stemming",
     "activity": "Activiteit",
@@ -1600,13 +1613,22 @@
       "title": "Keerpunten en zelfexperimenten"
     },
     "chapter": "{{days}}, gemiddeld {{mood}}",
+    "usual": {
+      "section": "Je gebruikelijke bereik",
+      "title": "Buiten je gebruikelijke bereik",
+      "detail": "{{days}} erboven, {{below}} eronder",
+      "detailPrevious": "{{days}} erboven, {{below}} eronder, in {{month}} {{previousAbove}} en {{previousBelow}}"
+    },
     "phases": {
-      "title": "Goede periodes",
+      "title": "Periodes en maanden",
       "streak": "Langste reeks goede dagen",
       "phase": "Langste goede periode",
       "phaseDetail": "{{days}}, {{range}}",
       "bestMonth": "Hoogste maandgemiddelde",
-      "bestMonthDetail": "{{month}}, gemiddeld {{mean}}"
+      "bestMonthDetail": "{{month}}, gemiddeld {{mean}}",
+      "mostAbove": "Meeste dagen boven je gebruikelijke bereik",
+      "mostBelow": "Meeste dagen onder je gebruikelijke bereik",
+      "usualDetail": "{{month}}, {{days}}"
     },
     "links": {
       "title": "Wat samengaat met goede dagen",

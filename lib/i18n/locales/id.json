@@ -398,6 +398,11 @@
       "a11y": "{{day}}: {{mean}}, {{count}} hari, {{diff}} dibanding rata-rata",
       "none": "{{day}}: tidak ada entri"
     },
+    "usual": {
+      "above": "Di atas rentang biasamu",
+      "below": "Di bawah rentang biasamu",
+      "share": "{{days}} ({{percent}})"
+    },
     "months": {
       "title": "Bulan",
       "empty": "Belum ada bulan",
@@ -425,6 +430,12 @@
       },
       "runDetail": "Rata-rata mingguan dari {{from}} sampai {{to}}",
       "shiftDetail": "4 minggu terakhir {{recent}}, tiga bulan sebelumnya {{before}}",
+      "usualDetail": "Di atas rentang biasamu {{aboveRecent}} dibanding {{aboveBefore}}, di bawah {{belowRecent}} dibanding {{belowBefore}}",
+      "usualShift": {
+        "more": "{{name}}: rata-rata sama, tetapi lebih sering di luar rentang biasamu",
+        "less": "{{name}}: rata-rata sama, tetapi lebih jarang di luar rentang biasamu",
+        "mixed": "{{name}}: rata-rata sama, tetapi sebarannya berbeda"
+      },
       "turning": "Dimulai sekitar “{{title}}”"
     },
     "swings": {
@@ -1382,9 +1393,11 @@
     "months": "Per bulan",
     "month": "Bulan",
     "meanMood": "Rata-rata suasana hati",
+    "usualColumn": "Atas / bawah",
     "meanSleep": "Rata-rata tidur",
     "tooFew": "terlalu sedikit",
     "monthsNote": "Nilai bulanan tidur dan skala baru dari {{min}} nilai.",
+    "usualNote": "Atas / bawah: hari di atas dan di bawah rentang biasa, tempat sekitar separuh hari berada.",
     "turningPoints": "Titik balik sendiri",
     "activities": "Aktivitas dan suasana hati",
     "activity": "Aktivitas",
@@ -1584,13 +1597,22 @@
       "title": "Titik balik dan eksperimen pribadi"
     },
     "chapter": "{{days}}, rata-rata {{mood}}",
+    "usual": {
+      "section": "Rentang biasamu",
+      "title": "Di luar rentang biasamu",
+      "detail": "{{days}} di atas, {{below}} di bawah",
+      "detailPrevious": "{{days}} di atas, {{below}} di bawah, pada {{month}} {{previousAbove}} dan {{previousBelow}}"
+    },
     "phases": {
-      "title": "Masa baik",
+      "title": "Fase dan bulan",
       "streak": "Rentetan hari baik terpanjang",
       "phase": "Masa baik terpanjang",
       "phaseDetail": "{{days}}, {{range}}",
       "bestMonth": "Rata-rata bulanan tertinggi",
-      "bestMonthDetail": "{{month}}, rata-rata {{mean}}"
+      "bestMonthDetail": "{{month}}, rata-rata {{mean}}",
+      "mostAbove": "Hari terbanyak di atas rentang biasamu",
+      "mostBelow": "Hari terbanyak di bawah rentang biasamu",
+      "usualDetail": "{{month}}, {{days}}"
     },
     "links": {
       "title": "Apa yang menyertai hari baik",

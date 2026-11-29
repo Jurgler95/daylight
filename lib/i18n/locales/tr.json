@@ -398,6 +398,11 @@
       "a11y": "{{day}}: {{mean}}, {{count}} gün, ortalamaya göre {{diff}}",
       "none": "{{day}}: kayıt yok"
     },
+    "usual": {
+      "above": "Olağan aralığının üstünde",
+      "below": "Olağan aralığının altında",
+      "share": "{{days}} ({{percent}})"
+    },
     "months": {
       "title": "Aylar",
       "empty": "Henüz ay yok",
@@ -425,6 +430,12 @@
       },
       "runDetail": "{{from}} ile {{to}} arası haftalık ortalama",
       "shiftDetail": "Son 4 hafta {{recent}}, önceki çeyrek {{before}}",
+      "usualDetail": "Olağan aralığının üstünde {{aboveRecent}} (önce {{aboveBefore}}), altında {{belowRecent}} (önce {{belowBefore}})",
+      "usualShift": {
+        "more": "{{name}}: ortalama aynı, ama daha sık olağan aralığının dışında",
+        "less": "{{name}}: ortalama aynı, ama daha seyrek olağan aralığının dışında",
+        "mixed": "{{name}}: ortalama aynı, ama dağılım farklı"
+      },
       "turning": "Başlangıç: “{{title}}” civarı"
     },
     "swings": {
@@ -1387,9 +1398,11 @@
     "months": "Aylara göre",
     "month": "Ay",
     "meanMood": "Ort. ruh hali",
+    "usualColumn": "Üstünde / altında",
     "meanSleep": "Ort. uyku",
     "tooFew": "çok az",
     "monthsNote": "Uyku ve ölçeklerin aylık değerleri ancak {{min}} değerden itibaren.",
+    "usualNote": "Üstünde / altında: olağan aralığın dışındaki günler; günlerin yaklaşık yarısı bu aralıkta.",
     "turningPoints": "Kendi dönüm noktaları",
     "activities": "Etkinlikler ve ruh hali",
     "activity": "Etkinlik",
@@ -1600,13 +1613,22 @@
       "title": "Dönüm noktaları ve kişisel deneyler"
     },
     "chapter": "{{days}}, ortalama {{mood}}",
+    "usual": {
+      "section": "Olağan aralığın",
+      "title": "Olağan aralığının dışında",
+      "detail": "{{days}} üstünde, {{below}} altında",
+      "detailPrevious": "{{days}} üstünde, {{below}} altında, {{month}} ayında {{previousAbove}} ve {{previousBelow}}"
+    },
     "phases": {
-      "title": "İyi dönemler",
+      "title": "Dönemler ve aylar",
       "streak": "En uzun iyi gün serisi",
       "phase": "En uzun iyi dönem",
       "phaseDetail": "{{days}}, {{range}}",
       "bestMonth": "En yüksek aylık ortalama",
-      "bestMonthDetail": "{{month}}, ortalama {{mean}}"
+      "bestMonthDetail": "{{month}}, ortalama {{mean}}",
+      "mostAbove": "Olağan aralığının üstünde en çok gün",
+      "mostBelow": "Olağan aralığının altında en çok gün",
+      "usualDetail": "{{month}}, {{days}}"
     },
     "links": {
       "title": "İyi günlere neler eşlik ediyor",

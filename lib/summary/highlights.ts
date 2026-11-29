@@ -64,9 +64,15 @@ function fallbackRange(days: readonly InsightDay[]): UsualRange {
 /**
  * Every day of `[from, to]` with an entry, not hidden, scored, oldest first. `allDays` is the whole
  * diary (oldest first): the usual range of a day and the return after a low day depend on it.
+ * `ranges` is `usualRanges(allDays)` when the caller has it already.
  */
-export function scoreDays(allDays: readonly InsightDay[], from: DateString, to: DateString, extras: DayExtras): ScoredDay[] {
-  const ranges = usualRanges(allDays);
+export function scoreDays(
+  allDays: readonly InsightDay[],
+  from: DateString,
+  to: DateString,
+  extras: DayExtras,
+  ranges: readonly UsualRange[] = usualRanges(allDays),
+): ScoredDay[] {
   const fallback = ranges.length ? null : fallbackRange(allDays);
   const rangeAt = (i: number) => ranges[i] ?? fallback!;
   const scored: ScoredDay[] = [];

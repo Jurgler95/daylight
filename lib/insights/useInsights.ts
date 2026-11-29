@@ -15,6 +15,7 @@ import { buildInsights, type Insights } from './overview';
 import type { InsightRange } from './range';
 import { compareScales, scaleHealthLinks, scalePairLinks, scaleStats, type ScaleComparison, type ScaleFacts, type ScaleHealthLink, type ScaleInsight, type ScalePairLink } from './scales';
 import { buildTrends, type TrendItem } from './trends';
+import { usualRanges, type UsualRange } from './usual';
 import { scaleWords, wordDetail, type ScaleWords, type WordDetail } from './words';
 
 /** Every entry with its level and activities, read once per data version for all insight screens. */
@@ -25,6 +26,11 @@ export function readInsightEntries(): EntryDetails[] {
 /** Every day of the diary, oldest first; the unit the detail pages count in. */
 export function readInsightDays(): InsightDay[] {
   return cached('insightDays', () => buildDays(readInsightEntries()));
+}
+
+/** The usual range of every day of the diary (`usualRanges`), worked out once per data version. */
+export function readUsualRanges(): UsualRange[] {
+  return cached('usualRanges', () => usualRanges(readInsightDays()));
 }
 
 /** Title and note of every day, joined, read once per data version. */
@@ -116,6 +122,7 @@ export function useTrends(insights: Insights, scales: readonly ScaleFacts[], tod
         health: cached('healthDays', () => listHealthDays(getDb())),
         turningPoints: cached('turningPoints', () => listTurningPoints(getDb())),
         today,
+        ranges: readUsualRanges(),
       }),
     [insights.allDays, scales, today],
   );

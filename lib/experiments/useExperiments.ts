@@ -4,7 +4,7 @@ import { listHealthDays } from '@/db/repositories/health';
 import type { Experiment, ExperimentDay } from '@/db/schema';
 import { readCatalogFromDb } from '@/lib/catalog/useCatalog';
 import type { DateString } from '@/lib/dates';
-import { readInsightDays } from '@/lib/insights/useInsights';
+import { readInsightDays, readUsualRanges } from '@/lib/insights/useInsights';
 import { cached, useQuery } from '@/lib/store/dataVersion';
 
 import { checkInCounts, compareExperiment, type CheckInCounts, type ExperimentComparison } from './compare';
@@ -52,7 +52,7 @@ export function useExperimentComparison(id: number, today: DateString): Experime
     const health = cached('healthDays', () => listHealthDays(getDb()));
     const scales = cached('catalog', readCatalogFromDb).scales;
     return {
-      comparison: compareExperiment({ experiment, experiments, days: readInsightDays(), health, scales, today }),
+      comparison: compareExperiment({ experiment, experiments, days: readInsightDays(), health, scales, today, ranges: readUsualRanges() }),
       checkIn: checkInCounts(experiment, listExperimentDays(getDb(), id)),
     };
   }, [id, today]);

@@ -8,6 +8,7 @@ import { InsightCard } from '@/components/insights/InsightCard';
 import { LevelBar } from '@/components/insights/LevelBar';
 import { MoodLineChart } from '@/components/insights/MoodLineChart';
 import { StatTile } from '@/components/insights/StatTile';
+import { UsualRows } from '@/components/insights/UsualRows';
 import { ValueRow } from '@/components/insights/ValueRow';
 import { AppText, Button, Card, EmptyState, ListRow, Screen } from '@/components/ui';
 import { getDb } from '@/db';
@@ -227,6 +228,7 @@ function Body({ experiment, comparison }: { experiment: Experiment; comparison: 
       <InsightCard title={t('experiments.levels')}>
         <LevelBar label={t('experiments.before')} levels={comparison.distribution.before} moodLabel={moodLabel} labelAbove />
         <LevelBar label={t('experiments.during')} levels={comparison.distribution.during} moodLabel={moodLabel} labelAbove />
+        <UsualRows usual={comparison.usual} shift={(before, during) => t('experiments.shift', { before, during })} />
       </InsightCard>
 
       {comparison.scales.length > 0 ? (

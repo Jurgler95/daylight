@@ -8,6 +8,7 @@ import { InsightCard } from '@/components/insights/InsightCard';
 import { LevelBar } from '@/components/insights/LevelBar';
 import { MoodLineChart } from '@/components/insights/MoodLineChart';
 import { StatTile } from '@/components/insights/StatTile';
+import { UsualRows } from '@/components/insights/UsualRows';
 import { ValueRow } from '@/components/insights/ValueRow';
 import { TurningHero } from '@/components/turning/TurningHero';
 import { AppText, Button, Card, EmptyState, ListRow, Screen, Segmented } from '@/components/ui';
@@ -138,6 +139,7 @@ export default function TurningPointDetailScreen() {
           <InsightCard title={t('turning.levels')}>
             <LevelBar label={t('turning.beforeShort')} levels={comparison.distribution.before} moodLabel={moodLabel} />
             <LevelBar label={t('turning.afterShort')} levels={comparison.distribution.after} moodLabel={moodLabel} />
+            <UsualRows usual={comparison.usual} shift={(before, after) => t('turning.healthShift', { before, after })} />
           </InsightCard>
 
           <InsightCard title={t('turning.activities')} empty={comparison.activities.length === 0 ? t('turning.activitiesSame') : null}>
