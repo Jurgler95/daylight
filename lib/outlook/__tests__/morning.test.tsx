@@ -162,13 +162,13 @@ describe('the morning card', () => {
   it('looks back from today, with the numbers of the evening before', async () => {
     await render(<GoodTomorrowCard hint={hint({ hitRate: 0.93, usual: 0.85, cases: 40 })} catalog={catalog} morning />);
     expect(screen.getByText('Gute Aussichten für heute')).toBeTruthy();
-    expect(screen.getByText(/^Nach Tagen wie gestern war der nächste Tag bei dir in 93 %/)).toBeTruthy();
+    expect(screen.getByText(/^Nach Tagen wie gestern war der Folgetag in 93 %/)).toBeTruthy();
     expect(screen.getByText('Gründe: deine Stimmung gestern, heute ist Samstag')).toBeTruthy();
     expect(screen.queryByText(/outlook\.|\{\{/)).toBeNull();
   });
 
   it('says it is still open without a backtest', async () => {
     await render(<GoodTomorrowCard hint={hint(null)} catalog={catalog} morning />);
-    expect(screen.getByText(/^Auf Tage wie gestern folgte bei dir besonders oft/)).toBeTruthy();
+    expect(screen.getByText(/^Auf Tage wie gestern folgte besonders oft/)).toBeTruthy();
   });
 });

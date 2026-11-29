@@ -100,7 +100,7 @@ describe('the list', () => {
   it('explains what an experiment is while there is none', async () => {
     diary('2026-09-01');
     await render(<ExperimentsScreen />);
-    expect(screen.getByText(/nimmst du dir für ein paar Wochen etwas vor/)).toBeTruthy();
+    expect(screen.getByText(/Nimm dir ein paar Wochen etwas vor/)).toBeTruthy();
     await act(async () => fireEvent.press(screen.getByText('Neuer Selbstversuch')));
     expect(jest.requireMock('expo-router').router.push).toHaveBeenCalledWith('/experiments/new');
   });
@@ -224,7 +224,7 @@ describe('the form', () => {
     await act(async () => fireEvent.press(screen.getByText('Speichern')));
     expect(alert).toHaveBeenCalledTimes(1);
     expect(alert.mock.calls[0]![0]).toBe('Antworten entfernen?');
-    expect(alert.mock.calls[0]![1]).toMatch(/^„Kein Kaffee“ läuft dann vom .*15\. September.* bis .*Antworten außerhalb dieser Tage werden beim Speichern entfernt\.$/);
+    expect(alert.mock.calls[0]![1]).toMatch(/^„Kein Kaffee“ läuft dann vom .*15\. September.* bis .*Antworten außerhalb werden beim Speichern entfernt\.$/);
     // Nothing is written until "Speichern" in the question; "Abbrechen" just closes it.
     expect(getExperiment(db, running.id)!.start_date).toBe('2026-09-10');
     expect(listExperimentDays(db, running.id)).toHaveLength(2);
@@ -271,7 +271,7 @@ describe('the comparison', () => {
     const running = add(db, 'Kein Kaffee', '2026-09-20');
     mockParams = { id: String(running.id) };
     await render(<ExperimentDetailScreen />);
-    expect(screen.getByText(/^Noch zu wenige Tage zum Vergleichen\. Tage mit Eintrag: davor 5, im Selbstversuch 7\./)).toBeTruthy();
+    expect(screen.getByText(/^Noch zu wenige Tage mit Eintrag: davor 5, im Selbstversuch 7\./)).toBeTruthy();
     expect(screen.queryByText(BROKEN)).toBeNull();
   });
 
@@ -280,7 +280,7 @@ describe('the comparison', () => {
     const over = add(db, 'Kein Kaffee', '2026-08-01', 14);
     mockParams = { id: String(over.id) };
     await render(<ExperimentDetailScreen />);
-    expect(screen.getByText(/^Zu wenige Tage zum Vergleichen\. Tage mit Eintrag: davor 4, im Selbstversuch 14\./)).toBeTruthy();
+    expect(screen.getByText(/^Zu wenige Tage mit Eintrag: davor 4, im Selbstversuch 14\./)).toBeTruthy();
     expect(screen.queryByText(/Noch zu wenige/)).toBeNull();
   });
 
@@ -316,7 +316,7 @@ describe('the comparison', () => {
     const running = add(db, 'Kein Kaffee', '2026-09-10');
     mockParams = { id: String(running.id) };
     await render(<ExperimentDetailScreen />);
-    expect(screen.getByText(/^Zwischenstand nach 17 von 28 Tagen: Im Selbstversuch lag deine Stimmung/)).toBeTruthy();
+    expect(screen.getByText(/^Nach 17 von 28 Tagen lag deine Stimmung im Schnitt bei/)).toBeTruthy();
     expect(screen.getByText(/zeigt Daylight am Ende/)).toBeTruthy();
     expect(screen.queryByText(/der Fälle/)).toBeNull();
     expect(screen.getByText(/es zeigt keine Ursache/)).toBeTruthy();
@@ -339,7 +339,7 @@ describe('the comparison', () => {
     await render(<ExperimentDetailScreen />);
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
     await act(async () => fireEvent.press(screen.getByText('Jetzt beenden')));
-    expect(alert.mock.calls.at(-1)![1]).toMatch(/Antworten nach diesem Tag werden entfernt\.$/);
+    expect(alert.mock.calls.at(-1)![1]).toMatch(/Antworten danach werden entfernt\.$/);
     alert.mockRestore();
   });
 
@@ -351,7 +351,7 @@ describe('the comparison', () => {
     mockParams = { id: String(over.id) };
     await render(<ExperimentDetailScreen />);
     expect(screen.getByText(/^Im Selbstversuch lag deine Stimmung im Schnitt bei 5,0, in den 28 Tagen davor bei/)).toBeTruthy();
-    expect(screen.getByText(/^In deiner Vorgeschichte gab es einen so großen Unterschied zwischen zwei aufeinanderfolgenden Zeiträumen wie diesen nur in .* der Fälle\.$/)).toBeTruthy();
+    expect(screen.getByText(/^So große Unterschiede zwischen zwei Zeiträumen wie diesen gab es bei dir nur in .* der Fälle\.$/)).toBeTruthy();
     expect(screen.queryByText(/Vorläufig/)).toBeNull();
     expect(screen.queryByText(/Zwischenstand/)).toBeNull();
     expect(screen.getByText(/es zeigt keine Ursache/)).toBeTruthy();

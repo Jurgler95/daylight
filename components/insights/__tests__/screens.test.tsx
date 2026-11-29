@@ -143,7 +143,7 @@ describe('insight screens', () => {
     expect(screen.queryByText(/dann erscheinen erste Muster/)).toBeNull();
     expect(screen.getByText('Verteilung')).toBeTruthy();
     await openTab('Muster');
-    expect(screen.getByText('Erscheint, sobald es in diesem Zeitraum 14 Tage mit Eintrag an mindestens 5 verschiedenen Wochentagen gibt.')).toBeTruthy();
+    expect(screen.getByText('Erscheint ab 14 Tagen mit Eintrag im Zeitraum, an mindestens 5 Wochentagen.')).toBeTruthy();
     expect(screen.getByText('Erscheint, sobald 2 Monate in diesem Zeitraum Einträge haben.')).toBeTruthy();
   });
 

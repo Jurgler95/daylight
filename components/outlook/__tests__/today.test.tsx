@@ -335,7 +335,7 @@ describe('reminder times under "Mehr"', () => {
       'Uhrzeit 14:00 ändern',
       'Uhrzeit 21:00 ändern',
     ]);
-    expect(screen.getByText('Jede Uhrzeit fragt nach einem eigenen Eintrag. Ein Eintrag zählt für die Uhrzeit, die ihm am nächsten liegt, und die entfällt dann')).toBeTruthy();
+    expect(screen.getByText('Jede Uhrzeit fragt nach einem eigenen Eintrag. Ein Eintrag zählt für die nächstgelegene, die dann entfällt')).toBeTruthy();
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Uhrzeit 21:00 entfernen' })));
     expect(getSettings(db)).toMatchObject({ reminder_times: ['09:00', '14:00'], reminder_time: '14:00' });
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Uhrzeit 09:00 entfernen' })));
