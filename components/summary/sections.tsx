@@ -8,7 +8,6 @@ import { METRIC_ICONS } from '@/components/insights/health/metrics';
 import { InsightCard } from '@/components/insights/InsightCard';
 import { LinkFindingRow } from '@/components/insights/LinksCard';
 import type { ActivityNames } from '@/components/insights/names';
-import { StatTile } from '@/components/insights/StatTile';
 import { WordPills } from '@/components/insights/WordPills';
 import { openPhoto } from '@/components/photo/openPhoto';
 import { Photo } from '@/components/photo/Photo';
@@ -20,20 +19,21 @@ import { upper } from '@/lib/i18n/language';
 import type { IconName } from '@/lib/icons';
 import { levelsSpoken, linkFactorKey } from '@/lib/insights';
 import type { LinkFinding } from '@/lib/insights/links';
+import { roundLevel } from '@/lib/mood/dayMood';
 import {
   activityLines,
   chapterDetail,
   closingDetail,
   closingTitle,
-  comparisonHeading,
   comparisonLines,
   experimentDetail,
   healthLines,
+  overviewFigures,
   phaseLines,
-  summaryStats,
+  shapedTitle,
   summaryTitle,
-  wordDetail,
   type BlockSection,
+  type FigureKey,
   type MonthSummary,
   type PhaseKind,
   type Summary,
@@ -43,7 +43,7 @@ import {
 } from '@/lib/summary';
 import { radius, spacing, useTheme } from '@/lib/theme';
 
-import { PixelsSection } from './PixelsSection';
+import { OverviewPixels } from './OverviewPixels';
 import { ShareButton } from './share';
 
 /** What every section needs besides the summary: names from the catalog and how to open a day. */
@@ -79,24 +79,8 @@ export function SummaryHeading({ period, today, children }: { period: SummaryPer
   );
 }
 
-function TitleSection({ summary, today }: { summary: Summary; today: DateString }) {
-  const { t } = useTranslation();
-  return (
-    <View style={styles.titleBlock}>
-      <SummaryHeading period={summary.period} today={today}>
-        <ShareButton section="title" />
-      </SummaryHeading>
-      <View style={styles.tiles}>
-        {summaryStats(t, summary.stats).map((stat) => (
-          <StatTile key={stat.label} label={stat.label} value={stat.value} />
-        ))}
-      </View>
-    </View>
-  );
-}
-
 /** One square per day of the month in its mood colour, empty days in the muted surface. */
-function BandSection({ summary, context }: { summary: MonthSummary; context: SectionContext }) {
+function Band({ summary, context }: { summary: MonthSummary; context: SectionContext }) {
   const { t } = useTranslation();
   const { colors, mood: moodColors } = useTheme();
   const spoken = levelsSpoken(
@@ -105,63 +89,108 @@ function BandSection({ summary, context }: { summary: MonthSummary; context: Sec
     (level) => moodLabel(context.catalog, level),
   );
   return (
-    <InsightCard title={t('summary.band.title')} action={<ShareButton section="band" />}>
-      <View style={styles.band} accessible accessibilityRole="image" accessibilityLabel={spoken}>
-        {summary.band.map((day) => (
-          <View
-            key={day.date}
-            testID={`band-${day.date}`}
-            style={[styles.bandCell, { backgroundColor: day.level ? moodColors[day.level].strong : colors.surfaceMuted }]}
-          />
-        ))}
-      </View>
-    </InsightCard>
-  );
-}
-
-function ComparisonSection({ summary }: { summary: MonthSummary }) {
-  const { t } = useTranslation();
-  const comparison = summary.comparison!;
-  return (
-    <InsightCard title={comparisonHeading(t, comparison)} action={<ShareButton section="comparison" />}>
-      {comparisonLines(t, comparison).map((line) => (
-        <View key={line.title} style={styles.line}>
-          <AppText variant="label">{line.title}</AppText>
-          <AppText variant="caption" muted>
-            {line.detail}
-          </AppText>
-        </View>
-      ))}
-    </InsightCard>
-  );
-}
-
-function ActivitiesSection({ summary, context }: { summary: MonthSummary; context: SectionContext }) {
-  const { t } = useTranslation();
-  return (
-    <InsightCard title={t('summary.activities.title')} action={<ShareButton section="activities" />}>
-      {activityLines(t, summary).map((line) => (
-        <ActivityLine
-          key={line.detail}
-          activityId={line.activityId}
-          icon={context.names.icon(line.activityId)}
-          title={context.names.label(line.activityId)}
-          detail={line.detail}
+    <View style={styles.band} accessible accessibilityRole="image" accessibilityLabel={spoken}>
+      {summary.band.map((day) => (
+        <View
+          key={day.date}
+          testID={`band-${day.date}`}
+          style={[styles.bandCell, { backgroundColor: day.level ? moodColors[day.level].strong : colors.surfaceMuted }]}
         />
       ))}
-    </InsightCard>
+    </View>
   );
 }
 
-function WordSection({ summary }: { summary: MonthSummary }) {
-  const { t } = useTranslation();
-  const word = summary.word!;
+/** A big figure with its label; the mean in the colour of its mood. */
+function Figure({ label, value, color }: { label: string; value: string; color?: string }) {
   return (
-    <InsightCard title={t('summary.word.title')} action={<ShareButton section="word" />}>
-      <WordPills words={[word]} />
-      <AppText variant="caption" muted>
-        {wordDetail(t, word)}
+    <View style={styles.figure} accessible accessibilityRole="text" accessibilityLabel={`${label}: ${value}`}>
+      <AppText variant="title" color={color}>
+        {value}
       </AppText>
+      <AppText variant="caption" muted>
+        {upper(label)}
+      </AppText>
+    </View>
+  );
+}
+
+/**
+ * The period at a glance (V1): title, colour band or pixels, the mean with the days above and below
+ * the usual range right next to it, days, entries, photos, and the period before.
+ */
+function OverviewSection({ summary, context }: { summary: Summary; context: SectionContext }) {
+  const { t } = useTranslation();
+  const { mood: moodColors } = useTheme();
+  const figures = overviewFigures(t, summary);
+  const level = summary.stats.mean !== null ? roundLevel(summary.stats.mean) : null;
+  const color = (key: FigureKey) => (key === 'mean' && level ? moodColors[level].strong : undefined);
+  return (
+    <View style={styles.titleBlock}>
+      <SummaryHeading period={summary.period} today={context.today}>
+        <ShareButton section="overview" />
+      </SummaryHeading>
+      <Card>
+        {summary.kind === 'month' ? (
+          <Band summary={summary} context={context} />
+        ) : (
+          <OverviewPixels summary={summary} catalog={context.catalog} today={context.today} openDay={context.openDay} />
+        )}
+        <View style={styles.figures}>
+          {figures.map((figure) => (
+            <Figure key={figure.key} label={figure.label} value={figure.value} color={color(figure.key)} />
+          ))}
+        </View>
+        {summary.usual ? (
+          <AppText variant="caption" muted>
+            {t('summary.overview.usualHint')}
+          </AppText>
+        ) : null}
+        {summary.comparison
+          ? comparisonLines(t, summary.comparison, summary.usual).map((line) => (
+              <View key={line.title} style={styles.line}>
+                <AppText variant="label">{line.title}</AppText>
+                <AppText variant="caption" muted>
+                  {line.detail}
+                </AppText>
+              </View>
+            ))
+          : null}
+      </Card>
+    </View>
+  );
+}
+
+/** "Was deinen Monat geprägt hat" (V2): the most common activities, the one of good days and the most common words. */
+function ShapedSection({ summary, context }: { summary: Summary; context: SectionContext }) {
+  const { t } = useTranslation();
+  const lines = activityLines(t, summary);
+  return (
+    <InsightCard title={shapedTitle(t, summary)} action={<ShareButton section="shaped" />}>
+      {lines.length > 0 ? (
+        <>
+          <AppText variant="label" muted>
+            {t('summary.activities.title')}
+          </AppText>
+          {lines.map((line) => (
+            <ActivityLine
+              key={line.detail}
+              activityId={line.activityId}
+              icon={context.names.icon(line.activityId)}
+              title={context.names.label(line.activityId)}
+              detail={line.detail}
+            />
+          ))}
+        </>
+      ) : null}
+      {summary.words.length > 0 ? (
+        <>
+          <AppText variant="label" muted style={lines.length > 0 ? styles.subheading : undefined}>
+            {t('summary.shaped.words')}
+          </AppText>
+          <WordPills words={summary.words} />
+        </>
+      ) : null}
     </InsightCard>
   );
 }
@@ -266,15 +295,6 @@ function PhasesSection({ summary }: { summary: YearSummary }) {
   );
 }
 
-function WordsSection({ summary }: { summary: YearSummary }) {
-  const { t } = useTranslation();
-  return (
-    <InsightCard title={t('summary.words.title')} action={<ShareButton section="words" />}>
-      <WordPills words={summary.words} />
-    </InsightCard>
-  );
-}
-
 function HealthSection({ summary }: { summary: YearSummary }) {
   const { t } = useTranslation();
   return (
@@ -325,26 +345,16 @@ export function ClosingCard({ summary, today }: { summary: Summary; today: DateS
 /** A section drawn as one row, by name. */
 export function SummaryBlock({ section, summary, context }: { section: BlockSection; summary: Summary; context: SectionContext }) {
   switch (section) {
-    case 'title':
-      return <TitleSection summary={summary} today={context.today} />;
-    case 'band':
-      return summary.kind === 'month' ? <BandSection summary={summary} context={context} /> : null;
-    case 'comparison':
-      return summary.kind === 'month' ? <ComparisonSection summary={summary} /> : null;
-    case 'activities':
-      return summary.kind === 'month' ? <ActivitiesSection summary={summary} context={context} /> : null;
-    case 'word':
-      return summary.kind === 'month' ? <WordSection summary={summary} /> : null;
+    case 'overview':
+      return <OverviewSection summary={summary} context={context} />;
+    case 'shaped':
+      return <ShapedSection summary={summary} context={context} />;
     case 'photos':
       return summary.kind === 'month' ? <PhotosSection summary={summary} /> : null;
     case 'milestones':
       return <MilestonesSection summary={summary} />;
-    case 'pixels':
-      return summary.kind === 'year' ? <PixelsSection summary={summary} catalog={context.catalog} today={context.today} openDay={context.openDay} /> : null;
     case 'phases':
       return summary.kind === 'year' ? <PhasesSection summary={summary} /> : null;
-    case 'words':
-      return summary.kind === 'year' ? <WordsSection summary={summary} /> : null;
     case 'health':
       return summary.kind === 'year' ? <HealthSection summary={summary} /> : null;
   }
@@ -356,7 +366,9 @@ const styles = StyleSheet.create({
   headingRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   eyebrow: { letterSpacing: 1 },
   titleBlock: { gap: spacing.md, marginBottom: spacing.xs },
-  tiles: { flexDirection: 'row', gap: spacing.sm },
+  figures: { flexDirection: 'row', flexWrap: 'wrap', rowGap: spacing.sm, paddingTop: spacing.xs },
+  figure: { width: '33.3%', gap: 2 },
+  subheading: { paddingTop: spacing.sm },
   band: { flexDirection: 'row', gap: 2, height: 28 },
   bandCell: { flex: 1, borderRadius: 3 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },

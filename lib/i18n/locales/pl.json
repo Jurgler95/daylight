@@ -1743,8 +1743,16 @@
     "yearTitle": "Twój rok {{year}}",
     "yearTitleSoFar": "Twój rok {{year}} do tej pory",
     "missing": "To podsumowanie nie istnieje. Potrzebuje wystarczająco wielu dni z wpisem i pojawia się dopiero po końcu okresu.",
-    "band": {
-      "title": "Twój miesiąc w kolorach"
+    "overview": {
+      "mean": "Średnio",
+      "above": "Powyżej",
+      "below": "Poniżej",
+      "usualHint": "Powyżej i poniżej: dni poza Twoim zwykłym zakresem"
+    },
+    "shaped": {
+      "month": "Co wypełniło Twój miesiąc",
+      "year": "Co wypełniło Twój rok",
+      "words": "Słowa z Twoich notatek"
     },
     "timeline": {
       "title": "Dni, które się wyróżniają",
@@ -1761,13 +1769,20 @@
       "hideText": "Ten dzień nie pojawi się już w żadnym podsumowaniu, ani miesiąca, ani roku. Przywrócisz go w Więcej › Podsumowania."
     },
     "comparison": {
-      "title": "W porównaniu z poprzednim miesiącem",
       "similar": "Średnio podobnie jak w poprzednim miesiącu ({{month}})",
       "slightlyHigher": "Średnio nieco wyżej niż w poprzednim miesiącu ({{month}})",
       "slightlyLower": "Średnio nieco niżej niż w poprzednim miesiącu ({{month}})",
       "higher": "Średnio wyżej niż w poprzednim miesiącu ({{month}})",
       "lower": "Średnio niżej niż w poprzednim miesiącu ({{month}})",
-      "detail": "Średni nastrój {{mean}}, {{month}}: {{previous}}"
+      "detail": "Średni nastrój {{mean}}, {{month}}: {{previous}}",
+      "year": {
+        "similar": "Średnio podobnie jak w roku {{year}}",
+        "slightlyHigher": "Średnio nieco wyżej niż w roku {{year}}",
+        "slightlyLower": "Średnio nieco niżej niż w roku {{year}}",
+        "higher": "Średnio wyżej niż w roku {{year}}",
+        "lower": "Średnio niżej niż w roku {{year}}",
+        "detail": "Średni nastrój {{mean}}, {{year}}: {{previous}}"
+      }
     },
     "activities": {
       "title": "Aktywności",
@@ -1775,14 +1790,11 @@
       "top_few": "Najczęściej, w {{count}} dniach",
       "top_many": "Najczęściej, w {{count}} dniach",
       "top_other": "Najczęściej, w {{count}} dniach",
-      "good": "Częściej w dobre dni: {{good}} dobrych dni, {{other}} pozostałych"
-    },
-    "word": {
-      "title": "Słowo miesiąca",
-      "detail_one": "W {{count}} dniu w twoich notatkach",
-      "detail_few": "W {{count}} dniach w twoich notatkach",
-      "detail_many": "W {{count}} dniach w twoich notatkach",
-      "detail_other": "W {{count}} dniach w twoich notatkach"
+      "good": "Częściej w dobre dni: {{good}} dobrych dni, {{other}} pozostałych",
+      "days_one": "W {{count}} dniu",
+      "days_few": "W {{count}} dniach",
+      "days_many": "W {{count}} dniach",
+      "days_other": "W {{count}} dniach"
     },
     "photos": {
       "title": "Zdjęcia miesiąca"
@@ -1792,10 +1804,9 @@
     },
     "chapter": "{{days}}, średnio {{mood}}",
     "usual": {
-      "section": "Twój zwykły zakres",
       "title": "Poza Twoim zwykłym zakresem",
-      "detail": "{{days}} powyżej, {{below}} poniżej",
-      "detailPrevious": "{{days}} powyżej, {{below}} poniżej, {{month}}: {{previousAbove}} i {{previousBelow}}"
+      "detailPrevious": "{{days}} powyżej, {{below}} poniżej, {{month}}: {{previousAbove}} i {{previousBelow}}",
+      "detailPreviousYear": "{{days}} powyżej, {{below}} poniżej, {{year}}: {{previousAbove}} i {{previousBelow}}"
     },
     "phases": {
       "title": "Okresy i miesiące",
@@ -1811,9 +1822,6 @@
     "links": {
       "title": "Co towarzyszy dobrym dniom",
       "hint": "Z twoich wpisów z ostatnich dwóch lat. Pokazuje, co występuje razem, a nie co jest przyczyną."
-    },
-    "words": {
-      "title": "Słowa roku"
     },
     "health": {
       "title": "Zdrowie",

@@ -1656,8 +1656,16 @@
     "yearTitle": "Ton année {{year}}",
     "yearTitleSoFar": "Ton année {{year}} jusqu'ici",
     "missing": "Ce bilan n'existe pas. Il faut assez de jours avec une entrée, et il n'arrive qu'à la fin de la période.",
-    "band": {
-      "title": "Ton mois en couleurs"
+    "overview": {
+      "mean": "Moyenne",
+      "above": "Au-dessus",
+      "below": "En dessous",
+      "usualHint": "Au-dessus et en dessous : jours en dehors de ta plage habituelle"
+    },
+    "shaped": {
+      "month": "Ce qui a marqué ton mois",
+      "year": "Ce qui a marqué ton année",
+      "words": "Mots de tes notes"
     },
     "timeline": {
       "title": "Les jours qui ressortent",
@@ -1674,26 +1682,30 @@
       "hideText": "Ce jour n'apparaît plus dans aucun bilan, ni du mois ni de l'année. Tu peux le faire revenir dans Plus › Bilans."
     },
     "comparison": {
-      "title": "Par rapport au mois précédent",
       "similar": "En moyenne, semblable à {{month}}",
       "slightlyHigher": "En moyenne, un peu plus haut qu'en {{month}}",
       "slightlyLower": "En moyenne, un peu plus bas qu'en {{month}}",
       "higher": "En moyenne, plus haut qu'en {{month}}",
       "lower": "En moyenne, plus bas qu'en {{month}}",
-      "detail": "Humeur moyenne {{mean}}, en {{month}} {{previous}}"
+      "detail": "Humeur moyenne {{mean}}, en {{month}} {{previous}}",
+      "year": {
+        "similar": "En moyenne, semblable à {{year}}",
+        "slightlyHigher": "En moyenne, un peu plus haut qu'en {{year}}",
+        "slightlyLower": "En moyenne, un peu plus bas qu'en {{year}}",
+        "higher": "En moyenne, plus haut qu'en {{year}}",
+        "lower": "En moyenne, plus bas qu'en {{year}}",
+        "detail": "Humeur moyenne {{mean}}, en {{year}} {{previous}}"
+      }
     },
     "activities": {
       "title": "Activités",
       "top_one": "La plus fréquente, {{count}} jour",
       "top_many": "La plus fréquente, {{count}} jours",
       "top_other": "La plus fréquente, {{count}} jours",
-      "good": "Plus souvent les bons jours : {{good}} des bons jours, {{other}} des autres"
-    },
-    "word": {
-      "title": "Mot du mois",
-      "detail_one": "{{count}} jour dans tes notes",
-      "detail_many": "{{count}} jours dans tes notes",
-      "detail_other": "{{count}} jours dans tes notes"
+      "good": "Plus souvent les bons jours : {{good}} des bons jours, {{other}} des autres",
+      "days_one": "{{count}} jour",
+      "days_many": "{{count}} jours",
+      "days_other": "{{count}} jours"
     },
     "photos": {
       "title": "Photos du mois"
@@ -1703,10 +1715,9 @@
     },
     "chapter": "{{days}}, en moyenne {{mood}}",
     "usual": {
-      "section": "Ta plage habituelle",
       "title": "En dehors de ta plage habituelle",
-      "detail": "{{days}} au-dessus, {{below}} en dessous",
-      "detailPrevious": "{{days}} au-dessus, {{below}} en dessous, en {{month}} {{previousAbove}} et {{previousBelow}}"
+      "detailPrevious": "{{days}} au-dessus, {{below}} en dessous, en {{month}} {{previousAbove}} et {{previousBelow}}",
+      "detailPreviousYear": "{{days}} au-dessus, {{below}} en dessous, en {{year}} {{previousAbove}} et {{previousBelow}}"
     },
     "phases": {
       "title": "Phases et mois",
@@ -1722,9 +1733,6 @@
     "links": {
       "title": "Ce qui accompagne les bons jours",
       "hint": "D'après tes entrées des deux dernières années. Cela montre ce qui va ensemble, pas ce qui en est la cause."
-    },
-    "words": {
-      "title": "Mots de l'année"
     },
     "health": {
       "title": "Santé",

@@ -1,11 +1,10 @@
 import { forwardRef, type ReactNode } from 'react';
-import Svg, { Circle, ClipPath, Defs, G, Image, Rect, Text as SvgText, TSpan } from 'react-native-svg';
+import Svg, { Circle, ClipPath, Defs, G, Image, Rect, Text as SvgText } from 'react-native-svg';
 
 import { LogoFooter } from '@/components/ui/Logo';
 import type { MoodLevel } from '@/db/schema';
 import { upper } from '@/lib/i18n/language';
-import type { PixelMonth } from '@/lib/insights/pixels';
-import type { CardColours, CardPhoto, LegendItem, StoryCardModel } from '@/lib/summary/share';
+import type { CardColours, CardPhoto, StoryCardModel } from '@/lib/summary/share';
 import { useTheme } from '@/lib/theme';
 
 /** A story is 1080 by 1920 pixels; the card is drawn in exactly these units and scaled as a whole on screen. */
@@ -66,10 +65,6 @@ function Body({ card }: { card: StoryCardModel }) {
       return <TitleBody card={card} />;
     case 'closing':
       return <ClosingBody card={card} />;
-    case 'band':
-      return <BandBody card={card} />;
-    case 'pixels':
-      return <PixelsBody card={card} />;
     case 'day':
       return <DayBody card={card} />;
     case 'section':
@@ -157,89 +152,8 @@ function ClosingBody({ card }: { card: Extract<StoryCardModel, { kind: 'closing'
   );
 }
 
-function Legend({ items, y, columns }: { items: LegendItem[]; y: number; columns: number }) {
-  const { colors, mood } = useTheme();
-  const width = INNER / columns;
-  const row = 64;
-  return items.map((item, i) => {
-    const x = PAD + (i % columns) * width;
-    const top = y + Math.floor(i / columns) * row;
-    return (
-      <G key={item.level}>
-        <Rect x={x} y={top} width={36} height={36} rx={8} fill={mood[item.level].strong} />
-        <SvgText x={x + 56} y={top + 30} fontSize={34} fill={colors.text}>
-          <TSpan fontWeight="bold">{item.label}</TSpan>
-          <TSpan fill={colors.textMuted}>{`  ${item.days}`}</TSpan>
-        </SvgText>
-      </G>
-    );
-  });
-}
-
 function headingLines(text: string, y: number, fill: string): { nodes: ReactNode; next: number } {
   return textLines(wrapText(text, maxChars(60), 2), y, 60, fill, true);
-}
-
-function BandBody({ card }: { card: Extract<StoryCardModel, { kind: 'band' }> }) {
-  const { colors, mood } = useTheme();
-  const heading = headingLines(card.heading, 400, colors.text);
-  const gap = 16;
-  const cell = (INNER - 6 * gap) / 7;
-  const top = heading.next + 60;
-  const rows = Math.ceil(card.levels.length / 7);
-  return (
-    <>
-      <SmallTitle title={card.title} />
-      {heading.nodes}
-      {card.levels.map((level, i) => (
-        <Rect
-          key={i}
-          x={PAD + (i % 7) * (cell + gap)}
-          y={top + Math.floor(i / 7) * (cell + gap)}
-          width={cell}
-          height={cell}
-          rx={20}
-          fill={moodFill(level, mood, colors.surfaceMuted)}
-        />
-      ))}
-      <Legend items={card.legend} y={top + rows * (cell + gap) + 60} columns={1} />
-    </>
-  );
-}
-
-function PixelsBody({ card }: { card: Extract<StoryCardModel, { kind: 'pixels' }> }) {
-  const { colors, mood } = useTheme();
-  const gap = 8;
-  const width = (INNER - 11 * gap) / 12;
-  const height = 28;
-  const top = 470;
-  return (
-    <>
-      <SmallTitle title={card.title} />
-      <SvgText x={PAD} y={400} fontSize={48} fontWeight="bold" fill={colors.text}>
-        {card.heading}
-      </SvgText>
-      {card.monthLabels.map((label, col) => (
-        <SvgText key={col} x={PAD + col * (width + gap) + width / 2} y={top - 14} fontSize={24} fill={colors.textMuted} textAnchor="middle">
-          {label}
-        </SvgText>
-      ))}
-      {card.months.flatMap((month: PixelMonth, col) =>
-        month.levels.map((level, row) => (
-          <Rect
-            key={`${col}-${row}`}
-            x={PAD + col * (width + gap)}
-            y={top + row * (height + 4)}
-            width={width}
-            height={height}
-            rx={6}
-            fill={moodFill(level, mood, colors.surfaceMuted)}
-          />
-        )),
-      )}
-      <Legend items={card.legend} y={top + 31 * (height + 4) + 40} columns={2} />
-    </>
-  );
 }
 
 /** A photo filling a box with rounded corners, cut to fit like `resizeMode: cover`. */

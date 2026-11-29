@@ -1553,8 +1553,16 @@
     "yearTitle": "{{year}}-mu",
     "yearTitleSoFar": "{{year}}-mu sejauh ini",
     "missing": "Ringkasan ini tidak ada. Ringkasan butuh cukup hari dengan catatan dan baru muncul setelah periodenya selesai.",
-    "band": {
-      "title": "Bulanmu dalam warna"
+    "overview": {
+      "mean": "Rata-rata",
+      "above": "Di atas",
+      "below": "Di bawah",
+      "usualHint": "Di atas dan di bawah: hari di luar rentang biasamu"
+    },
+    "shaped": {
+      "month": "Yang mewarnai bulanmu",
+      "year": "Yang mewarnai tahunmu",
+      "words": "Kata dari catatanmu"
     },
     "timeline": {
       "title": "Hari yang menonjol",
@@ -1571,24 +1579,28 @@
       "hideText": "Hari ini tidak lagi muncul di ringkasan mana pun, baik bulan maupun tahun. Kamu bisa memunculkannya lagi di Lainnya › Ringkasan."
     },
     "comparison": {
-      "title": "Dibandingkan bulan sebelumnya",
       "similar": "Rata-rata mirip dengan {{month}}",
       "slightlyHigher": "Rata-rata sedikit lebih tinggi daripada {{month}}",
       "slightlyLower": "Rata-rata sedikit lebih rendah daripada {{month}}",
       "higher": "Rata-rata lebih tinggi daripada {{month}}",
       "lower": "Rata-rata lebih rendah daripada {{month}}",
-      "detail": "Rata-rata suasana hati {{mean}}, pada {{month}} {{previous}}"
+      "detail": "Rata-rata suasana hati {{mean}}, pada {{month}} {{previous}}",
+      "year": {
+        "similar": "Rata-rata mirip dengan {{year}}",
+        "slightlyHigher": "Rata-rata sedikit lebih tinggi daripada {{year}}",
+        "slightlyLower": "Rata-rata sedikit lebih rendah daripada {{year}}",
+        "higher": "Rata-rata lebih tinggi daripada {{year}}",
+        "lower": "Rata-rata lebih rendah daripada {{year}}",
+        "detail": "Rata-rata suasana hati {{mean}}, pada {{year}} {{previous}}"
+      }
     },
     "activities": {
       "title": "Aktivitas",
       "top_one": "Paling sering, {{count}} hari",
       "top_other": "Paling sering, {{count}} hari",
-      "good": "Lebih sering di hari baik: {{good}} dari hari baik, {{other}} dari hari lainnya"
-    },
-    "word": {
-      "title": "Kata bulan ini",
-      "detail_one": "Di {{count}} hari dalam catatanmu",
-      "detail_other": "Di {{count}} hari dalam catatanmu"
+      "good": "Lebih sering di hari baik: {{good}} dari hari baik, {{other}} dari hari lainnya",
+      "days_one": "{{count}} hari",
+      "days_other": "{{count}} hari"
     },
     "photos": {
       "title": "Foto bulan ini"
@@ -1598,10 +1610,9 @@
     },
     "chapter": "{{days}}, rata-rata {{mood}}",
     "usual": {
-      "section": "Rentang biasamu",
       "title": "Di luar rentang biasamu",
-      "detail": "{{days}} di atas, {{below}} di bawah",
-      "detailPrevious": "{{days}} di atas, {{below}} di bawah, pada {{month}} {{previousAbove}} dan {{previousBelow}}"
+      "detailPrevious": "{{days}} di atas, {{below}} di bawah, pada {{month}} {{previousAbove}} dan {{previousBelow}}",
+      "detailPreviousYear": "{{days}} di atas, {{below}} di bawah, pada {{year}} {{previousAbove}} dan {{previousBelow}}"
     },
     "phases": {
       "title": "Fase dan bulan",
@@ -1617,9 +1628,6 @@
     "links": {
       "title": "Apa yang menyertai hari baik",
       "hint": "Dari catatanmu dua tahun terakhir. Ini menunjukkan apa yang muncul bersamaan, bukan apa penyebabnya."
-    },
-    "words": {
-      "title": "Kata-kata tahun ini"
     },
     "health": {
       "title": "Kesehatan",

@@ -12,7 +12,7 @@ const month = {
   kind: 'month',
   period: monthPeriod(2026, 11),
   timeline: [day('2026-11-03'), day('2026-11-20')],
-  sections: ['title', 'band', 'timeline', 'comparison', 'photos'],
+  sections: ['overview', 'shaped', 'timeline', 'photos'],
 } as unknown as MonthSummary;
 
 const year = {
@@ -20,33 +20,33 @@ const year = {
   period: yearPeriod(2026),
   chapters: [{ month: '2026-03-01' }, { month: '2026-04-01' }],
   timeline: [day('2026-03-08'), day('2026-03-21'), day('2026-04-02')],
-  sections: ['title', 'pixels', 'chapters', 'milestones', 'words', 'closing'],
+  sections: ['overview', 'shaped', 'chapters', 'milestones', 'health', 'closing'],
 } as unknown as YearSummary;
 
 describe('summaryRows', () => {
   it('turns the timeline of a month into a heading and a row per day, and ends with the closing card', () => {
-    expect(summaryRows(month, []).map((row) => row.key)).toEqual(['title', 'band', 'timeline', 'day:2026-11-03', 'day:2026-11-20', 'comparison', 'photos', 'closing']);
+    expect(summaryRows(month, []).map((row) => row.key)).toEqual(['overview', 'shaped', 'timeline', 'day:2026-11-03', 'day:2026-11-20', 'photos', 'closing']);
   });
 
   it('puts the days of a year under the chapter of their month', () => {
     expect(summaryRows(year, null).map((row) => row.key)).toEqual([
-      'title',
-      'pixels',
+      'overview',
+      'shaped',
       'chapter:2026-03-01',
       'day:2026-03-08',
       'day:2026-03-21',
       'chapter:2026-04-01',
       'day:2026-04-02',
       'milestones',
-      'words',
+      'health',
       'closing',
     ]);
   });
 
   it('adds the links after the milestones once they are there', () => {
     expect(summaryRows(year, [finding]).map((row) => row.key)).toEqual([
-      'title',
-      'pixels',
+      'overview',
+      'shaped',
       'chapter:2026-03-01',
       'day:2026-03-08',
       'day:2026-03-21',
@@ -54,11 +54,11 @@ describe('summaryRows', () => {
       'day:2026-04-02',
       'milestones',
       'links',
-      'words',
+      'health',
       'closing',
     ]);
-    const short = { ...year, sections: ['title', 'pixels', 'closing'] } as YearSummary;
-    expect(summaryRows(short, [finding]).map((row) => row.key)).toEqual(['title', 'pixels', 'links', 'closing']);
-    expect(summaryRows(short, []).map((row) => row.key)).toEqual(['title', 'pixels', 'closing']);
+    const short = { ...year, sections: ['overview', 'closing'] } as YearSummary;
+    expect(summaryRows(short, [finding]).map((row) => row.key)).toEqual(['overview', 'links', 'closing']);
+    expect(summaryRows(short, []).map((row) => row.key)).toEqual(['overview', 'closing']);
   });
 });

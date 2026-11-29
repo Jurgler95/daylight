@@ -5,7 +5,7 @@ import { usualRanges } from '@/lib/insights/usual';
 
 import { buildSummary, type MonthSummary, type SummaryEntry, type SummarySource, type YearSummary } from '../build';
 import { parseSummaryKey } from '../period';
-import { chapterDetail, comparisonHeading, comparisonLines, phaseLines } from '../texts';
+import { chapterDetail, comparisonLines, overviewFigures, phaseLines } from '../texts';
 
 /** Days above and below the usual range next to the mean (AGENTS.md: never the mean alone). */
 
@@ -52,32 +52,43 @@ describe('month', () => {
     const october = days('2026-10-01', 31, { 2: 4, 9: 4, 4: 2, 11: 2, 18: 2, 25: 2 });
     const november = days('2026-11-01', 30, { 3: 4, 10: 5, 17: 4, 24: 2 });
     const summary = month(source([...history, ...october, ...november]));
-    expect(summary.comparison).toMatchObject({ comparison: 'slightlyHigher', usual: { above: 3, below: 1 }, previousUsual: { above: 2, below: 4 } });
-    expect(comparisonHeading(t, summary.comparison!)).toBe('Im Vergleich zum Vormonat');
-    expect(comparisonLines(t, summary.comparison!)[1]).toEqual({
-      title: 'Außerhalb deines üblichen Bereichs',
-      detail: '3 Tage darüber, 1 darunter, im Oktober 2 und 4',
-    });
+    expect(summary.usual).toEqual({ above: 3, below: 1 });
+    expect(summary.comparison).toMatchObject({ comparison: 'slightlyHigher', previousUsual: { above: 2, below: 4 } });
+    expect(comparisonLines(t, summary.comparison!, summary.usual)).toEqual([
+      { title: 'Im Schnitt etwas höher als im Oktober', detail: expect.stringMatching(/^Stimmung im Schnitt [\d,]+, im Oktober [\d,]+$/) },
+      { title: 'Außerhalb deines üblichen Bereichs', detail: '3 Tage darüber, 1 darunter, im Oktober 2 und 4' },
+    ]);
   });
 
-  it('shows its own counts without a month before, without the comparing part', () => {
+  it('puts the days above and below right next to the mean in the overview', () => {
+    const summary = month(source([...history, ...days('2026-10-01', 31), ...days('2026-11-01', 30, { 3: 4, 10: 5, 24: 2 })]));
+    expect(overviewFigures(t, summary).map((figure) => [figure.key, figure.value])).toEqual([
+      ['mean', expect.any(String)],
+      ['above', '2'],
+      ['below', '1'],
+      ['days', '30'],
+      ['entries', '30'],
+    ]);
+  });
+
+  it('shows its own counts without a month before, without a comparison', () => {
     const summary = month(source([...days('2026-11-01', 30, { 5: 4, 20: 2, 21: 2 })]));
-    expect(summary.sections).toContain('comparison');
-    expect(summary.comparison).toMatchObject({ previousMean: null, comparison: null, usual: { above: 1, below: 2 }, previousUsual: null });
-    expect(comparisonHeading(t, summary.comparison!)).toBe('Dein üblicher Bereich');
-    expect(comparisonLines(t, summary.comparison!)).toEqual([{ title: 'Außerhalb deines üblichen Bereichs', detail: '1 Tag darüber, 2 darunter' }]);
+    expect(summary.usual).toEqual({ above: 1, below: 2 });
+    expect(summary.comparison).toBeNull();
+    expect(overviewFigures(t, summary).map((figure) => figure.key)).toEqual(['mean', 'above', 'below', 'days', 'entries']);
   });
 
   it('counts nothing without a usual range and makes nothing up', () => {
     const summary = month(source(days('2026-11-01', 10, { 2: 5 })));
+    expect(summary.usual).toBeNull();
     expect(summary.comparison).toBeNull();
-    expect(summary.sections).not.toContain('comparison');
+    expect(overviewFigures(t, summary).map((figure) => figure.key)).toEqual(['mean', 'days', 'entries']);
   });
 
   it('still counts hidden days', () => {
     const november = days('2026-11-01', 30, { 3: 4, 10: 4 });
     const summary = month(source([...history, ...days('2026-10-01', 31), ...november], { hiddenDays: new Set(['2026-11-04']) }));
-    expect(summary.comparison?.usual).toEqual({ above: 2, below: 0 });
+    expect(summary.usual).toEqual({ above: 2, below: 0 });
   });
 
   it('takes the usual ranges handed in and gives the same result', () => {
@@ -89,6 +100,22 @@ describe('month', () => {
 });
 
 describe('year', () => {
+  it('compares with the year before, the days above and below of both included', () => {
+    const before = days('2025-01-01', 365, { 40: 4, 41: 4, 100: 2 });
+    const summary = year(source([...before, ...days('2026-01-01', 300, { 10: 5, 20: 2, 30: 2 })], { today: d('2027-01-02') }));
+    expect(summary.usual).toEqual({ above: 1, below: 2 });
+    expect(summary.comparison).toMatchObject({ unit: 'year', previous: '2025-01-01', comparison: 'similar', previousUsual: { above: 2, below: 1 } });
+    expect(comparisonLines(t, summary.comparison!, summary.usual)).toEqual([
+      { title: 'Im Schnitt ähnlich wie 2025', detail: expect.stringMatching(/^Stimmung im Schnitt [\d,]+, 2025 [\d,]+$/) },
+      { title: 'Außerhalb deines üblichen Bereichs', detail: '1 Tag darüber, 2 darunter, 2025 2 und 1' },
+    ]);
+  });
+
+  it('compares no year with fewer than 30 days before it', () => {
+    const summary = year(source([...days('2025-12-10', 22), ...days('2026-01-01', 300)], { today: d('2027-01-02') }));
+    expect(summary.comparison).toBeNull();
+  });
+
   // "Ok" all year; March has four days above, July three below and one above.
   const diary = () => days('2026-01-01', 334, { 65: 4, 66: 4, 70: 5, 75: 4, 185: 2, 190: 2, 195: 1, 200: 4 });
 

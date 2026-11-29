@@ -1569,8 +1569,16 @@
     "yearTitle": "Your {{year}}",
     "yearTitleSoFar": "Your {{year}} so far",
     "missing": "This summary does not exist. It needs enough days with an entry and only comes once the period is over.",
-    "band": {
-      "title": "Your month in colours"
+    "overview": {
+      "mean": "Average",
+      "above": "Above",
+      "below": "Below",
+      "usualHint": "Above and below: days outside your usual range"
+    },
+    "shaped": {
+      "month": "What shaped your month",
+      "year": "What shaped your year",
+      "words": "Words from your notes"
     },
     "timeline": {
       "title": "Days that stand out",
@@ -1587,24 +1595,28 @@
       "hideText": "The day no longer appears in any summary, neither the month nor the year. You can bring it back under More › Summaries."
     },
     "comparison": {
-      "title": "Compared with the month before",
       "similar": "On average similar to {{month}}",
       "slightlyHigher": "On average a little higher than in {{month}}",
       "slightlyLower": "On average a little lower than in {{month}}",
       "higher": "On average higher than in {{month}}",
       "lower": "On average lower than in {{month}}",
-      "detail": "Average mood {{mean}}, in {{month}} {{previous}}"
+      "detail": "Average mood {{mean}}, in {{month}} {{previous}}",
+      "year": {
+        "similar": "On average similar to {{year}}",
+        "slightlyHigher": "On average a little higher than in {{year}}",
+        "slightlyLower": "On average a little lower than in {{year}}",
+        "higher": "On average higher than in {{year}}",
+        "lower": "On average lower than in {{year}}",
+        "detail": "Average mood {{mean}}, in {{year}} {{previous}}"
+      }
     },
     "activities": {
       "title": "Activities",
       "top_one": "Most frequent, on {{count}} day",
       "top_other": "Most frequent, on {{count}} days",
-      "good": "More often on good days: {{good}} of the good days, {{other}} of the others"
-    },
-    "word": {
-      "title": "Word of the month",
-      "detail_one": "On {{count}} day in your notes",
-      "detail_other": "On {{count}} days in your notes"
+      "good": "More often on good days: {{good}} of the good days, {{other}} of the others",
+      "days_one": "On {{count}} day",
+      "days_other": "On {{count}} days"
     },
     "photos": {
       "title": "Photos of the month"
@@ -1614,10 +1626,9 @@
     },
     "chapter": "{{days}}, on average {{mood}}",
     "usual": {
-      "section": "Your usual range",
       "title": "Outside your usual range",
-      "detail": "{{days}} above, {{below}} below",
-      "detailPrevious": "{{days}} above, {{below}} below, in {{month}} {{previousAbove}} and {{previousBelow}}"
+      "detailPrevious": "{{days}} above, {{below}} below, in {{month}} {{previousAbove}} and {{previousBelow}}",
+      "detailPreviousYear": "{{days}} above, {{below}} below, in {{year}} {{previousAbove}} and {{previousBelow}}"
     },
     "phases": {
       "title": "Phases and months",
@@ -1633,9 +1644,6 @@
     "links": {
       "title": "What goes with good days",
       "hint": "From your entries of the last two years. It shows what occurs together, not what causes what."
-    },
-    "words": {
-      "title": "Words of the year"
     },
     "health": {
       "title": "Health",

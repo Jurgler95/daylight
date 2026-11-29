@@ -2,12 +2,12 @@ import type { TFunction } from 'i18next';
 
 import type { MoodLevel } from '@/db/schema';
 import { activitiesInOrder, activityLabel, levelMood, type Catalog } from '@/lib/catalog/catalog';
-import { formatLong, formatMonthShort, formatShortWithYear, type DateString } from '@/lib/dates';
-import { daysPerLevel, type PixelMonth } from '@/lib/insights/pixels';
+import { formatLong, formatShortWithYear, type DateString } from '@/lib/dates';
+import type { PixelMonth } from '@/lib/insights/pixels';
 
 import type { Summary, SummaryDay } from './build';
 import type { BlockSection } from './rows';
-import { activityLines, closingDetail, closingTitle, comparisonHeading, comparisonLines, experimentDetail, healthLines, phaseLines, summaryStats, summaryTitle, wordDetail } from './texts';
+import { activityLines, closingDetail, closingTitle, experimentDetail, healthLines, phaseLines, shapedTitle, summaryStats, summaryTitle } from './texts';
 
 /**
  * What a share button on the summary screen turns into a story card (E4, E11): a section, a single
@@ -60,12 +60,6 @@ export interface CardLine {
   detail: string | null;
 }
 
-export interface LegendItem {
-  level: MoodLevel;
-  label: string;
-  days: string;
-}
-
 interface CardBase {
   /** "ZUSAMMENFASSUNG" above the title. */
   eyebrow: string;
@@ -79,8 +73,6 @@ export type CardColours = { kind: 'band'; levels: (MoodLevel | null)[] } | { kin
 export type StoryCardModel = CardBase &
   (
     | { kind: 'title'; stats: { label: string; value: string }[]; colours: CardColours }
-    | { kind: 'band'; heading: string; levels: (MoodLevel | null)[]; legend: LegendItem[] }
-    | { kind: 'pixels'; heading: string; months: PixelMonth[]; monthLabels: string[]; legend: LegendItem[] }
     | {
         kind: 'day';
         date: string;
@@ -125,15 +117,12 @@ export function cardPrivacy(target: ShareTarget, summary: Summary): CardPrivacy 
   }
   if (target.kind === 'closing') return none;
   switch (target.section) {
-    case 'word':
-    case 'words':
-      return { ...none, text: 'words' };
+    case 'shaped':
+      return { ...none, text: summary.words.length > 0 ? 'words' : null, activities: summary.topActivities.length > 0 || summary.goodDayActivity !== null };
     case 'milestones':
       return { ...none, text: summary.turningPoints.length + summary.experiments.length > 0 ? 'titles' : null };
     case 'photos':
       return { ...none, photos: summary.kind === 'month' ? gridPhotos(summary.photos.map((photo) => photo.file)) : [] };
-    case 'activities':
-      return { ...none, activities: summary.kind === 'month' && (summary.topActivity !== null || summary.goodDayActivity !== null) };
     default:
       return none;
   }
@@ -147,10 +136,6 @@ function gridPhotos(files: readonly string[]): string[] {
 
 function colours(summary: Summary): CardColours {
   return summary.kind === 'month' ? { kind: 'band', levels: summary.band.map((day) => day.level) } : { kind: 'pixels', months: summary.pixels };
-}
-
-function legend(levels: readonly (MoodLevel | null)[], context: CardContext): LegendItem[] {
-  return daysPerLevel(levels).map(({ level, days }) => ({ level, label: levelMood(context.catalog, level).label, days: context.t('insights.days', { count: days }) }));
 }
 
 /**
@@ -210,61 +195,30 @@ function sectionCard(
   photo: (file: string) => CardPhoto | null,
 ): StoryCardModel {
   const { t, catalog } = context;
-  if (name === 'title') return { ...base, kind: 'title', stats: summaryStats(t, summary.stats), colours: colours(summary) };
-  if (summary.kind === 'month') {
+  // Until the overview card of its own (phase 2), the overview shares as the title card with the colours of the period.
+  if (name === 'overview') return { ...base, kind: 'title', stats: summaryStats(t, summary.stats), colours: colours(summary) };
+  if (name === 'shaped') {
+    // Without "Aktivitäten zeigen" (E14) a neutral word stands for the name, without "Wörter zeigen" grey placeholders for the words.
+    const label = (id: number) => (reveal.activities ? activityLabel(catalog, id) : t('summary.share.activity'));
+    const lines = activityLines(t, summary).map((line) => ({ title: label(line.activityId), detail: line.detail }));
+    return section(base, shapedTitle(t, summary), lines, {
+      words: reveal.text ? summary.words.map((word) => word.word) : null,
+      hiddenWords: reveal.text ? 0 : summary.words.length,
+    });
+  }
+  if (summary.kind === 'month' && name === 'photos') {
+    const files = cardPrivacy({ kind: 'section', section: 'photos' }, summary).photos;
+    const shown = files.map(photo).filter((p): p is CardPhoto => p !== null);
+    return section(base, t('summary.photos.title'), [], { photos: shown, hiddenPhotos: shown.length > 0 ? 0 : files.length });
+  }
+  if (summary.kind === 'year') {
     switch (name) {
-      case 'band': {
-        const levels = summary.band.map((day) => day.level);
-        return { ...base, kind: 'band', heading: t('summary.band.title'), levels, legend: legend(levels, context) };
-      }
-      case 'comparison': {
-        if (!summary.comparison) break;
-        return section(base, comparisonHeading(t, summary.comparison), comparisonLines(t, summary.comparison));
-      }
-      case 'activities': {
-        // Without "Aktivitäten zeigen" (E14) a neutral word stands for the name.
-        const name = (id: number) => (reveal.activities ? activityLabel(catalog, id) : t('summary.share.activity'));
-        const lines = activityLines(t, summary).map((line) => ({ title: name(line.activityId), detail: line.detail }));
-        return section(base, t('summary.activities.title'), lines);
-      }
-      case 'word': {
-        const word = summary.word;
-        if (!word) break;
-        return section(base, t('summary.word.title'), [{ title: '', detail: wordDetail(t, word) }], {
-          words: reveal.text ? [word.word] : null,
-          hiddenWords: reveal.text ? 0 : 1,
-        });
-      }
-      case 'photos': {
-        const files = cardPrivacy({ kind: 'section', section: 'photos' }, summary).photos;
-        const shown = files.map(photo).filter((p): p is CardPhoto => p !== null);
-        return section(base, t('summary.photos.title'), [], { photos: shown, hiddenPhotos: shown.length > 0 ? 0 : files.length });
-      }
-    }
-  } else {
-    switch (name) {
-      case 'pixels': {
-        const levels = summary.pixels.flatMap((month) => month.levels);
-        return {
-          ...base,
-          kind: 'pixels',
-          heading: t('insights.pixels.title'),
-          months: summary.pixels,
-          monthLabels: summary.pixels.map((month) => formatMonthShort(month.month)),
-          legend: legend(levels, context),
-        };
-      }
       case 'phases':
         return section(
           base,
           t('summary.phases.title'),
           phaseLines(t, summary).map(({ title, detail }) => ({ title, detail })),
         );
-      case 'words':
-        return section(base, t('summary.words.title'), [], {
-          words: reveal.text ? summary.words.map((word) => word.word) : null,
-          hiddenWords: reveal.text ? 0 : summary.words.length,
-        });
       case 'health':
         return section(
           base,
@@ -283,6 +237,6 @@ function sectionCard(
     ];
     return section(base, t('summary.milestones.title'), lines);
   }
-  // A section that does not fit the summary (never offered): the title card.
-  return sectionCard(base, 'title', summary, context, reveal, photo);
+  // A section that does not fit the summary (never offered): the overview.
+  return sectionCard(base, 'overview', summary, context, reveal, photo);
 }

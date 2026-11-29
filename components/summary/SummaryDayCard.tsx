@@ -19,8 +19,10 @@ import { ShareButton } from './share';
 
 /** Activities shown on a day before "+N". */
 const SHOWN_ACTIVITIES = 6;
-/** The photo in the timeline is a thumbnail; expo-image decodes it at this size, never in full. */
-const THUMB = 96;
+/** Height of the photo in the timeline; expo-image decodes it at the size it is drawn, never in full. */
+const PHOTO_HEIGHT = 180;
+/** Width of the stripe in the colour of the mood. */
+const ACCENT = 6;
 
 interface Props {
   day: SummaryDay;
@@ -31,7 +33,8 @@ interface Props {
 }
 
 /**
- * One day of the timeline: date, mood, activities, the start of the note and a small first photo.
+ * One day of the timeline: date, mood, activities, the start of the note and the first photo across
+ * the card, with a stripe in the colour of the mood along its edge.
  * Tapping opens the day; the menu takes it out of every summary (E6). Neutral words only (E5).
  */
 export const SummaryDayCard = memo(function SummaryDayCard({ day, catalog, onOpen, onMenu }: Props) {
@@ -51,7 +54,8 @@ export const SummaryDayCard = memo(function SummaryDayCard({ day, catalog, onOpe
   const spoken = [date, mood.label, ...marks, activities.map((activity) => activity.name).join(', '), note].filter(Boolean).join('. ');
 
   return (
-    <Card>
+    <Card style={styles.card}>
+      <View testID={`accent-${day.date}`} style={[styles.accent, { backgroundColor: moodColors[day.level].strong }]} />
       <View style={styles.head}>
         <PressableScale
           pressedScale={0.98}
@@ -105,26 +109,16 @@ export const SummaryDayCard = memo(function SummaryDayCard({ day, catalog, onOpe
           ) : null}
         </View>
       ) : null}
-      {note || day.photo ? (
-        <View style={styles.body}>
-          {note ? (
-            <AppText style={styles.flex} importantForAccessibility="no">
-              {note}
-            </AppText>
-          ) : (
-            <View style={styles.flex} />
-          )}
-          {day.photo ? (
-            <Pressable onPress={() => openPhoto(day.photo!.file)} accessibilityRole="imagebutton" accessibilityLabel={t('photo.open')}>
-              <Photo name={day.photo.file} style={[styles.photo, { backgroundColor: colors.surfaceMuted }]} />
-              {day.photoCount > 1 ? (
-                <View style={[styles.count, { backgroundColor: colors.surface }]}>
-                  <AppText variant="caption">{t('summary.day.more', { more: day.photoCount - 1 })}</AppText>
-                </View>
-              ) : null}
-            </Pressable>
+      {note ? <AppText importantForAccessibility="no">{note}</AppText> : null}
+      {day.photo ? (
+        <Pressable onPress={() => openPhoto(day.photo!.file)} accessibilityRole="imagebutton" accessibilityLabel={t('photo.open')}>
+          <Photo name={day.photo.file} style={[styles.photo, { backgroundColor: colors.surfaceMuted }]} />
+          {day.photoCount > 1 ? (
+            <View style={[styles.count, { backgroundColor: colors.surface }]}>
+              <AppText variant="caption">{t('summary.day.more', { more: day.photoCount - 1 })}</AppText>
+            </View>
           ) : null}
-        </View>
+        </Pressable>
       ) : null}
     </Card>
   );
@@ -137,7 +131,9 @@ const styles = StyleSheet.create({
   menu: { width: TOUCH_TARGET, height: TOUCH_TARGET, alignItems: 'center', justifyContent: 'center' },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   pill: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.sm, paddingVertical: 4, borderRadius: radius.pill },
-  body: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
-  photo: { width: THUMB, height: THUMB, borderRadius: radius.sm },
-  count: { position: 'absolute', right: 4, bottom: 4, borderRadius: radius.pill, paddingHorizontal: spacing.xs },
+  // The stripe sits inside the rounded edge; the card clips it to its corners.
+  card: { overflow: 'hidden', paddingLeft: spacing.lg + ACCENT },
+  accent: { position: 'absolute', left: 0, top: 0, bottom: 0, width: ACCENT },
+  photo: { width: '100%', height: PHOTO_HEIGHT, borderRadius: radius.md },
+  count: { position: 'absolute', right: spacing.sm, bottom: spacing.sm, borderRadius: radius.pill, paddingHorizontal: spacing.sm, paddingVertical: 2 },
 });

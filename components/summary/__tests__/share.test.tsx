@@ -114,10 +114,11 @@ async function drawn(summary: Summary, target: ShareTarget, reveal: Reveal): Pro
 describe('the story cards', () => {
   it('has a diary with something private in every place a card could show it', () => {
     const m = month();
-    expect(m.sections).toEqual(expect.arrayContaining(['title', 'band', 'timeline', 'word', 'photos', 'milestones']));
+    expect(m.sections).toEqual(['overview', 'shaped', 'timeline', 'photos', 'milestones']);
+    expect(m.words.map((w) => w.word)).toContain('Meeresrauschen');
     expect(m.timeline.some((day) => day.note && day.photo)).toBe(true);
     const y = year();
-    expect(y.sections).toEqual(expect.arrayContaining(['title', 'pixels', 'chapters', 'words', 'milestones', 'phases', 'closing']));
+    expect(y.sections).toEqual(expect.arrayContaining(['overview', 'shaped', 'chapters', 'milestones', 'phases', 'closing']));
     expect(y.words.map((w) => w.word)).toContain('Meeresrauschen');
   });
 
@@ -153,60 +154,54 @@ describe('the story cards', () => {
     expect(activities).not.toContain('data:image');
   });
 
-  it('names no activity without "Aktivitäten zeigen" (E14), on the day and on the activities card', () => {
+  it('names no activity without "Aktivitäten zeigen" (E14), on the day and on the card of what shaped the month', () => {
     const context = { t, catalog: catalog(), today };
     const m = month();
     const day = m.timeline.find((d) => d.activityIds.length)!;
     expect(storyCard({ kind: 'day', day }, m, context, OFF)).toMatchObject({ activities: null, hiddenActivities: 1 });
     expect(storyCard({ kind: 'day', day }, m, context, { ...OFF, activities: true })).toMatchObject({ activities: ['Spazieren'], hiddenActivities: 0 });
-    expect(m.topActivity).not.toBeNull();
-    const hidden = storyCard({ kind: 'section', section: 'activities' }, m, context, OFF);
-    expect(hidden).toMatchObject({ lines: expect.arrayContaining([expect.objectContaining({ title: 'Aktivität' })]) });
+    expect(m.topActivities).not.toEqual([]);
+    const hidden = storyCard({ kind: 'section', section: 'shaped' }, m, context, OFF);
+    expect(hidden).toMatchObject({ heading: 'Was deinen Monat geprägt hat', lines: expect.arrayContaining([expect.objectContaining({ title: 'Aktivität' })]) });
     expect(JSON.stringify(hidden)).not.toContain('Spazieren');
-    expect(JSON.stringify(storyCard({ kind: 'section', section: 'activities' }, m, context, { ...OFF, activities: true }))).toContain('Spazieren');
+    const shown = JSON.stringify(storyCard({ kind: 'section', section: 'shaped' }, m, context, { ...OFF, activities: true }));
+    expect(shown).toContain('Spazieren');
+    expect(shown).not.toContain('Meeresrauschen');
   });
 
   it('shows what is switched on: the note and photo of a day, the photos, the words and the titles', async () => {
     const on = ON;
     const m = month();
     expect(await drawn(m, { kind: 'section', section: 'photos' }, on)).toContain(SECRET_PHOTO);
-    expect(await drawn(m, { kind: 'section', section: 'word' }, on)).toContain(m.word!.word);
+    expect(await drawn(m, { kind: 'section', section: 'shaped' }, on)).toContain(m.words[0]!.word);
     expect(await drawn(m, { kind: 'section', section: 'milestones' }, on)).toContain('Geheime Sache');
-    expect(await drawn(year(), { kind: 'section', section: 'words' }, on)).toContain('Meeresrauschen');
+    expect(await drawn(year(), { kind: 'section', section: 'shaped' }, on)).toContain('Meeresrauschen');
   });
 
   it('offers a switch only where something is behind it', () => {
     const m = month();
-    expect(cardPrivacy({ kind: 'section', section: 'band' }, m)).toEqual({ text: null, photos: [], activities: false });
+    expect(cardPrivacy({ kind: 'section', section: 'overview' }, m)).toEqual({ text: null, photos: [], activities: false });
     expect(cardPrivacy({ kind: 'closing' }, m)).toEqual({ text: null, photos: [], activities: false });
-    expect(cardPrivacy({ kind: 'section', section: 'activities' }, m).activities).toBe(true);
-    expect(cardPrivacy({ kind: 'section', section: 'word' }, m).text).toBe('words');
+    expect(cardPrivacy({ kind: 'section', section: 'shaped' }, m)).toEqual({ text: 'words', photos: [], activities: true });
     expect(cardPrivacy({ kind: 'section', section: 'milestones' }, m).text).toBe('titles');
     expect(cardPrivacy({ kind: 'section', section: 'photos' }, m).photos).toHaveLength(4);
     const plain = m.timeline.find((d) => !d.note && !d.photo && !d.activityIds.length);
     if (plain) expect(cardPrivacy({ kind: 'day', day: plain }, m)).toEqual({ text: null, photos: [], activities: false });
   });
 
-  it('has the four kinds of card: title, colours of the month or the year, a day and the end', () => {
+  it('has the kinds of card: overview with the colours of the month or the year, a section, a day and the end', () => {
     const context = { t, catalog: catalog(), today };
     const m = month();
     const y = year();
-    expect(storyCard({ kind: 'section', section: 'title' }, m, context)).toMatchObject({ kind: 'title', title: 'Dein November' });
-    expect(storyCard({ kind: 'section', section: 'band' }, m, context)).toMatchObject({ kind: 'band', heading: 'Dein Monat in Farben' });
-    expect(storyCard({ kind: 'section', section: 'pixels' }, y, context)).toMatchObject({ kind: 'pixels', heading: 'Jahr in Pixeln', title: 'Dein 2026 bisher' });
+    expect(storyCard({ kind: 'section', section: 'overview' }, m, context)).toMatchObject({ kind: 'title', title: 'Dein November', colours: { kind: 'band' } });
+    expect(storyCard({ kind: 'section', section: 'overview' }, y, context)).toMatchObject({ kind: 'title', title: 'Dein 2026 bisher', colours: { kind: 'pixels' } });
+    expect(storyCard({ kind: 'section', section: 'shaped' }, y, context)).toMatchObject({ kind: 'section', heading: 'Was dein Jahr geprägt hat' });
     expect(storyCard({ kind: 'day', day: m.timeline[0]! }, m, context)).toMatchObject({ kind: 'day', mood: expect.any(String) });
     expect(storyCard({ kind: 'closing' }, y, context)).toMatchObject({ kind: 'closing', heading: 'Das war dein 2026 bis heute' });
   });
 
-  it('puts the days outside the usual range next to the mean on the comparison and the phases card', () => {
+  it('puts the days outside the usual range on the phases card', () => {
     const context = { t, catalog: catalog(), today };
-    const m = month();
-    expect(m.sections).toContain('comparison');
-    const comparison = storyCard({ kind: 'section', section: 'comparison' }, m, context);
-    expect(comparison).toMatchObject({ kind: 'section', heading: 'Im Vergleich zum Vormonat' });
-    const lines = comparison.kind === 'section' ? comparison.lines : [];
-    expect(lines).toHaveLength(2);
-    expect(lines[1]).toEqual({ title: 'Außerhalb deines üblichen Bereichs', detail: expect.stringMatching(/^\d+ Tage? darüber, \d+ darunter, im Oktober \d+ und \d+$/) });
     const phases = storyCard({ kind: 'section', section: 'phases' }, year(), context);
     const titles = phases.kind === 'section' ? phases.lines.map((line) => line.title) : [];
     expect(titles).toEqual(expect.arrayContaining(['Die meisten Tage über deinem üblichen Bereich', 'Die meisten Tage unter deinem üblichen Bereich']));
@@ -222,7 +217,7 @@ describe('the story cards', () => {
   it.each(['light', 'dark'] as const)('takes its colours from the %s theme', async (scheme) => {
     const palette = palettes[scheme];
     const summary = month();
-    const card = storyCard({ kind: 'section', section: 'band' }, summary, { t, catalog: catalog(), today });
+    const card = storyCard({ kind: 'section', section: 'overview' }, summary, { t, catalog: catalog(), today });
     await render(
       <ThemeContext value={palette}>
         <StoryCard card={card} width={270} height={480} />
@@ -401,10 +396,11 @@ describe('the preview', () => {
   });
 
   it('names the switch after what it shows and has none on a card without anything private', async () => {
-    await open(month(), { kind: 'section', section: 'word' });
+    await open(month(), { kind: 'section', section: 'shaped' });
     expect(screen.getByRole('switch', { name: 'Wörter zeigen' })).toBeTruthy();
+    expect(screen.getByRole('switch', { name: 'Aktivitäten zeigen' })).toBeTruthy();
     await screen.unmount();
-    await open(month(), { kind: 'section', section: 'band' });
+    await open(month(), { kind: 'section', section: 'overview' });
     expect(screen.queryByRole('switch')).toBeNull();
   });
 

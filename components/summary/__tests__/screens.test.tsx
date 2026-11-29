@@ -126,12 +126,53 @@ describe('a month', () => {
     await render(<SummaryScreen />);
     expect(screen.getByText('Dein November')).toBeTruthy();
     expect(await screen.findByText('Tage, die herausstechen')).toBeTruthy();
-    expect(screen.getByText('Dein Monat in Farben')).toBeTruthy();
+    expect(screen.getByTestId('band-2026-11-08')).toBeTruthy();
     expect(screen.getByText('Wendepunkt: Neue Stelle')).toBeTruthy();
     expect(screen.queryByText(BROKEN)).toBeNull();
     await act(async () => fireEvent.press(screen.getByRole('button', { name: /^Sonntag, 8\. November/ })));
     expect(useSelectedDayStore.getState().picked).toBe('2026-11-08');
     expect(router().navigate).toHaveBeenCalledWith('/');
+  });
+
+  it('starts with the month at a glance: the mean with the days above and below, the counts and October next to it', async () => {
+    diary();
+    mockParams = { key: '2026-11' };
+    await render(<SummaryScreen />);
+    await screen.findByText('Tage, die herausstechen');
+    for (const label of ['SCHNITT', 'DARÜBER', 'DARUNTER', 'TAGE MIT EINTRAG', 'EINTRÄGE']) expect(screen.getByText(label)).toBeTruthy();
+    expect(screen.getByLabelText(/^Schnitt: \d,\d$/)).toBeTruthy();
+    expect(screen.getByLabelText(/^Darüber: \d+$/)).toBeTruthy();
+    expect(screen.getByLabelText(/^Darunter: \d+$/)).toBeTruthy();
+    expect(screen.getByLabelText('Tage mit Eintrag: 30')).toBeTruthy();
+    expect(screen.getByText('Darüber und darunter: Tage außerhalb deines üblichen Bereichs')).toBeTruthy();
+    expect(screen.getByText(/^Im Schnitt .*im Oktober$/)).toBeTruthy();
+    expect(screen.getByText(/^\d+ Tage? darüber, \d+ darunter, im Oktober \d+ und \d+$/)).toBeTruthy();
+    expect(screen.queryByText(BROKEN)).toBeNull();
+  });
+
+  it('sums up what shaped the month: the most common activity and the words of the notes', async () => {
+    diary();
+    mockParams = { key: '2026-11' };
+    await render(<SummaryScreen />);
+    expect(await screen.findByText('Was deinen Monat geprägt hat')).toBeTruthy();
+    expect(screen.getByText('Spazieren')).toBeTruthy();
+    expect(screen.getByText('Am häufigsten, an 15 Tagen')).toBeTruthy();
+    expect(screen.getByText('Wörter aus deinen Notizen')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^See/ })).toBeTruthy();
+    expect(screen.queryByText(BROKEN)).toBeNull();
+  });
+
+  it.each(['light', 'dark'] as const)('marks each day with its mood colour from the %s theme', async (scheme) => {
+    diary();
+    mockParams = { key: '2026-11' };
+    const palette = palettes[scheme];
+    await render(
+      <ThemeContext value={palette}>
+        <SummaryScreen />
+      </ThemeContext>,
+    );
+    const accent = await screen.findByTestId('accent-2026-11-08');
+    expect(Object.assign({}, ...[accent.props.style].flat(3).filter(Boolean)).backgroundColor).toBe(palette.mood[5].strong);
   });
 
   it('puts the card on "Heute" away', async () => {
@@ -172,7 +213,7 @@ describe('a month', () => {
         <SummaryScreen />
       </ThemeContext>,
     );
-    await screen.findByText('Dein Monat in Farben');
+    await screen.findByTestId('band-2026-11-08');
     const style = (id: string) => Object.assign({}, ...[screen.getByTestId(id).props.style].flat(3).filter(Boolean)) as { backgroundColor: string };
     expect(style('band-2026-11-08').backgroundColor).toBe(palette.mood[5].strong);
     expect(style('band-2026-11-21').backgroundColor).toBe(palette.mood[1].strong);
@@ -198,13 +239,19 @@ describe('a month', () => {
 });
 
 describe('a year', () => {
-  it('shows "bisher" before the year is over, the pixels and a chapter per month', async () => {
+  it('shows "bisher" before the year is over, the overview with the pixels, what shaped it and a chapter per month', async () => {
     diary();
     mockToday = '2026-12-21';
     mockParams = { key: '2026' };
     await render(<SummaryScreen />);
     expect(screen.getByText('Dein 2026 bisher')).toBeTruthy();
-    expect(await screen.findByText('Jahr in Pixeln')).toBeTruthy();
+    expect(await screen.findByText('Was dein Jahr geprägt hat')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /^Vergrößern\./ })).toBeTruthy();
+    expect(screen.getByText('SCHNITT')).toBeTruthy();
+    expect(screen.getByLabelText('Tage mit Eintrag: 275')).toBeTruthy();
+    // No year before to compare with.
+    expect(screen.queryByText(/^Im Schnitt /)).toBeNull();
+    expect(screen.getByText('Spazieren')).toBeTruthy();
     expect(screen.getByText('März')).toBeTruthy();
     expect(screen.queryByText(BROKEN)).toBeNull();
   });

@@ -1569,8 +1569,16 @@
     "yearTitle": "Jouw {{year}}",
     "yearTitleSoFar": "Jouw {{year}} tot nu toe",
     "missing": "Dit overzicht bestaat niet. Het heeft genoeg dagen met een invoer nodig en komt pas als de periode voorbij is.",
-    "band": {
-      "title": "Je maand in kleuren"
+    "overview": {
+      "mean": "Gemiddeld",
+      "above": "Erboven",
+      "below": "Eronder",
+      "usualHint": "Erboven en eronder: dagen buiten je gebruikelijke bereik"
+    },
+    "shaped": {
+      "month": "Wat je maand kleurde",
+      "year": "Wat je jaar kleurde",
+      "words": "Woorden uit je notities"
     },
     "timeline": {
       "title": "Dagen die opvallen",
@@ -1587,24 +1595,28 @@
       "hideText": "De dag verschijnt in geen enkel overzicht meer, niet in de maand en niet in het jaar. Onder Meer › Overzichten haal je hem terug."
     },
     "comparison": {
-      "title": "Vergeleken met de vorige maand",
       "similar": "Gemiddeld vergelijkbaar met {{month}}",
       "slightlyHigher": "Gemiddeld iets hoger dan in {{month}}",
       "slightlyLower": "Gemiddeld iets lager dan in {{month}}",
       "higher": "Gemiddeld hoger dan in {{month}}",
       "lower": "Gemiddeld lager dan in {{month}}",
-      "detail": "Gemiddelde stemming {{mean}}, in {{month}} {{previous}}"
+      "detail": "Gemiddelde stemming {{mean}}, in {{month}} {{previous}}",
+      "year": {
+        "similar": "Gemiddeld vergelijkbaar met {{year}}",
+        "slightlyHigher": "Gemiddeld iets hoger dan in {{year}}",
+        "slightlyLower": "Gemiddeld iets lager dan in {{year}}",
+        "higher": "Gemiddeld hoger dan in {{year}}",
+        "lower": "Gemiddeld lager dan in {{year}}",
+        "detail": "Gemiddelde stemming {{mean}}, in {{year}} {{previous}}"
+      }
     },
     "activities": {
       "title": "Activiteiten",
       "top_one": "Het vaakst, op {{count}} dag",
       "top_other": "Het vaakst, op {{count}} dagen",
-      "good": "Vaker op goede dagen: {{good}} van de goede dagen, {{other}} van de andere"
-    },
-    "word": {
-      "title": "Woord van de maand",
-      "detail_one": "Op {{count}} dag in je notities",
-      "detail_other": "Op {{count}} dagen in je notities"
+      "good": "Vaker op goede dagen: {{good}} van de goede dagen, {{other}} van de andere",
+      "days_one": "Op {{count}} dag",
+      "days_other": "Op {{count}} dagen"
     },
     "photos": {
       "title": "Foto's van de maand"
@@ -1614,10 +1626,9 @@
     },
     "chapter": "{{days}}, gemiddeld {{mood}}",
     "usual": {
-      "section": "Je gebruikelijke bereik",
       "title": "Buiten je gebruikelijke bereik",
-      "detail": "{{days}} erboven, {{below}} eronder",
-      "detailPrevious": "{{days}} erboven, {{below}} eronder, in {{month}} {{previousAbove}} en {{previousBelow}}"
+      "detailPrevious": "{{days}} erboven, {{below}} eronder, in {{month}} {{previousAbove}} en {{previousBelow}}",
+      "detailPreviousYear": "{{days}} erboven, {{below}} eronder, in {{year}} {{previousAbove}} en {{previousBelow}}"
     },
     "phases": {
       "title": "Periodes en maanden",
@@ -1633,9 +1644,6 @@
     "links": {
       "title": "Wat samengaat met goede dagen",
       "hint": "Uit je invoer van de laatste twee jaar. Het laat zien wat samen voorkomt, niet wat de oorzaak is."
-    },
-    "words": {
-      "title": "Woorden van het jaar"
     },
     "health": {
       "title": "Gezondheid",

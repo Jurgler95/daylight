@@ -42,15 +42,15 @@ const history = days('2026-09-01', times(30, 3));
 describe('month', () => {
   it('drops every section without enough data', () => {
     const summary = month(source(days('2026-11-03', times(5, 3))));
-    expect(summary.sections).toEqual(['title', 'band']);
+    expect(summary.sections).toEqual(['overview']);
     expect(summary.stats).toEqual({ days: 5, entries: 5, photos: 0, mean: 3 });
     expect(summary.band).toHaveLength(30);
     expect(summary.band.filter((day) => day.level !== null)).toHaveLength(5);
     expect(summary.timeline).toEqual([]);
     expect(summary.comparison).toBeNull();
-    expect(summary.topActivity).toBeNull();
+    expect(summary.topActivities).toEqual([]);
     expect(summary.goodDayActivity).toBeNull();
-    expect(summary.word).toBeNull();
+    expect(summary.words).toEqual([]);
     expect(summary.photos).toEqual([]);
   });
 
@@ -79,12 +79,12 @@ describe('month', () => {
         experiments: [{ id: 4, title: 'Kein Kaffee', start_date: '2026-10-20', end_date: '2026-11-16' }],
       }),
     );
-    expect(summary.sections).toEqual(['title', 'band', 'timeline', 'comparison', 'activities', 'word', 'photos', 'milestones']);
-    expect(summary.comparison).toMatchObject({ previousMonth: '2026-10-01', previousMean: 3, comparison: 'higher' });
-    // The tag that describes the mood is never the activity of the month.
-    expect(summary.topActivity).toEqual({ activityId: sport, days: 20 });
+    expect(summary.sections).toEqual(['overview', 'shaped', 'timeline', 'photos', 'milestones']);
+    expect(summary.comparison).toMatchObject({ unit: 'month', previous: '2026-10-01', previousMean: 3, comparison: 'higher' });
+    // The tag that describes the mood is never among the most common activities.
+    expect(summary.topActivities).toEqual([{ activityId: sport, days: 20 }]);
     expect(summary.goodDayActivity?.activityId).toBe(sport);
-    expect(summary.word).toEqual({ word: 'Spaziergang', days: 8 });
+    expect(summary.words).toEqual([{ word: 'Spaziergang', days: 8 }]);
     expect(summary.photos).toHaveLength(5);
     expect(summary.turningPoints).toEqual([{ id: 3, date: '2026-11-12', title: 'Umzug' }]);
     expect(summary.experiments.map((x) => x.id)).toEqual([4]);
@@ -113,7 +113,7 @@ describe('month', () => {
   it('needs four photos for the grid and a word on three days', () => {
     const few = month(source(days('2026-11-01', times(6, 3), (i) => ({ photos: i < MIN_GRID_PHOTOS - 1 ? [`p${i}.jpg`] : [], note: i < 2 ? 'Garten' : null }))));
     expect(few.photos).toEqual([]);
-    expect(few.word).toBeNull();
+    expect(few.words).toEqual([]);
     expect(few.stats.photos).toBe(MIN_GRID_PHOTOS - 1);
   });
 
@@ -122,11 +122,11 @@ describe('month', () => {
     const shown = month(source([...history, ...november]));
     expect(shown.timeline.map((day) => day.date)).toContain('2026-11-01');
     expect(shown.photos).toHaveLength(4);
-    expect(shown.word?.word).toBe('Klinik');
+    expect(shown.words.map((w) => w.word)).toEqual(['Klinik']);
     const hidden = month(source([...history, ...november], { hiddenDays: new Set(['2026-11-01']) }));
     expect(hidden.timeline.map((day) => day.date)).not.toContain('2026-11-01');
     expect(hidden.photos).toEqual([]);
-    expect(hidden.word).toBeNull();
+    expect(hidden.words).toEqual([]);
     expect(hidden.stats.days).toBe(8);
     expect(hidden.band[0]!.level).toBe(1);
   });
@@ -167,7 +167,7 @@ describe('year', () => {
     // Ten days at "Gut" with a "Super" day on either side (days 99 and 110).
     expect(summary.bestPhase).toMatchObject({ start: '2026-04-10', days: 12, streakWord: true });
     expect(summary.bestMonth).not.toBeNull();
-    expect(summary.sections).toEqual(['title', 'pixels', 'chapters', 'phases', 'closing']);
+    expect(summary.sections).toEqual(['overview', 'chapters', 'phases', 'closing']);
   });
 
   it('names the good phase without the streak word when "Serie und Erfolge" is off', () => {
@@ -213,6 +213,80 @@ describe('year', () => {
     const entries = diary().map((entry, i) => (i < 5 ? { ...entry, note: 'Chor heute' } : entry));
     expect(year(source(entries, { today: d('2027-01-02') })).words).toEqual([{ word: 'Chor', days: 5 }]);
     expect(year(source(entries, { today: d('2027-01-02'), hiddenDays: new Set(['2026-01-01']) })).words).toEqual([]);
+  });
+});
+
+describe('what shaped the period (V2)', () => {
+  const [a, b, c, d4, e, mood] = [1, 2, 3, 4, 5, 6];
+  /** Ten days of November; `ids(i)` names the activities of the i-th day. */
+  const november = (ids: (i: number) => number[], note: (i: number) => string | null = () => null) =>
+    days('2026-11-01', times(10, 3), (i) => ({ activity_ids: ids(i), note: note(i) }));
+
+  it('names the three most common activities, a tie going to the lower id', () => {
+    // a on 6 days, b, c and d on 4 each, e on 2, the mood tag on all 10.
+    const summary = month(source(november((i) => [mood, ...(i < 6 ? [a] : []), ...(i < 4 ? [d4, c, b] : []), ...(i < 2 ? [e] : [])]), { moodActivityIds: new Set([mood]) }));
+    expect(summary.topActivities).toEqual([
+      { activityId: a, days: 6 },
+      { activityId: b, days: 4 },
+      { activityId: c, days: 4 },
+    ]);
+    expect(summary.sections).toContain('shaped');
+  });
+
+  it('names fewer than three when fewer reach three days', () => {
+    const summary = month(source(november((i) => [...(i < 5 ? [a] : []), ...(i < 3 ? [b] : []), ...(i < 2 ? [c] : [])])));
+    expect(summary.topActivities.map((top) => top.activityId)).toEqual([a, b]);
+  });
+
+  it('leaves out the activities that describe the mood, also on their own', () => {
+    const summary = month(source(november(() => [mood]), { moodActivityIds: new Set([mood]) }));
+    expect(summary.topActivities).toEqual([]);
+    expect(summary.sections).not.toContain('shaped');
+  });
+
+  it('counts no activity and no word of a hidden day', () => {
+    const entries = november(
+      (i) => (i < 3 ? [a] : []),
+      (i) => (i < 3 ? 'Klinik' : null),
+    );
+    expect(month(source(entries)).topActivities).toEqual([{ activityId: a, days: 3 }]);
+    const hidden = month(source(entries, { hiddenDays: new Set(['2026-11-02']) }));
+    expect(hidden.topActivities).toEqual([]);
+    expect(hidden.words).toEqual([]);
+    expect(hidden.sections).not.toContain('shaped');
+  });
+
+  it('names the three most common words of a month, most days first and a tie in alphabetical order', () => {
+    const note = (i: number) => [i < 5 ? 'Garten' : '', i < 3 ? 'Lesen Kino Chor' : '', i < 2 ? 'Meer' : ''].join(' ').trim() || null;
+    const summary = month(source(november(() => [], note)));
+    expect(summary.words).toEqual([
+      { word: 'Garten', days: 5 },
+      { word: 'Chor', days: 3 },
+      { word: 'Kino', days: 3 },
+    ]);
+    expect(summary.sections).toContain('shaped');
+  });
+
+  it('names fewer than three words when fewer come up on three days', () => {
+    const summary = month(source(november(() => [], (i) => (i < 4 ? 'Garten' : i < 6 ? 'Meer' : null))));
+    expect(summary.words).toEqual([{ word: 'Garten', days: 4 }]);
+  });
+
+  it('names up to five words and three activities in a year, and compares with the year before', () => {
+    const vocabulary = ['Chor', 'Garten', 'Kino', 'Lesen', 'Meer', 'Wald', 'Zug'];
+    const entries = [
+      ...days('2025-01-01', times(200, 3)),
+      ...days('2026-01-01', times(200, 4), (i) => ({
+        // The i-th word on 30 - 3i days: Chor most, Zug least.
+        note: vocabulary.filter((_, k) => i < 30 - 3 * k).join(' ') || null,
+        activity_ids: [a, ...(i < 50 ? [b] : []), ...(i < 40 ? [c] : []), ...(i < 30 ? [d4] : [])],
+      })),
+    ];
+    const summary = year(source(entries, { today: d('2027-01-02') }));
+    expect(summary.words.map((w) => w.word)).toEqual(['Chor', 'Garten', 'Kino', 'Lesen', 'Meer']);
+    expect(summary.topActivities.map((top) => top.activityId)).toEqual([a, b, c]);
+    expect(summary.sections.slice(0, 3)).toEqual(['overview', 'shaped', 'chapters']);
+    expect(summary.comparison).toMatchObject({ unit: 'year', previous: '2025-01-01', previousMean: 3, comparison: 'higher' });
   });
 });
 

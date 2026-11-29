@@ -1656,8 +1656,16 @@
     "yearTitle": "Il tuo {{year}}",
     "yearTitleSoFar": "Il tuo {{year}} finora",
     "missing": "Questo riepilogo non esiste. Servono abbastanza giorni con una voce e arriva solo alla fine del periodo.",
-    "band": {
-      "title": "Il tuo mese a colori"
+    "overview": {
+      "mean": "Media",
+      "above": "Sopra",
+      "below": "Sotto",
+      "usualHint": "Sopra e sotto: giorni fuori dal tuo intervallo abituale"
+    },
+    "shaped": {
+      "month": "Cosa ha segnato il tuo mese",
+      "year": "Cosa ha segnato il tuo anno",
+      "words": "Parole dalle tue note"
     },
     "timeline": {
       "title": "Giorni che spiccano",
@@ -1674,26 +1682,30 @@
       "hideText": "Il giorno non compare più in nessun riepilogo, né del mese né dell'anno. Puoi farlo tornare in Altro › Riepiloghi."
     },
     "comparison": {
-      "title": "Rispetto al mese precedente",
       "similar": "In media simile a {{month}}",
       "slightlyHigher": "In media un po' più alto che a {{month}}",
       "slightlyLower": "In media un po' più basso che a {{month}}",
       "higher": "In media più alto che a {{month}}",
       "lower": "In media più basso che a {{month}}",
-      "detail": "Umore medio {{mean}}, a {{month}} {{previous}}"
+      "detail": "Umore medio {{mean}}, a {{month}} {{previous}}",
+      "year": {
+        "similar": "In media simile al {{year}}",
+        "slightlyHigher": "In media un po' più alto che nel {{year}}",
+        "slightlyLower": "In media un po' più basso che nel {{year}}",
+        "higher": "In media più alto che nel {{year}}",
+        "lower": "In media più basso che nel {{year}}",
+        "detail": "Umore medio {{mean}}, nel {{year}} {{previous}}"
+      }
     },
     "activities": {
       "title": "Attività",
       "top_one": "La più frequente, {{count}} giorno",
       "top_many": "La più frequente, {{count}} giorni",
       "top_other": "La più frequente, {{count}} giorni",
-      "good": "Più spesso nei giorni buoni: {{good}} dei giorni buoni, {{other}} degli altri"
-    },
-    "word": {
-      "title": "Parola del mese",
-      "detail_one": "In {{count}} giorno nelle tue note",
-      "detail_many": "In {{count}} giorni nelle tue note",
-      "detail_other": "In {{count}} giorni nelle tue note"
+      "good": "Più spesso nei giorni buoni: {{good}} dei giorni buoni, {{other}} degli altri",
+      "days_one": "{{count}} giorno",
+      "days_many": "{{count}} giorni",
+      "days_other": "{{count}} giorni"
     },
     "photos": {
       "title": "Foto del mese"
@@ -1703,10 +1715,9 @@
     },
     "chapter": "{{days}}, in media {{mood}}",
     "usual": {
-      "section": "Il tuo intervallo abituale",
       "title": "Fuori dal tuo intervallo abituale",
-      "detail": "{{days}} sopra, {{below}} sotto",
-      "detailPrevious": "{{days}} sopra, {{below}} sotto, a {{month}} {{previousAbove}} e {{previousBelow}}"
+      "detailPrevious": "{{days}} sopra, {{below}} sotto, a {{month}} {{previousAbove}} e {{previousBelow}}",
+      "detailPreviousYear": "{{days}} sopra, {{below}} sotto, nel {{year}} {{previousAbove}} e {{previousBelow}}"
     },
     "phases": {
       "title": "Fasi e mesi",
@@ -1722,9 +1733,6 @@
     "links": {
       "title": "Cosa accompagna i giorni buoni",
       "hint": "Dalle tue voci degli ultimi due anni. Mostra cosa compare insieme, non quale sia la causa."
-    },
-    "words": {
-      "title": "Parole dell'anno"
     },
     "health": {
       "title": "Salute",
