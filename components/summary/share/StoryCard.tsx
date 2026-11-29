@@ -270,26 +270,42 @@ const WORD_ROW = 92;
 /** Width of the grey bar that stands for a hidden word: always the same, so not even its length shows. */
 const WORD_BAR = 132;
 
+const WORD_SIZE = 40;
+const WORD_DAYS = 28;
+
+function daysWidth(word: CardWord): number {
+  return Math.round(word.days.length * WORD_DAYS * CHAR);
+}
+
+/** The word as the pill shows it: cut with "…" where it would not fit into a pill as wide as the card. */
+function pillWord(word: CardWord): string | null {
+  if (!word.word) return null;
+  const room = INNER - 32 - 20 - daysWidth(word) - 32;
+  return wrapText(word.word, Math.max(1, Math.floor(room / (WORD_SIZE * BOLD_CHAR))), 1)[0] ?? '';
+}
+
 function wordWidth(word: CardWord): number {
-  const main = word.word ? Math.round(word.word.length * 40 * BOLD_CHAR) : WORD_BAR;
-  return 32 + main + 20 + Math.round(word.days.length * 28 * CHAR) + 32;
+  const shown = pillWord(word);
+  const main = shown !== null ? Math.round(shown.length * WORD_SIZE * BOLD_CHAR) : WORD_BAR;
+  return 32 + main + 20 + daysWidth(word) + 32;
 }
 
 /** One word in a pill with the number of days it came up on; a hidden word is a grey bar of fixed width. */
 function wordPill(word: CardWord, x: number, y: number, width: number, theme: Theme, key: string): ReactNode {
   const { colors } = theme;
-  const main = word.word ? Math.round(word.word.length * 40 * BOLD_CHAR) : WORD_BAR;
+  const shown = pillWord(word);
+  const main = shown !== null ? Math.round(shown.length * WORD_SIZE * BOLD_CHAR) : WORD_BAR;
   return (
     <G key={key}>
       <Rect x={x} y={y} width={width} height={WORD_HEIGHT} rx={WORD_HEIGHT / 2} fill={colors.accentSoft} />
-      {word.word ? (
-        <SvgText x={x + 32} y={y + 52} fontSize={40} fontWeight="bold" fill={colors.accent}>
-          {word.word}
+      {shown !== null ? (
+        <SvgText x={x + 32} y={y + 52} fontSize={WORD_SIZE} fontWeight="bold" fill={colors.accent}>
+          {shown}
         </SvgText>
       ) : (
         <Rect x={x + 32} y={y + 26} width={WORD_BAR} height={24} rx={12} fill={colors.border} />
       )}
-      <SvgText x={x + 32 + main + 20} y={y + 50} fontSize={28} fill={colors.text}>
+      <SvgText x={x + 32 + main + 20} y={y + 50} fontSize={WORD_DAYS} fill={colors.text}>
         {word.days}
       </SvgText>
     </G>

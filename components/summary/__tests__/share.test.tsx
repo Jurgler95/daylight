@@ -521,6 +521,17 @@ describe('the story cards', () => {
     expect(rows(0, 5)).toBe(5);
   });
 
+  it('cuts a word too long for its pill on the card of what shaped the month', async () => {
+    const long = 'Donaudampfschifffahrtsgesellschaftskapitänsmützenabzeichen';
+    const out = await extent({ ...chrome, kind: 'section', heading: 'Was deinen Monat geprägt hat', figures: [], lines: [], wordsHeading: 'Wörter aus deinen Notizen', words: [{ word: long, days: '12 Tage' }, { word: 'Sonne', days: '4 Tage' }], photos: [], photoTiles: [], period: null });
+    const shown = out.texts.find((text) => text.startsWith('Donau'))!;
+    expect(shown).toMatch(/ …$/);
+    // As the card measures text: the cut word, the days and the padding fit into the width inside the panel.
+    expect(32 + shown.length * 40 * 0.6 + 20 + '12 Tage'.length * 28 * 0.54 + 32).toBeLessThanOrEqual(CARD_WIDTH - 2 * 96);
+    expect(out.texts).toContain('Sonne');
+    expect(out.right).toBeLessThanOrEqual(CARD_WIDTH - EDGE);
+  });
+
   it('counts the lines of a section card that would reach the footer', async () => {
     const lines = Array.from({ length: 14 }, (_, i) => ({ title: `Wendepunkt ${i + 1} mit einem langen Titel über zwei Zeilen hinweg`, detail: `${i + 1}. März 2026` }));
     const words = Array.from({ length: 5 }, (_, i) => ({ word: `Wort${i}`, days: '3 Tage' }));
