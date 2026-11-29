@@ -61,6 +61,14 @@ describe('scoreDays', () => {
     expect(scoreOf(scored, '2026-11-05')!.score).toBeGreaterThan(scoreOf(scored, '2026-11-04')!.score);
   });
 
+  it('gives no distance points to a day whose mean lies just past the range while its level is in it', () => {
+    const november = [entry('2026-11-01', 3, [], null, '09:00'), entry('2026-11-01', 3, [], null, '12:00'), entry('2026-11-01', 4)];
+    const day = scoreOf(scoreDays(buildDays([...history, ...november]), d('2026-11-01'), d('2026-11-30'), extras()), '2026-11-01')!;
+    expect(day.position).toBe('usual');
+    expect(day.distance).toBe(0);
+    expect(day.score).toBe(0);
+  });
+
   it('leaves hidden days out', () => {
     const november = run('2026-11-01', [5, 3, 3, 3, 1]);
     const scored = scoreDays(buildDays([...history, ...november]), d('2026-11-01'), d('2026-11-30'), extras({ hidden: new Set(['2026-11-05']) }));

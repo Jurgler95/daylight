@@ -76,8 +76,9 @@ export function scoreDays(allDays: readonly InsightDay[], from: DateString, to: 
     if (day.date > to) break;
     if (extras.hidden.has(day.date)) continue;
     const range = rangeAt(i);
-    const distance = day.mean < range.lo ? range.lo - day.mean : day.mean > range.hi ? day.mean - range.hi : 0;
     const position = usualPosition(day.level, range);
+    // The position goes by the rounded level; a mean just past the range whose level still lies in it counts as usual, without points.
+    const distance = position === 'usual' ? 0 : day.mean < range.lo ? range.lo - day.mean : day.mean - range.hi;
     let score = distance * DISTANCE_POINTS;
     const length = extras.noteLength.get(day.date) ?? 0;
     if (length > 0) score += NOTE_POINTS + NOTE_LENGTH_POINTS * Math.min(1, length / NOTE_FULL_LENGTH);
