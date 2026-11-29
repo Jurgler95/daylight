@@ -1577,7 +1577,8 @@
       "entries_one": "{{count}} registratie",
       "entries_other": "{{count}} registraties",
       "photos_one": "{{count}} foto",
-      "photos_other": "{{count}} foto's"
+      "photos_other": "{{count}} foto's",
+      "moods": "Dagen per stemming"
     },
     "shaped": {
       "month": "Wat je maand kleurde",

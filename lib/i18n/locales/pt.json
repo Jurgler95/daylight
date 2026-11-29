@@ -1666,7 +1666,8 @@
       "entries_many": "{{count}} registros",
       "photos_one": "{{count}} foto",
       "photos_other": "{{count}} fotos",
-      "photos_many": "{{count}} fotos"
+      "photos_many": "{{count}} fotos",
+      "moods": "Dias por humor"
     },
     "shaped": {
       "month": "O que marcou seu mês",

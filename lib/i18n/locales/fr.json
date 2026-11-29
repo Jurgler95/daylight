@@ -1666,7 +1666,8 @@
       "entries_many": "{{count}} entrées",
       "photos_one": "{{count}} photo",
       "photos_other": "{{count}} photos",
-      "photos_many": "{{count}} photos"
+      "photos_many": "{{count}} photos",
+      "moods": "Jours par humeur"
     },
     "shaped": {
       "month": "Ce qui a marqué ton mois",

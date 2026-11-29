@@ -1577,7 +1577,8 @@
       "entries_one": "{{count}} entry",
       "entries_other": "{{count}} entries",
       "photos_one": "{{count}} photo",
-      "photos_other": "{{count}} photos"
+      "photos_other": "{{count}} photos",
+      "moods": "Days per mood"
     },
     "shaped": {
       "month": "What shaped your month",

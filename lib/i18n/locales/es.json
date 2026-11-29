@@ -1666,7 +1666,8 @@
       "entries_many": "{{count}} entradas",
       "photos_one": "{{count}} foto",
       "photos_other": "{{count}} fotos",
-      "photos_many": "{{count}} fotos"
+      "photos_many": "{{count}} fotos",
+      "moods": "Días por estado de ánimo"
     },
     "shaped": {
       "month": "Lo que marcó tu mes",

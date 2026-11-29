@@ -1755,7 +1755,8 @@
       "photos_one": "{{count}} zdjęcie",
       "photos_few": "{{count}} zdjęcia",
       "photos_many": "{{count}} zdjęć",
-      "photos_other": "{{count}} zdjęcia"
+      "photos_other": "{{count}} zdjęcia",
+      "moods": "Dni według nastroju"
     },
     "shaped": {
       "month": "Co wypełniło Twój miesiąc",

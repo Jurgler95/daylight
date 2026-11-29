@@ -8,27 +8,46 @@ import { upper } from '@/lib/i18n/language';
 import { ICON_FONT_FAMILY, iconGlyph } from '@/lib/icons/glyph';
 import { appearanceOf } from '@/lib/seasons/appearance';
 import { useDesign } from '@/lib/seasons/useDesign';
-import type { CardColours, CardFigure, CardLine, CardPeriod, CardPhoto, CardWord, StoryCardModel } from '@/lib/summary/share';
+import {
+  BOLD_CHAR,
+  CARD_HEIGHT,
+  CARD_WIDTH,
+  CHAR,
+  COLUMN_LABEL,
+  COLUMN_ROW,
+  CONTENT_BOTTOM,
+  maxCapitals,
+  coloursHeight,
+  EDGE,
+  FIGURE_LABEL,
+  FIGURE_VALUE,
+  figureLabels,
+  figureRowHeight,
+  FOOTER_LOGO,
+  FOOTER_Y,
+  headerBlock,
+  INNER,
+  BAND_HEIGHT,
+  lineHeight,
+  maxChars,
+  MOOD_BAR,
+  MOOD_ROW_CONTENT,
+  overviewLayout,
+  PAD,
+  PANEL_GAP,
+  PANEL_PAD,
+  PANEL_WIDTH,
+  wrapText,
+  type TextBlock,
+} from '@/lib/summary/cardLayout';
+import type { CardColours, CardFigure, CardLine, CardMood, CardPeriod, CardPhoto, CardWord, StoryCardModel } from '@/lib/summary/share';
 import { useTheme, type Theme } from '@/lib/theme';
 
 import { GroundGradient } from '../MoodGround';
 
-/** A story is 1080 by 1920 pixels; the card is drawn in exactly these units and scaled as a whole on screen. */
-export const CARD_WIDTH = 1080;
-export const CARD_HEIGHT = 1920;
+export { CARD_HEIGHT, CARD_WIDTH, CONTENT_BOTTOM, EDGE, wrapText } from '@/lib/summary/cardLayout';
 
-/** Panels start this far from the edge of the card; text inside them, and the header above, at `PAD`. */
-export const EDGE = 56;
-const PAD = 96;
-const INNER = CARD_WIDTH - 2 * PAD;
-const PANEL_WIDTH = CARD_WIDTH - 2 * EDGE;
-/** Room above and below the content of a panel. */
-const PANEL_PAD = 40;
-const PANEL_GAP = 32;
-const FOOTER_LOGO = 56;
-const FOOTER_Y = CARD_HEIGHT - PAD - FOOTER_LOGO;
-/** Nothing of the body reaches below this line, so the footer always stands free. */
-export const CONTENT_BOTTOM = FOOTER_Y - 60;
+const FOOTER_FONT = 34;
 /** Rows of activity pills on the card of a day; what does not fit is counted in a last "+N" pill. */
 const PILL_ROWS = 3;
 const PILL_HEIGHT = 72;
@@ -37,19 +56,6 @@ const PILL_ROW = 88;
 const MORE_HEIGHT = 60;
 /** Room kept for the note below a photo: three lines and the gap above them. */
 const NOTE_ROOM = 56 + 3 * 52;
-/** Average width of a character as a share of the font size, to break lines without measuring. */
-const CHAR = 0.54;
-/** The same for bold text, where the pill around it has to hold the whole word. */
-const BOLD_CHAR = 0.6;
-
-function maxChars(fontSize: number, width = INNER): number {
-  return Math.floor(width / (fontSize * CHAR));
-}
-
-/** The same for a heading in capitals with `spacing` between the letters: capitals run wider. */
-function maxCapitals(fontSize: number, width: number, spacing: number): number {
-  return Math.floor(width / (fontSize * 0.7 + spacing));
-}
 
 interface Props {
   card: StoryCardModel;
@@ -79,7 +85,7 @@ export const StoryCard = forwardRef<Svg, Props>(function StoryCard({ card, width
         {upper(card.eyebrow)}
       </SvgText>
       <Body card={card} />
-      <LogoFooter x={PAD} y={FOOTER_Y} size={FOOTER_LOGO} fontSize={34} gap={20} lift={12} />
+      <LogoFooter x={PAD} y={FOOTER_Y} size={FOOTER_LOGO} fontSize={FOOTER_FONT} gap={20} lift={12} />
     </Svg>
   );
 });
@@ -128,15 +134,20 @@ interface TextOptions {
 
 /** Lines of text from `y` on; returns the elements and where the next thing may start. */
 function textLines(lines: string[], y: number, fontSize: number, fill: string, { bold = false, x = PAD, letterSpacing }: TextOptions = {}): { nodes: ReactNode; next: number } {
-  const lineHeight = Math.round(fontSize * 1.25);
+  const step = lineHeight(fontSize);
   return {
     nodes: lines.map((line, i) => (
-      <SvgText key={`${x}-${y}-${i}`} x={x} y={y + fontSize + i * lineHeight} fontSize={fontSize} fontWeight={bold ? 'bold' : 'normal'} letterSpacing={letterSpacing} fill={fill}>
+      <SvgText key={`${x}-${y}-${i}`} x={x} y={y + fontSize + i * step} fontSize={fontSize} fontWeight={bold ? 'bold' : 'normal'} letterSpacing={letterSpacing} fill={fill}>
         {line}
       </SvgText>
     )),
-    next: y + lines.length * lineHeight,
+    next: y + lines.length * step,
   };
+}
+
+/** A block laid out by `cardLayout`, drawn. */
+function blockNodes(block: TextBlock | null, fill: string, options: TextOptions = {}): ReactNode {
+  return block ? textLines(block.lines, block.y, block.size, fill, options).nodes : null;
 }
 
 /** An icon of the app's icon font, centred on (`cx`, `cy`). */
@@ -154,19 +165,12 @@ function Panel({ y, height, fill }: { y: number; height: number; fill: string })
 
 /** The title of the period below the eyebrow: big on the overview, smaller on the other cards. */
 function header(title: string, big: boolean, colors: Theme['colors']): { nodes: ReactNode; next: number } {
-  const size = big ? 96 : 60;
-  return textLines(wrapText(title, maxChars(size), 2), 196, size, colors.text, { bold: true });
+  const block = headerBlock(title, big);
+  return { nodes: blockNodes(block, colors.text, { bold: true }), next: block.next };
 }
 
 function moodFill(level: MoodLevel | null, mood: Theme['mood'], empty: string): string {
   return level ? mood[level].strong : empty;
-}
-
-const BAND_HEIGHT = 76;
-
-/** Height the colours take: one row of squares for a month, a row of pixels per month for a year. */
-function coloursHeight(colours: CardColours): number {
-  return colours.kind === 'band' ? BAND_HEIGHT : (INNER / 31) * colours.months.length;
 }
 
 /** The colours of the period; `marked` rings the day a card is about. */
@@ -207,16 +211,12 @@ function Colours({ colours, y, marked = null }: { colours: CardColours; y: numbe
   );
 }
 
-const FIGURE_VALUE = 104;
-const FIGURE_LABEL = 30;
-
 /** Big figures side by side, each with its label below, the mean in the colour of its level; returns where the next thing may start. */
 function figureRow(figures: readonly CardFigure[], y: number, theme: Theme): { nodes: ReactNode; next: number } {
   const { colors, mood } = theme;
   if (!figures.length) return { nodes: null, next: y };
   const column = INNER / figures.length;
-  const labels = figures.map((figure) => wrapText(figure.label, maxChars(FIGURE_LABEL, column - 16), 2));
-  const labelLines = Math.max(...labels.map((lines) => lines.length));
+  const labels = figureLabels(figures);
   const nodes = figures.map((figure, i) => (
     <G key={`figure-${figure.key}-${i}`}>
       <SvgText x={PAD + i * column} y={y + FIGURE_VALUE * 0.86} fontSize={FIGURE_VALUE} fontWeight="bold" fill={figure.level ? mood[figure.level].strong : colors.accent}>
@@ -229,7 +229,7 @@ function figureRow(figures: readonly CardFigure[], y: number, theme: Theme): { n
       ))}
     </G>
   ));
-  return { nodes, next: y + FIGURE_VALUE + 30 + (labelLines - 1) * 38 + 16 };
+  return { nodes, next: y + figureRowHeight(figures) };
 }
 
 const ACTIVITY_ROW = 108;
@@ -394,112 +394,132 @@ function PhotoTile({ x, y, width, height, level, icon }: { x: number; y: number;
   );
 }
 
-/** A column of the overview: a panel with a heading and rows below it. */
-interface Column {
-  heading: string;
-  rows: number;
-  row: (index: number, x: number, y: number, width: number) => ReactNode;
-}
-
-const COLUMN_ROW = 100;
-/** What a row of a column takes itself: the round tile and two lines next to it. */
-const ROW_HEIGHT = 90;
-const COLUMN_LABEL = 28;
-
 function OverviewBody({ card }: { card: Extract<StoryCardModel, { kind: 'overview' }> }) {
   const theme = useTheme();
   const { colors, mood } = theme;
-  const title = header(card.title, true, colors);
-  const nodes: ReactNode[] = [title.nodes];
-
-  // The period at a glance: its colours, the big figures, the period before.
-  const aTop = title.next + 40;
-  let y = aTop + PANEL_PAD;
-  const coloursY = y;
-  y += coloursHeight(card.colours) + 40;
-  const figures = figureRow(card.figures, y, theme);
-  y = figures.next;
-  // What "Darüber" and "Darunter" mean, then the figures that did not fit.
-  const notes = [card.hint, card.facts].filter((line): line is string => line !== null).flatMap((line) => wrapText(line, maxChars(26), 2));
-  const facts = notes.length ? textLines(notes, y, 26, colors.textMuted) : null;
-  if (facts) y = facts.next + 4;
-  const comparison = card.comparison.length
-    ? textLines(card.comparison.flatMap((line) => wrapText(line, maxChars(32), 2)).slice(0, 3), y + 12, 32, colors.text)
-    : null;
-  if (comparison) y = comparison.next + 4;
-  const aBottom = y + PANEL_PAD - 8;
-  nodes.push(
-    <Panel key="a" y={aTop} height={aBottom - aTop} fill={colors.surface} />,
-    <Colours key="colours" colours={card.colours} y={coloursY} />,
-    figures.nodes,
-    facts?.nodes,
-    comparison?.nodes,
-  );
+  const layout = overviewLayout(card);
+  const { panel, columns, day, moods } = layout;
+  const nodes: ReactNode[] = [
+    blockNodes(layout.title, colors.text, { bold: true }),
+    // The period at a glance: its colours, the big figures, what they mean, the period before.
+    <Panel key="a" y={panel.top} height={panel.bottom - panel.top} fill={colors.surface} />,
+    <Colours key="colours" colours={card.colours} y={layout.coloursY} />,
+    figureRow(card.figures, layout.figuresY, theme).nodes,
+    blockNodes(layout.notes, colors.textMuted),
+    blockNodes(layout.comparison, colors.text),
+  ];
 
   // What shaped the period, in two columns: the most common activities and the words.
-  const columns: Column[] = [];
-  if (card.activities.length) {
-    columns.push({
-      heading: card.heading,
-      rows: card.activities.length,
-      row: (i, x, ry, width) => activityRow(card.activities[i]!, x, ry, width, theme, `activity-${i}`),
+  if (columns) {
+    columns.kinds.forEach((kind, c) => {
+      const px = EDGE + c * (columns.panelWidth + PANEL_GAP);
+      const x = px + PANEL_PAD;
+      const count = kind === 'activities' ? card.activities.length : card.words.length;
+      nodes.push(<Rect key={`column-${c}`} x={px} y={columns.top} width={columns.panelWidth} height={columns.height} rx={48} fill={colors.surface} />);
+      nodes.push(textLines(columns.headings[c]!, columns.top + PANEL_PAD, COLUMN_LABEL, colors.textMuted, { bold: true, letterSpacing: 2, x }).nodes);
+      for (let i = 0; i < Math.min(columns.rows, count); i++) {
+        const ry = columns.top + PANEL_PAD + columns.headingHeight + i * COLUMN_ROW;
+        nodes.push(
+          kind === 'activities'
+            ? activityRow(card.activities[i]!, x, ry, columns.inner, theme, `activity-${i}`)
+            : wordRow(card.words[i]!, x, ry, columns.inner, theme, `word-${i}`),
+        );
+      }
     });
-  }
-  if (card.words.length) {
-    columns.push({
-      heading: card.wordsHeading,
-      rows: card.words.length,
-      row: (i, x, ry, width) => wordRow(card.words[i]!, x, ry, width, theme, `word-${i}`),
-    });
-  }
-  let next = aBottom + PANEL_GAP;
-  if (columns.length) {
-    const panelWidth = columns.length === 1 ? PANEL_WIDTH : (PANEL_WIDTH - PANEL_GAP) / 2;
-    const inner = panelWidth - 2 * PANEL_PAD;
-    const headings = columns.map((column) => wrapText(upper(column.heading), maxCapitals(COLUMN_LABEL, inner, 2), 2));
-    const headingHeight = Math.max(...headings.map((lines) => lines.length)) * Math.round(COLUMN_LABEL * 1.25) + 24;
-    const fixed = 2 * PANEL_PAD + headingHeight;
-    // As many rows as fit above the footer, so a long year never runs into it.
-    const fit = Math.max(0, Math.floor((CONTENT_BOTTOM - next - fixed + (COLUMN_ROW - ROW_HEIGHT)) / COLUMN_ROW));
-    const rows = Math.min(Math.max(...columns.map((column) => column.rows)), fit);
-    if (rows > 0) {
-      const height = fixed + rows * COLUMN_ROW - (COLUMN_ROW - ROW_HEIGHT);
-      columns.forEach((column, c) => {
-        const px = EDGE + c * (panelWidth + PANEL_GAP);
-        const x = px + PANEL_PAD;
-        nodes.push(<Rect key={`column-${c}`} x={px} y={next} width={panelWidth} height={height} rx={48} fill={colors.surface} />);
-        nodes.push(textLines(headings[c]!, next + PANEL_PAD, COLUMN_LABEL, colors.textMuted, { bold: true, letterSpacing: 2, x }).nodes);
-        for (let i = 0; i < Math.min(rows, column.rows); i++) nodes.push(column.row(i, x, next + PANEL_PAD + headingHeight + i * COLUMN_ROW, inner));
-      });
-      next += height + PANEL_GAP;
-    }
   }
 
-  // A day with its photo takes what is left, or its tile in the colour of the mood while the photo is hidden.
-  const day = card.day;
-  const room = CONTENT_BOTTOM - next;
-  if (day && room >= 240) {
-    const size = Math.min(room - 2 * PANEL_PAD, 440);
+  // A day with its photo, or its tile in the colour of the mood while the photo is hidden.
+  if (card.day && day) {
+    const { size, top } = day;
     const textX = PAD + size + 40;
     const width = PAD + INNER - textX;
     nodes.push(
-      <Panel key="c" y={next} height={size + 2 * PANEL_PAD} fill={colors.surface} />,
-      day.photo ? (
-        <CardImage key="day-photo" photo={day.photo} id="overview-photo" x={PAD} y={next + PANEL_PAD} width={size} height={size} />
+      <Panel key="c" y={top} height={size + 2 * PANEL_PAD} fill={colors.surface} />,
+      card.day.photo ? (
+        <CardImage key="day-photo" photo={card.day.photo} id="overview-photo" x={PAD} y={top + PANEL_PAD} width={size} height={size} />
       ) : (
-        <PhotoTile key="day-tile" x={PAD} y={next + PANEL_PAD} width={size} height={size} level={day.level} icon={day.moodIcon} />
+        <PhotoTile key="day-tile" x={PAD} y={top + PANEL_PAD} width={size} height={size} level={card.day.level} icon={card.day.moodIcon} />
       ),
     );
-    const date = textLines(wrapText(day.date, maxChars(32, width), 3), next + PANEL_PAD, 32, colors.textMuted, { x: textX });
+    const date = textLines(wrapText(card.day.date, maxChars(32, width), 3), top + PANEL_PAD, 32, colors.textMuted, { x: textX });
     nodes.push(
       date.nodes,
-      <Glyph key="day-mood-icon" name={day.moodIcon} cx={textX + 32} cy={date.next + 56} size={64} fill={mood[day.level].strong} />,
-      <SvgText key="day-mood" x={textX + 84} y={date.next + 76} fontSize={52} fontWeight="bold" fill={mood[day.level].strong}>
-        {wrapText(day.mood, maxChars(52, width - 84), 1)[0] ?? ''}
+      <Glyph key="day-mood-icon" name={card.day.moodIcon} cx={textX + 32} cy={date.next + 56} size={64} fill={mood[card.day.level].strong} />,
+      <SvgText key="day-mood" x={textX + 84} y={date.next + 76} fontSize={52} fontWeight="bold" fill={mood[card.day.level].strong}>
+        {wrapText(card.day.mood, maxChars(52, width - 84), 1)[0] ?? ''}
       </SvgText>,
     );
   }
+
+  if (moods) nodes.push(<MoodsPanel key="moods" heading={card.moodsHeading} moods={card.moods} layout={moods} />);
   return <>{nodes}</>;
+}
+
+/**
+ * The days per mood (V4, AGENTS.md): with room a row per mood, its symbol, name and days and a bar
+ * as long as its share of the most common one; short of room one bar split by mood with the
+ * symbols and days below. Mood names and counts only, nothing private.
+ */
+function MoodsPanel({ heading, moods, layout }: { heading: string; moods: readonly CardMood[]; layout: NonNullable<ReturnType<typeof overviewLayout>['moods']> }) {
+  const { colors, mood } = useTheme();
+  const { top, height, headingHeight, kind, row } = layout;
+  const y0 = top + PANEL_PAD + headingHeight;
+  const most = Math.max(1, ...moods.map((m) => m.days));
+  const total = moods.reduce((sum, m) => sum + m.days, 0);
+  const label = textLines(wrapText(upper(heading), maxCapitals(COLUMN_LABEL, INNER, 2), 1), top + PANEL_PAD, COLUMN_LABEL, colors.textMuted, { bold: true, letterSpacing: 2 });
+  if (kind === 'rows') {
+    const barX = PAD + 92;
+    const track = INNER - 92;
+    return (
+      <G>
+        <Panel y={top} height={height} fill={colors.surface} />
+        {label.nodes}
+        {moods.map((m, i) => {
+          const y = y0 + i * row;
+          return (
+            <G key={m.level}>
+              <Circle cx={PAD + 34} cy={y + 34} r={34} fill={mood[m.level].soft} />
+              <Glyph name={m.icon} cx={PAD + 34} cy={y + 34} size={42} fill={mood[m.level].strong} />
+              <SvgText x={barX} y={y + 28} fontSize={32} fontWeight="bold" fill={colors.text}>
+                {wrapText(m.label, maxChars(32, track - 200), 1)[0] ?? ''}
+              </SvgText>
+              <SvgText x={PAD + INNER} y={y + 28} fontSize={28} textAnchor="end" fill={colors.textMuted}>
+                {m.count}
+              </SvgText>
+              <Rect x={barX} y={y + 44} width={track} height={MOOD_ROW_CONTENT - 48} rx={10} fill={colors.surfaceMuted} />
+              {m.days > 0 ? <Rect x={barX} y={y + 44} width={Math.max(20, (track * m.days) / most)} height={MOOD_ROW_CONTENT - 48} rx={10} fill={mood[m.level].strong} /> : null}
+            </G>
+          );
+        })}
+      </G>
+    );
+  }
+  const shown = moods.filter((m) => m.days > 0);
+  const gap = 6;
+  const width = INNER - gap * (shown.length - 1);
+  let x = PAD;
+  const segments = shown.map((m) => {
+    const w = (width * m.days) / Math.max(total, 1);
+    const segment = <Rect key={`segment-${m.level}`} x={x} y={y0} width={Math.max(w, 4)} height={MOOD_BAR} rx={Math.min(16, w / 2)} fill={mood[m.level].strong} />;
+    x += w + gap;
+    return segment;
+  });
+  const slot = INNER / Math.max(shown.length, 1);
+  return (
+    <G>
+      <Panel y={top} height={height} fill={colors.surface} />
+      {label.nodes}
+      {segments}
+      {shown.map((m, i) => (
+        <G key={`legend-${m.level}`}>
+          <Glyph name={m.icon} cx={PAD + i * slot + 26} cy={y0 + MOOD_BAR + 24 + 28} size={44} fill={mood[m.level].strong} />
+          <SvgText x={PAD + i * slot + 60} y={y0 + MOOD_BAR + 24 + 40} fontSize={30} fontWeight="bold" fill={colors.text}>
+            {String(m.days)}
+          </SvgText>
+        </G>
+      ))}
+    </G>
+  );
 }
 
 function ClosingBody({ card }: { card: Extract<StoryCardModel, { kind: 'closing' }> }) {
@@ -750,48 +770,4 @@ function SectionBody({ card }: { card: Extract<StoryCardModel, { kind: 'section'
       {period?.render(CONTENT_BOTTOM - period.height)}
     </>
   );
-}
-
-/**
- * Breaks a text into lines of about `maxChars` characters at spaces, at most `maxLines`; a cut
- * text ends with "…". Words longer than a line are split.
- */
-export function wrapText(text: string, maxChars: number, maxLines: number): string[] {
-  const words = text.split(/\s+/).filter(Boolean);
-  const lines: string[] = [];
-  let line = '';
-  let cut = false;
-  for (let word of words) {
-    while (word.length > maxChars) {
-      if (line) {
-        lines.push(line);
-        line = '';
-      }
-      lines.push(word.slice(0, maxChars));
-      word = word.slice(maxChars);
-    }
-    if (!line) line = word;
-    else if (line.length + 1 + word.length <= maxChars) line += ` ${word}`;
-    else {
-      lines.push(line);
-      line = word;
-    }
-    if (lines.length >= maxLines) {
-      cut = true;
-      break;
-    }
-  }
-  if (line && lines.length < maxLines) lines.push(line);
-  else if (line) cut = true;
-  if (lines.length > maxLines) {
-    lines.length = maxLines;
-    cut = true;
-  }
-  if (cut && lines.length > 0) {
-    let last = lines[lines.length - 1]!;
-    while (last.length + 2 > maxChars && last.includes(' ')) last = last.slice(0, last.lastIndexOf(' '));
-    if (last.length + 2 > maxChars) last = last.slice(0, Math.max(0, maxChars - 2));
-    lines[lines.length - 1] = `${last} …`;
-  }
-  return lines;
 }

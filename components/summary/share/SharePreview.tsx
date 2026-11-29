@@ -55,7 +55,7 @@ export function SharePreview({ target, summary, catalog, today, onClose }: Props
     [],
   );
 
-  const privacy = useMemo(() => cardPrivacy(target, summary), [target, summary]);
+  const privacy = useMemo(() => cardPrivacy(target, summary, { t, catalog, today }), [target, summary, t, catalog, today]);
   const card = useMemo(() => storyCard(target, summary, { t, catalog, today }, reveal, photos), [target, summary, t, catalog, today, reveal, photos]);
   const scale = area.width > 0 ? Math.min(area.width / CARD_WIDTH, area.height / CARD_HEIGHT) : 0;
 

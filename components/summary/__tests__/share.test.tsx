@@ -10,6 +10,7 @@ import { addDaysToDateString, type DateString } from '@/lib/dates';
 import { buildSummary, parseSummaryKey, type MonthSummary, type Summary, type SummaryEntry, type SummarySource, type YearSummary } from '@/lib/summary';
 import { iconGlyph } from '@/lib/icons/glyph';
 import { cardPrivacy, storyCard, type CardFigure, type CardPhoto, type Reveal, type ShareTarget, type StoryCardModel } from '@/lib/summary/share';
+import { overviewLayout } from '@/lib/summary/cardLayout';
 import { palettes, ThemeContext } from '@/lib/theme';
 
 import { groundStops } from '../MoodGround';
@@ -103,7 +104,7 @@ function targets(summary: Summary): ShareTarget[] {
 
 const t = i18n.t.bind(i18n);
 const today = '2026-12-22' as DateString;
-const loaded = (summary: Summary, target: ShareTarget) => new Map<string, CardPhoto>(cardPrivacy(target, summary).photos.map((file) => [file, { base64: SECRET_PHOTO, width: 1080, height: 720 }]));
+const loaded = (summary: Summary, target: ShareTarget) => new Map<string, CardPhoto>(cardPrivacy(target, summary, { t, catalog: catalog(), today }).photos.map((file) => [file, { base64: SECRET_PHOTO, width: 1080, height: 720 }]));
 
 async function drawn(summary: Summary, target: ShareTarget, reveal: Reveal): Promise<string> {
   const card = storyCard(target, summary, { t, catalog: catalog(), today }, reveal, loaded(summary, target));
@@ -269,18 +270,19 @@ describe('the story cards', () => {
   });
 
   it('offers a switch only where something is behind it', () => {
+    const context = { t, catalog: catalog(), today };
     const m = month();
-    const overview = cardPrivacy({ kind: 'section', section: 'overview' }, m);
+    const overview = cardPrivacy({ kind: 'section', section: 'overview' }, m, context);
     expect(overview).toEqual({ text: 'words', photos: [expect.stringMatching(/\.jpg$/)], activities: true });
-    expect(cardPrivacy({ kind: 'closing' }, m)).toEqual({ text: null, photos: [], activities: false });
-    expect(cardPrivacy({ kind: 'section', section: 'shaped' }, m)).toEqual({ text: 'words', photos: [], activities: true });
-    expect(cardPrivacy({ kind: 'section', section: 'milestones' }, m).text).toBe('titles');
-    expect(cardPrivacy({ kind: 'section', section: 'photos' }, m).photos).toHaveLength(4);
+    expect(cardPrivacy({ kind: 'closing' }, m, context)).toEqual({ text: null, photos: [], activities: false });
+    expect(cardPrivacy({ kind: 'section', section: 'shaped' }, m, context)).toEqual({ text: 'words', photos: [], activities: true });
+    expect(cardPrivacy({ kind: 'section', section: 'milestones' }, m, context).text).toBe('titles');
+    expect(cardPrivacy({ kind: 'section', section: 'photos' }, m, context).photos).toHaveLength(4);
     const plain = m.timeline.find((d) => !d.note && !d.photo && !d.activityIds.length);
-    if (plain) expect(cardPrivacy({ kind: 'day', day: plain }, m)).toEqual({ text: null, photos: [], activities: false });
+    if (plain) expect(cardPrivacy({ kind: 'day', day: plain }, m, context)).toEqual({ text: null, photos: [], activities: false });
     // A month without words, activities or photos offers no switch on the overview.
     const bare = month(source({ entries: entries('2026-01-01', 334).map((entry) => ({ ...entry, note: null, photos: [], activity_ids: [] })) }));
-    expect(cardPrivacy({ kind: 'section', section: 'overview' }, bare)).toEqual({ text: null, photos: [], activities: false });
+    expect(cardPrivacy({ kind: 'section', section: 'overview' }, bare, context)).toEqual({ text: null, photos: [], activities: false });
   });
 
   it('has the kinds of card: the overview with the colours of the month or the year, a section, a day and the end', () => {
@@ -405,6 +407,8 @@ describe('the story cards', () => {
     { key: 'days', label: 'Tage mit Eintrag', value: '30' },
   ];
 
+  const moods = ([5, 4, 3, 2, 1] as const).map((level) => ({ level, label: `Stimmung mit langem Namen ${level}`, icon: 'emoticon-happy-outline' as const, days: level * 3, count: `${level * 3} Tage` }));
+
   it.each(SCHEMES)('keeps a day with many long activities, a photo and a note clear of the footer (%s)', async (scheme) => {
     const activities = Array.from({ length: 8 }, (_, i) => ({ icon: 'walk' as const, title: `Langer Aktivitätsname Nummer ${i + 1}`, detail: null }));
     const photo = { base64: SECRET_PHOTO, width: 1080, height: 720 };
@@ -445,11 +449,76 @@ describe('the story cards', () => {
         wordsHeading: 'Wörter aus deinen Notizen',
         words: Array.from({ length: 5 }, (_, i) => ({ word: `Donaudampfschifffahrt${i}`, days: '12 Tage' })),
         day: { date: 'Sonntag, 8. November 2026', level: 4, mood: 'Gut', moodIcon: 'emoticon-happy-outline', photo },
+        moodsHeading: 'Tage je Stimmung',
+        moods,
       };
       const out = await extent(card, scheme);
       expect(out.bottom).toBeLessThanOrEqual(CONTENT_BOTTOM);
       expect(out.right).toBeLessThanOrEqual(CARD_WIDTH - EDGE);
     }
+  });
+
+  it.each(SCHEMES)('fills the overview of a diary of moods alone with the days per mood, every switch off (%s)', async (scheme) => {
+    const plain = source({ entries: entries('2026-01-01', 334).map((entry) => ({ ...entry, note: null, photos: [], activity_ids: [] })) });
+    for (const summary of [month(plain), year(plain)]) {
+      const target: ShareTarget = { kind: 'section', section: 'overview' };
+      const card = storyCard(target, summary, { t, catalog: catalog(), today }, OFF);
+      if (card.kind !== 'overview') throw new Error('not the overview');
+      expect([card.activities, card.words, card.day]).toEqual([[], [], null]);
+      expect(card.moods.map((mood) => mood.level)).toEqual([5, 4, 3, 2, 1]);
+      expect(card.moods.reduce((sum, mood) => sum + mood.days, 0)).toBe(summary.stats.days);
+      expect(overviewLayout(card).moods).toMatchObject({ kind: 'rows' });
+      const out = await extent(card, scheme);
+      // The panel of the moods reaches down close to the footer, instead of half a card of background.
+      expect(out.bottom).toBeLessThanOrEqual(CONTENT_BOTTOM);
+      expect(out.bottom).toBeGreaterThan(CONTENT_BOTTOM - 320);
+      expect(out.texts).toEqual(expect.arrayContaining(['Super', 'Lausig', card.moods[1]!.count]));
+    }
+  });
+
+  it('shows the days per mood as one split bar when only a little room is left, and not at all without room', () => {
+    const base = storyCard({ kind: 'section', section: 'overview' }, month(), { t, catalog: catalog(), today }, OFF);
+    if (base.kind !== 'overview') throw new Error('not the overview');
+    // Activities alone, no words, no photo: one column, then the bar.
+    expect(overviewLayout({ ...base, words: [], day: null }).moods).toMatchObject({ kind: 'bar' });
+    expect(overviewLayout(base).moods).toBeNull();
+  });
+
+  it('offers the photo of the overview only where the card draws the day', async () => {
+    const context = { t, catalog: catalog(), today };
+    const target: ShareTarget = { kind: 'section', section: 'overview' };
+    for (const summary of [month(), year()]) {
+      const offered = cardPrivacy(target, summary, context).photos;
+      const card = storyCard(target, summary, context, ON, loaded(summary, target));
+      if (card.kind !== 'overview') throw new Error('not the overview');
+      expect(offered.length > 0).toBe(card.day !== null);
+      expect((await drawn(summary, target, ON)).includes('data:image')).toBe(offered.length > 0);
+    }
+    // The pixels of a year leave no room for the day: no switch, nothing loaded.
+    expect(cardPrivacy(target, year(), context).photos).toEqual([]);
+    expect(cardPrivacy(target, month(), context).photos).toHaveLength(1);
+    // A title over two lines leaves less room: the switch still follows what the card draws.
+    const m = month();
+    const longTitle = ((key: string, options?: object) => (key === 'summary.monthTitle' ? 'Dein sehr langer Monat mit einem Titel über zwei Zeilen' : t(key, options as never))) as typeof t;
+    const long = storyCard(target, m, { ...context, t: longTitle });
+    if (long.kind !== 'overview') throw new Error('not the overview');
+    expect(overviewLayout(long).title.lines).toHaveLength(2);
+    expect(cardPrivacy(target, m, { ...context, t: longTitle }).photos.length > 0).toBe(long.day !== null);
+    // With nothing left below the columns, the day is dropped and so is its switch.
+    expect(overviewLayout({ ...long, comparison: ['Eine Zeile', 'Noch eine Zeile über zwei Zeilen hinweg, so lang ist sie geschrieben worden'] }).day).toBeNull();
+  });
+
+  it('shows no more rows of what shaped the period than the shorter column has, at least three', () => {
+    const base = storyCard({ kind: 'section', section: 'overview' }, year(), { t, catalog: catalog(), today }, OFF);
+    if (base.kind !== 'overview') throw new Error('not the overview');
+    const activity = (i: number) => ({ icon: 'walk' as const, title: null, detail: `${i} Tage` });
+    const word = (i: number) => ({ word: null, days: `${i} Tage` });
+    const rows = (activities: number, words: number) =>
+      overviewLayout({ ...base, title: 'Dein November', colours: { kind: 'band', levels: [] }, activities: Array.from({ length: activities }, (_, i) => activity(i)), words: Array.from({ length: words }, (_, i) => word(i)) }).columns?.rows;
+    expect(rows(3, 5)).toBe(3);
+    expect(rows(1, 5)).toBe(3);
+    expect(rows(2, 2)).toBe(2);
+    expect(rows(0, 5)).toBe(5);
   });
 
   it('counts the lines of a section card that would reach the footer', async () => {

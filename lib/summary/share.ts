@@ -9,6 +9,7 @@ import { seasonOf } from '@/lib/seasons/calendar';
 import type { SeasonKey } from '@/lib/seasons/designs';
 
 import type { Summary, SummaryDay } from './build';
+import { overviewLayout } from './cardLayout';
 import type { BlockSection } from './rows';
 import {
   activityLines,
@@ -98,6 +99,16 @@ export interface CardDay {
   photo: CardPhoto | null;
 }
 
+/** The days of the period at one mood, for the bars of the overview; mood names are no secret, the card of a day shows them too. */
+export interface CardMood {
+  level: MoodLevel;
+  label: string;
+  icon: IconName;
+  days: number;
+  /** "12 Tage". */
+  count: string;
+}
+
 interface CardBase {
   /** "ZUSAMMENFASSUNG" above the title. */
   eyebrow: string;
@@ -139,7 +150,11 @@ export type StoryCardModel = CardBase &
         activities: CardLine[];
         wordsHeading: string;
         words: CardWord[];
+        /** Null as well where the card has no room left for it, so its photo is never offered. */
         day: CardDay | null;
+        /** "Tage je Stimmung": every level from the highest down, with the days at it; fills what is left. */
+        moodsHeading: string;
+        moods: CardMood[];
       }
     | {
         kind: 'day';
@@ -189,8 +204,11 @@ function overviewDay(summary: Summary): SummaryDay | null {
   return best;
 }
 
-/** Which switches the card of a target needs: a switch only shows when there is something behind it. */
-export function cardPrivacy(target: ShareTarget, summary: Summary): CardPrivacy {
+/**
+ * Which switches the card of a target needs: a switch only shows when there is something behind it
+ * that the card will draw (the overview leaves out the day with its photo when it has no room).
+ */
+export function cardPrivacy(target: ShareTarget, summary: Summary, context: CardContext): CardPrivacy {
   const none: CardPrivacy = { text: null, photos: [], activities: false };
   if (target.kind === 'day') {
     return { text: target.day.note ? 'note' : null, photos: target.day.photo ? [target.day.photo.file] : [], activities: target.day.activityIds.length > 0 };
@@ -198,7 +216,8 @@ export function cardPrivacy(target: ShareTarget, summary: Summary): CardPrivacy 
   if (target.kind === 'closing') return none;
   switch (target.section) {
     case 'overview': {
-      const day = overviewDay(summary);
+      const card = storyCard(target, summary, context);
+      const day = card.kind === 'overview' && card.day ? overviewDay(summary) : null;
       return { text: summary.words.length > 0 ? 'words' : null, photos: day?.photo ? [day.photo.file] : [], activities: summary.topActivities.length > 0 };
     }
     case 'shaped':
@@ -333,13 +352,26 @@ function dayCard(base: CardBase, day: SummaryDay, summary: Summary, context: Car
   };
 }
 
+/** Every level from the highest down with its days in the period, hidden days included like the colours. */
+function cardMoods(t: Translate, summary: Summary, catalog: Catalog): CardMood[] {
+  const levels = summary.kind === 'month' ? summary.band.map((day) => day.level) : summary.pixels.flatMap((month) => month.levels);
+  const counts = new Map<MoodLevel, number>();
+  for (const level of levels) if (level) counts.set(level, (counts.get(level) ?? 0) + 1);
+  if (!counts.size) return [];
+  return ([5, 4, 3, 2, 1] as const).map((level) => {
+    const mood = levelMood(catalog, level);
+    const days = counts.get(level) ?? 0;
+    return { level, label: mood.label, icon: mood.icon, days, count: t('insights.days', { count: days }) };
+  });
+}
+
 function overviewCard(base: CardBase, summary: Summary, context: CardContext, reveal: Reveal, photo: (file: string) => CardPhoto | null): StoryCardModel {
   const { t, catalog } = context;
   const { big, facts } = overviewSplit(t, summary);
   const lines = summary.comparison ? comparisonLines(t, summary.comparison, summary.usual) : [];
   const day = overviewDay(summary);
   const mood = day ? levelMood(catalog, day.level) : null;
-  return {
+  const card: Extract<StoryCardModel, { kind: 'overview' }> = {
     ...base,
     kind: 'overview',
     colours: colours(summary),
@@ -353,7 +385,11 @@ function overviewCard(base: CardBase, summary: Summary, context: CardContext, re
     wordsHeading: t('summary.shaped.words'),
     words: cardWords(t, summary, reveal),
     day: day?.photo && mood ? { date: formatLong(day.date), level: day.level, mood: mood.label, moodIcon: mood.icon, photo: photo(day.photo.file) } : null,
+    moodsHeading: t('summary.overview.moods'),
+    moods: cardMoods(t, summary, catalog),
   };
+  // The day only where the card has room for it; the layout does not depend on the switches.
+  return card.day && !overviewLayout(card).day ? { ...card, day: null } : card;
 }
 
 function section(base: CardBase, heading: string, lines: CardLine[], extra: Partial<Extract<StoryCardModel, { kind: 'section' }>> = {}): StoryCardModel {

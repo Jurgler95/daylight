@@ -1577,7 +1577,8 @@
       "entries_one": "{{count}} kayıt",
       "entries_other": "{{count}} kayıt",
       "photos_one": "{{count}} fotoğraf",
-      "photos_other": "{{count}} fotoğraf"
+      "photos_other": "{{count}} fotoğraf",
+      "moods": "Ruh haline göre günler"
     },
     "shaped": {
       "month": "Ayını belirleyenler",

@@ -1666,7 +1666,8 @@
       "entries_many": "{{count}} voci",
       "photos_one": "{{count}} foto",
       "photos_other": "{{count}} foto",
-      "photos_many": "{{count}} foto"
+      "photos_many": "{{count}} foto",
+      "moods": "Giorni per umore"
     },
     "shaped": {
       "month": "Cosa ha segnato il tuo mese",

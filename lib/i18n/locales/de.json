@@ -1577,7 +1577,8 @@
       "entries_one": "{{count}} Eintrag",
       "entries_other": "{{count}} Einträge",
       "photos_one": "{{count}} Foto",
-      "photos_other": "{{count}} Fotos"
+      "photos_other": "{{count}} Fotos",
+      "moods": "Tage je Stimmung"
     },
     "shaped": {
       "month": "Was deinen Monat geprägt hat",

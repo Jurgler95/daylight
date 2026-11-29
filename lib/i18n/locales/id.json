@@ -1561,7 +1561,8 @@
       "entries_one": "{{count}} entri",
       "entries_other": "{{count}} entri",
       "photos_one": "{{count}} foto",
-      "photos_other": "{{count}} foto"
+      "photos_other": "{{count}} foto",
+      "moods": "Hari per suasana hati"
     },
     "shaped": {
       "month": "Yang mewarnai bulanmu",
