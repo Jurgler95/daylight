@@ -1,3 +1,5 @@
+import { asc } from 'drizzle-orm';
+
 import { listExperimentDays } from '@/db/repositories/experiments';
 import { listHealthDays } from '@/db/repositories/health';
 import { getSettings } from '@/db/repositories/settings';
@@ -12,6 +14,7 @@ import {
   moods,
   plannedActivities,
   scales,
+  summaryHiddenDays,
   turningPoints,
 } from '@/db/schema';
 import type { Database } from '@/db/types';
@@ -21,7 +24,7 @@ import { EXPORT_APP, EXPORT_SCHEMA_VERSION, type ExportPayload, type ExportSetti
 /**
  * last_export_at, low_mood_dismissed_on, the announced stars, the number of app opens, the language, light or dark, the Health Connect state,
  * the answered reminder sheet, the streak's celebrations and put away rescue, the answered rating card, the automatic backup's folder and
- * state and the put away backup card describe this device, not the data, so they stay out of the snapshot. The health days themselves only go in when the user opted in.
+ * state, the put away backup card and the summary last seen on "Heute" describe this device, not the data, so they stay out of the snapshot. The health days themselves only go in when the user opted in.
  */
 export function settingsForExport(row: ReturnType<typeof getSettings>): ExportSettings {
   const {
@@ -50,6 +53,7 @@ export function settingsForExport(row: ReturnType<typeof getSettings>): ExportSe
     auto_backup_hash: _abh,
     backup_hint_dismissed_on: _bhd,
     changelog_seen: _cls,
+    summary_seen: _ss,
     ...rest
   } = row;
   return rest;
@@ -99,6 +103,7 @@ export function buildExport(db: Database, appVersion: string, exportedAt = new D
       .map(({ date, title, note, created_at, updated_at }) => ({ date, title, note, created_at, updated_at })),
     experiments: byId(db.select().from(experiments).all()),
     experiment_days: listExperimentDays(db),
+    summary_hidden_days: db.select().from(summaryHiddenDays).orderBy(asc(summaryHiddenDays.date)).all(),
     ...(settings.health_in_backup ? { health_days: listHealthDays(db).map(({ restored: _r, ...day }) => day) } : {}),
   };
 }

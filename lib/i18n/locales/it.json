@@ -92,6 +92,8 @@
     "designFestivalsHint": "Pasqua, Halloween, Natale, San Silvestro e il Capodanno cinese hanno un design apposito. Disattivo: solo la stagione.",
     "streaks": "Serie e traguardi",
     "streaksHint": "La serie in «Oggi», la scheda Traguardi, i festeggiamenti e le stelle. Disattivato: niente di tutto questo appare, nemmeno nei promemoria. Non viene cancellato nulla.",
+    "summaries": "Riepiloghi",
+    "summariesHint": "Uno sguardo indietro dopo ogni mese e a fine anno, con un avviso in «Oggi». Disattivato: né avviso né voce in «Altro». Non viene cancellato nulla.",
     "diarySection": "Diario",
     "history": "Cronologia e ricerca",
     "turningPoints": "Svolte"

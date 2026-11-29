@@ -11,6 +11,7 @@ import {
   moods,
   plannedActivities,
   scales,
+  summaryHiddenDays,
   turningPoints,
 } from '@/db/schema';
 import type { Database } from '@/db/types';
@@ -213,6 +214,7 @@ export function mergeImport(tx: Database, payload: ExportPayload, today: DateStr
   attachPhotos(tx, payload, entryIds);
   mergeTurningPoints(tx, payload);
   mergeExperiments(tx, payload, today);
+  mergeSummaryHiddenDays(tx, payload);
 
   return { added: matches.newEntries.length, duplicates: matches.duplicates };
 }
@@ -270,4 +272,9 @@ function mergeExperiments(tx: Database, payload: ExportPayload, today: DateStrin
     return [{ ...answer, experiment_id: experimentId }];
   });
   for (const chunk of chunked(answers)) tx.insert(experimentDays).values(chunk).onConflictDoNothing().run();
+}
+
+/** Days hidden here or in the backup stay hidden: both lists together. */
+function mergeSummaryHiddenDays(tx: Database, payload: ExportPayload): void {
+  for (const chunk of chunked(payload.summary_hidden_days ?? [])) tx.insert(summaryHiddenDays).values(chunk).onConflictDoNothing().run();
 }

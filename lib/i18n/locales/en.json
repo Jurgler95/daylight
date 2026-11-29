@@ -89,6 +89,8 @@
     "designFestivalsHint": "Easter, Halloween, Christmas, New Year's Eve and the Lunar New Year get a design of their own. Off: only the season.",
     "streaks": "Streak and awards",
     "streaksHint": "The streak on “Today”, the Awards tab, celebrations and stars. Off: none of it shows, not in the reminders either. Nothing is deleted.",
+    "summaries": "Summaries",
+    "summariesHint": "A look back after every month and at the end of the year, with a note on “Today”. Off: no note and no row under “More”. Nothing is deleted.",
     "diarySection": "Diary",
     "history": "History and search",
     "turningPoints": "Turning points"

@@ -92,6 +92,8 @@
     "designFestivalsHint": "Pascua, Halloween, Navidad, Nochevieja y el Año Nuevo chino tienen un diseño propio. Desactivado: solo la temporada.",
     "streaks": "Racha y logros",
     "streaksHint": "La racha en «Hoy», la pestaña Logros, las celebraciones y las estrellas. Desactivado: no aparece nada de eso, tampoco en los recordatorios. No se borra nada.",
+    "summaries": "Resúmenes",
+    "summariesHint": "Un repaso después de cada mes y al final del año, con un aviso en «Hoy». Desactivado: ni aviso ni entrada en «Más». No se borra nada.",
     "diarySection": "Diario",
     "history": "Historial y búsqueda",
     "turningPoints": "Puntos de inflexión"

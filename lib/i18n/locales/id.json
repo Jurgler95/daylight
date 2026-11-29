@@ -89,6 +89,8 @@
     "designFestivalsHint": "Paskah, Halloween, Natal, malam Tahun Baru, dan Tahun Baru Imlek punya tampilan sendiri. Nonaktif: hanya musim.",
     "streaks": "Beruntun dan penghargaan",
     "streaksHint": "Hari beruntun di “Hari ini”, tab Penghargaan, perayaan, dan bintang. Mati: semua itu tidak muncul, juga tidak di pengingat. Tidak ada yang dihapus.",
+    "summaries": "Ringkasan",
+    "summariesHint": "Kilas balik setelah setiap bulan dan di akhir tahun, dengan pemberitahuan di “Hari ini”. Mati: tidak ada pemberitahuan dan tidak ada baris di “Lainnya”. Tidak ada yang dihapus.",
     "diarySection": "Buku harian",
     "history": "Riwayat dan pencarian",
     "turningPoints": "Titik balik"

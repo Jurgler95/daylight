@@ -22,6 +22,8 @@ import { countByYear, TURNING_POINTS_PER_YEAR } from '@/lib/turning/rules';
  * versions drop them, and a replace with a backup without them leaves no experiments behind.
  * `describes_mood` on groups and scales is optional in the same way: without it a group is marked
  * by its name, exactly as the migration marked the groups of an existing installation.
+ * `summary_hidden_days` (days taken out of the summaries) is optional the same way: a replace with a
+ * backup without it leaves the days hidden on this device as they are.
  */
 
 export const EXPORT_SCHEMA_VERSION = 2;
@@ -115,6 +117,8 @@ export const experimentSchema = z.object({
   updated_at: isoTimestamp,
 });
 
+export const summaryHiddenDaySchema = z.object({ date: dateString, created_at: isoTimestamp });
+
 export const experimentDaySchema = z.object({ experiment_id: id, date: dateString, kept: z.boolean() });
 
 export const settingsSchema = z
@@ -137,6 +141,8 @@ export const settingsSchema = z
     design_festivals: z.boolean().optional(),
     // Optional for the same reason: backups from before the switch leave it alone.
     streaks_enabled: z.boolean().optional(),
+    // Optional for the same reason: backups from before the summaries leave the switch alone.
+    summaries_enabled: z.boolean().optional(),
     // Optional for the same reason: backups from before the morning outlook leave it alone.
     outlook_notify_enabled: z.boolean().optional(),
     outlook_notify_time: timeString.optional(),
@@ -177,6 +183,7 @@ export const exportSchema = z
     turning_points: z.array(turningPointSchema).optional(),
     experiments: z.array(experimentSchema).optional(),
     experiment_days: z.array(experimentDaySchema).optional(),
+    summary_hidden_days: z.array(summaryHiddenDaySchema).optional(),
   })
   .superRefine((payload, ctx) => {
     const ids = (rows: readonly { id: number }[]) => new Set(rows.map((row) => row.id));
@@ -225,6 +232,8 @@ export const exportSchema = z
       check(answer.date >= experiment.start_date && (answer.date <= experiment.end_date || endedByNo), `Experiment ${experiment.id}: Antwort außerhalb des Zeitraums`);
     }
     check(new Set(answers.map((answer) => `${answer.experiment_id}|${answer.date}`)).size === answers.length, 'doppelte Antworten in experiment_days');
+    const hidden = (payload.summary_hidden_days ?? []).map((day) => day.date);
+    check(new Set(hidden).size === hidden.length, 'doppelte Tage in summary_hidden_days');
   });
 
 export type ExportPayload = z.infer<typeof exportSchema>;

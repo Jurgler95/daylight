@@ -169,6 +169,13 @@
       "when": 1795954605172,
       "tag": "0023_soft_baron_zemo",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "6",
+      "when": 1795956789622,
+      "tag": "0024_summaries",
+      "breakpoints": true
     }
   ]
 }

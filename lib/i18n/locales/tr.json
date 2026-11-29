@@ -89,6 +89,8 @@
     "designFestivalsHint": "Paskalya, Cadılar Bayramı, Noel, yılbaşı gecesi ve Ay Yeni Yılı için ayrı bir tasarım var. Kapalıyken: yalnızca mevsim.",
     "streaks": "Seri ve ödüller",
     "streaksHint": "“Bugün”deki seri, Ödüller sekmesi, kutlamalar ve yıldızlar. Kapalı: bunların hiçbiri görünmez, hatırlatıcılarda da. Hiçbir şey silinmez.",
+    "summaries": "Özetler",
+    "summariesHint": "Her ayın ardından ve yıl sonunda bir geriye bakış, “Bugün”de bir notla. Kapalı: ne not ne de “Diğer” altında bir satır. Hiçbir şey silinmez.",
     "diarySection": "Günlük",
     "history": "Geçmiş ve arama",
     "turningPoints": "Dönüm noktaları"

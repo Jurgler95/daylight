@@ -15,18 +15,21 @@ import { readEntryDays } from '@/lib/streak/celebrate';
 import { useStreaksEnabled } from '@/lib/streak/enabled';
 import { readTurningPoints } from '@/lib/turning/useTurningPoints';
 
+import { useSummariesEnabled } from './enabled';
+import { readSummaryHiddenDays, useSummarySeen } from './stored';
 import { buildSummary, summaryLinks, type Summary, type SummarySource } from './build';
 import { availableSummaries, countEntryDays, isAvailable, parseSummaryKey, summaryForCard, type SummaryPeriod } from './period';
-
-const NO_HIDDEN: ReadonlySet<string> = new Set();
 
 export interface SummaryOptions {
   streaksEnabled: boolean;
   healthEnabled: boolean;
-  hiddenDays: ReadonlySet<string>;
 }
 
-/** Everything a summary reads, from the caches the insights fill anyway. */
+/**
+ * Everything a summary reads, from the caches the insights fill anyway. The hidden days come from
+ * their table; hiding or showing a day is a write, so the data version and with it every cached
+ * summary moves on.
+ */
 export function readSummarySource(today: DateString, options: SummaryOptions): SummarySource {
   const catalog = cached('catalog', readCatalogFromDb);
   return {
@@ -37,14 +40,14 @@ export function readSummarySource(today: DateString, options: SummaryOptions): S
     health: options.healthEnabled ? cached('healthDays', () => listHealthDays(getDb())) : null,
     scales: catalog.scales,
     moodActivityIds: new Set(catalog.activities.filter((activity) => activityDescribesMood(catalog, activity.id)).map((activity) => activity.id)),
-    hiddenDays: options.hiddenDays,
+    hiddenDays: readSummaryHiddenDays(),
     streaksEnabled: options.streaksEnabled,
     today,
   };
 }
 
 function cacheKey(key: string, today: DateString, options: SummaryOptions): string {
-  return `summary:${key}:${today}:${options.streaksEnabled ? 1 : 0}:${options.healthEnabled ? 1 : 0}:${[...options.hiddenDays].sort().join(',')}`;
+  return `summary:${key}:${today}:${options.streaksEnabled ? 1 : 0}:${options.healthEnabled ? 1 : 0}`;
 }
 
 /**
@@ -77,15 +80,12 @@ export type SummaryState =
  * The bridge for `app/summary/[key].tsx` (E13): the model is worked out after the first render,
  * in a timeout, so the screen can show its frame first; a summary already worked out in this data
  * version comes back at once. The links of a year come from `useLinks`, in slices, and join later.
- * `hiddenDays` is a parameter until the table of hidden days exists (phase 2).
  */
-export function useSummary(key: string, today: DateString, hiddenDays: ReadonlySet<string> = NO_HIDDEN): SummaryState {
+export function useSummary(key: string, today: DateString): SummaryState {
   const version = useDataVersion((s) => s.version);
   const streaksEnabled = useStreaksEnabled();
   const healthEnabled = useSettingsStore((s) => s.settings?.health_enabled ?? false);
-  const hiddenSignature = [...hiddenDays].sort().join(',');
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const options = useMemo<SummaryOptions>(() => ({ streaksEnabled, healthEnabled, hiddenDays }), [streaksEnabled, healthEnabled, hiddenSignature]);
+  const options = useMemo<SummaryOptions>(() => ({ streaksEnabled, healthEnabled }), [streaksEnabled, healthEnabled]);
   const period = useMemo(() => parseSummaryKey(key), [key]);
   const stamp = `${version}|${cacheKey(key, today, options)}`;
   const [result, setResult] = useState<{ stamp: string; summary: Summary | null } | null>(() => {
@@ -119,7 +119,13 @@ export function useSummaryList(today: DateString): SummaryPeriod[] {
   return useQuery(() => availableSummaries(readEntryDays(), today), [today]);
 }
 
-/** The summary the card on "Heute" offers, from the cached entry days only. `seenKey` is `settings.summary_seen` (phase 2). */
-export function useSummaryForCard(today: DateString, seenKey: string | null): SummaryPeriod | null {
-  return useQuery(() => summaryForCard(readEntryDays(), today, seenKey), [today, seenKey]);
+/**
+ * The summary the card on "Heute" offers, from the cached entry days only. `seenKey` defaults to
+ * `settings.summary_seen` (`markSummarySeen`). Null while the summaries are turned off (E10).
+ */
+export function useSummaryForCard(today: DateString, seenKey?: string | null): SummaryPeriod | null {
+  const stored = useSummarySeen();
+  const seen = seenKey === undefined ? stored : seenKey;
+  const enabled = useSummariesEnabled();
+  return useQuery(() => (enabled ? summaryForCard(readEntryDays(), today, seen) : null), [today, seen, enabled]);
 }

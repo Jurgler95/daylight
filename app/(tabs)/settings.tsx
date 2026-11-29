@@ -16,6 +16,7 @@ import { sweepPhotos } from '@/lib/photos/store';
 import { useRateApp } from '@/lib/review/useReviewPrompt';
 import { mutate, useQuery } from '@/lib/store/dataVersion';
 import { useSettingsStore } from '@/lib/store/settingsStore';
+import { useSummariesEnabled } from '@/lib/summary/enabled';
 
 export default function MoreScreen() {
   const { t } = useTranslation();
@@ -41,6 +42,7 @@ export default function MoreScreen() {
   const designSeasons = useSettingsStore((s) => s.settings?.design_seasons ?? true);
   const designFestivals = useSettingsStore((s) => s.settings?.design_festivals ?? true);
   const streaksEnabled = useSettingsStore((s) => s.settings?.streaks_enabled ?? true);
+  const summariesEnabled = useSummariesEnabled();
   const colorScheme = useSettingsStore((s) => s.settings?.color_scheme ?? 'system');
   const backup = useBackupStatus();
   const rateApp = useRateApp();
@@ -133,6 +135,12 @@ export default function MoreScreen() {
           hint={t('settings.streaksHint')}
           value={streaksEnabled}
           onChange={(streaks_enabled) => updateSettings({ streaks_enabled })}
+        />
+        <ToggleRow
+          label={t('settings.summaries')}
+          hint={t('settings.summariesHint')}
+          value={summariesEnabled}
+          onChange={(summaries_enabled) => updateSettings({ summaries_enabled })}
         />
       </Card>
       <Card>

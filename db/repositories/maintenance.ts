@@ -16,6 +16,7 @@ import {
   plannedActivities,
   scales,
   settings,
+  summaryHiddenDays,
   tomorrowHints,
   turningPoints,
 } from '../schema';
@@ -47,7 +48,7 @@ export function clearJournal(db: Database): void {
 
 /**
  * Removes everything in one transaction, then restores the defaults of a first start. The health
- * days go too, and with the settings row the sync is off again. Permissions granted in Health
+ * days and the days hidden from the summaries go too, and with the settings row the sync is off again. Permissions granted in Health
  * Connect stay until they are taken back there.
  */
 export function deleteAllData(db: Database, language: Language = currentLanguage()): void {
@@ -56,6 +57,7 @@ export function deleteAllData(db: Database, language: Language = currentLanguage
     const chosen = getSettings(tx).language;
     clearJournal(tx);
     tx.delete(healthDays).run();
+    tx.delete(summaryHiddenDays).run();
     tx.delete(settings).run();
     ensureDefaults(tx, language);
     if (chosen) updateSettings(tx, { language: chosen });

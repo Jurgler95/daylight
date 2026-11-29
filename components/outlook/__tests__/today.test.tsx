@@ -262,6 +262,20 @@ describe('rating card on "Heute"', () => {
   });
 });
 
+describe('switch for the summaries under "Mehr"', () => {
+  it('is on by default and turns them off and on again', async () => {
+    const db = createTestDb();
+    await use(db);
+    await show(<SettingsScreen />);
+    const toggle = screen.getByLabelText('Zusammenfassungen');
+    expect(toggle.props.value).toBe(true);
+    await act(async () => fireEvent(toggle, 'valueChange', false));
+    expect(getSettings(db).summaries_enabled).toBe(false);
+    await act(async () => fireEvent(screen.getByLabelText('Zusammenfassungen'), 'valueChange', true));
+    expect(getSettings(db).summaries_enabled).toBe(true);
+  });
+});
+
 describe('several entries a day on "Heute"', () => {
   /** Entries on a day, as [offset from today, time, note]. */
   async function diary(rows: [number, string, string][]) {

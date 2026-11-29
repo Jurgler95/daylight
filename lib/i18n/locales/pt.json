@@ -92,6 +92,8 @@
     "designFestivalsHint": "Páscoa, Halloween, Natal, Réveillon e o Ano-Novo Chinês ganham um design próprio. Desligado: só a estação.",
     "streaks": "Sequência e conquistas",
     "streaksHint": "A sequência em “Hoje”, a aba Conquistas, as comemorações e as estrelas. Desligado: nada disso aparece, nem nos lembretes. Nada é apagado.",
+    "summaries": "Resumos",
+    "summariesHint": "Um olhar para trás depois de cada mês e no fim do ano, com um aviso em “Hoje”. Desligado: nem aviso nem item em “Mais”. Nada é apagado.",
     "diarySection": "Diário",
     "history": "Histórico e busca",
     "turningPoints": "Pontos de virada"

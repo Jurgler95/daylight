@@ -1,12 +1,14 @@
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 import type { Database } from '@/db';
-import { createEntry, listMoods } from '@/db/repositories';
+import { createEntry, listMoods, listSummaryHiddenDays } from '@/db/repositories';
 import { createTestDb } from '@/db/testDb';
 import { addDaysToDateString, type DateString } from '@/lib/dates';
 import { mutate } from '@/lib/store/dataVersion';
+import { useSettingsStore } from '@/lib/store/settingsStore';
 
 import * as build from '../build';
+import { hideFromSummaries, markSummarySeen, showInSummaries } from '../stored';
 import { useSummary, useSummaryForCard, useSummaryList } from '../useSummary';
 
 /** The bridge (E13): the model only after the first render, once per key and data version. */
@@ -57,13 +59,21 @@ describe('useSummary', () => {
     await waitFor(() => expect(builds()).toBe(2));
   });
 
-  it('works out again when the hidden days change', async () => {
-    const { result, rerender } = await renderHook(({ hidden }: { hidden: ReadonlySet<string> }) => useSummary('2026-11', today, hidden), {
-      initialProps: { hidden: new Set<string>() },
-    });
+  it('reads the hidden days from their table and works out again when one is hidden or shown', async () => {
+    const timeline = (state: ReturnType<typeof useSummary>) => (state.status === 'ready' && state.summary.kind === 'month' ? state.summary.timeline.map((day) => day.date) : []);
+    const { result } = await renderHook(() => useSummary('2026-11', today));
     await waitFor(() => expect(result.current.status).toBe('ready'));
-    await rerender({ hidden: new Set(['2026-11-01']) });
+    const first = timeline(result.current)[0]!;
+    expect(first).toBeDefined();
+    await act(async () => hideFromSummaries(first));
     await waitFor(() => expect(builds()).toBe(2));
+    await waitFor(() => expect(result.current.status).toBe('ready'));
+    expect(timeline(result.current)).not.toContain(first);
+    expect(listSummaryHiddenDays(mockDb!)).toEqual([first]);
+    await act(async () => showInSummaries(first));
+    await waitFor(() => expect(builds()).toBe(3));
+    await waitFor(() => expect(timeline(result.current)).toContain(first));
+    expect(listSummaryHiddenDays(mockDb!)).toEqual([]);
   });
 
   it('reports a key that is no summary', async () => {
@@ -88,5 +98,18 @@ describe('list and card', () => {
     const card = await renderHook(() => useSummaryForCard(today, null));
     expect(card.result.current?.key).toBe('2026-11');
     expect(builds()).toBe(0);
+  });
+
+  it('take the seen summary from the settings and leave the card out while the summaries are off', async () => {
+    useSettingsStore.getState().load();
+    const card = await renderHook(() => useSummaryForCard(today));
+    expect(card.result.current?.key).toBe('2026-11');
+    await act(async () => markSummarySeen('2026-11'));
+    expect(useSettingsStore.getState().settings?.summary_seen).toBe('2026-11');
+    expect(card.result.current).toBeNull();
+    await act(async () => useSettingsStore.getState().update({ summary_seen: null, summaries_enabled: false }));
+    expect(card.result.current).toBeNull();
+    await act(async () => useSettingsStore.getState().update({ summaries_enabled: true }));
+    expect(card.result.current?.key).toBe('2026-11');
   });
 });

@@ -12,3 +12,4 @@ export * from './scales';
 export * from './settings';
 export * from './order';
 export * from './turningPoints';
+export * from './summaryHiddenDays';
