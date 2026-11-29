@@ -111,17 +111,44 @@ Abschnitte ohne genug Daten fallen weg statt leer zu stehen.
 
 ## Phasen
 
-| Phase | Inhalt | Prüfung | Agentenzeit |
-|---|---|---|---|
-| 0 | Probe: SVG mit eingebettetem Foto per `toDataURL` als PNG auf dem Gerät. Fällt sie durch, Alternative mit eigenem Modul (Android-Canvas in `modules/`) vorschlagen, bevor weitergebaut wird. | Paul schaut das PNG an | 20 min, plus Gerätetest |
-| 1 | `lib/summary/` rein: Zeiträume, Verfügbarkeit, Auswahl der Tage, Modell für Monat und Jahr. Tests mit Beispieldaten (`lib/dev/sample`) und Randfällen (Monatsgrenze, Schaltjahr, ausgeblendete Tage, wenige Tage). | Prüf-Agent | 45 min |
-| 2 | Migration, Repository, Sicherung (Export, Ersetzen, Zusammenführen) mit Tests. | Prüf-Agent | 20 min |
-| 3 | Liste unter Mehr, Zeitstrahl-Bildschirm, Karte auf Heute, Texte in zehn Sprachen. | Prüf-Agent, Screenshots hell und dunkel | 60 min |
-| 4 | Teilen-Karten mit Vorschau und Schaltern. | Prüf-Agent, PNGs ansehen | 40 min |
-| 5 | Gesamtprüfung: Typecheck, alle Tests, `check-manifest`, Datenschutz (keine Notiz, kein Foto ohne Schalter auf einer Karte), Wortwahl. | Fix-Agent | 20 min |
+Nacheinander im Worktree `/Users/paul/src/behla/daylight-zusammenfassungen`, ein oder mehrere Commits je Phase.
 
-Zusammen etwa 3,5 Stunden Agentenzeit. Gerätetests durch Paul kommen dazu.
+### Phase 1: Modell (`lib/summary/`, rein)
+Zeiträume und Verfügbarkeit (`period.ts`), Auswahl der Tage (`highlights.ts`), Modell für Monat und Jahr (`build.ts`), dazu ein Hook, der die Quelldaten liest (Einträge, Fotos, Wendepunkte, Selbstversuche, Gesundheit, ausgeblendete Tage, Schalter „Serie und Erfolge“). Die Tabelle für ausgeblendete Tage gibt es erst in Phase 2: bis dahin nimmt das Modell die ausgeblendeten Tage als Parameter.
+- Fertig, wenn: Tests decken Monatsgrenzen, Schaltjahr, Jahr „bisher“ ab 20.12., Mindesttage, Verteilung (höchstens ein Tag aus drei), schwere Tage gleich gewichtet, ausgeblendete Tage, Abschnitte ohne genug Daten fallen weg. Typecheck und alle Tests grün.
+
+### Phase 2: Daten, Sicherung, Schalter
+Eine Migration mit `summary_hidden_days`, `settings.summary_seen`, `settings.summaries_enabled`. Repository, JSON-Sicherung (Export, Ersetzen, Zusammenführen, Import-Vorschau falls sie Zählungen zeigt), Schalter „Zusammenfassungen“ unter Mehr › Design, Hook `useSummariesEnabled` analog zu `lib/streak/enabled.ts`.
+- Fertig, wenn: Migration mit `npm run db:generate` erzeugt, `npx drizzle-kit check` sauber, Sicherungstests für alle drei Wege, ältere Sicherung ohne die Felder lässt Schalter und Liste in Ruhe.
+
+### Phase 3: Bildschirme und Karte auf Heute
+Liste `app/more/summaries.tsx` (Eintrag unter Mehr › Tagebuch, nur bei eingeschaltetem Schalter), Zeitstrahl `app/summary/[key].tsx` mit allen Abschnitten aus dem Zielbild, Menü je Tag zum Ausblenden, Karte `components/today/SummaryCard.tsx`. Texte in allen zehn Sprachen. Nach neuen Routen `npx expo customize tsconfig.json` laut `docs/development.md`.
+- Fertig, wenn: Render-Tests für Liste, Zeitstrahl (mit Beispieldaten) und Karte (kommt, geht nach Öffnen oder Wegtippen, fehlt bei ausgeschaltetem Schalter), hell und dunkel aus Theme-Tokens, `useReducedMotion` beachtet.
+
+### Phase 4: Story-Karten zum Teilen
+Vorschau mit Schaltern „Notiz zeigen“ und „Foto zeigen“ (beide aus), PNG 1080 × 1920 per SVG und `toDataURL` wie `PixelsFullscreen`, Fotos verkleinert als Base64 eingebettet, Teilen und Speichern über `lib/export/files`. Kartentypen: Titel, Farbband bzw. Jahr in Pixeln, einzelner Tag, Abschluss.
+- Fertig, wenn: Tests belegen, dass ohne Schalter weder Notiztext noch Foto im SVG landen; Teilen-Knopf an jedem Abschnitt und am Ende. Ob das eingebettete Foto im PNG auf dem Gerät erscheint, prüft Paul (lässt sich in Jest nicht prüfen).
+
+## Abnahme
+
+- Typecheck, alle Jest-Tests, `npx drizzle-kit check` grün; `scripts/check-manifest.mjs` meldet keine neue Berechtigung (falls ohne Build prüfbar, sonst `app.json` unverändert bei Berechtigungen).
+- Keine neuen Pakete in `package.json`.
+- Datenschutz: Kein Notiztext und kein Foto verlässt die App ohne den jeweiligen Schalter auf der Karte.
+- Wortwahl: keine wertenden Wörter, keine Ursachen, keine Gedankenstriche, alle zehn Sprachen vollständig (`lib/i18n/__tests__/locales.test.ts`).
+- Ziel-Prüffrage: Würde man den Zeitstrahl eines echten Jahres gern durchscrollen und eine Karte davon posten, ohne Sorge, aus Versehen etwas Privates zu zeigen?
+
+## Nicht im Umfang
+
+- Push-Benachrichtigung zur Zusammenfassung.
+- Ein langes Gesamtbild, Video oder animierte Story.
+- Wochen- oder Quartals-Zusammenfassungen.
+- Versionsnummer, Updatehistorie, Release, Store-Texte, Screenshots (macht später `/deploy`).
+- Eigenes Android-Modul fürs PNG; nur falls Pauls Gerätetest zeigt, dass eingebettete Fotos fehlen, als Folgeschritt.
 
 ## Offene Fragen
 
 Keine. F1 bis F4 sind als E5, E10, E11 und E12 entschieden (Paul, 2026-11-29).
+
+## Abweichungen beim Bau
+
+- Phase 0 (Gerätetest vorab) entfällt als eigene Phase: der Bau läuft ohne Paul durch, der Gerätetest des PNGs mit Foto gehört zu Pauls Durchklick vor dem letzten Fixer (Planungs-Thread, 2026-11-29).
