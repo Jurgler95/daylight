@@ -207,6 +207,7 @@
     "remove": "Remove photo",
     "open": "View photo full size",
     "label": "Photo of the entry",
+    "position": "Photo {{index}} of {{count}}",
     "failed": "Photo could not be added"
   },
   "history": {

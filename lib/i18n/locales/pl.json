@@ -239,6 +239,7 @@
     "remove": "Usuń zdjęcie",
     "open": "Pokaż zdjęcie w pełnym rozmiarze",
     "label": "Zdjęcie wpisu",
+    "position": "Zdjęcie {{index}} z {{count}}",
     "failed": "Nie udało się dodać zdjęcia"
   },
   "history": {

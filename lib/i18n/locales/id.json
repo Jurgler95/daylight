@@ -207,6 +207,7 @@
     "remove": "Hapus foto",
     "open": "Lihat foto ukuran penuh",
     "label": "Foto entri",
+    "position": "Foto {{index}} dari {{count}}",
     "failed": "Foto tidak dapat ditambahkan"
   },
   "history": {

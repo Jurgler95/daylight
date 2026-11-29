@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { MoodBadge } from '@/components/mood/MoodBadge';
+import { openPhoto } from '@/components/photo/openPhoto';
 import { Photo } from '@/components/photo/Photo';
 import { AppText, Card, PressableScale } from '@/components/ui';
 import { getDb } from '@/db';
@@ -89,7 +90,7 @@ export function LookbackCard({ date, catalog, onOpenDay }: Props) {
                   {dayPhotos.map((name) => (
                     <Pressable
                       key={name}
-                      onPress={() => router.push({ pathname: '/photo/[name]', params: { name } })}
+                      onPress={() => openPhoto(name, dayPhotos)}
                       accessibilityRole="imagebutton"
                       accessibilityLabel={t('photo.open')}
                     >

@@ -223,6 +223,7 @@
     "remove": "Quitar foto",
     "open": "Ver la foto en grande",
     "label": "Foto de la entrada",
+    "position": "Foto {{index}} de {{count}}",
     "failed": "No se pudo añadir la foto"
   },
   "history": {

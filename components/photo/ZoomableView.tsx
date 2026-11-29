@@ -1,20 +1,26 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedReaction, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 
 const MAX_SCALE = 5;
 const DOUBLE_TAP_SCALE = 2.5;
 
 interface Props {
   children: ReactNode;
+  /** Told whenever the content goes from fitting to zoomed in and back, so a pager can hold still. */
+  onZoomedChange?: (zoomed: boolean) => void;
+  /** Set to false once the view is out of sight; it then zooms back out. */
+  active?: boolean;
 }
 
 /**
  * Pinch to zoom, drag to move while zoomed, double tap to zoom in or back out. Zooming keeps the point
  * under the fingers in place, and the content never slides further than its own edges.
+ * Dragging only moves zoomed content; at normal size a one finger drag is left to a pager around it.
  */
-export function ZoomableView({ children }: Props) {
+export function ZoomableView({ children, onZoomedChange, active = true }: Props) {
   const width = useSharedValue(0);
   const height = useSharedValue(0);
   const scale = useSharedValue(1);
@@ -41,6 +47,20 @@ export function ZoomableView({ children }: Props) {
     start.value = { ...start.value, scale: scale.value, x: x.value, y: y.value };
   };
 
+  useEffect(() => {
+    if (active) return;
+    scale.value = withTiming(1);
+    x.value = withTiming(0);
+    y.value = withTiming(0);
+  }, [active, scale, x, y]);
+
+  useAnimatedReaction(
+    () => scale.value > 1.01,
+    (zoomed, before) => {
+      if (onZoomedChange && before !== null && zoomed !== before) scheduleOnRN(onZoomedChange, zoomed);
+    },
+  );
+
   const pinch = Gesture.Pinch()
     .onStart((e) => {
       remember();
@@ -57,6 +77,11 @@ export function ZoomableView({ children }: Props) {
 
   const pan = Gesture.Pan()
     .averageTouches(true)
+    .manualActivation(true)
+    .onTouchesMove((_e, manager) => {
+      if (scale.value > 1) manager.activate();
+      else manager.fail();
+    })
     .onStart(remember)
     .onUpdate((e) => {
       if (scale.value <= 1) return;

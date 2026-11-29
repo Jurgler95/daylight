@@ -207,6 +207,7 @@
     "remove": "Foto entfernen",
     "open": "Foto groß ansehen",
     "label": "Foto des Eintrags",
+    "position": "Foto {{index}} von {{count}}",
     "failed": "Foto konnte nicht übernommen werden"
   },
   "history": {

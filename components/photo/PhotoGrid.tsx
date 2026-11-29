@@ -1,9 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { radius, spacing, TOUCH_TARGET, useTheme } from '@/lib/theme';
 
+import { openPhoto } from './openPhoto';
 import { Photo } from './Photo';
 
 interface Props {
@@ -17,7 +17,7 @@ interface Props {
 
 /**
  * The photos of an entry. One photo spans the width; with more, they sit two by two as squares,
- * and an odd count lets the first one span the width above the pairs. A photo opens itself full screen.
+ * and an odd count lets the first one span the width above the pairs. A photo opens full screen, where the others are a swipe away.
  */
 export function PhotoGrid({ photos, openLabel, onRemove, removeLabel }: Props) {
   const { colors } = useTheme();
@@ -31,7 +31,7 @@ export function PhotoGrid({ photos, openLabel, onRemove, removeLabel }: Props) {
   const tile = (name: string, style: object) => (
     <View key={name} style={style}>
       <Pressable
-        onPress={() => router.push({ pathname: '/photo/[name]', params: { name } })}
+        onPress={() => openPhoto(name, photos)}
         accessibilityRole="imagebutton"
         accessibilityLabel={openLabel}
         style={styles.flex}
