@@ -93,6 +93,8 @@
     "designSeasonsHint": "Kolory i motywy w aplikacji oraz ikona na ekranie głównym podążają za wiosną, latem, jesienią i zimą. Ikona zmienia się, gdy aplikacja działa w tle.",
     "designFestivals": "Wygląd świąteczny",
     "designFestivalsHint": "Wielkanoc, Halloween, Boże Narodzenie, sylwester i Księżycowy Nowy Rok mają własny wygląd. Wyłączone: tylko pora roku.",
+    "streaks": "Seria i nagrody",
+    "streaksHint": "Seria na „Dziś”, karta Nagrody, świętowanie i gwiazdki. Wyłączone: nic z tego się nie pojawia, także w przypomnieniach. Nic nie jest usuwane.",
     "diarySection": "Dziennik",
     "history": "Historia i wyszukiwanie",
     "turningPoints": "Punkty zwrotne"

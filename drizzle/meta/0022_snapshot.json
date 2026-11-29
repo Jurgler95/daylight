@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "5053c60d-16aa-479c-8570-36e4b1a3e963",
+  "id": "c1404b82-61b5-45bd-9a70-d2f9f8624e11",
   "prevId": "ab5b9c4c-6dc2-4848-a6a9-eea0e16cea6e",
   "tables": {
     "activities": {
@@ -1022,6 +1022,14 @@
           "autoincrement": false,
           "default": true
         },
+        "streaks_enabled": {
+          "name": "streaks_enabled",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": true
+        },
         "outlook_notify_enabled": {
           "name": "outlook_notify_enabled",
           "type": "integer",
@@ -1083,13 +1091,6 @@
         },
         "backup_hint_dismissed_on": {
           "name": "backup_hint_dismissed_on",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "changelog_seen": {
-          "name": "changelog_seen",
           "type": "text",
           "primaryKey": false,
           "notNull": false,

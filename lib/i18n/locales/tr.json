@@ -87,6 +87,8 @@
     "designSeasonsHint": "Uygulamadaki renkler ve motifler ile ana ekrandaki simge ilkbahar, yaz, sonbahar ve kışa uyum sağlar. Simge, uygulama arka plana geçince değişir.",
     "designFestivals": "Özel gün tasarımları",
     "designFestivalsHint": "Paskalya, Cadılar Bayramı, Noel, yılbaşı gecesi ve Ay Yeni Yılı için ayrı bir tasarım var. Kapalıyken: yalnızca mevsim.",
+    "streaks": "Seri ve ödüller",
+    "streaksHint": "“Bugün”deki seri, Ödüller sekmesi, kutlamalar ve yıldızlar. Kapalı: bunların hiçbiri görünmez, hatırlatıcılarda da. Hiçbir şey silinmez.",
     "diarySection": "Günlük",
     "history": "Geçmiş ve arama",
     "turningPoints": "Dönüm noktaları"

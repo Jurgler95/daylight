@@ -87,6 +87,8 @@
     "designSeasonsHint": "Warna dan motif di aplikasi serta ikon di layar utama mengikuti musim semi, panas, gugur, dan dingin. Ikon berganti setelah aplikasi berada di latar belakang.",
     "designFestivals": "Tampilan hari raya",
     "designFestivalsHint": "Paskah, Halloween, Natal, malam Tahun Baru, dan Tahun Baru Imlek punya tampilan sendiri. Nonaktif: hanya musim.",
+    "streaks": "Beruntun dan penghargaan",
+    "streaksHint": "Hari beruntun di “Hari ini”, tab Penghargaan, perayaan, dan bintang. Mati: semua itu tidak muncul, juga tidak di pengingat. Tidak ada yang dihapus.",
     "diarySection": "Buku harian",
     "history": "Riwayat dan pencarian",
     "turningPoints": "Titik balik"

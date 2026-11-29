@@ -159,8 +159,15 @@
     {
       "idx": 22,
       "version": "6",
-      "when": 1795953204131,
-      "tag": "0022_mysterious_omega_sentinel",
+      "when": 1795953343207,
+      "tag": "0022_streaks_enabled",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "6",
+      "when": 1795954605172,
+      "tag": "0023_soft_baron_zemo",
       "breakpoints": true
     }
   ]

@@ -12,6 +12,7 @@ import { formatCount } from '@/lib/insights';
 import { useQuery } from '@/lib/store/dataVersion';
 import { useSettingsStore } from '@/lib/store/settingsStore';
 import { readEntryDays, readEntryTimes, readEntryWritten } from '@/lib/streak/celebrate';
+import { useStreaksEnabled } from '@/lib/streak/enabled';
 
 import { cancelAll, dismissReminders, hasPermission, setReminderMoods, syncReminders } from './client';
 import { buildReminderMoods } from './moods';
@@ -43,6 +44,8 @@ export function useReminderSync(): void {
   const yesterdayTime = useSettingsStore((s) => s.settings?.reminder_yesterday_time ?? '10:00');
   const outlookOn = useSettingsStore((s) => (s.settings?.outlook_enabled ?? true) && (s.settings?.outlook_notify_enabled ?? false));
   const outlookTime = useSettingsStore((s) => s.settings?.outlook_notify_time ?? '08:00');
+  // Off, the reminders keep their general texts and never count days.
+  const streaksOn = useStreaksEnabled();
   const [tick, setTick] = useState(0);
   const today = useToday();
   const entryDays = useQuery(() => readEntryDays(), []);
@@ -66,14 +69,14 @@ export function useReminderSync(): void {
   const wording = useMemo<ReminderWording>(
     () => ({
       title: t('notify.title'),
-      daily: (n) => (n === null ? t('notify.body') : t('notify.bodyStreak', { value: formatCount(n) })),
-      moment: (n) => (n === null ? t('notify.moment') : t('notify.momentStreak', { value: formatCount(n) })),
-      yesterday: (n) => (n === null ? t('notify.yesterday') : t('notify.yesterdayStreak', { count: n, value: formatCount(n) })),
+      daily: (n) => (n === null || !streaksOn ? t('notify.body') : t('notify.bodyStreak', { value: formatCount(n) })),
+      moment: (n) => (n === null || !streaksOn ? t('notify.moment') : t('notify.momentStreak', { value: formatCount(n) })),
+      yesterday: (n) => (n === null || !streaksOn ? t('notify.yesterday') : t('notify.yesterdayStreak', { count: n, value: formatCount(n) })),
       outlook: t('notify.outlook'),
     }),
     // The language too: a switch rewrites the reminders in the new language.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [t, i18n.language],
+    [t, i18n.language, streaksOn],
   );
 
   const plan = useMemo<PlannedReminder[]>(

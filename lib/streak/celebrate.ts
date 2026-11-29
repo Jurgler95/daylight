@@ -6,6 +6,7 @@ import { useOverlayStore } from '@/lib/store/overlays';
 import { useSettingsStore } from '@/lib/store/settingsStore';
 
 import { celebrationFor, parseCelebrated, type StreakCelebration } from './celebration';
+import { streaksEnabled } from './enabled';
 import { entryStreak, type StreakState } from './streak';
 
 /** Every day with an entry, taken once per data version from the entries the insights read anyway. */
@@ -49,7 +50,8 @@ export function readStreak(today: DateString): StreakState {
  * Runs a save from the entry editor and celebrates what it did to the streak: the overlay store
  * takes the celebration, the settings the new record. The only place a celebration starts, so
  * opening the app, an import or the sample data never celebrate. `write` has to go through
- * `mutate`, so the streak after it is read fresh.
+ * `mutate`, so the streak after it is read fresh. With streaks switched off the record still moves
+ * on, quietly, so switching them back on never celebrates a milestone long past.
  */
 export function celebrateSave(write: () => void): StreakCelebration | null {
   const day = currentDay();
@@ -59,6 +61,7 @@ export function celebrateSave(write: () => void): StreakCelebration | null {
   const outcome = celebrationFor(before, readStreak(day), parseCelebrated(settings.settings?.streak_celebrated));
   if (!outcome) return null;
   if (outcome.record) settings.update({ streak_celebrated: JSON.stringify(outcome.record) });
+  if (!streaksEnabled()) return null;
   useOverlayStore.getState().celebrate(outcome.celebration);
   return outcome.celebration;
 }
