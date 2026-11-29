@@ -12,8 +12,8 @@ import { palettes, ThemeContext } from '@/lib/theme';
 import { SummaryDayCard } from '../SummaryDayCard';
 import { activityNames, ClosingCard, SummaryBlock, type SectionContext } from '../sections';
 import { ShareSlot, type ShareTarget } from '../share';
-import { cardPrivacy, storyCard, wrapText, type CardPhoto, type Reveal } from '../share/model';
-import { CARD_HEIGHT, CARD_WIDTH, StoryCard } from '../share/StoryCard';
+import { cardPrivacy, storyCard, wrapText, type CardPhoto, type Reveal, type StoryCardModel } from '../share/model';
+import { CARD_HEIGHT, CARD_WIDTH, CONTENT_BOTTOM, StoryCard } from '../share/StoryCard';
 import { SummaryShareProvider } from '../share/SummaryShareProvider';
 
 jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
@@ -196,6 +196,60 @@ describe('the story cards', () => {
     expect(tree).toContain(`"payload":${String(processColor(palette.colors.surface))}`);
     expect(tree).toContain(`"payload":${String(processColor(palette.mood[5].strong))}`);
     expect(tree).not.toContain(`"payload":${String(processColor(other.colors.surface))}`);
+  });
+
+  /** The lowest point and the right edge of everything drawn in the body: not the background and not the footer. */
+  async function extent(card: StoryCardModel): Promise<{ bottom: number; right: number; texts: string[] }> {
+    await render(<StoryCard card={card} width={CARD_WIDTH / 4} height={CARD_HEIGHT / 4} />);
+    let bottom = 0;
+    let right = 0;
+    const texts: string[] = [];
+    type Node = { type: string; props: Record<string, unknown>; children: Node[] | null };
+    const walk = (node: Node | string) => {
+      if (typeof node === 'string') return;
+      const { props } = node;
+      // The footer: the logo sits in a moved group, the name in a text with "Daylight".
+      if (props.matrix || (node.type === 'RNSVGText' && JSON.stringify(node).includes('Daylight'))) return;
+      const y = Array.isArray(props.y) ? (props.y[0] as number) : (props.y as number | undefined);
+      if ((node.type === 'RNSVGRect' || node.type === 'RNSVGImage') && typeof y === 'number' && y > 48) {
+        bottom = Math.max(bottom, y + (props.height as number));
+        right = Math.max(right, (props.x as number) + (props.width as number));
+      }
+      if (node.type === 'RNSVGText' && typeof y === 'number') bottom = Math.max(bottom, y);
+      if (node.type === 'RNSVGTSpan' && typeof props.content === 'string') texts.push(props.content);
+      for (const child of node.children ?? []) walk(child);
+    };
+    walk(screen.toJSON() as unknown as Node);
+    await screen.unmount();
+    return { bottom, right, texts };
+  }
+
+  it('keeps a day with many long activities, a photo and a note clear of the footer', async () => {
+    const activities = Array.from({ length: 8 }, (_, i) => `Langer Aktivitätsname Nummer ${i + 1}`);
+    const photo = { base64: SECRET_PHOTO, width: 1080, height: 720 };
+    const base = { eyebrow: 'ZUSAMMENFASSUNG', title: 'Dein November', date: 'Sonntag, 8. November 2026', level: 5 as const, mood: 'Super', activities };
+    for (const note of [null, 'Meeresrauschen und ein Geheimnis am Abend '.repeat(12)]) {
+      const out = await extent({ ...base, kind: 'day', note, photo });
+      expect(out.bottom).toBeLessThanOrEqual(CONTENT_BOTTOM);
+      expect(out.right).toBeLessThanOrEqual(CARD_WIDTH - 96);
+      // What does not fit is counted.
+      expect(out.texts.some((text) => /^\+\d$/.test(text))).toBe(true);
+      if (note) expect(out.texts.some((text) => text.startsWith('Meeresrauschen'))).toBe(true);
+    }
+    const short = await extent({ ...base, kind: 'day', activities: ['Lesen', 'Sport'], note: null, photo });
+    expect(short.texts).toEqual(expect.arrayContaining(['Lesen', 'Sport']));
+    expect(short.texts.some((text) => text.startsWith('+'))).toBe(false);
+  });
+
+  it('counts the lines of a section card that would reach the footer', async () => {
+    const lines = Array.from({ length: 14 }, (_, i) => ({ title: `Wendepunkt ${i + 1} mit einem langen Titel über zwei Zeilen hinweg`, detail: `${i + 1}. März 2026` }));
+    const out = await extent({ eyebrow: 'ZUSAMMENFASSUNG', title: 'Dein 2026', kind: 'section', heading: 'Wendepunkte und Selbstversuche', lines, words: null, hiddenWords: 0, photos: [], hiddenPhotos: 0 });
+    expect(out.bottom).toBeLessThanOrEqual(CONTENT_BOTTOM);
+    const more = out.texts.find((text) => text.startsWith('+'));
+    expect(more).toBeDefined();
+    const shown = out.texts.filter((text) => text.startsWith('Wendepunkt ')).length;
+    expect(shown).toBeGreaterThan(0);
+    expect(more).toBe(`+${14 - lines.slice(0, 14).filter((line) => out.texts.includes(line.detail)).length}`);
   });
 
   it('breaks long text into lines and marks a cut', () => {

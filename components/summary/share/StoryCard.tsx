@@ -19,6 +19,16 @@ const PAD = 96;
 const INNER = CARD_WIDTH - 2 * PAD;
 const FOOTER_LOGO = 56;
 const FOOTER_Y = CARD_HEIGHT - PAD - FOOTER_LOGO;
+/** Nothing of the body reaches below this line, so the footer always stands free. */
+export const CONTENT_BOTTOM = FOOTER_Y - 60;
+/** Rows of activity pills on the card of a day; what does not fit is counted in a last "+N" pill. */
+const PILL_ROWS = 3;
+const PILL_HEIGHT = 64;
+const PILL_ROW = 84;
+/** Height of the "+N" line that counts the lines of a section card left out. */
+const MORE_HEIGHT = 60;
+/** Room kept for the note below a photo: three lines and the gap above them. */
+const NOTE_ROOM = 56 + 3 * 52;
 /** Average width of a character as a share of the font size, to break lines without measuring. */
 const CHAR = 0.54;
 
@@ -257,29 +267,65 @@ function CardImage({ photo, id, x, y, width, height }: { photo: CardPhoto; id: s
   );
 }
 
-function DayBody({ card }: { card: Extract<StoryCardModel, { kind: 'day' }> }) {
-  const { colors, mood } = useTheme();
-  const date = textLines([card.date], 330, 44, colors.textMuted);
-  const moodY = date.next + 60;
-  // Activities as pills, wrapped like words.
-  const pills: { x: number; y: number; width: number; label: string }[] = [];
+interface Pill {
+  x: number;
+  y: number;
+  width: number;
+  label: string;
+}
+
+function pillWidth(label: string): number {
+  return Math.round(label.length * 34 * CHAR + 56);
+}
+
+/**
+ * Activities as pills from `top` on, wrapped like words, in at most `PILL_ROWS` rows. Whatever does
+ * not fit is counted in a last pill "+N".
+ */
+function pillLayout(activities: readonly string[], top: number): Pill[] {
+  const pills: Pill[] = [];
   let x = PAD;
-  let y = moodY + 200;
-  for (const activity of card.activities) {
+  let y = top;
+  let row = 0;
+  for (const activity of activities) {
     const label = activity.length > 28 ? `${activity.slice(0, 27)}…` : activity;
-    const width = Math.round(label.length * 34 * CHAR + 56);
+    const width = pillWidth(label);
     if (x + width > PAD + INNER && x > PAD) {
+      if (row + 1 >= PILL_ROWS) break;
+      row += 1;
       x = PAD;
-      y += 84;
+      y += PILL_ROW;
     }
     pills.push({ x, y, width, label });
     x += width + 16;
   }
-  let next = pills.length ? y + 64 + 64 : moodY + 200;
-  const photoHeight = card.note ? 620 : 860;
+  let rest = activities.length - pills.length;
+  if (rest === 0) return pills;
+  // Make room for "+N" on the last row, giving up pills from its end if need be.
+  const fits = () => {
+    const last = pills[pills.length - 1];
+    return !last || last.x + last.width + 16 + pillWidth(`+${rest}`) <= PAD + INNER;
+  };
+  while (!fits()) {
+    pills.pop();
+    rest += 1;
+  }
+  const last = pills[pills.length - 1];
+  pills.push({ x: last ? last.x + last.width + 16 : PAD, y: last ? last.y : top, width: pillWidth(`+${rest}`), label: `+${rest}` });
+  return pills;
+}
+
+function DayBody({ card }: { card: Extract<StoryCardModel, { kind: 'day' }> }) {
+  const { colors, mood } = useTheme();
+  const date = textLines([card.date], 330, 44, colors.textMuted);
+  const moodY = date.next + 60;
+  const pills = pillLayout(card.activities, moodY + 200);
+  let next = pills.length ? pills[pills.length - 1]!.y + PILL_HEIGHT + 64 : moodY + 200;
+  // The photo takes what is left above the footer, less the room the note needs below it.
+  const photoHeight = Math.min(card.note ? 620 : 860, CONTENT_BOTTOM - next - (card.note ? NOTE_ROOM : 0));
   const photo = card.photo ? { y: next, height: photoHeight } : null;
   if (photo) next += photoHeight + 56;
-  const noteLines = card.note ? wrapText(card.note, maxChars(40), Math.max(1, Math.floor((FOOTER_Y - 60 - next) / 52))) : [];
+  const noteLines = card.note ? wrapText(card.note, maxChars(40), Math.max(1, Math.floor((CONTENT_BOTTOM - next) / 52))) : [];
   const note = textLines(noteLines, next, 40, colors.text);
   return (
     <>
@@ -292,7 +338,7 @@ function DayBody({ card }: { card: Extract<StoryCardModel, { kind: 'day' }> }) {
       </SvgText>
       {pills.map((pill, i) => (
         <G key={i}>
-          <Rect x={pill.x} y={pill.y} width={pill.width} height={64} rx={32} fill={colors.surfaceMuted} />
+          <Rect x={pill.x} y={pill.y} width={pill.width} height={PILL_HEIGHT} rx={32} fill={colors.surfaceMuted} />
           <SvgText x={pill.x + 28} y={pill.y + 44} fontSize={34} fill={colors.text}>
             {pill.label}
           </SvgText>
@@ -309,14 +355,26 @@ function SectionBody({ card }: { card: Extract<StoryCardModel, { kind: 'section'
   const heading = headingLines(card.heading, 400, colors.text);
   let y = heading.next + 70;
   const nodes: ReactNode[] = [];
-  for (const line of card.lines) {
-    if (line.title) {
-      const title = textLines(wrapText(line.title, maxChars(52), 3), y, 52, colors.text, true);
+  const lines = card.lines.map((line) => ({
+    title: line.title ? wrapText(line.title, maxChars(52), 3) : [],
+    detail: line.detail ? wrapText(line.detail, maxChars(38), 3) : [],
+  }));
+  const height = (line: (typeof lines)[number]) => (line.title.length ? line.title.length * 68 + 8 : 0) + line.detail.length * 49 + 56;
+  for (const [i, line] of lines.entries()) {
+    // Lines that would reach the footer are counted in a last "+N" instead.
+    const room = i === lines.length - 1 ? CONTENT_BOTTOM : CONTENT_BOTTOM - MORE_HEIGHT;
+    if (y + height(line) - 56 > room) {
+      nodes.push(textLines([`+${lines.length - i}`], y, 38, colors.textMuted, true).nodes);
+      y += MORE_HEIGHT;
+      break;
+    }
+    if (line.title.length) {
+      const title = textLines(line.title, y, 52, colors.text, true);
       nodes.push(title.nodes);
       y = title.next + 8;
     }
-    if (line.detail) {
-      const detail = textLines(wrapText(line.detail, maxChars(38), 3), y, 38, colors.textMuted);
+    if (line.detail.length) {
+      const detail = textLines(line.detail, y, 38, colors.textMuted);
       nodes.push(detail.nodes);
       y = detail.next;
     }
