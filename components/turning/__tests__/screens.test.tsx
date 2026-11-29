@@ -150,7 +150,7 @@ describe('the comparison', () => {
     mockParams = { id: String(point.id) };
     await render(<TurningPointDetailScreen />);
     expect(screen.getByText('Umzug')).toBeTruthy();
-    expect(screen.getByText(/In den 90 Tagen danach lag deine Stimmung im Schnitt bei 4,0, in den 90 Tagen davor bei 2,0/)).toBeTruthy();
+    expect(screen.getByText(/In den 90 Tagen danach lag deine Stimmung im Schnitt bei 4,0, davor bei 2,0/)).toBeTruthy();
     expect(screen.getByText(/keine Ursache/)).toBeTruthy();
     expect(screen.queryByText(BROKEN)).toBeNull();
   });
