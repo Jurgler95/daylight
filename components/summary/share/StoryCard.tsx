@@ -232,6 +232,21 @@ function figureRow(figures: readonly CardFigure[], y: number, theme: Theme): { n
 const ACTIVITY_ROW = 108;
 
 /**
+ * The detail of an activity whose name is hidden, in its place: a detail with a colon ("An guten
+ * Tagen öfter: 80 % der guten Tage, …") is split there, the first part bold, the rest below it in
+ * the muted style of a detail; any other detail runs over two lines in one style.
+ */
+function hiddenDetail(detail: string, room: number): { text: string; muted: boolean }[] {
+  const colon = detail.match(/\s?:\s+/);
+  if (colon?.index) {
+    const head = wrapText(detail.slice(0, colon.index), maxChars(34, room), 1);
+    const tail = wrapText(detail.slice(colon.index + colon[0].length), maxChars(30, room), 1);
+    return [...head.map((text) => ({ text, muted: false })), ...tail.map((text) => ({ text, muted: true }))];
+  }
+  return wrapText(detail, maxChars(34, room), 2).map((text) => ({ text, muted: false }));
+}
+
+/**
  * An activity with its symbol in a round tile, its name in bold and the detail below; without the
  * name (hidden, E14) the detail moves up in its place. From `x` on, `width` wide.
  */
@@ -255,9 +270,9 @@ function activityRow(line: CardLine, x: number, y: number, width: number, theme:
           ) : null}
         </>
       ) : (
-        wrapText(line.detail ?? '', maxChars(34, room), 2).map((text, i) => (
-          <SvgText key={i} x={textX} y={y + (i ? 86 : 42)} fontSize={34} fontWeight={i ? 'normal' : 'bold'} fill={i ? colors.textMuted : colors.text}>
-            {text}
+        hiddenDetail(line.detail ?? '', room).map((text, i) => (
+          <SvgText key={i} x={textX} y={y + (i ? 86 : 42)} fontSize={text.muted ? 30 : 34} fontWeight={text.muted ? 'normal' : 'bold'} fill={text.muted ? colors.textMuted : colors.text}>
+            {text.text}
           </SvgText>
         ))
       )}

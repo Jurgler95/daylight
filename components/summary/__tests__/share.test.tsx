@@ -532,6 +532,15 @@ describe('the story cards', () => {
     expect(out.right).toBeLessThanOrEqual(CARD_WIDTH - EDGE);
   });
 
+  it('splits the hidden activity of good days at its colon instead of changing style mid-sentence', async () => {
+    const lines = [
+      { icon: 'walk' as const, title: null, detail: 'Am häufigsten, an 15 Tagen' },
+      { icon: 'run' as const, title: null, detail: 'An guten Tagen öfter: 80 % der guten Tage, 20 % der übrigen' },
+    ];
+    const out = await extent({ ...chrome, kind: 'section', heading: 'Was deinen Monat geprägt hat', figures: [], lines, wordsHeading: null, words: [], photos: [], photoTiles: [], period: null });
+    expect(out.texts).toEqual(expect.arrayContaining(['Am häufigsten, an 15 Tagen', 'An guten Tagen öfter', '80 % der guten Tage, 20 % der übrigen']));
+  });
+
   it('counts the lines of a section card that would reach the footer', async () => {
     const lines = Array.from({ length: 14 }, (_, i) => ({ title: `Wendepunkt ${i + 1} mit einem langen Titel über zwei Zeilen hinweg`, detail: `${i + 1}. März 2026` }));
     const words = Array.from({ length: 5 }, (_, i) => ({ word: `Wort${i}`, days: '3 Tage' }));
