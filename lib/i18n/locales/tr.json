@@ -1557,7 +1557,7 @@
     "yearTitleSoFar": "Senin {{year}} yılın, şimdiye kadar",
     "missing": "Bu özet yok. Yeterli kayıtlı gün gerekir ve ancak dönem bittikten sonra gelir.",
     "band": {
-      "title": "Renklerle ayın"
+      "title": "Renklerle senin ayın"
     },
     "timeline": {
       "title": "Öne çıkan günler",
@@ -1575,23 +1575,23 @@
     },
     "comparison": {
       "title": "Önceki aya göre",
-      "similar": "Ortalamada {{month}} ile benzer",
-      "slightlyHigher": "Ortalamada {{month}} ayından biraz daha yüksek",
-      "slightlyLower": "Ortalamada {{month}} ayından biraz daha düşük",
-      "higher": "Ortalamada {{month}} ayından daha yüksek",
-      "lower": "Ortalamada {{month}} ayından daha düşük",
+      "similar": "Ortalama olarak {{month}} ayına benzer",
+      "slightlyHigher": "Ortalama olarak {{month}} ayından biraz daha yüksek",
+      "slightlyLower": "Ortalama olarak {{month}} ayından biraz daha düşük",
+      "higher": "Ortalama olarak {{month}} ayından daha yüksek",
+      "lower": "Ortalama olarak {{month}} ayından daha düşük",
       "detail": "Ortalama ruh hâli {{mean}}, {{month}} ayında {{previous}}"
     },
     "activities": {
       "title": "Aktiviteler",
-      "top_one": "En sık, {{count}} gün",
-      "top_other": "En sık, {{count}} gün",
+      "top_one": "En sık, {{count}} günde",
+      "top_other": "En sık, {{count}} günde",
       "good": "İyi günlerde daha sık: iyi günlerin {{good}} kadarında, diğerlerinin {{other}} kadarında"
     },
     "word": {
       "title": "Ayın kelimesi",
-      "detail_one": "Notlarında {{count}} gün",
-      "detail_other": "Notlarında {{count}} gün"
+      "detail_one": "Notlarında {{count}} günde",
+      "detail_other": "Notlarında {{count}} günde"
     },
     "photos": {
       "title": "Ayın fotoğrafları"
@@ -1618,7 +1618,7 @@
     "health": {
       "title": "Sağlık",
       "mean": "Ortalama {{value}}",
-      "range": "En çok {{most}}, en az {{least}}"
+      "range": "En çok {{most}} ayında, en az {{least}} ayında"
     },
     "closing": {
       "monthTitle": "İşte {{month}} ayın böyleydi",

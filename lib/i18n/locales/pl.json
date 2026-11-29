@@ -1749,27 +1749,27 @@
     },
     "comparison": {
       "title": "W porównaniu z poprzednim miesiącem",
-      "similar": "Średnio podobnie jak w miesiącu {{month}}",
-      "slightlyHigher": "Średnio nieco wyżej niż w miesiącu {{month}}",
-      "slightlyLower": "Średnio nieco niżej niż w miesiącu {{month}}",
-      "higher": "Średnio wyżej niż w miesiącu {{month}}",
-      "lower": "Średnio niżej niż w miesiącu {{month}}",
-      "detail": "Średni nastrój {{mean}}, w miesiącu {{month}} {{previous}}"
+      "similar": "Średnio podobnie jak w poprzednim miesiącu ({{month}})",
+      "slightlyHigher": "Średnio nieco wyżej niż w poprzednim miesiącu ({{month}})",
+      "slightlyLower": "Średnio nieco niżej niż w poprzednim miesiącu ({{month}})",
+      "higher": "Średnio wyżej niż w poprzednim miesiącu ({{month}})",
+      "lower": "Średnio niżej niż w poprzednim miesiącu ({{month}})",
+      "detail": "Średni nastrój {{mean}}, {{month}}: {{previous}}"
     },
     "activities": {
       "title": "Aktywności",
-      "top_one": "Najczęściej, przez {{count}} dzień",
-      "top_few": "Najczęściej, przez {{count}} dni",
-      "top_many": "Najczęściej, przez {{count}} dni",
-      "top_other": "Najczęściej, przez {{count}} dnia",
+      "top_one": "Najczęściej, w {{count}} dniu",
+      "top_few": "Najczęściej, w {{count}} dniach",
+      "top_many": "Najczęściej, w {{count}} dniach",
+      "top_other": "Najczęściej, w {{count}} dniach",
       "good": "Częściej w dobre dni: {{good}} dobrych dni, {{other}} pozostałych"
     },
     "word": {
       "title": "Słowo miesiąca",
-      "detail_one": "{{count}} dzień w twoich notatkach",
-      "detail_few": "{{count}} dni w twoich notatkach",
-      "detail_many": "{{count}} dni w twoich notatkach",
-      "detail_other": "{{count}} dnia w twoich notatkach"
+      "detail_one": "W {{count}} dniu w twoich notatkach",
+      "detail_few": "W {{count}} dniach w twoich notatkach",
+      "detail_many": "W {{count}} dniach w twoich notatkach",
+      "detail_other": "W {{count}} dniach w twoich notatkach"
     },
     "photos": {
       "title": "Zdjęcia miesiąca"
@@ -1808,7 +1808,7 @@
       "days_other": "{{count}} dnia z wpisem"
     },
     "card": {
-      "month": "Twoje podsumowanie miesiąca {{month}} jest gotowe",
+      "month": "Twoje podsumowanie za {{month}} jest gotowe",
       "year": "Twoje podsumowanie roku {{year}} jest gotowe",
       "body": "Spojrzenie wstecz na twoje dni, do spokojnego przewijania.",
       "open": "Zobacz",

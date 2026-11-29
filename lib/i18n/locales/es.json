@@ -1690,7 +1690,7 @@
     },
     "chapter": "{{days}}, de media {{mood}}",
     "phases": {
-      "title": "Buenas rachas",
+      "title": "Etapas buenas",
       "streak": "Racha más larga de días buenos",
       "phase": "Etapa buena más larga",
       "phaseDetail": "{{days}}, {{range}}",
