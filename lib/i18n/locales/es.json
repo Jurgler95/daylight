@@ -53,7 +53,7 @@
     "saved": "Guardado",
     "changelog": "Actualizaciones",
     "importError": {
-      "notBackup": "Daylight no puede leer este archivo. Admite copias de seguridad de Daylight (JSON o ZIP) y exportaciones y copias de seguridad de otras apps de diario.",
+      "notBackup": "Daylight no puede leer este archivo. Lee copias de seguridad de Daylight (JSON o ZIP), exportaciones de Daylio (CSV) y copias de Daylio (.daylio), y copias de Pixels (JSON).",
       "damaged": "Daylight no puede leer este archivo. Está incompleto o dañado. Prueba con otra copia de seguridad.",
       "newer": "Daylight no puede leer este archivo. Viene de una versión más nueva de Daylight. Actualiza la app y vuelve a intentarlo."
     },
@@ -96,7 +96,8 @@
     "summariesHint": "Un repaso después de cada mes y al final del año, con un aviso en «Hoy». Desactivado: ni aviso ni entrada en «Más». No se borra nada.",
     "diarySection": "Diario",
     "history": "Historial y búsqueda",
-    "turningPoints": "Puntos de inflexión"
+    "turningPoints": "Puntos de inflexión",
+    "importHint": "Importar recupera una copia de seguridad de Daylight o tu diario de Daylio (exportación CSV o copia de seguridad con fotos) o de Pixels (copia JSON). Antes, una vista previa muestra lo que se añadirá."
   },
   "import": {
     "title": "Importar",
@@ -154,13 +155,21 @@
       "scales": "Fila {{line}}: escalas “{{value}}” ilegibles, omitidas",
       "duplicateActivity": "Fila {{line}}: “{{value}}” dos veces, se toma una vez",
       "duplicateScale": "Fila {{line}}: escala “{{value}}” dos veces, se toma el último valor",
-      "photoMissing": "Entrada del {{value}}: falta la foto en el archivo"
+      "photoMissing": "Entrada del {{value}}: falta la foto en el archivo",
+      "noMood": "Día {{value}}: nota sin estado de ánimo, omitida",
+      "voiceMemo": "Entrada del {{value}}: nota de voz no incluida",
+      "scaleMismatch": "Fila {{line}}: el valor de “{{value}}” no encaja en la escala existente, omitido"
     },
     "run": "Importar",
     "done_one": "{{count}} entrada importada",
     "done_other": "{{count}} entradas importadas",
     "done_many": "{{count}} entradas importadas",
-    "failed": "La importación falló"
+    "failed": "La importación falló",
+    "dayError": {
+      "date": "Día {{line}}: fecha “{{value}}” no válida",
+      "mood": "Día {{line}}: estado de ánimo “{{value}}” no válido",
+      "entry": "Día {{line}}: ilegible"
+    }
   },
   "changelog": {
     "title": "Actualizaciones",
@@ -1828,5 +1837,26 @@
       "turningPoint": "Punto de inflexión",
       "experiment": "Autoexperimento"
     }
+  },
+  "importOffer": {
+    "title": "¿Vienes de otra app?",
+    "body": "Daylight recupera tu diario de ánimo con actividades, notas y fotos, como exportación CSV o como copia de seguridad. Antes ves una vista previa, y la importación se puede deshacer.",
+    "action": "Traer mi diario"
+  },
+  "importUndo": {
+    "row": "Deshacer la última importación",
+    "title": "¿Deshacer la importación?",
+    "body": "Daylight restaura tu diario como estaba antes de la importación del {{date}} (archivo «{{file}}»).",
+    "unchanged": "Desde entonces no has añadido ni cambiado ninguna entrada.",
+    "keep": "Conservar la importación",
+    "run": "Deshacer",
+    "done": "Importación deshecha",
+    "failed": "No se pudo deshacer",
+    "offer": "Si algo no cuadra, puedes deshacer la importación en «Más» durante {{days}} días.",
+    "now": "Deshacer",
+    "ok": "Está bien",
+    "changed_one": "Se perderá {{count}} entrada que añadiste o cambiaste desde entonces.",
+    "changed_many": "Se perderán {{count}} entradas que añadiste o cambiaste desde entonces.",
+    "changed_other": "Se perderán {{count}} entradas que añadiste o cambiaste desde entonces."
   }
 }

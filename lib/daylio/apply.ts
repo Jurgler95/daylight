@@ -14,7 +14,7 @@ import { NUMBER_MAX_DECIMALS, roundToDecimals } from '@/lib/scales/number';
 import { fold } from '@/lib/search/fold';
 
 import type { ParsedDaylio, RawEntry } from './parse';
-import { buildImportPlan, countKeys, defaultsCatalog, entryKey, recordKey, type Catalog, type ImportChoices, type ImportPlan } from './plan';
+import { buildImportPlan, countKeys, defaultsCatalog, entryKey, recordKey, scaleFits, type Catalog, type ImportChoices, type ImportPlan } from './plan';
 
 /** Database side of the CSV import: read what is there, carry out a plan. */
 
@@ -110,7 +110,8 @@ function carryOut(tx: Database, plan: ImportPlan, source: EntrySource): number {
       activity_ids: raw.activities.map((name) => activityIds.get(fold(name))).filter((id): id is number => id !== undefined),
       scales: raw.scales.flatMap((scale) => {
         const target = scaleByName.get(fold(scale.name));
-        return target === undefined ? [] : [{ scale_id: target.id, value: fit(target, scale.value) }];
+        // A value that does not fit the stored scale stays out, as the preview said (`scaleFits`).
+        return target === undefined || !scaleFits(target, scale) ? [] : [{ scale_id: target.id, value: fit(target, scale.value) }];
       }),
     });
   }

@@ -14,6 +14,7 @@ import { OutlookDayCard } from '@/components/outlook/OutlookDayCard';
 import { PlanCards } from '@/components/outlook/PlanCards';
 import { BackupCard } from '@/components/today/BackupCard';
 import { DayStrip, type DayStripHandle } from '@/components/today/DayStrip';
+import { ImportOfferCard } from '@/components/today/ImportOfferCard';
 import { LookbackCard } from '@/components/today/LookbackCard';
 import { LowMoodCard } from '@/components/today/LowMoodCard';
 import { ReviewCard } from '@/components/today/ReviewCard';
@@ -167,6 +168,7 @@ export default function TodayScreen() {
             ) : null}
             {offset === 0 && hint && morning ? <GoodTomorrowCard hint={hint} catalog={catalog} morning /> : null}
             {entries.length === 0 ? picker : null}
+            {offset === 0 && entries.length === 0 ? <ImportOfferCard /> : null}
             {entries.map((entry) => (
               <EntryCard
                 key={entry.id}

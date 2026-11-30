@@ -8,6 +8,8 @@ import { dropDatabaseFile, runMigrations } from '@/db';
 import { fileDraftStorage } from '@/lib/entry/draftFile';
 import { removeAllSavedDrafts } from '@/lib/entry/savedDrafts';
 import { deleteCachedCopies } from '@/lib/export/files';
+import { removeImportUndo } from '@/lib/export/undo';
+import { fileUndoStorage } from '@/lib/export/undoFile';
 import { revokeAccess } from '@/lib/health/client';
 import { cancelAll } from '@/lib/notifications';
 import { deleteAllPhotoFiles } from '@/lib/photos/fileStore';
@@ -28,6 +30,9 @@ export default function DeleteDataScreen() {
   const run = async () => {
     setBusy(true);
     try {
+      // First: the journal as it was before the last import is a whole copy of it. If it will not go,
+      // nothing else is deleted and the error says so, instead of "deleted" with a copy left behind.
+      removeImportUndo(fileUndoStorage);
       // The settings that switched the reminder on are about to go; so are its scheduled dates.
       await cancelAll().catch(() => undefined);
       // Nothing is left that Health Connect access would be for.

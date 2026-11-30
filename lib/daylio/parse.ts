@@ -17,9 +17,14 @@ export const ACTIVITY_SEPARATOR = ' | ';
 
 export interface RawScale {
   name: string;
+  /** For a duration in minutes. */
   value: number;
   /** Digits after the point as written: "72.0" has one, so a number scale with whole values comes back as one. */
   decimals?: number;
+  /** Where the file says what kind it is: "8:00" is a duration, "8/10" a rating. */
+  kind?: 'rating' | 'duration';
+  /** The top of the scale where the file names it ("8/10" has 10). */
+  max?: number;
 }
 
 /** One Daylio row, cleaned up: 24h time, text notes, activity names in file order. */
@@ -34,6 +39,11 @@ export interface RawEntry {
   note: string | null;
   /** Photo file names (only a Daylio backup has any); the bytes are in `ParsedDaylio.photoFiles`. */
   photos: string[];
+  /**
+   * The group an activity came in, by folded name, where the file says so (Pixels). A hint for new
+   * activities: the planner puts them there unless the preview picks another group.
+   */
+  activityGroups?: Readonly<Record<string, string>>;
 }
 
 /** `entry`: a record of a Daylio backup that does not have the expected fields. */
@@ -50,10 +60,13 @@ export interface RowError {
  * (its format is unverified). `duplicateActivity`: a name appears twice in one row, which Daylio
  * allows for two activities of the same name in different groups; without groups in the CSV the
  * entry keeps it once. `photoMissing`: a backup entry names a photo the file does not contain.
+ * `noMood`: a day with a note but no mood (Pixels), left out because every entry needs a mood.
+ * `voiceMemo`: a backup entry has a voice memo, which Daylight cannot keep. `scaleMismatch`: a value
+ * does not fit the stored scale of its name (a duration for a rating, a step outside its range).
  */
 export interface RowWarning {
   line: number;
-  code: 'scales' | 'duplicateActivity' | 'duplicateScale' | 'photoMissing';
+  code: 'scales' | 'duplicateActivity' | 'duplicateScale' | 'photoMissing' | 'noMood' | 'voiceMemo' | 'scaleMismatch';
   value: string;
 }
 
@@ -63,6 +76,8 @@ export interface ParsedDaylio {
   warnings: RowWarning[];
   /** Photo bytes by file name, from a Daylio backup; absent for a CSV. */
   photoFiles?: ReadonlyMap<string, Uint8Array>;
+  /** What `line` counts, for the preview: rows of a CSV, entries of a backup, days of a Pixels file. */
+  unit?: 'row' | 'entry' | 'day';
 }
 
 export class DaylioFormatError extends Error {
@@ -83,11 +98,12 @@ export function isDaylioHeader(fields: readonly string[]): boolean {
 
 /** "21:35", "8:30 pm", "12:05 AM" to "HH:mm"; null when unreadable. */
 export function parseTime(value: string): string | null {
-  const match = /^(\d{1,2}):(\d{2})\s*(am|pm)?$/i.exec(value.trim());
-  if (!match) return null;
+  // "8:30 p.m." and "8.30 PM" as well: the export follows the phone's locale.
+  const match = /^(\d{1,2})[:.](\d{2})\s*([ap])?\.?\s*(m\.?)?$/i.exec(value.trim());
+  if (!match || Boolean(match[3]) !== Boolean(match[4])) return null;
   let hours = Number(match[1]);
   const minutes = Number(match[2]);
-  const suffix = match[3]?.toLowerCase();
+  const suffix = match[3] ? `${match[3].toLowerCase()}m` : undefined;
   if (minutes > 59) return null;
   if (suffix) {
     if (hours < 1 || hours > 12) return null;
@@ -100,10 +116,16 @@ export function parseTime(value: string): string | null {
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: '\u00A0' };
 
-/** `<br>` to a line break, HTML entities to characters. Empty text becomes null. */
+/** `<br>` and the end of a paragraph to a line break, formatting tags away, HTML entities to characters. Empty text becomes null. */
+/** Formatting the export writes into notes as HTML (bold, lists, paragraphs); the text stays, the tags go. */
+const FORMATTING = /<\/?(?:b|i|u|s|em|strong|strike|del|span|font|p|div|ul|ol|li|h[1-6])(?:\s[^<>]*)?>/gi;
+const BLOCK_END = /<\/(?:p|div|li|h[1-6])>/gi;
+
 export function decodeNote(value: string): string | null {
   const text = value
     .replace(/<br\s*\/?>/gi, '\n')
+    .replace(BLOCK_END, '\n')
+    .replace(FORMATTING, '')
     .replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, name: string) => {
       if (name[0] === '#') {
         const code = name[1] === 'x' || name[1] === 'X' ? parseInt(name.slice(2), 16) : parseInt(name.slice(1), 10);
@@ -129,6 +151,32 @@ export function splitActivities(value: string): { names: string[]; repeated: str
   return { names, repeated };
 }
 
+/** "72.5" or "72,5" to its value and the decimals as written. */
+function numberOf(raw: string): Pick<RawScale, 'value' | 'decimals'> {
+  const text = raw.replace(',', '.');
+  const point = text.indexOf('.');
+  return { value: Number(text), ...(point >= 0 ? { decimals: text.length - point - 1 } : {}) };
+}
+
+/**
+ * One `Name: Wert` pair, in the three ways the export writes it: a plain number ("Gewicht: 72.5",
+ * also Daylight's own CSV), a step of a scale ("Sleep Quality: 8/10 points", a text scale as
+ * "Stress: High 4/5"), and a duration as hours and minutes ("Sleep Time: 7:30").
+ */
+export function parseScale(part: string): RawScale | null {
+  const pair = /^\s*(.+?)\s*:\s*(.*?)\s*$/.exec(part);
+  if (!pair) return null;
+  const name = pair[1] as string;
+  const rest = pair[2] as string;
+  const plain = /^(-?\d+(?:[.,]\d+)?)$/.exec(rest);
+  if (plain) return { name, ...numberOf(plain[1] as string) };
+  const duration = /^(\d{1,3}):([0-5]\d)$/.exec(rest);
+  if (duration) return { name, value: Number(duration[1]) * 60 + Number(duration[2]), kind: 'duration' };
+  const step = /^(?:.*?\s)?(-?\d+(?:[.,]\d+)?)\s*\/\s*(\d+)(?:\s+\D.*)?$/.exec(rest);
+  if (step && Number(step[2]) > 0) return { name, ...numberOf(step[1] as string), kind: 'rating', max: Number(step[2]) };
+  return null;
+}
+
 /**
  * `Name: Wert` pairs separated by ` | `. Anything else is reported, not guessed. A scale named twice
  * (folded) keeps its last value; `repeated` lists the names of the values dropped.
@@ -139,15 +187,11 @@ export function parseScales(value: string): { scales: RawScale[]; unreadable: bo
   const repeated: string[] = [];
   let unreadable = false;
   for (const part of value.split('|')) {
-    // Whole numbers for ratings and durations; a number scale (a weight) may carry a decimal, with dot or comma.
-    const match = /^\s*(.+?)\s*:\s*(-?\d+(?:[.,]\d+)?)\s*$/.exec(part);
-    if (!match) {
+    const scale = parseScale(part);
+    if (!scale) {
       unreadable = true;
       continue;
     }
-    const text = (match[2] as string).replace(',', '.');
-    const point = text.indexOf('.');
-    const scale: RawScale = { name: match[1] as string, value: Number(text), ...(point >= 0 ? { decimals: text.length - point - 1 } : {}) };
     if (byName.has(fold(scale.name))) repeated.push(scale.name);
     byName.set(fold(scale.name), scale);
   }

@@ -106,7 +106,12 @@ function usablePhotos(payload: ExportPayload, photos: PhotoTransfer): ExportPayl
 
 /** Parses and validates text. Throws ImportFormatError, SyntaxError or ZodError; never touches the database. */
 export function parseImport(text: string): ExportPayload {
-  return exportSchema.parse(migrateExportFormat(JSON.parse(text)));
+  return parseImportValue(JSON.parse(text));
+}
+
+/** Same, for JSON already parsed. */
+export function parseImportValue(value: unknown): ExportPayload {
+  return exportSchema.parse(migrateExportFormat(value));
 }
 
 export function previewImport(db: Database, payload: ExportPayload, photos: PhotoTransfer = {}): ImportSummary {

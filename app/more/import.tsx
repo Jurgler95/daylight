@@ -1,3 +1,4 @@
+import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -9,9 +10,11 @@ import { AppText, Button, Card, EmptyState, Screen, Segmented, ToggleRow } from 
 import { getDb } from '@/db';
 import type { ImportMode } from '@/lib/daylio/apply';
 import type { ImportChoices } from '@/lib/daylio/plan';
-import { fileDraftStorage } from '@/lib/entry/draftFile';
-import { savedDraftPhotos } from '@/lib/entry/savedDrafts';
-import { applyPendingImport, usePendingImport } from '@/lib/export/pending';
+import { usePendingImport } from '@/lib/export/pending';
+import { importWithUndo } from '@/lib/export/importWithUndo';
+import { UNDO_MAX_AGE_DAYS } from '@/lib/export/undo';
+import { fileUndoStorage, keptPhotoNames } from '@/lib/export/undoFile';
+import { useImportUndo } from '@/lib/export/useImportUndo';
 import { createdText, summaryText } from '@/lib/export/summary';
 import { useImportPreview } from '@/lib/export/useImportPreview';
 import { haptics } from '@/lib/haptics';
@@ -32,6 +35,7 @@ export default function ImportScreen() {
   const [skipErrors, setSkipErrors] = useState(false);
   const [busy, setBusy] = useState(false);
   const preview = useImportPreview(file, choices, mode);
+  const { undoNow } = useImportUndo();
 
   if (!file || !preview) {
     return (
@@ -42,6 +46,8 @@ export default function ImportScreen() {
   }
 
   const blocked = preview.errors.length > 0 && !skipErrors;
+  // A Pixels file counts days, not rows.
+  const errorKeys = file.kind === 'csv' && file.parsed.unit === 'day' ? 'import.dayError' : 'import.error';
   // A replace deletes every stored experiment the file does not bring again (E16): said before, not after.
   // A JSON merge has no mapping step, so the card says what it adds besides entries (CSV: the mapping below does).
   const created = file.kind === 'json' && mode === 'merge' ? createdText(t, preview.summary.created) : null;
@@ -49,12 +55,28 @@ export default function ImportScreen() {
   const run = () => {
     setBusy(true);
     try {
-      const added = mutate(() => applyPendingImport(getDb(), file, { mode, choices, skipErrors, store: filePhotoStore, keep: savedDraftPhotos(fileDraftStorage) }));
+      const { added, undoable } = mutate(() =>
+        importWithUndo(
+          getDb(),
+          file,
+          { mode, choices, skipErrors, store: filePhotoStore, keep: keptPhotoNames() },
+          { storage: fileUndoStorage, appVersion: Constants.expoConfig?.version ?? '0.0.0' },
+        ),
+      );
       reloadSettings();
       haptics.confirm();
       setFile(null);
       router.back();
-      Alert.alert(t('import.done', { count: added }));
+      Alert.alert(
+        t('import.done', { count: added }),
+        undoable ? t('importUndo.offer', { days: UNDO_MAX_AGE_DAYS }) : undefined,
+        undoable
+          ? [
+              { text: t('importUndo.now'), style: 'destructive', onPress: undoNow },
+              { text: t('importUndo.ok'), style: 'cancel' },
+            ]
+          : undefined,
+      );
     } catch (error) {
       Alert.alert(t('import.failed'), error instanceof Error ? error.message.slice(0, 300) : String(error));
     } finally {
@@ -80,7 +102,7 @@ export default function ImportScreen() {
           <IssueList
             title={t('import.errorsTitle', { count: preview.errors.length })}
             color={colors.danger}
-            lines={preview.errors.map((error) => t(`import.error.${error.code}`, { line: error.line, value: error.value }))}
+            lines={preview.errors.map((error) => t(`${errorKeys}.${error.code}`, { line: error.line, value: error.value }))}
           />
           {preview.errors.length > 0 ? <ToggleRow label={t('import.skipErrors')} value={skipErrors} onChange={setSkipErrors} /> : null}
           <IssueList

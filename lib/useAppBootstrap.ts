@@ -4,8 +4,8 @@ import * as Font from 'expo-font';
 import { useEffect, useState } from 'react';
 
 import { getDb, runMigrations } from '@/db';
-import { fileDraftStorage } from '@/lib/entry/draftFile';
-import { savedDraftPhotos } from '@/lib/entry/savedDrafts';
+import { tidyImportUndo } from '@/lib/export/undo';
+import { fileUndoStorage, keptPhotoNames } from '@/lib/export/undoFile';
 import { initialiseLock } from '@/lib/lock';
 import { filePhotoStore } from '@/lib/photos/fileStore';
 import { sweepPhotos } from '@/lib/photos/store';
@@ -40,8 +40,10 @@ export function useAppBootstrap(): Status & { retry: () => void } {
         load();
         // Photos picked in an editor that was then left without saving; nothing else is open yet.
         // A draft the app was ended over keeps its photos until it is saved or discarded.
+        // An import undo spares the photos it would bring back, until it is a month old.
         try {
-          sweepPhotos(getDb(), filePhotoStore, savedDraftPhotos(fileDraftStorage));
+          tidyImportUndo(fileUndoStorage);
+          sweepPhotos(getDb(), filePhotoStore, keptPhotoNames());
         } catch {
           // Tidying up must never keep the app from starting.
         }

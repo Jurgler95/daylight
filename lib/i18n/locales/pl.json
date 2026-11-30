@@ -56,7 +56,7 @@
     "saved": "Zapisano",
     "changelog": "Historia zmian",
     "importError": {
-      "notBackup": "Daylight nie może odczytać tego pliku. Obsługuje kopie zapasowe Daylight (JSON lub ZIP) oraz eksporty i kopie zapasowe innych aplikacji dziennika.",
+      "notBackup": "Daylight nie może odczytać tego pliku. Obsługuje kopie zapasowe Daylight (JSON lub ZIP), eksporty Daylio (CSV) i kopie zapasowe Daylio (.daylio) oraz kopie zapasowe Pixels (JSON).",
       "damaged": "Daylight nie może odczytać tego pliku. Jest niekompletny lub uszkodzony. Spróbuj z inną kopią zapasową.",
       "newer": "Daylight nie może odczytać tego pliku. Pochodzi z nowszej wersji Daylight. Zaktualizuj aplikację i spróbuj ponownie."
     },
@@ -99,7 +99,8 @@
     "summariesHint": "Spojrzenie wstecz po każdym miesiącu i na koniec roku, z informacją na „Dziś”. Wyłączone: bez informacji i bez pozycji w „Więcej”. Nic nie jest usuwane.",
     "diarySection": "Dziennik",
     "history": "Historia i wyszukiwanie",
-    "turningPoints": "Punkty zwrotne"
+    "turningPoints": "Punkty zwrotne",
+    "importHint": "Import przenosi kopię zapasową Daylight albo twój dziennik z Daylio (eksport CSV lub kopia zapasowa ze zdjęciami) lub z Pixels (kopia JSON). Najpierw podgląd pokazuje, co zostanie dodane."
   },
   "import": {
     "title": "Import",
@@ -166,14 +167,22 @@
       "scales": "Wiersz {{line}}: nie można odczytać skal „{{value}}”, pominięto",
       "duplicateActivity": "Wiersz {{line}}: „{{value}}” dwa razy, przejęto raz",
       "duplicateScale": "Wiersz {{line}}: skala „{{value}}” dwa razy, przejęto ostatnią wartość",
-      "photoMissing": "Wpis z {{value}}: brak zdjęcia w pliku"
+      "photoMissing": "Wpis z {{value}}: brak zdjęcia w pliku",
+      "noMood": "Dzień {{value}}: notatka bez nastroju, pominięta",
+      "voiceMemo": "Wpis z {{value}}: notatka głosowa nie została przeniesiona",
+      "scaleMismatch": "Wiersz {{line}}: wartość dla „{{value}}” nie pasuje do istniejącej skali, pominięto"
     },
     "run": "Importuj",
     "done_one": "Zaimportowano {{count}} wpis",
     "done_few": "Zaimportowano {{count}} wpisy",
     "done_many": "Zaimportowano {{count}} wpisów",
     "done_other": "Zaimportowano {{count}} wpisu",
-    "failed": "Import nie powiódł się"
+    "failed": "Import nie powiódł się",
+    "dayError": {
+      "date": "Dzień {{line}}: nieprawidłowa data „{{value}}”",
+      "mood": "Dzień {{line}}: nieprawidłowy nastrój „{{value}}”",
+      "entry": "Dzień {{line}}: nie można odczytać"
+    }
   },
   "changelog": {
     "title": "Historia zmian",
@@ -1921,5 +1930,27 @@
       "turningPoint": "Punkt zwrotny",
       "experiment": "Eksperyment na sobie"
     }
+  },
+  "importOffer": {
+    "title": "Przechodzisz z innej aplikacji?",
+    "body": "Daylight przeniesie twój dziennik nastroju z aktywnościami, notatkami i zdjęciami, z eksportu CSV lub kopii zapasowej. Najpierw zobaczysz podgląd, a import można cofnąć.",
+    "action": "Przenieś dziennik"
+  },
+  "importUndo": {
+    "row": "Cofnij ostatni import",
+    "title": "Cofnąć import?",
+    "body": "Daylight przywróci dziennik do stanu sprzed importu z {{date}} (plik „{{file}}”).",
+    "unchanged": "Od tego czasu nie dodano ani nie zmieniono żadnego wpisu.",
+    "keep": "Zachowaj import",
+    "run": "Cofnij",
+    "done": "Import cofnięty",
+    "failed": "Nie udało się cofnąć",
+    "offer": "Jeśli coś się nie zgadza, możesz cofnąć import w „Więcej” przez {{days}} dni.",
+    "now": "Cofnij",
+    "ok": "W porządku",
+    "changed_one": "{{count}} wpis dodany lub zmieniony od tego czasu przepadnie.",
+    "changed_few": "{{count}} wpisy dodane lub zmienione od tego czasu przepadną.",
+    "changed_many": "{{count}} wpisów dodanych lub zmienionych od tego czasu przepadnie.",
+    "changed_other": "{{count}} wpisu dodanego lub zmienionego od tego czasu przepadnie."
   }
 }
