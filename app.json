@@ -106,6 +106,7 @@
       ],
       "./plugins/withReleaseSigning",
       "./plugins/withoutBaselineProfile",
+      "./plugins/withFixedDevServerIp",
       "./plugins/withBlockedPermissionsSdk23",
       "./plugins/withNoDeviceTransfer",
       "./plugins/withSeasonalIcons",

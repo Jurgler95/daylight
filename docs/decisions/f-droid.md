@@ -11,6 +11,9 @@ Vorbereitet am 2026-11-25, noch nicht eingereicht. Die Inclusion Policy verlangt
 - **Kein Baseline-Profil** (`plugins/withoutBaselineProfile.js`), weil `baseline.prof` nicht deterministisch ist.
 - **NDK nicht eigens festgelegt.** Es gilt die Version von React Native (0.86: `27.1.12297006`, F-Droid `ndk: r27b`). Hebt ein Update von React Native sie, muss nur das Feld `ndk` im Rezept mitziehen.
 - **Anti-Feature `NonFreeDep`** selbst angeben: Health Connect ist bis Android 13 die App von Google, ab Android 14 Teil des Systems, und in Daylight optional.
+- **Die GitHub-APK baut der F-Droid-Weg** (seit 2026-11-30). `fdroid/build.sh` baut mit fdroidserver und dem Rezept im Image des Buildservers, unter `/home/vagrant/build/de.behla.daylight` und mit `HOME=/home/vagrant`, so wie der Buildserver. Die Release-Pipeline ruft das in `.github/workflows/fdroid-build.yml` auf (ohne Secrets) und signiert die unsignierte APK danach nur mit `apksigner`. Vorher baute die Pipeline mit Gradle direkt auf dem Runner; das ergab eine andere APK (siehe Geprüft 2026-11-30). Das App Bundle für Play baut weiter Gradle auf dem Runner, es muss nicht reproduzierbar sein.
+- **Entwicklungsserver fest auf localhost** (`plugins/withFixedDevServerIp.js`, Gradle-Eigenschaft `reactNativeDevServerIp`). Sonst schreibt React Native die IP des Build-Rechners als Ressource in jede APK.
+- **fdroidserver und Image festgelegt:** in `build.sh` ein Commit vom master (das Release 2.4.6 scheitert beim Setzen von `SOURCE_DATE_EPOCH`), in `fdroid-build.yml` der Digest des Images. F-Droid baut mit dem jeweils aktuellen Stand; weicht ein F-Droid-Build ab, beides nachziehen.
 
 ## Geprüft (2026-11-25)
 
@@ -18,81 +21,17 @@ Vorbereitet am 2026-11-25, noch nicht eingereicht. Die Inclusion Policy verlangt
 - fdroidserver-Scanner auf frischem Clone nach `npm ci` und `expo prebuild`: alle 170 Meldungen in `node_modules` (vorkompilierte AARs, iOS-Binärdateien, hermesc, ungenutzte libsql/sqlite-vec-Bibliotheken von expo-sqlite, lokale Maven-Pfade in build.gradle von Bibliotheken). Die übliche Lösung aller Expo-Apps auf F-Droid: `scandelete: node_modules` plus `scanignore`. Außerhalb von `node_modules` keine Meldung.
 - Release-Build mit `buildFromSource` läuft, Manifestprüfung sauber. Gegen die GitHub-APK 1.0.40 (noch mit vorkompilierten Modulen, auf Linux gebaut) gleich: JS-Bundle, `classes.dex`, Ressourcen, alle `.so` aus Maven. Verschieden: `classes2.dex` und `resources.arsc` (vorkompiliert gegen selbst gebaut), 11 selbst kompilierte `.so` (macOS gegen Linux), `baseline.prof`.
 
+## Geprüft (2026-11-30)
+
+- Rezept mit 1.2.0 im Image des Buildservers gebaut (lokal, x86 emuliert, ca. 30 Minuten und rund 16 GB Speicher). Der Build läuft durch, 1644 Gradle-Tasks. Gegen `daylight-1.2.0.apk` von GitHub (Gradle auf dem Runner, Temurin 17) aber 15 Dateien verschieden: `resources.arsc` (IP des Build-Rechners), 12 `.so` nur in der Build-ID (hängt an den Pfaden), `classes*.dex` (Bytecode und R8-Map-ID, JDK 17 gegen 21), dazu die Reihenfolge der Einträge. Daraus die Entscheidungen oben.
+
 ## Offen
 
-1. Nach dem nächsten Release (das erste mit diesen Einstellungen) das Rezept im Docker-Image `registry.gitlab.com/fdroid/fdroidserver:buildserver` unter Linux bauen und mit der Release-APK vergleichen. Erst das zeigt, ob der Build wirklich reproduzierbar ist (mögliche Quellen: JDK Temurin gegen Debian-OpenJDK, Node-Version, Pfade in nativen Bibliotheken).
+1. Den F-Droid-Build der Pipeline mit einem unabhängigen Build vergleichen (`apksigcopier compare`). Erst das zeigt, ob der Build auf verschiedenen Rechnern gleich ausfällt.
 2. Ab 2026-12-30: Fork von fdroiddata, `metadata/de.behla.daylight.yml`, Merge Request mit der Vorlage für neue Apps.
 
-## Rezept (Entwurf)
+## Rezept
 
-Format geprüft mit `fdroid lint` und `fdroid rewritemeta` (fdroidserver 2.4.5). `versionName`, `versionCode` und `commit` auf das erste Release mit `buildFromSource` setzen. Angelehnt an andere reproduzierbare Expo-Apps in fdroiddata (`xyz.hub13.remindiary`, `com.evb.folderplayer`).
-
-```yaml
-AntiFeatures:
-  NonFreeDep:
-    en-US: Reading health data needs Health Connect. On Android 14 and later it is
-      part of the system, on Android 13 and older it is Google's Health Connect app.
-      The feature is optional.
-Categories:
-  - Mental Health
-  - Writing
-License: GPL-3.0-or-later
-AuthorName: Paul Behla
-WebSite: https://paul-behla.de/apps/daylight/
-SourceCode: https://github.com/Jurgler95/daylight
-IssueTracker: https://github.com/Jurgler95/daylight/issues
-Changelog: https://github.com/Jurgler95/daylight/releases
-
-AutoName: Daylight
-
-RepoType: git
-Repo: https://github.com/Jurgler95/daylight.git
-Binaries: https://github.com/Jurgler95/daylight/releases/download/v%v/daylight-%v.apk
-
-Builds:
-  - versionName: X.Y.Z
-    versionCode: N
-    commit: <voller Commit-Hash des Tags vX.Y.Z>
-    sudo:
-      - echo "deb https://deb.debian.org/debian forky main" > /etc/apt/sources.list.d/forky.list
-      - apt-get update
-      - apt-get install -y -t forky nodejs npm
-    init:
-      - export CI=1 EXPO_NO_TELEMETRY=1
-      - npm ci --no-audit --no-fund
-    output: android/app/build/outputs/apk/release/app-release-unsigned.apk
-    srclibs:
-      - reproducible-apk-tools@v0.3.0
-    prebuild:
-      - npx expo prebuild --platform android --clean --no-install
-      - sed -i -e '/signingConfig /d' android/app/build.gradle
-      - printf '\norg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g\n' >> android/gradle.properties
-    scanignore:
-      - node_modules/hermes-compiler/hermesc/linux64-bin/hermesc
-      - node_modules/react-native/ReactAndroid/publish.gradle
-      - node_modules/expo-modules-core/android/ExpoModulesCorePlugin.gradle
-      - node_modules/react-native-svg/android/build.gradle
-      - node_modules/react-native-screens/android/build.gradle
-      - node_modules/react-native-safe-area-context/android/build.gradle
-      - node_modules/@react-native-masked-view/masked-view/android/build.gradle
-      - node_modules/react-native-keyboard-controller/android/build.gradle
-    scandelete:
-      - node_modules
-    build:
-      - cd android
-      - gradle :app:assembleRelease -PreactNativeArchitectures=arm64-v8a
-    ndk: r27b
-    postbuild:
-      - mv $$OUT$$ unaligned.apk
-      - $$reproducible-apk-tools$$/zipalign.py --page-size 16 --pad-like-apksigner
-        --replace unaligned.apk $$OUT$$
-
-AllowedAPKSigningKeys: 9d5eff541970f609857fb6f8431ce86274b46efb2e1b56a59b63cc87041fc98a
-
-AutoUpdateMode: Version
-UpdateCheckMode: Tags ^v\d+\.\d+\.\d+$
-CurrentVersion: X.Y.Z
-CurrentVersionCode: N
-```
+Das Rezept liegt in `fdroid/de.behla.daylight.yml`, angelehnt an andere reproduzierbare Expo-Apps in fdroiddata (`xyz.hub13.remindiary`, `com.evb.folderplayer`). Für den Merge Request `versionName`, `versionCode`, `commit`, `CurrentVersion` und `CurrentVersionCode` auf das aktuelle Release setzen; `fdroid/build.sh` macht das für jeden Build genauso.
 
 Der Scanner löscht `gradlew` und `gradle-wrapper.jar`, deshalb `gradle` statt `./gradlew`. Ohne `DAYLIGHT_KEYSTORE` signiert `withReleaseSigning.js` mit dem Debug-Schlüssel; die `sed`-Zeile entfernt das, F-Droid braucht eine unsignierte APK.

@@ -198,7 +198,8 @@ GH_TOKEN=$(gh auth token --user Jurgler95) gh run watch <id> --repo Jurgler95/da
 ```
 
 Der Lauf trägt den Titel „Daylight X.Y.Z" und kann ein paar Sekunden brauchen, bis er in der Liste
-auftaucht. Der Build dauert etwa 10 bis 20 Minuten: `gh run watch` im Hintergrund laufen lassen
+auftaucht. Der Build dauert etwa 20 bis 30 Minuten, weil erst der F-Droid-Build die APK baut und danach der
+Job `apk` sie signiert und das App Bundle baut: `gh run watch` im Hintergrund laufen lassen
 (`run_in_background`), den Link zum Lauf gleich melden und auf die Benachrichtigung warten.
 
 Schlägt der Lauf fehl:
@@ -259,7 +260,8 @@ Version ging.
 
 ## Notfall: lokal bauen
 
-Nur wenn GitHub Actions nicht verfügbar ist oder die Minuten aufgebraucht sind. JDK 17, nicht
+Nur wenn GitHub Actions nicht verfügbar ist oder die Minuten aufgebraucht sind. Eine so gebaute APK
+ist nicht die, die F-Droid nachbaut; F-Droid übernimmt diese Version dann nicht. JDK 17, nicht
 neuer, und `ANDROID_HOME` mitgeben, weil `prebuild --clean` die `local.properties` löscht:
 
 ```bash

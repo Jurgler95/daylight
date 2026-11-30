@@ -33,7 +33,13 @@ concurrency:
   group: release
 
 jobs:
+  # Die APK baut der F-Droid-Weg (fdroid-build.yml, ohne Secrets), damit sie gleich der ist, die
+  # F-Droid selbst nachbaut. Dieser Job signiert sie nur noch.
+  fdroid:
+    uses: ./.github/workflows/fdroid-build.yml
+
   apk:
+    needs: fdroid
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
@@ -106,13 +112,23 @@ jobs:
             echo "DAYLIGHT_KEY_ALIAS=daylight"
           } >> "$GITHUB_ENV"
 
-      # arm64 reicht für jedes aktuelle Gerät und spart mehr als die Hälfte der Größe
-      - name: APK bauen
-        working-directory: android
+      # Die APK aus dem F-Droid-Build (nur arm64, das reicht für jedes aktuelle Gerät und spart mehr
+      # als die Hälfte der Größe). apksigner hängt nur den Signaturblock an, der Inhalt bleibt Byte für
+      # Byte der von F-Droid; die Ausrichtung dafür hat schon das Rezept erledigt (zipalign.py
+      # --pad-like-apksigner).
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ needs.fdroid.outputs.artifact }}
+          path: ${{ runner.temp }}/fdroid
+
+      - name: APK signieren
         env:
           DAYLIGHT_KEYSTORE_PASSWORD: ${{ secrets.DAYLIGHT_KEYSTORE_PASSWORD }}
-          DAYLIGHT_KEY_PASSWORD: ${{ secrets.DAYLIGHT_KEYSTORE_PASSWORD }}
-        run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" sign --ks "$DAYLIGHT_KEYSTORE" --ks-key-alias "$DAYLIGHT_KEY_ALIAS" \
+            --ks-pass env:DAYLIGHT_KEYSTORE_PASSWORD --key-pass env:DAYLIGHT_KEYSTORE_PASSWORD \
+            --out "daylight-$VERSION.apk" "$RUNNER_TEMP"/fdroid/de.behla.daylight_*.apk
 
       # Das App Bundle für den Play Store. Anders als die APK mit 32- und 64-Bit-ARM, weil Play
       # daraus je Gerät eine passende APK schneidet und sonst ältere Geräte ausschlösse.
@@ -138,7 +154,7 @@ jobs:
           EXPECTED: 9D:5E:FF:54:19:70:F6:09:85:7F:B6:F8:43:1C:E8:62:74:B4:6E:FB:2E:1B:56:A5:9B:63:CC:87:04:1F:C9:8A
         run: |
           APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          ACTUAL=$("$APKSIGNER" verify --print-certs android/app/build/outputs/apk/release/app-release.apk \
+          ACTUAL=$("$APKSIGNER" verify --print-certs "daylight-$VERSION.apk" \
             | sed -n 's/.*certificate SHA-256 digest: //p' | sort -u | tr 'a-f' 'A-F' | sed 's/../&:/g; s/:$//')
           echo "Signatur: $ACTUAL"
           if [ "$ACTUAL" != "$EXPECTED" ]; then
@@ -162,7 +178,6 @@ jobs:
           BUNDLETOOL_VERSION: 1.18.3
           BUNDLETOOL_SHA256: a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29
         run: |
-          cp android/app/build/outputs/apk/release/app-release.apk "daylight-$VERSION.apk"
           cp android/app/build/outputs/bundle/release/app-release.aab "daylight-$VERSION.aab"
           # Die Zuordnung der von R8 gekürzten Namen, aus dem Bundle-Build (der zuletzt lief). Play
           # braucht sie für lesbare Absturzberichte, der Code ist ohnehin offen.

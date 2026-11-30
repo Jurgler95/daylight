@@ -1,0 +1,56 @@
+# Baut die APK so, wie es der F-Droid-Buildserver tut (fdroid/build.sh im Image des Buildservers),
+# und legt sie unsigniert als Artefakt ab. release.yml signiert sie danach mit dem Daylight-Schlüssel
+# und veröffentlicht sie. Weil F-Droid dieselbe APK nachbaut, kann es die signierte von GitHub
+# übernehmen, und Play, GitHub und F-Droid lassen sich übereinander aktualisieren. Dieser Job sieht
+# keine Secrets. Von Hand zum Prüfen: `gh workflow run fdroid-build.yml --ref main`.
+# Siehe docs/decisions/f-droid.md.
+name: F-Droid-Build
+run-name: F-Droid-Build ${{ github.sha }}
+
+on:
+  workflow_call:
+    outputs:
+      artifact:
+        description: Name des Artefakts mit der unsignierten APK
+        value: ${{ jobs.build.outputs.artifact }}
+  workflow_dispatch:
+  # VORÜBERGEHEND für den ersten Test vor dem Merge, danach entfernen
+  push:
+    branches: [feature/fdroid-reproduzierbar]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # Auf einen Digest festgelegt, damit ein neues Image nicht unbemerkt anders baut. F-Droid baut mit
+    # dem jeweils aktuellen Image; weicht ein Build ab, hier den Digest nachziehen.
+    container:
+      image: registry.gitlab.com/fdroid/fdroidserver@sha256:1ea8bef1820bff06c2974e31b4fc4c79c364cd24231b86e71fa4b926797e0dac
+    outputs:
+      artifact: ${{ steps.version.outputs.artifact }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Version lesen
+        id: version
+        run: |
+          NAME=$(python3 -c 'import json; print(json.load(open("app.json"))["expo"]["version"])')
+          CODE=$(python3 -c 'import json; print(json.load(open("app.json"))["expo"]["android"]["versionCode"])')
+          {
+            echo "name=$NAME"
+            echo "code=$CODE"
+            echo "artifact=fdroid-unsigned-$NAME"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Wie F-Droid bauen
+        run: fdroid/build.sh "${{ steps.version.outputs.name }}" "${{ steps.version.outputs.code }}" "$GITHUB_SHA"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.version.outputs.artifact }}
+          path: /home/vagrant/unsigned/de.behla.daylight_${{ steps.version.outputs.code }}.apk
+          if-no-files-found: error
+          retention-days: 7
