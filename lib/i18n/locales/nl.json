@@ -1349,7 +1349,15 @@
     "health": "Gezondheid",
     "healthShift": "{{before}} → {{after}}",
     "nameLabel": "Geef deze dag een naam",
-    "setTitle": "Keerpunt gezet"
+    "setTitle": "Keerpunt gezet",
+    "noise": {
+      "unjudgeable": "De tijd vóór het keerpunt is te kort voor een vergelijking met je gewone schommelingen."
+    },
+    "interim": "Tussenstand: de kant erna groeit nog. Vanaf {{date}} vult die de gekozen periode, en dan laat Daylight zien of het verschil verder gaat dan je gewone schommelingen.",
+    "allNoVerdict": "Bij ‘Alles’ is er geen oordeel over je gewone schommelingen, omdat er vóór de kant ervoor geen dagen zijn om mee te vergelijken. Kies daarvoor een kortere periode.",
+    "regression": "De periode ervoor lag onder je gemiddelde, een deel van het verschil kan de terugkeer naar het gewone zijn.",
+    "noCauseShort": "Dit beschrijft je registraties, het toont geen oorzaak.",
+    "scales": "Schalen"
   },
   "report": {
     "screenTitle": "Rapport als pdf",
@@ -1463,7 +1471,10 @@
       "baselineNeeded_other": "Daylight vergelijkt het zelfexperiment met de tijd ervoor en heeft daarvoor ongeveer {{count}} dagen met een registratie nodig.",
       "baselineLater": "Pas op {{date}} beginnen",
       "baselineLaterHint": "Met dagelijkse registraties tot dan is er genoeg om te vergelijken. Je kunt het ook zo aanmaken.",
-      "createAnyway": "Toch aanmaken"
+      "createAnyway": "Toch aanmaken",
+      "repeatTitle": "Nog een keer doen",
+      "repeatHint": "De laatste ronde eindigde op {{date}}. Elke ronde wordt apart vergeleken met de tijd ervoor.",
+      "beforeIsRun": "De tijd ervoor valt in een eerdere ronde. Dan vergelijk je met die ronde in plaats van met je gewone dagen."
     },
     "problem": {
       "title": "Geef het zelfexperiment een naam (hoogstens 60 tekens).",
@@ -1472,7 +1483,8 @@
       "startTooLate": "Het begin mag hoogstens 60 dagen vooruit liggen.",
       "endBeforeToday": "Met deze duur zou het einde vóór vandaag liggen. Eerder stoppen gaat via “Nu beëindigen”.",
       "over": "Dit zelfexperiment is al voorbij, begin en duur blijven zoals ze zijn.",
-      "duplicate": "Er is al een zelfexperiment met deze naam en dit begin."
+      "duplicate": "Er is al een zelfexperiment met deze naam en dit begin.",
+      "runOverlap": "Er valt al een ronde met deze naam in deze tijd. Kies een later begin."
     },
     "planned": "Het begint op {{date}}. Vanaf de eerste dag staan je registraties van ervoor en van tijdens hier naast elkaar.",
     "tooShort_one": "Het zelfexperiment liep maar {{count}} dag. Voor een vergelijking zijn minstens {{min}} dagen nodig.",
@@ -1561,6 +1573,32 @@
       "a11y": "Zelfexperiment {{title}}, dag {{day}} van {{total}}, tussenstand bekijken",
       "start": "Zelfexperiment starten",
       "startHint": "Neem je een paar weken iets voor en zie je registraties van ervoor en van tijdens naast elkaar"
+    },
+    "repeat": "Nog een keer doen",
+    "afterwards": {
+      "title": "Daarna",
+      "waiting": "Vanaf {{date}} zie je hier hoe het na het einde verderging, over net zoveel dagen als het zelfexperiment duurde.",
+      "few": "Na het einde waren er te weinig dagen met een registratie: {{days}}, er zijn er minstens {{min}} nodig.",
+      "sentence_one": "Op de dag na het einde lag je stemming op {{after}}.",
+      "sentence_other": "In de {{count}} dagen na het einde lag je stemming gemiddeld op {{after}}.",
+      "closer": {
+        "before": "Dat ligt dichter bij de periode ervoor ({{before}}) dan bij het zelfexperiment ({{during}}).",
+        "during": "Dat ligt dichter bij het zelfexperiment ({{during}}) dan bij de periode ervoor ({{before}}).",
+        "between": "Dat ligt precies tussen de periode ervoor ({{before}}) en het zelfexperiment ({{during}})."
+      },
+      "window": "Daarna: {{from}} tot {{to}}.",
+      "legend": "Waarden hieronder: ervoor → in het zelfexperiment → daarna.",
+      "three": "{{before}} → {{during}} → {{after}}",
+      "activityShift": "ervoor op {{before}} van de dagen, in het zelfexperiment op {{during}}, daarna op {{after}}",
+      "overlap": "In de periode daarna liep: {{titles}}.",
+      "fixed": "Het resultaat hierboven blijft zoals het aan het einde was. Daarna beschrijft alleen hoe het verderging en toont geen oorzaak."
+    },
+    "runs": {
+      "title": "Andere rondes",
+      "hint": "Elke ronde wordt apart vergeleken met de tijd ervoor. Daylight telt ze niet bij elkaar op.",
+      "none": "Geen vergelijking: te weinig dagen met een registratie.",
+      "mood": "Stemming ervoor {{before}}, in het zelfexperiment {{during}}",
+      "usual": "Dagen boven en onder je gewone bereik: ervoor {{beforeAbove}} en {{beforeBelow}}, in het zelfexperiment {{duringAbove}} en {{duringBelow}}"
     }
   },
   "summary": {

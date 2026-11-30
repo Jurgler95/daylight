@@ -1344,7 +1344,15 @@
     "health": "Kesehatan",
     "healthShift": "{{before}} → {{after}}",
     "nameLabel": "Beri nama hari ini",
-    "setTitle": "Titik balik ditetapkan"
+    "setTitle": "Titik balik ditetapkan",
+    "noise": {
+      "unjudgeable": "Waktu sebelum titik balik tidak cukup untuk dibandingkan dengan naik turunmu yang biasa."
+    },
+    "interim": "Sementara: sisi sesudah masih bertambah. Mulai {{date}} sisi itu mengisi rentang yang dipilih, lalu Daylight menunjukkan apakah perbedaannya melampaui naik turunmu yang biasa.",
+    "allNoVerdict": "Dengan “Semua” tidak ada penilaian terhadap naik turunmu yang biasa, karena tidak ada hari sebelum sisi sebelum untuk dibandingkan. Pilih rentang yang lebih pendek untuk itu.",
+    "regression": "Periode sebelumnya di bawah rata-ratamu, sebagian perbedaan bisa jadi kembalinya ke yang biasa.",
+    "noCauseShort": "Ini menggambarkan entrimu, bukan menunjukkan sebab.",
+    "scales": "Skala"
   },
   "report": {
     "screenTitle": "Laporan PDF",
@@ -1453,7 +1461,10 @@
       "baselineNeeded_other": "Daylight membandingkan eksperimen pribadi dengan masa sebelumnya dan untuk itu butuh sekitar {{count}} hari dengan entri.",
       "baselineLater": "Mulai pada {{date}}",
       "baselineLaterHint": "Dengan entri setiap hari sampai saat itu, akan cukup untuk dibandingkan. Kamu juga bisa tetap membuatnya.",
-      "createAnyway": "Tetap buat"
+      "createAnyway": "Tetap buat",
+      "repeatTitle": "Lakukan lagi",
+      "repeatHint": "Putaran terakhir selesai pada {{date}}. Setiap putaran dibandingkan sendiri dengan waktu sebelumnya.",
+      "beforeIsRun": "Waktu sebelumnya jatuh pada putaran sebelumnya. Kamu jadi membandingkan dengan putaran itu, bukan dengan hari-harimu yang biasa."
     },
     "problem": {
       "title": "Beri nama eksperimen pribadi ini (paling banyak 60 karakter).",
@@ -1462,7 +1473,8 @@
       "startTooLate": "Awalnya paling jauh 60 hari lagi.",
       "endBeforeToday": "Dengan durasi ini, akhirnya jatuh sebelum hari ini. Untuk berhenti lebih awal, pakai \"Akhiri sekarang\".",
       "over": "Eksperimen pribadi ini sudah selesai, awal dan durasinya tetap seperti itu.",
-      "duplicate": "Sudah ada eksperimen pribadi dengan nama dan tanggal mulai ini."
+      "duplicate": "Sudah ada eksperimen pribadi dengan nama dan tanggal mulai ini.",
+      "runOverlap": "Sudah ada putaran dengan nama ini pada waktu tersebut. Pilih tanggal mulai yang lebih lambat."
     },
     "planned": "Mulai {{date}}. Sejak hari pertama, entrimu dari sebelum dan selama eksperimen pribadi tampil berdampingan di sini.",
     "tooShort_other": "Eksperimen pribadi hanya berjalan {{count}} hari. Perbandingan butuh setidaknya {{min}} hari.",
@@ -1545,6 +1557,31 @@
       "a11y": "Eksperimen pribadi {{title}}, hari {{day}} dari {{total}}, lihat hasil sementara",
       "start": "Mulai eksperimen pribadi",
       "startHint": "Coba sesuatu selama beberapa minggu dan lihat entrimu dari sebelum dan selama itu berdampingan"
+    },
+    "repeat": "Lakukan lagi",
+    "afterwards": {
+      "title": "Sesudahnya",
+      "waiting": "Mulai {{date}} di sini terlihat bagaimana kelanjutannya setelah selesai, selama jumlah hari yang sama dengan lamanya eksperimen pribadi.",
+      "few": "Setelah selesai, hari dengan entri terlalu sedikit: {{days}}, perlu setidaknya {{min}}.",
+      "sentence_other": "Dalam {{count}} hari setelah selesai, suasana hatimu rata-rata {{after}}.",
+      "closer": {
+        "before": "Itu lebih dekat ke periode sebelumnya ({{before}}) daripada ke eksperimen pribadi ({{during}}).",
+        "during": "Itu lebih dekat ke eksperimen pribadi ({{during}}) daripada ke periode sebelumnya ({{before}}).",
+        "between": "Itu tepat di antara periode sebelumnya ({{before}}) dan eksperimen pribadi ({{during}})."
+      },
+      "window": "Sesudahnya: {{from}} sampai {{to}}.",
+      "legend": "Nilai di bawah: sebelum → dalam eksperimen pribadi → sesudahnya.",
+      "three": "{{before}} → {{during}} → {{after}}",
+      "activityShift": "sebelum pada {{before}} hari, dalam eksperimen pribadi pada {{during}}, sesudahnya pada {{after}}",
+      "overlap": "Berjalan pada periode sesudahnya: {{titles}}.",
+      "fixed": "Hasil di atas tetap seperti saat selesai. Bagian sesudahnya hanya menggambarkan kelanjutannya dan tidak menunjukkan sebab."
+    },
+    "runs": {
+      "title": "Putaran lain",
+      "hint": "Setiap putaran dibandingkan sendiri dengan waktu sebelumnya. Daylight tidak menjumlahkannya.",
+      "none": "Tidak ada perbandingan: hari dengan entri terlalu sedikit.",
+      "mood": "Suasana hati sebelum {{before}}, dalam eksperimen pribadi {{during}}",
+      "usual": "Hari di atas dan di bawah rentang biasamu: sebelum {{beforeAbove}} dan {{beforeBelow}}, dalam eksperimen pribadi {{duringAbove}} dan {{duringBelow}}"
     }
   },
   "summary": {

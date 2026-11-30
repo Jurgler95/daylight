@@ -16,6 +16,12 @@ import {
   newDatesProblem,
   newExperimentProblem,
   overlaps,
+  overlapsOwnRun,
+  beforeInOwnRun,
+  latestRun,
+  repeatLength,
+  repeatStart,
+  sameTitle,
   startBounds,
 } from '../rules';
 
@@ -128,5 +134,50 @@ describe('answersOutside', () => {
     expect(answersOutside(answers, { start_date: '2026-09-15', end_date: '2026-10-12' })).toBe(3);
     expect(answersOutside(answers, { start_date: '2026-09-10', end_date: '2026-10-13' })).toBe(0);
     expect(answersOutside([], { start_date: '2026-09-15', end_date: '2026-10-12' })).toBe(0);
+  });
+});
+
+describe('runs of the same experiment', () => {
+  const runs = [
+    { id: 1, title: 'Kein Kaffee', start_date: '2026-09-01', end_date: '2026-09-28' },
+    { id: 2, title: 'Tee', start_date: '2026-10-01', end_date: '2026-10-28' },
+  ];
+
+  it('matches titles folded and trimmed', () => {
+    expect(sameTitle({ title: ' kein KAFFEE ' }, { title: 'Kein Kaffee' })).toBe(true);
+    expect(sameTitle({ title: 'Kein Kaffee!' }, { title: 'Kein Kaffee' })).toBe(false);
+  });
+
+  it('refuses a run with the same title that shares a day, not one with another title', () => {
+    expect(overlapsOwnRun(runs, { title: 'kein kaffee', start_date: '2026-09-28', end_date: '2026-10-05' })).toBe(true);
+    expect(overlapsOwnRun(runs, { title: 'kein kaffee', start_date: '2026-09-29', end_date: '2026-10-05' })).toBe(false);
+    expect(overlapsOwnRun(runs, { title: 'Tee', start_date: '2026-09-01', end_date: '2026-09-28' })).toBe(false);
+    // Its own row does not count while editing.
+    expect(overlapsOwnRun(runs, { title: 'Kein Kaffee', start_date: '2026-09-02', end_date: '2026-09-29' }, 1)).toBe(false);
+  });
+
+  it('follows the latest run of a title, whichever run a repeat starts from', () => {
+    const more = [...runs, { id: 3, title: 'kein kaffee', start_date: '2026-11-01', end_date: '2026-11-07' }];
+    expect(latestRun(more, 'Kein Kaffee')?.id).toBe(3);
+    expect(latestRun(more, 'Tee')?.id).toBe(2);
+    expect(latestRun(more, 'Saft')).toBeUndefined();
+  });
+
+  it('starts a repeat once a "Davor" of its length has passed, and says when "Davor" lies in an earlier run', () => {
+    // Ended 28 September, 28 days long: clear from 27 October.
+    expect(repeatStart(runs[0]!, 28, d('2026-09-30'))).toBe('2026-10-27');
+    expect(repeatStart(runs[0]!, 28, d('2026-11-15'))).toBe('2026-11-15');
+    // Never past the latest start the form allows.
+    expect(repeatStart({ start_date: '2026-09-01', end_date: '2026-11-30' }, 84, d('2026-12-01'))).toBe(startBounds(d('2026-12-01')).max);
+    expect(beforeInOwnRun(runs, { title: 'kein kaffee', start: d('2026-10-01'), days: 28 })).toBe(true);
+    expect(beforeInOwnRun(runs, { title: 'kein kaffee', start: d('2026-10-27'), days: 28 })).toBe(false);
+    expect(beforeInOwnRun(runs, { title: 'Saft', start: d('2026-10-01'), days: 28 })).toBe(false);
+  });
+
+  it('starts a repeat with the earlier length when it is a week choice', () => {
+    expect(repeatLength(runs[0]!)).toBe(28);
+    expect(repeatLength({ start_date: '2026-09-01', end_date: '2026-09-14' })).toBe(14);
+    // Cut short after ten days: the default four weeks.
+    expect(repeatLength({ start_date: '2026-09-01', end_date: '2026-09-10' })).toBe(28);
   });
 });

@@ -16,12 +16,14 @@ import { getDb } from '@/db';
 import { deleteTurningPoint, getTurningPoint } from '@/db/repositories/turningPoints';
 import { activityLabel, levelMood } from '@/lib/catalog/catalog';
 import { useCatalog } from '@/lib/catalog/useCatalog';
-import { formatShortWithYear, type DateString } from '@/lib/dates';
+import { formatLong, formatShortWithYear, type DateString } from '@/lib/dates';
+import { verdictSentences, verdictShort } from '@/lib/experiments/view';
 import { useToday } from '@/lib/dates/useToday';
 import { formatMetric } from '@/lib/health/format';
 import { formatDecimal, formatPercent, formatSigned, moodSeries } from '@/lib/insights';
 import { readInsightDays } from '@/lib/insights/useInsights';
 import type { IconName } from '@/lib/icons';
+import { formatScaleValue } from '@/lib/scales/format';
 import { mutate, useQuery } from '@/lib/store/dataVersion';
 import { spacing } from '@/lib/theme';
 import { MIN_SIDE_DAYS, TURNING_SPANS, type TurningSpan } from '@/lib/turning/compare';
@@ -115,13 +117,35 @@ export default function TurningPointDetailScreen() {
                 afterTo: formatShortWithYear(after.to),
               })}
             </AppText>
+            {comparison.verdictState === 'final'
+              ? verdictSentences(t, comparison.verdict, 'turning.noise.unjudgeable').map((line) => <AppText key={line}>{line}</AppText>)
+              : null}
+            {comparison.verdictState === 'interim' && comparison.verdictOn ? (
+              <AppText>{t('turning.interim', { date: formatLong(comparison.verdictOn) })}</AppText>
+            ) : null}
+            {span === 'all' ? (
+              <AppText variant="caption" muted>
+                {t('turning.allNoVerdict')}
+              </AppText>
+            ) : null}
             {comparison.seasons ? (
               <AppText variant="caption" muted>
                 {t('turning.seasons')}
               </AppText>
             ) : null}
+            {comparison.regression === true ? (
+              <AppText variant="caption" muted>
+                {t('turning.regression')}
+              </AppText>
+            ) : null}
+            {comparison.judged > 1 ? (
+              <AppText variant="caption" muted>
+                {t('experiments.noise.many')}
+              </AppText>
+            ) : null}
             <AppText variant="caption" muted>
-              {t('turning.noCause')}
+              {/* The general caution only where the diary cannot tell whether "Davor" lay below the usual. */}
+              {t(comparison.regression === null && afterMean > beforeMean ? 'turning.noCause' : 'turning.noCauseShort')}
             </AppText>
           </Card>
 
@@ -154,6 +178,23 @@ export default function TurningPointDetailScreen() {
             ))}
           </InsightCard>
 
+          {comparison.scales.length > 0 ? (
+            <InsightCard title={t('turning.scales')}>
+              {comparison.scales.map((row) => {
+                const scale = catalog.scaleById.get(row.scaleId);
+                if (!scale) return null;
+                return (
+                  <ValueRow
+                    key={row.scaleId}
+                    label={scale.name}
+                    detail={t('turning.healthShift', { before: formatScaleValue(scale, row.before), after: formatScaleValue(scale, row.after) })}
+                    note={verdictShort(t, row.verdict)}
+                  />
+                );
+              })}
+            </InsightCard>
+          ) : null}
+
           {comparison.health.length > 0 ? (
             <InsightCard title={t('turning.health')}>
               {comparison.health.map((row) => (
@@ -161,6 +202,7 @@ export default function TurningPointDetailScreen() {
                   key={row.metric}
                   label={t(`insights.healthStats.metric.${row.metric}`)}
                   detail={t('turning.healthShift', { before: formatMetric(row.metric, row.before), after: formatMetric(row.metric, row.after) })}
+                  note={verdictShort(t, row.verdict)}
                 />
               ))}
             </InsightCard>

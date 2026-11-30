@@ -2,6 +2,7 @@ import { getDb } from '@/db';
 import { listHealthDays } from '@/db/repositories/health';
 import { listTurningPoints } from '@/db/repositories/turningPoints';
 import type { TurningPoint } from '@/db/schema';
+import { readCatalogFromDb } from '@/lib/catalog/useCatalog';
 import type { DateString } from '@/lib/dates';
 import { readInsightDays, readUsualRanges } from '@/lib/insights/useInsights';
 import { cached, useQuery } from '@/lib/store/dataVersion';
@@ -25,6 +26,7 @@ export function useTurningComparison(date: DateString | null, span: TurningSpan,
   return useQuery(() => {
     if (!date) return null;
     const health = cached('healthDays', () => listHealthDays(getDb()));
-    return compareTurningPoint({ days: readInsightDays(), health, date, span, today, ranges: readUsualRanges() });
+    const scales = cached('catalog', readCatalogFromDb).scales;
+    return compareTurningPoint({ days: readInsightDays(), health, date, span, today, ranges: readUsualRanges(), scales });
   }, [date, span, today]);
 }

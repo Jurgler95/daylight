@@ -19,7 +19,7 @@ Gebaut am 2026-11-27 auf dem Branch `feature/experimente` in drei Phasen nach `d
 | `db/repositories/experiments.ts` | Anlegen, Bearbeiten, „Jetzt beenden“, Löschen, `markExperimentSeen`, Antworten lesen. `setExperimentDays` speichert die Antworten des Editors für einen Tag und führt ein Nein selbst aus, in einer Transaktion |
 | `lib/experiments/rules.ts` | Dauer 7 bis 84 Tage, Start ein Jahr zurück bis 60 Tage voraus, Zustand aus dem Datum (`experimentState`), Bearbeiten, Beenden, Überschneidung, wann gefragt wird (`canAnswer`, `askingOn`), Schlüssel zum Zusammenführen (`experimentKey`, `isDuplicate`) |
 | `lib/experiments/compare.ts` | „Davor“ gegen „Im Experiment“ für Stimmung, Skalen, Gesundheit und Aktivitäten, Hinweise (Überschneidung, Jahreszeiten, Rückkehr zum Gewohnten), Zählung der Antworten (`checkInCounts`). Teilt die Rechnung mit `lib/turning/compare.ts` |
-| `lib/experiments/noise.ts` | Urteil an der eigenen Schwankung (E2, E11, E14): nicht beurteilbar, vorläufig, im Rahmen oder größer als üblich |
+| `lib/insights/noise.ts` | Urteil an der eigenen Schwankung (E2, E11, E14): nicht beurteilbar, vorläufig, im Rahmen oder größer als üblich. Seit 2026-11-30 hier statt unter `lib/experiments/`, weil Wendepunkte es mitbenutzen |
 | `lib/experiments/view.ts`, `useExperiments.ts` | Abschnitte der Liste, Zustandstext (`experimentStatus`), Auswahl der Dauer, Urteil in Worten samt Prozent (`verdictPercent`), welches Experiment die Karte auf Heute zeigt (`finishedToShow`); die Brücke zu den Bildschirmen |
 | `app/experiments/` | Liste (`index.tsx`), Anlegen und Bearbeiten (`new.tsx`, `?id=`), Vergleich (`[id].tsx`) mit Check-in-Block, Jetzt beenden und Löschen |
 | `components/experiments/` | Zeile der Liste, Karte in Einblicke, Datumszeile mit Grenzen, Frage im Editor (`CheckInCard.tsx`), Karte auf Heute (`ExperimentDoneCard.tsx`) |
@@ -57,3 +57,38 @@ Die Wege aus dem Abschnitt „Abnahme“ im Plan sind in der Abschlussprüfung a
 ## Name und Einstieg (2026-11-27)
 
 In der App heißt die Funktion „Selbstversuche“ (englisch „Self-experiments“), weil „Experimente“ unter „Mehr“ nach Beta-Funktionen klingt. Code, Tabellen und Schlüssel heißen weiter `experiments`. Einstiege: Auf Heute eine Karte je laufendem Selbstversuch mit Fortschritt (`ExperimentTodayCard`), und solange keiner läuft oder geplant ist, die Zeile „Selbstversuch starten“ in der grauen Karte unter „Wendepunkt setzen“ (`extra` von `TurningDayCard`). Dazu die Zeile unter „Mehr“ direkt unter „Wendepunkte“ und die Karte in Einblicke. Über der Frage im Editor steht „Selbstversuch“.
+
+## Wendepunkt-Urteil, Danach und Wiederholen (2026-11-30)
+
+Gebaut auf `integration/2026-11-27`, nicht committet. E1 bis E17 gelten weiter.
+
+### Was gebaut ist
+
+| Teil | Dateien |
+| --- | --- |
+| Rauschurteil für Wendepunkte: Stimmung, Skalen (neu auf der Wendepunkt-Seite) und Gesundheit, dieselben Stufen und Texte wie beim Selbstversuch (`experiments.noise.*`, `experiments.short.*`), nur „nicht beurteilbar“ sagt „vor dem Wendepunkt“. Hinweis bei mehreren Größen, berechneter Hinweis „Zeit davor lag unter deinem Durchschnitt“ | `lib/insights/noise.ts` (verschoben, neuer Parameter `gap`), `lib/turning/compare.ts` (`verdictState`, `verdictOn`, `verdict`, `scales`, `judged`, `regression`, gemeinsame Helfer `scaleValues`, `healthSeries`, `belowUsual`), `app/turning/[id].tsx` |
+| Selbstversuch „Danach“ (A-B-A) | `lib/experiments/compare.ts` (`afterwards`), `app/experiments/[id].tsx` (`AfterwardsBlock`) |
+| „Noch einmal machen“ und frühere Durchläufe | `lib/experiments/rules.ts` (`sameTitle`, `overlapsOwnRun`, `repeatLength`, Problem `runOverlap`), `lib/experiments/runs.ts` (`otherRuns`), `db/repositories/experiments.ts`, `app/experiments/new.tsx` (`?repeat=`), `app/experiments/[id].tsx` (`RunsBlock`) |
+| Texte | `turning.noise.unjudgeable`, `turning.interim`, `turning.allNoVerdict`, `turning.regression`, `turning.noCauseShort`, `turning.scales`, `experiments.repeat`, `experiments.afterwards.*`, `experiments.runs.*`, `experiments.form.repeatTitle`, `experiments.form.repeatHint`, `experiments.problem.runOverlap` in zehn Sprachen |
+
+### Entscheidungen
+
+1. **Ein `noiseCheck` für beide.** Die Funktion liegt jetzt in `lib/insights/noise.ts`. Neu ist `gap`: Tage zwischen den beiden Strecken, beim Wendepunkt 1 (der Wendetag selbst). Die Lücke gilt auch für jedes Paar der Vorgeschichte, und kein Paar reicht auf den Wendetag oder ins Danach. Für Selbstversuche ist `gap = 0`, die Rechnung ist unverändert.
+2. **Wendepunkt-Urteil erst, wenn das Danach fertig ist** (wie E12). `final`, sobald beide Seiten die Länge haben, die sie endgültig bekommen (`min(Spanne, Tage vor dem Wendepunkt)`), und der letzte Tag des Danach vor heute liegt; heute kann noch Einträge und Gesundheitswerte bekommen. Vorher `interim`: Zahlen und Verlauf wie bisher, dazu „Zwischenstand: Das Danach wächst noch. Ab dem … füllt es die gewählte Spanne“. Wird das Davor durch den Tagebuchbeginn gekürzt, ist das Urteil endgültig, sobald das Danach diese Länge hat, und lautet dann meist „nicht beurteilbar“, weil vor dem Davor keine Vorgeschichte liegt.
+3. **Kein Urteil bei „Alle“.** Das Davor reicht dort bis zum ersten Eintrag, eine Vorgeschichte zum Messen der Schwankung gibt es nie. Die Seite sagt das in einem Satz und nennt eine kürzere Spanne als Weg zum Urteil.
+4. **Rückkehr zum Gewohnten berechnet.** `belowUsual` (geteilt mit dem Selbstversuch, gleiche Schwellen 0,3 und 30 Tage) liefert ja, nein oder unbekannt. Ja: der berechnete Satz und „Das beschreibt deine Einträge, es zeigt keine Ursache.“ Nein: nur der kurze Satz. Unbekannt (weniger als 30 Tage vor dem Davor) bei höherem Danach: der bisherige allgemeine Satz „Wendepunkte folgen oft auf eine schwere Zeit …“, weil sich dann nicht prüfen lässt, ob er zutrifft.
+5. **Danach (A-B-A) beim Selbstversuch:** so viele Kalendertage nach dem Ende, wie der Versuch tatsächlich lief (`end_date − start_date + 1`, wie das Davor, E13). Erscheint erst, wenn der letzte dieser Tage vor heute liegt, und nur, wenn der Versuch selbst einen Vergleich hat (vorbei, nicht zu kurz, genug Tage). Mindestregel wie die anderen Seiten: 7 Tage mit Eintrag, Gesundheit 7 Tage. Vorher steht „Ab dem … steht hier, wie es nach dem Ende weiterging“.
+6. **Danach ohne Urteil.** Kein Rauschvergleich, kein „zurück zum Normalwert“. Nur ein getrennter, beschreibender Satz, ob die Stimmung danach näher am Davor oder am Selbstversuch lag (oder genau dazwischen), mit den drei Zahlen. Darunter „Das Ergebnis oben bleibt, wie es am Ende war …“. Das Urteil oben wird nicht neu gerechnet (E12, E17); ein Test sichert das ab.
+7. **Danach zeigt** Stimmung, Stimmungsverteilung, Tage über und unter dem üblichen Bereich (drei Werte je Zeile), Skalen und Gesundheit, die oben verglichen wurden, und die Anteile der oben gelisteten Aktivitäten. Andere Selbstversuche im Danach werden genannt (etwa eine Wiederholung direkt im Anschluss).
+8. **Durchläufe ohne Migration.** Zusammengehörig ist, was denselben gefalteten Titel hat (`fold`, wie `experimentKey`). Keine neue Spalte, keine Änderung an Sicherung und Import. Folge: Wer einen Titel ändert, löst den Durchlauf aus der Reihe; wer einem anderen Versuch denselben Titel gibt, hängt ihn an.
+9. **Keine Überschneidung gleicher Titel.** Neue Regel `overlapsOwnRun`: Ein Selbstversuch darf keinen Tag mit einem anderen gleichen Titels teilen, geprüft im Formular (Problem `runOverlap`) und im Repository beim Anlegen und Bearbeiten. Verschiedene Titel dürfen sich weiter überschneiden (E3). Beim Zusammenführen einer Sicherung wird das nicht geprüft.
+10. **„Noch einmal machen“** steht nur bei beendeten Versuchen und öffnet das Formular mit Titel, Notiz und Frage-Einstellung des Durchlaufs; Beginn heute und frei wählbar wie beim Anlegen, mit allen Regeln. Dauer: die des Durchlaufs, wenn sie eine der Wochenwahlen ist, sonst 4 Wochen (ein vorzeitig beendeter Durchlauf sagt wenig über den Plan).
+11. **Weitere Durchläufe** stehen auf der Vergleichsseite untereinander, älteste zuerst, auch spätere und laufende: Zeile wie in der Liste (antippbar), darunter bei beendeten „Stimmung davor …, im Selbstversuch …“ mit Kurzurteil und die Tage über und unter dem üblichen Bereich (Regel „nie nur der Schnitt“). Keine Summe, kein Durchschnitt über Durchläufe, kein Vergleich der Durchläufe untereinander.
+
+### Offene Punkte
+
+- Auf dem Gerät prüfen: Danach-Karte mit langen Zeilen (drei Werte mit Pfeilen, etwa Französisch oder Polnisch), Wendepunkt-Seite mit Skalen-Karte.
+- Eine Wiederholung direkt nach dem Ende hat im Davor den letzten Durchlauf. Die Seite nennt das („Im Zeitraum davor lief“), das Formular warnt nicht eigens.
+- Titel als Schlüssel: Umbenennen trennt Durchläufe. Falls das stört, bräuchte es eine Spalte (Migration und Sicherung).
+- Bei Wendepunkten mit kurzer Vorgeschichte heißt es fast immer „nicht beurteilbar“; das ist richtig, aber häufig. Die Schwellen (E14) sind unverändert übernommen.
+

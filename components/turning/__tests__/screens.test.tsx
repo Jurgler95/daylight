@@ -158,6 +158,57 @@ describe('the comparison', () => {
     expect(screen.getAllByText(/^\d+ Tage? \(\d+\s?%\) → \d+ Tage? \(\d+\s?%\)$/)).toHaveLength(2);
     expect(screen.queryByText(BROKEN)).toBeNull();
   });
+
+  it('judges the difference once "Danach" fills the span, with the words of the self-experiments', async () => {
+    const db = diary();
+    const point = setPoint(db, 'Umzug');
+    mockParams = { id: String(point.id) };
+    await render(<TurningPointDetailScreen />);
+    // Ninety days after 1 June lie in the past, but there are only 30 days before "Davor" to measure the ups and downs on.
+    expect(screen.getByText('Für einen Vergleich mit deinen üblichen Schwankungen reicht die Zeit vor dem Wendepunkt nicht.')).toBeTruthy();
+    expect(screen.queryByText(/Zwischenstand/)).toBeNull();
+    // "Davor" was not below the days before it, so the general caution gives way to the plain one.
+    expect(screen.getByText('Das beschreibt deine Einträge, es zeigt keine Ursache.')).toBeTruthy();
+    expect(screen.queryByText(/Rückkehr zum Gewohnten/)).toBeNull();
+    await act(async () => fireEvent.press(screen.getByText('Alle')));
+    expect(screen.getByText(/^Bei „Alle“ gibt es kein Urteil/)).toBeTruthy();
+    expect(screen.queryByText(/reicht die Zeit vor dem Wendepunkt nicht/)).toBeNull();
+    expect(screen.queryByText(BROKEN)).toBeNull();
+  });
+
+  it('shows an interim state while "Danach" still grows', async () => {
+    const db = diary();
+    const point = createTurningPoint(db, { date: '2026-09-01', title: 'Neue Stelle' });
+    useDataVersion.getState().bump();
+    mockParams = { id: String(point.id) };
+    await render(<TurningPointDetailScreen />);
+    expect(screen.getByText(/^Zwischenstand: Das Danach wächst noch\. Ab dem .*1\. Dezember.* füllt es die gewählte Spanne/)).toBeTruthy();
+    expect(screen.queryByText(/der Fälle/)).toBeNull();
+    expect(screen.queryByText(BROKEN)).toBeNull();
+  });
+
+  it('names the return to the usual when "Davor" lay below the days before it, and judges with enough history', async () => {
+    const db = createTestDb();
+    const moods = listMoods(db);
+    for (let i = 0; ; i++) {
+      const date = addDaysToDateString('2025-06-01' as DateString, i);
+      if (date > today) break;
+      // Wavy 3 and 4 for a year, 2 in the 30 days before the turning point, 5 in the 30 after it.
+      const level = date >= '2026-05-02' && date < turn ? 2 : date > turn && date <= '2026-07-01' ? 5 : 3 + (i % 2);
+      createEntry(db, { date, time: '20:00', mood_id: moods[5 - level]!.id });
+    }
+    mockDb = db;
+    useDataVersion.getState().bump();
+    useSettingsStore.getState().load();
+    const point = setPoint(db, 'Umzug');
+    mockParams = { id: String(point.id) };
+    await render(<TurningPointDetailScreen />);
+    await act(async () => fireEvent.press(screen.getByText('30')));
+    expect(screen.getByText(/^So große Unterschiede zwischen zwei Zeiträumen wie diesen gab es bei dir nur in .* der Fälle\.$/)).toBeTruthy();
+    expect(screen.getByText(/Die Zeit davor lag unter deinem Durchschnitt/)).toBeTruthy();
+    expect(screen.getByText('Das beschreibt deine Einträge, es zeigt keine Ursache.')).toBeTruthy();
+    expect(screen.queryByText(BROKEN)).toBeNull();
+  });
 });
 
 describe('turning points elsewhere', () => {

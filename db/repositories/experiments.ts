@@ -8,6 +8,8 @@ import {
   endFromStart,
   endOnDayBefore,
   isDuplicate,
+  overlapsOwnRun,
+  sameTitle,
   newDatesProblem,
   newExperimentProblem,
 } from '@/lib/experiments/rules';
@@ -45,8 +47,10 @@ export function createExperiment(db: Database, input: NewExperiment, today: Date
   const start = assertDate(input.start_date, 'start_date');
   const problem = newExperimentProblem({ title: input.title, start, days: input.days }, today);
   if (problem) throw new RepositoryError(`experiment: ${problem}`);
-  if (isDuplicate(listExperiments(db), { title: input.title, start_date: start })) throw new RepositoryError('experiment: duplicate');
+  const existing = listExperiments(db);
+  if (isDuplicate(existing, { title: input.title, start_date: start })) throw new RepositoryError('experiment: duplicate');
   const end_date = endFromStart(start, input.days);
+  if (overlapsOwnRun(existing, { title: input.title, start_date: start, end_date })) throw new RepositoryError('experiment: runOverlap');
   return db
     .insert(experiments)
     .values({
@@ -88,9 +92,13 @@ export function updateExperiment(db: Database, id: number, patch: ExperimentPatc
       clean.start_date = start;
       clean.end_date = endFromStart(start, patch.dates.days);
     }
-    if (isDuplicate(listExperiments(tx), { title: clean.title ?? experiment.title, start_date: clean.start_date ?? experiment.start_date }, id)) {
-      throw new RepositoryError('experiment: duplicate');
-    }
+    const all = listExperiments(tx);
+    const next = { title: clean.title ?? experiment.title, start_date: clean.start_date ?? experiment.start_date, end_date: clean.end_date ?? experiment.end_date };
+    if (isDuplicate(all, next, id)) throw new RepositoryError('experiment: duplicate');
+    // Only when title or dates change: runs of one title that already overlap (from an older version
+    // or a merged backup) must stay editable, a new note must never be refused.
+    const titleChanged = clean.title !== undefined && !sameTitle(experiment, { title: clean.title });
+    if ((titleChanged || patch.dates) && overlapsOwnRun(all, next, id)) throw new RepositoryError('experiment: runOverlap');
     const updated = tx.update(experiments).set(clean).where(eq(experiments.id, id)).returning().get()!;
     if (patch.dates) {
       tx.delete(experimentDays)

@@ -15,6 +15,7 @@ import {
   setExperimentDays,
   updateExperiment,
 } from '../repositories';
+import { experiments } from '../schema';
 import { createTestDb } from '../testDb';
 
 const today = '2026-11-27' as DateString;
@@ -98,12 +99,33 @@ describe('experiments', () => {
     const db = createTestDb();
     const first = createExperiment(db, { title: 'Kein Kaffee', start_date: '2026-12-01', days: 28 }, today);
     expect(() => createExperiment(db, { title: ' kein kaffee ', start_date: '2026-12-01', days: 14 }, today)).toThrow('duplicate');
-    const other = createExperiment(db, { title: 'Kein Kaffee', start_date: '2026-12-02', days: 28 }, today);
+    const other = createExperiment(db, { title: 'Kein Kaffee', start_date: '2027-01-05', days: 7 }, today);
     expect(() => updateExperiment(db, other.id, { dates: { start_date: '2026-12-01', days: 28 } }, today)).toThrow('duplicate');
     const third = createExperiment(db, { title: 'Tee', start_date: '2026-12-01', days: 28 }, today);
     expect(() => updateExperiment(db, third.id, { title: 'KEIN KAFFEE' }, today)).toThrow('duplicate');
     // Its own key is no duplicate.
     expect(updateExperiment(db, first.id, { title: 'Kein Kaffee!' }, today).title).toBe('Kein Kaffee!');
+  });
+
+  it('refuses a run with the same folded title that shares a day with another, also by editing', () => {
+    const db = createTestDb();
+    createExperiment(db, { title: 'Kein Kaffee', start_date: '2026-12-01', days: 28 }, today);
+    expect(() => createExperiment(db, { title: 'kein Kaffee', start_date: '2026-12-28', days: 7 }, today)).toThrow('runOverlap');
+    const next = createExperiment(db, { title: 'Kein Kaffee', start_date: '2026-12-29', days: 7 }, today);
+    expect(() => updateExperiment(db, next.id, { dates: { start_date: '2026-12-20', days: 7 } }, today)).toThrow('runOverlap');
+    // Another title may overlap (E3), and may not take the title of one it overlaps.
+    const tea = createExperiment(db, { title: 'Tee', start_date: '2026-12-10', days: 7 }, today);
+    expect(() => updateExperiment(db, tea.id, { title: 'KEIN KAFFEE' }, today)).toThrow('runOverlap');
+  });
+
+  it('keeps runs of one title that already overlap editable, as long as title and dates stay', () => {
+    const db = createTestDb();
+    createExperiment(db, { title: 'Kein Kaffee', start_date: '2026-11-01', days: 21 }, today);
+    const other = createExperiment(db, { title: 'Tee', start_date: '2026-11-10', days: 14 }, today);
+    // What an older version or a merged backup can leave: the same title on overlapping days.
+    db.update(experiments).set({ title: 'Kein Kaffee' }).run();
+    expect(updateExperiment(db, other.id, { note: 'Tippfehler behoben' }, today).note).toBe('Tippfehler behoben');
+    expect(updateExperiment(db, other.id, { title: 'kein Kaffee', note: 'noch einmal' }, today).title).toBe('kein Kaffee');
   });
 
   it('marks the result seen once', () => {

@@ -4,7 +4,9 @@ import { buildDays, type EntryFacts } from '@/lib/insights';
 
 import { usualRanges } from '@/lib/insights/usual';
 
-import { compareTurningPoint, MIN_SIDE_DAYS, seasonOf } from '../compare';
+import type { ScaleFacts } from '@/lib/insights/scales';
+
+import { belowUsual, compareTurningPoint, MIN_SIDE_DAYS, seasonOf } from '../compare';
 import { roomInYear } from '../rules';
 
 const d = (value: string) => value as DateString;
@@ -70,7 +72,7 @@ describe('compareTurningPoint', () => {
       restored: false,
     }));
     const result = compareTurningPoint({ days, health, date: turn, span: '30', today: d('2026-09-01') });
-    expect(result.health.find((row) => row.metric === 'steps')).toEqual({ metric: 'steps', before: 4000, after: 8000 });
+    expect(result.health.find((row) => row.metric === 'steps')).toMatchObject({ metric: 'steps', before: 4000, after: 8000 });
     expect(result.health.find((row) => row.metric === 'sleep')).toBeUndefined();
   });
 
@@ -86,7 +88,7 @@ describe('compareTurningPoint', () => {
       restored: false,
     }));
     const result = compareTurningPoint({ days, health, date: turn, span: '30', today });
-    expect(result.health.find((row) => row.metric === 'steps')).toEqual({ metric: 'steps', before: 8000, after: 8000 });
+    expect(result.health.find((row) => row.metric === 'steps')).toEqual({ metric: 'steps', before: 8000, after: 8000, verdict: null });
   });
 
   it('flags windows in different seasons', () => {
@@ -95,6 +97,59 @@ describe('compareTurningPoint', () => {
     expect(seasonOf(d('2026-07-01'))).toBe(2);
     expect(compareTurningPoint({ days, health: [], date: turn, span: '90', today: d('2026-12-01') }).seasons).toBe(true);
     expect(compareTurningPoint({ days, health: [], date: d('2026-07-15'), span: '30', today: d('2026-12-01') }).seasons).toBe(false);
+  });
+});
+
+describe('verdict on a turning point', () => {
+  const energy: ScaleFacts = { id: 1, name: 'Energie', min: 1, max: 5, kind: 'rating' };
+  // Wavy around 3 for well over a year, clearly higher (and more energy) in the 30 days after the turning point.
+  const long = buildDays(
+    Array.from({ length: 700 }, (_, i) => {
+      const date = addDaysToDateString(d('2025-01-01'), i);
+      const wave = (Number(date.slice(8, 10)) % 5) / 4 - 0.5;
+      const after = date > turn && date <= addDaysToDateString(turn, 30);
+      return { date, time: '20:00', level: after ? 4.5 + wave / 2 : 3 + wave, activity_ids: [], scales: [{ scale_id: 1, value: after ? 5 : 2 + (i % 2) }] };
+    }),
+  );
+
+  it('judges mood and scales like a self-experiment once "Danach" fills the span', () => {
+    const result = compareTurningPoint({ days: long, health: [], date: turn, span: '30', today: d('2026-09-01'), scales: [energy] });
+    expect(result).toMatchObject({ verdictState: 'final', verdictOn: null, judged: 2 });
+    expect(result.verdict).toMatchObject({ kind: 'larger', preliminary: false });
+    expect(result.scales).toEqual([expect.objectContaining({ scaleId: 1, after: 5, verdict: expect.objectContaining({ kind: 'larger' }) })]);
+  });
+
+  it('shows an interim state without a verdict while "Danach" still grows, and says when it is full', () => {
+    const result = compareTurningPoint({ days: long, health: [], date: turn, span: '90', today: d('2026-07-10'), scales: [energy] });
+    expect(result).toMatchObject({ verdictState: 'interim', verdict: null, judged: 0, length: 39 });
+    expect(result.verdictOn).toBe('2026-08-31');
+    expect(result.scales[0]!.verdict).toBeNull();
+    // On the last day of "Danach" it is still today, so still interim; the day after it is final.
+    expect(compareTurningPoint({ days: long, health: [], date: turn, span: '30', today: d('2026-07-01') }).verdictState).toBe('interim');
+    expect(compareTurningPoint({ days: long, health: [], date: turn, span: '30', today: d('2026-07-02') }).verdictState).toBe('final');
+  });
+
+  it('gives no verdict for "Alle" and none without enough days', () => {
+    expect(compareTurningPoint({ days: long, health: [], date: turn, span: 'all', today: d('2027-12-01') })).toMatchObject({ verdictState: 'none', verdict: null, verdictOn: null });
+    expect(compareTurningPoint({ days: long, health: [], date: turn, span: '30', today: d('2026-06-04') }).verdictState).toBe('none');
+  });
+
+  it('is final when "Davor" is shortened by the start of the diary and "Danach" reached that length, but cannot be judged', () => {
+    const result = compareTurningPoint({ days, health: [], date: d('2026-01-20'), span: '30', today: d('2026-09-01') });
+    expect(result).toMatchObject({ length: 19, verdictState: 'final', verdict: { kind: 'unjudgeable' }, judged: 0 });
+  });
+
+  it('works out whether "Davor" lay below the usual', () => {
+    const dip = buildDays(diary(d('2026-01-01'), 240, (date) => ({ level: date >= '2026-05-02' && date < turn ? 2 : date > turn ? 3.5 : 3.5 })));
+    expect(compareTurningPoint({ days: dip, health: [], date: turn, span: '30', today: d('2026-09-01') }).regression).toBe(true);
+    const flat = buildDays(diary(d('2026-01-01'), 240, (date) => ({ level: date > turn ? 4 : 3 })));
+    expect(compareTurningPoint({ days: flat, health: [], date: turn, span: '30', today: d('2026-09-01') }).regression).toBe(false);
+    // Nothing before "Davor": cannot tell.
+    expect(compareTurningPoint({ days: flat, health: [], date: turn, span: 'all', today: d('2027-09-01') }).regression).toBeNull();
+    // A fall afterwards is no return to the usual.
+    const fall = buildDays(diary(d('2026-01-01'), 240, (date) => ({ level: date > turn ? 1 : date >= '2026-05-02' ? 2 : 3.5 })));
+    expect(compareTurningPoint({ days: fall, health: [], date: turn, span: '30', today: d('2026-09-01') }).regression).toBeNull();
+    expect(belowUsual(flat.slice(0, 10), { from: d('2026-01-05'), to: d('2026-01-10') }, 3)).toBeNull();
   });
 });
 

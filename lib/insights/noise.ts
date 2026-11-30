@@ -7,6 +7,9 @@ import { addDaysToDateString, daysBetween, type DateString } from '@/lib/dates';
  * often these two differed at least as much as the real pair. Only when that was rare does the app
  * say "larger than usual". It describes the diary and never claims a cause.
  *
+ * Shared by self-experiments (the experiment is the second stretch) and turning points (the days
+ * after the turning point are; the turning day itself lies between the two stretches, `gap`).
+ *
  * Neighbouring days `s` share almost all their days and are no independent cases, so how much
  * history there is is measured against "Davor" plus experiment: the number of valid days `s` must
  * reach a multiple of that length. Counting the valid days rather than the span from the first to
@@ -47,14 +50,16 @@ export interface NoiseInput {
   duringLength: number;
   /** Days with a value each stretch needs. */
   minDays: number;
+  /** Days left out between the two stretches, in the real pair and every pair of the history: 1 for the turning day. */
+  gap?: number;
 }
 
 /**
  * Null when the real pair already has fewer than `minDays` days with a value on a side: then the
  * value is not compared at all. Linear in the length of the history (running sums).
  */
-export function noiseCheck({ series, start, beforeLength: lb, duringLength: le, minDays }: NoiseInput): NoiseVerdict | null {
-  if (lb <= 0 || le <= 0) return null;
+export function noiseCheck({ series, start, beforeLength: lb, duringLength: le, minDays, gap = 0 }: NoiseInput): NoiseVerdict | null {
+  if (lb <= 0 || le <= 0 || gap < 0) return null;
   let first: string | null = null;
   for (const date of series.keys()) if (first === null || date < first) first = date;
   if (first === null || first >= start) return null;
@@ -76,19 +81,22 @@ export function noiseCheck({ series, start, beforeLength: lb, duringLength: le, 
     return count >= minDays ? (sum[to]! - sum[from]!) / count : null;
   };
 
-  const before = meanOf(Math.max(0, startIndex - lb), startIndex);
+  const beforeEnd = startIndex - gap;
+  if (beforeEnd <= 0) return null;
+  const before = meanOf(Math.max(0, beforeEnd - lb), beforeEnd);
   const during = meanOf(startIndex, startIndex + le);
   if (before === null || during === null) return null;
 
   // A day `s` counts when its first stretch starts on or after the first value and its second ends
-  // on the day before the start at the latest, so no pair ever reaches into the experiment.
-  const last = startIndex - le;
-  const firstDay = Math.max(lb, last - NOISE_MAX_DAYS + 1);
+  // on the day before the start (before the gap) at the latest, so no pair ever reaches into the
+  // experiment or onto the turning day.
+  const last = beforeEnd - le;
+  const firstDay = Math.max(lb + gap, last - NOISE_MAX_DAYS + 1);
   let valid = 0;
   let asLarge = 0;
   const threshold = Math.abs(during - before) - 1e-9;
   for (let s = firstDay; s <= last; s++) {
-    const a = meanOf(s - lb, s);
+    const a = meanOf(s - gap - lb, s - gap);
     const b = meanOf(s, s + le);
     if (a === null || b === null) continue;
     valid++;

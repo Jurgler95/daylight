@@ -127,6 +127,61 @@ describe('compareExperiment', () => {
   });
 });
 
+describe('afterwards (A-B-A)', () => {
+  // 4.5 and "walk" in the experiment, back to about 3 and "work" after it; energy back to 2 or 3.
+  it('waits until as many days as it ran have passed since the end', () => {
+    expect(compareExperiment({ ...input, today: d('2026-06-20') }).afterwards).toEqual({ kind: 'none' });
+    const waiting = compareExperiment({ ...input, today: d('2026-07-26') }).afterwards;
+    expect(waiting).toEqual({ kind: 'waiting', window: { from: d('2026-06-29'), to: d('2026-07-26') }, on: d('2026-07-27') });
+    expect(compareExperiment({ ...input, today: d('2026-07-27') }).afterwards.kind).toBe('ready');
+  });
+
+  it('describes mood, usual range, scales and activities afterwards and keeps the verdict as it was', () => {
+    const atEnd = compareExperiment({ ...input, today: d('2026-06-29') });
+    const result = compareExperiment({ ...input, today: d('2026-09-01') });
+    expect(result.mood).toEqual(atEnd.mood);
+    expect(result.afterwards.kind).toBe('ready');
+    if (result.afterwards.kind !== 'ready') return;
+    expect(result.afterwards.window).toEqual({ from: d('2026-06-29'), to: d('2026-07-26') });
+    expect(result.afterwards.days).toBe(28);
+    expect(result.afterwards.closer).toBe('before');
+    expect(result.afterwards.mood).toBeLessThan(3.5);
+    expect(result.afterwards.usual).toMatchObject({ days: 28 });
+    expect(result.afterwards.scales).toEqual([{ scaleId: 1, value: expect.closeTo(2.5, 0) }]);
+    expect(result.afterwards.activities).toEqual([
+      { activityId: 1, share: 1 },
+      { activityId: 2, share: 0 },
+    ]);
+    expect(result.afterwards.overlap).toEqual([]);
+  });
+
+  it('says which side the mood afterwards lies nearer to, and names experiments in that time', () => {
+    const stays = buildDays(diary(d('2026-01-01'), 300, (date) => ({ level: date >= experiment.start_date ? 4 : 2 })));
+    const later: ExperimentFacts = { id: 2, title: 'Abendspaziergang', start_date: '2026-07-10', end_date: '2026-07-20' };
+    const result = compareExperiment({ ...input, days: stays, experiments: [experiment, later], today: d('2026-09-01') });
+    expect(result.afterwards).toMatchObject({ kind: 'ready', closer: 'during', mood: 4, overlap: [later] });
+    const middle = buildDays(diary(d('2026-01-01'), 300, (date) => ({ level: date > experiment.end_date ? 3 : date >= experiment.start_date ? 4 : 2 })));
+    expect(compareExperiment({ ...input, days: middle, today: d('2026-09-01') }).afterwards).toMatchObject({ kind: 'ready', closer: 'between' });
+  });
+
+  it('says when there are too few days afterwards, and nothing without a comparison', () => {
+    const gap = buildDays(diary(d('2025-01-01'), 600, () => ({ level: 3 })).filter((entry) => entry.date < '2026-06-29' || entry.date > '2026-07-22'));
+    expect(compareExperiment({ ...input, days: gap, today: d('2026-09-01') }).afterwards).toMatchObject({ kind: 'few', days: 4 });
+    const short = { ...experiment, end_date: '2026-06-05' };
+    expect(compareExperiment({ ...input, experiment: short, experiments: [short], today: d('2026-09-01') }).afterwards).toEqual({ kind: 'none' });
+  });
+
+  it('compares health values afterwards when there are enough', () => {
+    const health: HealthDay[] = Array.from({ length: 600 }, (_, i) => {
+      const date = addDaysToDateString(d('2025-01-01'), i);
+      const inside = date >= experiment.start_date && date <= experiment.end_date;
+      return { date, steps: inside ? 12000 : 6000, sleep_minutes: null, resting_hr: null, exercise_minutes: null, synced_at: 'x', restored: false };
+    });
+    const result = compareExperiment({ ...input, health, today: d('2026-09-01') });
+    expect(result.afterwards).toMatchObject({ kind: 'ready', health: expect.arrayContaining([{ metric: 'steps', value: 6000 }]) });
+  });
+});
+
 describe('checkInCounts', () => {
   it('counts the answers and finds the "no" that ended it', () => {
     const ended = { start_date: '2026-06-01', end_date: '2026-06-09' };

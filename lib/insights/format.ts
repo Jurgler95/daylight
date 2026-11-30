@@ -5,7 +5,7 @@ import { numberStyle } from '@/lib/i18n/language';
  * 4.35 into "4.3" and 1.005 into "1.00". Twelve significant digits drop the binary noise first.
  * Negative zero comes back as zero, NaN stays NaN so the render tests still catch it.
  */
-function roundDecimal(value: number, digits: number): number {
+export function roundDecimal(value: number, digits: number): number {
   const factor = 10 ** digits;
   const scaled = Number((Math.abs(value) * factor).toPrecision(12));
   const rounded = (Math.sign(value) * Math.round(scaled)) / factor;

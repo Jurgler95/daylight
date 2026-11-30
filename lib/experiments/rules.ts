@@ -69,7 +69,7 @@ export function cleanTitle(title: string): string | null {
   return clean.length >= 1 && clean.length <= TITLE_MAX_LENGTH ? clean : null;
 }
 
-export type ExperimentProblem = 'title' | 'length' | 'startTooEarly' | 'startTooLate' | 'endBeforeToday' | 'over' | 'duplicate';
+export type ExperimentProblem = 'title' | 'length' | 'startTooEarly' | 'startTooLate' | 'endBeforeToday' | 'over' | 'duplicate' | 'runOverlap';
 
 /** What is wrong with a new experiment, or null. */
 export function newExperimentProblem(input: { title: string; start: DateString; days: number }, today: DateString): ExperimentProblem | null {
@@ -148,4 +148,62 @@ export function isDuplicate(
 ): boolean {
   const key = experimentKey(candidate);
   return experiments.some((other) => other.id !== exceptId && experimentKey(other) === key);
+}
+
+/** Same folded title: runs of the same experiment, e.g. one made with "Noch einmal machen". Nothing stored links them. */
+export function sameTitle(a: { title: string }, b: { title: string }): boolean {
+  return fold(a.title.trim()) === fold(b.title.trim());
+}
+
+/**
+ * Another experiment than `exceptId` with the same folded title shares a day with `candidate`. Two
+ * runs of the same thing at once would compare the experiment with itself, so the app refuses it;
+ * experiments with different titles may overlap (E3).
+ */
+export function overlapsOwnRun(
+  experiments: readonly ({ id: number; title: string } & ExperimentSpan)[],
+  candidate: { title: string } & ExperimentSpan,
+  exceptId?: number,
+): boolean {
+  return experiments.some((other) => other.id !== exceptId && sameTitle(other, candidate) && overlaps(other, candidate));
+}
+
+/** The run of `title` that ends last (planned and running ones included), or undefined. */
+export function latestRun<T extends { id: number; title: string } & ExperimentSpan>(experiments: readonly T[], title: string): T | undefined {
+  return experiments
+    .filter((other) => sameTitle(other, { title }))
+    .reduce<T | undefined>((latest, run) => (!latest || run.end_date > latest.end_date || (run.end_date === latest.end_date && run.id > latest.id) ? run : latest), undefined);
+}
+
+/**
+ * Whether "Davor" of a run of `days` days from `start` (the `days` days right before it) touches
+ * another run of the same title: then the run is compared with that run, not with the usual days.
+ */
+export function beforeInOwnRun(
+  experiments: readonly ({ id: number; title: string } & ExperimentSpan)[],
+  candidate: { title: string; start: DateString; days: number },
+  exceptId?: number,
+): boolean {
+  const before = { start_date: addDaysToDateString(candidate.start, -candidate.days), end_date: addDaysToDateString(candidate.start, -1) };
+  return experiments.some((other) => other.id !== exceptId && sameTitle(other, candidate) && overlaps(other, before));
+}
+
+/**
+ * Where a repeat starts: once a "Davor" of its length after the latest run has passed, so the new run
+ * is compared with usual days rather than with the run before; today when that is already behind,
+ * at most the latest start the form allows.
+ */
+export function repeatStart(latest: ExperimentSpan, days: number, today: DateString): DateString {
+  const clear = addDaysToDateString(latest.end_date as DateString, days + 1);
+  const { max } = startBounds(today);
+  return clear <= today ? today : clear > max ? max : clear;
+}
+
+/**
+ * The length a repeat starts with: that of the earlier run when it is one of the week choices, the
+ * default otherwise (a run a "no" or "Jetzt beenden" cut short says little about the plan).
+ */
+export function repeatLength(experiment: ExperimentSpan): number {
+  const days = experimentLength(experiment);
+  return EXPERIMENT_WEEKS.some((weeks) => weeks * 7 === days) ? days : DEFAULT_EXPERIMENT_WEEKS * 7;
 }

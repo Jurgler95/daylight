@@ -1349,7 +1349,15 @@
     "health": "Health",
     "healthShift": "{{before}} → {{after}}",
     "nameLabel": "Give this day a name",
-    "setTitle": "Turning point set"
+    "setTitle": "Turning point set",
+    "noise": {
+      "unjudgeable": "The time before the turning point is not long enough to compare with your usual ups and downs."
+    },
+    "interim": "Interim: the after side is still growing. From {{date}} it fills the chosen span, and then Daylight shows whether the difference goes beyond your usual ups and downs.",
+    "allNoVerdict": "With “All” there is no verdict on your usual ups and downs, because there are no days before the before side to compare with. Pick a shorter span for one.",
+    "regression": "The time before was below your average, part of the difference may be a return to the usual.",
+    "noCauseShort": "This describes your entries, it does not show a cause.",
+    "scales": "Scales"
   },
   "report": {
     "screenTitle": "Report as PDF",
@@ -1463,7 +1471,10 @@
       "baselineNeeded_other": "Daylight compares the self-experiment with the time before it and needs about {{count}} days with an entry for that.",
       "baselineLater": "Start on {{date}} instead",
       "baselineLaterHint": "With daily entries until then, there will be enough to compare. You can also create it as it is.",
-      "createAnyway": "Create anyway"
+      "createAnyway": "Create anyway",
+      "repeatTitle": "Do it again",
+      "repeatHint": "The last run ended on {{date}}. Each run is compared with the time before it on its own.",
+      "beforeIsRun": "The time before falls into an earlier run. You would then compare with that run instead of your usual days."
     },
     "problem": {
       "title": "Give the self-experiment a name (60 characters at most).",
@@ -1472,7 +1483,8 @@
       "startTooLate": "The start can be 60 days ahead at most.",
       "endBeforeToday": "With this length the end would be before today. To stop early, use \"End now\".",
       "over": "This self-experiment is already over, start and length stay as they are.",
-      "duplicate": "There is already a self-experiment with this name and start."
+      "duplicate": "There is already a self-experiment with this name and start.",
+      "runOverlap": "A run with this name already falls in this time. Pick a later start."
     },
     "planned": "It starts {{date}}. From the first day on, your entries from before and during it show up here side by side.",
     "tooShort_one": "The self-experiment ran for only {{count}} day. A comparison needs at least {{min}} days.",
@@ -1561,6 +1573,32 @@
       "a11y": "Self-experiment {{title}}, day {{day}} of {{total}}, see interim result",
       "start": "Start a self-experiment",
       "startHint": "Take something on for a few weeks and see your entries from before and during it side by side"
+    },
+    "repeat": "Do it again",
+    "afterwards": {
+      "title": "Afterwards",
+      "waiting": "From {{date}}, this shows how things went after the end, over as many days as the self-experiment ran.",
+      "few": "After the end there were too few days with an entry: {{days}}, at least {{min}} are needed.",
+      "sentence_one": "On the day after the end your mood was {{after}}.",
+      "sentence_other": "In the {{count}} days after the end your mood averaged {{after}}.",
+      "closer": {
+        "before": "That is closer to the time before ({{before}}) than to the self-experiment ({{during}}).",
+        "during": "That is closer to the self-experiment ({{during}}) than to the time before ({{before}}).",
+        "between": "That lies right between the time before ({{before}}) and the self-experiment ({{during}})."
+      },
+      "window": "Afterwards: {{from}} to {{to}}.",
+      "legend": "Values below: before → in the self-experiment → afterwards.",
+      "three": "{{before}} → {{during}} → {{after}}",
+      "activityShift": "before on {{before}} of days, in the self-experiment on {{during}}, afterwards on {{after}}",
+      "overlap": "Running in the time afterwards: {{titles}}.",
+      "fixed": "The result above stays as it was at the end. Afterwards only describes how things went on and does not show a cause."
+    },
+    "runs": {
+      "title": "Other runs",
+      "hint": "Each run is compared with the time before it on its own. Daylight does not add them up.",
+      "none": "No comparison: too few days with an entry.",
+      "mood": "Mood before {{before}}, in the self-experiment {{during}}",
+      "usual": "Days above and below your usual range: before {{beforeAbove}} and {{beforeBelow}}, in the self-experiment {{duringAbove}} and {{duringBelow}}"
     }
   },
   "summary": {

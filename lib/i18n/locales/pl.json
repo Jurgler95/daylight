@@ -1499,7 +1499,15 @@
     "health": "Zdrowie",
     "healthShift": "{{before}} → {{after}}",
     "nameLabel": "Nadaj temu dniu nazwę",
-    "setTitle": "Punkt zwrotny ustawiony"
+    "setTitle": "Punkt zwrotny ustawiony",
+    "noise": {
+      "unjudgeable": "Czas przed punktem zwrotnym jest za krótki, by porównać różnicę z Twoimi zwykłymi wahaniami."
+    },
+    "interim": "Stan pośredni: okres po wciąż rośnie. Od {{date}} wypełni wybrany zakres i wtedy Daylight pokaże, czy różnica wykracza poza Twoje zwykłe wahania.",
+    "allNoVerdict": "Przy „Wszystko” nie ma oceny względem Twoich zwykłych wahań, bo przed okresem przed nie ma dni do porównania. Wybierz krótszy zakres, żeby ją zobaczyć.",
+    "regression": "Okres przed był poniżej Twojej średniej, część różnicy może być powrotem do tego, co zwykłe.",
+    "noCauseShort": "To opis Twoich wpisów, nie pokazuje przyczyny.",
+    "scales": "Skale"
   },
   "report": {
     "screenTitle": "Raport PDF",
@@ -1625,7 +1633,10 @@
       "baselineNeeded_other": "Daylight porównuje eksperyment na sobie z czasem przed nim i potrzebuje do tego około {{count}} dnia z wpisem.",
       "baselineLater": "Zacznij dopiero {{date}}",
       "baselineLaterHint": "Z codziennymi wpisami do tego czasu wystarczy do porównania. Możesz też utworzyć go od razu.",
-      "createAnyway": "Utwórz mimo to"
+      "createAnyway": "Utwórz mimo to",
+      "repeatTitle": "Zrób to jeszcze raz",
+      "repeatHint": "Ostatnie podejście zakończyło się {{date}}. Każde podejście jest porównywane osobno z czasem przed nim.",
+      "beforeIsRun": "Czas przed nim przypada na wcześniejsze podejście. Wtedy porównujesz z nim zamiast ze swoimi zwykłymi dniami."
     },
     "problem": {
       "title": "Nadaj eksperymentowi na sobie nazwę (najwyżej 60 znaków).",
@@ -1634,7 +1645,8 @@
       "startTooLate": "Początek może być najwyżej za 60 dni.",
       "endBeforeToday": "Przy tym czasie trwania koniec wypadłby przed dzisiaj. Aby skończyć wcześniej, użyj „Zakończ teraz”.",
       "over": "Ten eksperyment na sobie już się zakończył, początek i czas trwania zostają bez zmian.",
-      "duplicate": "Eksperyment na sobie o tej nazwie i tym początku już istnieje."
+      "duplicate": "Eksperyment na sobie o tej nazwie i tym początku już istnieje.",
+      "runOverlap": "Podejście o tej nazwie już przypada na ten czas. Wybierz późniejszy początek."
     },
     "planned": "Zaczyna się {{date}}. Od pierwszego dnia zobaczysz tu obok siebie wpisy sprzed eksperymentu na sobie i z czasu jego trwania.",
     "tooShort_one": "Eksperyment na sobie trwał tylko {{count}} dzień. Porównanie wymaga co najmniej {{min}} dni.",
@@ -1735,6 +1747,34 @@
       "a11y": "Eksperyment na sobie {{title}}, dzień {{day}} z {{total}}, zobacz stan pośredni",
       "start": "Zacznij eksperyment na sobie",
       "startHint": "Postanów coś na kilka tygodni i zobacz obok siebie swoje wpisy sprzed tego czasu i z jego trwania"
+    },
+    "repeat": "Zrób to jeszcze raz",
+    "afterwards": {
+      "title": "Potem",
+      "waiting": "Od {{date}} zobaczysz tu, jak było po zakończeniu, przez tyle dni, ile trwał eksperyment na sobie.",
+      "few": "Po zakończeniu było za mało dni z wpisem: {{days}}, potrzeba co najmniej {{min}}.",
+      "sentence_one": "Dzień po zakończeniu Twój nastrój wynosił {{after}}.",
+      "sentence_few": "W ciągu {{count}} dni po zakończeniu Twój nastrój wynosił średnio {{after}}.",
+      "sentence_many": "W ciągu {{count}} dni po zakończeniu Twój nastrój wynosił średnio {{after}}.",
+      "sentence_other": "W ciągu {{count}} dnia po zakończeniu Twój nastrój wynosił średnio {{after}}.",
+      "closer": {
+        "before": "To bliżej okresu przed ({{before}}) niż eksperymentu na sobie ({{during}}).",
+        "during": "To bliżej eksperymentu na sobie ({{during}}) niż okresu przed ({{before}}).",
+        "between": "To dokładnie pośrodku między okresem przed ({{before}}) a eksperymentem na sobie ({{during}})."
+      },
+      "window": "Potem: od {{from}} do {{to}}.",
+      "legend": "Wartości poniżej: przed → w eksperymencie na sobie → potem.",
+      "three": "{{before}} → {{during}} → {{after}}",
+      "activityShift": "przed w {{before}} dni, w eksperymencie na sobie w {{during}}, potem w {{after}}",
+      "overlap": "W okresie potem trwał: {{titles}}.",
+      "fixed": "Wynik powyżej zostaje taki, jaki był na końcu. Część „Potem” opisuje tylko, jak było dalej, i nie pokazuje przyczyny."
+    },
+    "runs": {
+      "title": "Inne podejścia",
+      "hint": "Każde podejście jest porównywane osobno z czasem przed nim. Daylight ich nie sumuje.",
+      "none": "Brak porównania: za mało dni z wpisem.",
+      "mood": "Nastrój przed {{before}}, w eksperymencie na sobie {{during}}",
+      "usual": "Dni powyżej i poniżej Twojego zwykłego zakresu: przed {{beforeAbove}} i {{beforeBelow}}, w eksperymencie na sobie {{duringAbove}} i {{duringBelow}}"
     }
   },
   "summary": {

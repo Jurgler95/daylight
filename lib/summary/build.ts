@@ -1,7 +1,7 @@
 import type { HealthDay, MoodLevel } from '@/db/schema';
 import { addDaysToDateString, type DateString } from '@/lib/dates';
 import { compareExperiment, type ExperimentFacts } from '@/lib/experiments/compare';
-import type { NoiseVerdict } from '@/lib/experiments/noise';
+import type { NoiseVerdict } from '@/lib/insights/noise';
 import { experimentState } from '@/lib/experiments/rules';
 import { buildDays, type EntryFacts, type InsightDay } from '@/lib/insights/days';
 import { MIN_SIDE_DAYS } from '@/lib/insights/effects';

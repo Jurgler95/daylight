@@ -3,7 +3,7 @@ import type { TFunction } from 'i18next';
 import { daysBetween, formatLong, type DateString } from '@/lib/dates';
 import { formatPercent } from '@/lib/insights/format';
 
-import type { NoiseVerdict } from './noise';
+import type { NoiseVerdict } from '@/lib/insights/noise';
 import { EXPERIMENT_WEEKS, experimentProgress, experimentState, type ExperimentSpan } from './rules';
 
 /**
@@ -76,10 +76,13 @@ export function verdictPercent(verdict: { kind: 'larger' | 'usual'; share: numbe
   return formatPercent(share, 1);
 }
 
-/** The verdict as full sentences for the mood: the verdict, and "vorläufig" when it is. */
-export function verdictSentences(t: TFunction, verdict: NoiseVerdict | null): string[] {
+/**
+ * The verdict as full sentences for the mood: the verdict, and "vorläufig" when it is. Turning
+ * points share the words and only say "vor dem Wendepunkt" where the history is too short.
+ */
+export function verdictSentences(t: TFunction, verdict: NoiseVerdict | null, unjudgeable = 'experiments.noise.unjudgeable'): string[] {
   if (!verdict) return [];
-  if (verdict.kind === 'unjudgeable') return [t('experiments.noise.unjudgeable')];
+  if (verdict.kind === 'unjudgeable') return [t(unjudgeable)];
   const sentence = t(`experiments.noise.${verdict.kind}`, { share: verdictPercent(verdict) });
   return verdict.preliminary ? [sentence, t('experiments.noise.preliminary')] : [sentence];
 }

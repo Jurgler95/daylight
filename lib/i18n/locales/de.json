@@ -1349,7 +1349,15 @@
     "health": "Gesundheit",
     "healthShift": "{{before}} → {{after}}",
     "nameLabel": "Gib diesem Tag einen Namen",
-    "setTitle": "Wendepunkt gesetzt"
+    "setTitle": "Wendepunkt gesetzt",
+    "noise": {
+      "unjudgeable": "Für einen Vergleich mit deinen üblichen Schwankungen reicht die Zeit vor dem Wendepunkt nicht."
+    },
+    "interim": "Zwischenstand: Das Danach wächst noch. Ab dem {{date}} füllt es die gewählte Spanne, dann zeigt Daylight, ob der Unterschied über deine üblichen Schwankungen hinausgeht.",
+    "allNoVerdict": "Bei „Alle“ gibt es kein Urteil über deine üblichen Schwankungen, weil vor dem Davor keine Tage zum Vergleichen liegen. Dafür eine kürzere Spanne wählen.",
+    "regression": "Die Zeit davor lag unter deinem Durchschnitt, ein Teil des Unterschieds kann die Rückkehr zum Gewohnten sein.",
+    "noCauseShort": "Das beschreibt deine Einträge, es zeigt keine Ursache.",
+    "scales": "Skalen"
   },
   "report": {
     "screenTitle": "Bericht als PDF",
@@ -1463,7 +1471,10 @@
       "baselineNeeded_other": "Daylight vergleicht den Selbstversuch mit der Zeit davor und braucht dafür etwa {{count}} Tage mit Eintrag.",
       "baselineLater": "Erst am {{date}} beginnen",
       "baselineLaterHint": "Mit täglichen Einträgen bis dahin reicht es zum Vergleichen. Anlegen geht auch so.",
-      "createAnyway": "Trotzdem anlegen"
+      "createAnyway": "Trotzdem anlegen",
+      "repeatTitle": "Noch einmal machen",
+      "repeatHint": "Der letzte Durchlauf endete am {{date}}. Jeder Durchlauf wird für sich mit der Zeit davor verglichen.",
+      "beforeIsRun": "Die Zeit davor fällt in einen früheren Durchlauf. Dann vergleichst du mit ihm statt mit gewohnten Tagen."
     },
     "problem": {
       "title": "Gib dem Selbstversuch einen Namen (höchstens 60 Zeichen).",
@@ -1472,7 +1483,8 @@
       "startTooLate": "Der Beginn darf höchstens 60 Tage in der Zukunft liegen.",
       "endBeforeToday": "Mit dieser Dauer läge das Ende vor heute. Früher aufhören geht über „Jetzt beenden“.",
       "over": "Der Selbstversuch ist schon vorbei, Beginn und Dauer bleiben, wie sie sind.",
-      "duplicate": "Einen Selbstversuch mit diesem Namen und diesem Beginn gibt es schon."
+      "duplicate": "Einen Selbstversuch mit diesem Namen und diesem Beginn gibt es schon.",
+      "runOverlap": "Ein Durchlauf mit diesem Namen fällt schon in diese Zeit. Wähl einen späteren Beginn."
     },
     "planned": "Er beginnt am {{date}}. Ab dem ersten Tag stehen hier deine Einträge davor und währenddessen nebeneinander.",
     "tooShort_one": "Der Selbstversuch lief nur {{count}} Tag. Für einen Vergleich braucht es mindestens {{min}} Tage.",
@@ -1561,6 +1573,32 @@
       "a11y": "Selbstversuch {{title}}, Tag {{day}} von {{total}}, Zwischenstand ansehen",
       "start": "Selbstversuch starten",
       "startHint": "Nimm dir ein paar Wochen etwas vor und sieh deine Einträge davor und währenddessen nebeneinander"
+    },
+    "repeat": "Noch einmal machen",
+    "afterwards": {
+      "title": "Danach",
+      "waiting": "Ab dem {{date}} steht hier, wie es nach dem Ende weiterging, über so viele Tage, wie der Selbstversuch lief.",
+      "few": "Nach dem Ende gab es zu wenige Tage mit Eintrag: {{days}}, nötig sind mindestens {{min}}.",
+      "sentence_one": "Am Tag nach dem Ende lag deine Stimmung bei {{after}}.",
+      "sentence_other": "In den {{count}} Tagen nach dem Ende lag deine Stimmung im Schnitt bei {{after}}.",
+      "closer": {
+        "before": "Das liegt näher an der Zeit davor ({{before}}) als am Selbstversuch ({{during}}).",
+        "during": "Das liegt näher am Selbstversuch ({{during}}) als an der Zeit davor ({{before}}).",
+        "between": "Das liegt genau zwischen der Zeit davor ({{before}}) und dem Selbstversuch ({{during}})."
+      },
+      "window": "Danach: {{from}} bis {{to}}.",
+      "legend": "Werte darunter: davor → im Selbstversuch → danach.",
+      "three": "{{before}} → {{during}} → {{after}}",
+      "activityShift": "davor an {{before}} der Tage, im Selbstversuch an {{during}}, danach an {{after}}",
+      "overlap": "Im Zeitraum danach lief: {{titles}}.",
+      "fixed": "Das Ergebnis oben bleibt, wie es am Ende war. Danach beschreibt nur, wie es weiterging, und zeigt keine Ursache."
+    },
+    "runs": {
+      "title": "Weitere Durchläufe",
+      "hint": "Jeder Durchlauf wird für sich mit der Zeit davor verglichen. Daylight rechnet sie nicht zusammen.",
+      "none": "Kein Vergleich: zu wenige Tage mit Eintrag.",
+      "mood": "Stimmung davor {{before}}, im Selbstversuch {{during}}",
+      "usual": "Tage über und unter dem üblichen Bereich: davor {{beforeAbove}} und {{beforeBelow}}, im Selbstversuch {{duringAbove}} und {{duringBelow}}"
     }
   },
   "summary": {

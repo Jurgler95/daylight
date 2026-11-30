@@ -8,6 +8,7 @@ import { readInsightDays, readUsualRanges } from '@/lib/insights/useInsights';
 import { cached, useQuery } from '@/lib/store/dataVersion';
 
 import { checkInCounts, compareExperiment, type CheckInCounts, type ExperimentComparison } from './compare';
+import { otherRuns, type RunSummary } from './runs';
 import { finishedToShow } from './view';
 
 /** Every experiment, oldest start first, read once per data version. */
@@ -41,6 +42,8 @@ export function useExperimentDays(id: number): ExperimentDay[] {
 export interface ExperimentResult {
   comparison: ExperimentComparison;
   checkIn: CheckInCounts;
+  /** Other runs with the same title, oldest first. */
+  runs: RunSummary<Experiment>[];
 }
 
 /** Computed only on the comparison page, never for the list, "Einblicke" or "Heute". */
@@ -51,9 +54,11 @@ export function useExperimentComparison(id: number, today: DateString): Experime
     if (!experiment) return null;
     const health = cached('healthDays', () => listHealthDays(getDb()));
     const scales = cached('catalog', readCatalogFromDb).scales;
+    const input = { experiment, experiments, days: readInsightDays(), health, scales, today, ranges: readUsualRanges() };
     return {
-      comparison: compareExperiment({ experiment, experiments, days: readInsightDays(), health, scales, today, ranges: readUsualRanges() }),
+      comparison: compareExperiment(input),
       checkIn: checkInCounts(experiment, listExperimentDays(getDb(), id)),
+      runs: otherRuns(input),
     };
   }, [id, today]);
 }

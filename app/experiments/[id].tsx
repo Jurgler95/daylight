@@ -10,7 +10,7 @@ import { MoodLineChart } from '@/components/insights/MoodLineChart';
 import { StatTile } from '@/components/insights/StatTile';
 import { UsualRows } from '@/components/insights/UsualRows';
 import { ValueRow } from '@/components/insights/ValueRow';
-import { AppText, Button, Card, EmptyState, ListRow, Screen } from '@/components/ui';
+import { AppText, Card, EmptyState, ListRow, Screen } from '@/components/ui';
 import { getDb } from '@/db';
 import { deleteExperiment, endExperiment, markExperimentSeen } from '@/db/repositories/experiments';
 import type { Experiment } from '@/db/schema';
@@ -18,18 +18,20 @@ import { activityLabel, levelMood } from '@/lib/catalog/catalog';
 import { useCatalog } from '@/lib/catalog/useCatalog';
 import { formatLong, formatRange, formatShortWithYear, type DateString } from '@/lib/dates';
 import { useToday } from '@/lib/dates/useToday';
-import type { CheckInCounts, ExperimentComparison } from '@/lib/experiments/compare';
-import { canEndEarly, endOnDayBefore } from '@/lib/experiments/rules';
-import { useExperiment, useExperimentComparison } from '@/lib/experiments/useExperiments';
+import type { AfterwardsReady, CheckInCounts, ExperimentComparison } from '@/lib/experiments/compare';
+import type { RunSummary } from '@/lib/experiments/runs';
+import { canEndEarly, endOnDayBefore, experimentState, latestRun } from '@/lib/experiments/rules';
+import { useExperiment, useExperimentComparison, useExperiments } from '@/lib/experiments/useExperiments';
 import { experimentStatus, verdictSentences, verdictShort } from '@/lib/experiments/view';
 import { formatMetric } from '@/lib/health/format';
-import { formatDecimal, formatPercent, formatSigned, moodSeries, windowLength } from '@/lib/insights';
+import { formatDecimal, formatPercent, formatSigned, moodSeries, windowLength, type UsualCounts } from '@/lib/insights';
 import { readInsightDays } from '@/lib/insights/useInsights';
 import type { IconName } from '@/lib/icons';
 import { formatScaleValue } from '@/lib/scales/format';
 import { mutate, useQuery } from '@/lib/store/dataVersion';
 import { spacing } from '@/lib/theme';
 import { MIN_SIDE_DAYS } from '@/lib/turning/compare';
+import { ExperimentRow } from '@/components/experiments/ExperimentRow';
 
 /**
  * One experiment: the days before it next to the days in it. Numbers and the course show at once;
@@ -41,6 +43,7 @@ export default function ExperimentDetailScreen() {
   const today = useToday();
   const experiment = useExperiment(Number(id));
   const result = useExperimentComparison(Number(id), today);
+  const experiments = useExperiments();
   const over = !!result && result.comparison.state === 'over';
 
   // Seen once it is over and opened: in an effect, and only while still unseen, or every visit
@@ -59,6 +62,10 @@ export default function ExperimentDetailScreen() {
   }
 
   const comparison = result.comparison;
+  // "Noch einmal machen" from any run that is over, but only while no run of the title is planned or
+  // running; the form then follows the latest run.
+  const latest = latestRun(experiments, experiment.title) ?? experiment;
+  const repeatable = over && experimentState(latest, today) === 'over';
   const endDate = endOnDayBefore(experiment, today);
   // "Jetzt beenden" removes the answers after the new end, today's among them; it says so first.
   const dropsAnswers = result.checkIn.lastAnswered !== null && result.checkIn.lastAnswered > endDate;
@@ -84,7 +91,9 @@ export default function ExperimentDetailScreen() {
     <Screen back eyebrow={t('experiments.one')} title={experiment.title} backLabel={t('common.back')}>
       <Head experiment={experiment} today={today} />
       <Body experiment={experiment} comparison={comparison} />
+      <AfterwardsBlock comparison={comparison} />
       {comparison.state !== 'planned' && (experiment.check_in || result.checkIn.answered > 0) ? <CheckInBlock counts={result.checkIn} over={comparison.state === 'over'} /> : null}
+      {result.runs.length > 0 ? <RunsBlock runs={result.runs} today={today} /> : null}
       <Card>
         <ListRow
           icon="create-outline"
@@ -92,6 +101,13 @@ export default function ExperimentDetailScreen() {
           onPress={() => router.push({ pathname: '/experiments/new', params: { id: String(experiment.id) } })}
         />
         {canEndEarly(experiment, today) ? <ListRow icon="stop-circle-outline" label={t('experiments.end')} onPress={end} /> : null}
+        {repeatable ? (
+          <ListRow
+            icon="repeat-outline"
+            label={t('experiments.repeat')}
+            onPress={() => router.push({ pathname: '/experiments/new', params: { repeat: String(latest.id) } })}
+          />
+        ) : null}
         <ListRow icon="trash-outline" label={t('experiments.delete')} destructive onPress={remove} />
       </Card>
     </Screen>
@@ -271,6 +287,159 @@ function Body({ experiment, comparison }: { experiment: Experiment; comparison: 
   );
 }
 
+/**
+ * "Danach": as many days after the end as it ran, once they are over. Purely describing and kept
+ * apart from the result above, which stays as it was at the end; one plain sentence says which of
+ * the two the mood afterwards lay nearer to, never why.
+ */
+function AfterwardsBlock({ comparison }: { comparison: ExperimentComparison }) {
+  const { t } = useTranslation();
+  const after = comparison.afterwards;
+  if (after.kind === 'none') return null;
+  if (after.kind === 'waiting' || after.kind === 'few') {
+    return (
+      <InsightCard title={t('experiments.afterwards.title')}>
+        <AppText muted>
+          {after.kind === 'waiting'
+            ? t('experiments.afterwards.waiting', { count: comparison.total, date: formatLong(after.on) })
+            : t('experiments.afterwards.few', { days: after.days, min: MIN_SIDE_DAYS })}
+        </AppText>
+      </InsightCard>
+    );
+  }
+  return <AfterwardsReadyBlock comparison={comparison} after={after} />;
+}
+
+function AfterwardsReadyBlock({ comparison, after }: { comparison: ExperimentComparison; after: AfterwardsReady }) {
+  const { t } = useTranslation();
+  const catalog = useCatalog();
+  const mood = comparison.mood!;
+  const moodLabel = (level: Parameters<typeof levelMood>[1]) => levelMood(catalog, level).label;
+  const three = (before: string, during: string, later: string) => t('experiments.afterwards.three', { before, during, after: later });
+  const side = (counts: UsualCounts, key: 'above' | 'below') =>
+    t('insights.usual.share', { days: t('insights.days', { count: counts[key] }), percent: formatPercent(counts.days ? counts[key] / counts.days : 0) });
+  const usual = comparison.usual;
+  const values = { before: formatDecimal(mood.before), during: formatDecimal(mood.during), after: formatDecimal(after.mood) };
+
+  return (
+    <InsightCard title={t('experiments.afterwards.title')}>
+      <AppText>{t('experiments.afterwards.sentence', { count: comparison.total, after: values.after })}</AppText>
+      <AppText>{t(`experiments.afterwards.closer.${after.closer}`, values)}</AppText>
+      <AppText variant="caption" muted>
+        {t('experiments.afterwards.window', { from: formatShortWithYear(after.window.from), to: formatShortWithYear(after.window.to) })}
+      </AppText>
+      <LevelBar label={t('experiments.afterwards.title')} levels={after.distribution} moodLabel={moodLabel} labelAbove />
+      <AppText variant="caption" muted>
+        {t('experiments.afterwards.legend')}
+      </AppText>
+      {usual && after.usual
+        ? (['above', 'below'] as const).map((key) => (
+            <ValueRow key={key} label={t(`insights.usual.${key}`)} detail={three(side(usual.before, key), side(usual.after, key), side(after.usual!, key))} />
+          ))
+        : null}
+      {after.scales.map((row) => {
+        const scale = catalog.scaleById.get(row.scaleId);
+        const compared = comparison.scales.find((one) => one.scaleId === row.scaleId);
+        if (!scale || !compared) return null;
+        return (
+          <ValueRow
+            key={`scale-${row.scaleId}`}
+            label={scale.name}
+            detail={three(formatScaleValue(scale, compared.before), formatScaleValue(scale, compared.during), formatScaleValue(scale, row.value))}
+          />
+        );
+      })}
+      {after.health.map((row) => {
+        const compared = comparison.health.find((one) => one.metric === row.metric);
+        if (!compared) return null;
+        return (
+          <ValueRow
+            key={`health-${row.metric}`}
+            label={t(`insights.healthStats.metric.${row.metric}`)}
+            detail={three(formatMetric(row.metric, compared.before), formatMetric(row.metric, compared.after), formatMetric(row.metric, row.value))}
+          />
+        );
+      })}
+      {after.activities.map((row) => {
+        const compared = comparison.activities.find((one) => one.activityId === row.activityId);
+        if (!compared) return null;
+        return (
+          <ActivityLine
+            key={`activity-${row.activityId}`}
+            activityId={row.activityId}
+            icon={(catalog.activityById.get(row.activityId)?.icon ?? 'tag-outline') as IconName}
+            title={activityLabel(catalog, row.activityId)}
+            detail={t('experiments.afterwards.activityShift', {
+              before: formatPercent(compared.beforeShare),
+              during: formatPercent(compared.afterShare),
+              after: formatPercent(row.share),
+            })}
+          />
+        );
+      })}
+      {after.overlap.length > 0 ? (
+        <AppText variant="caption" muted>
+          {t('experiments.afterwards.overlap', { titles: after.overlap.map((other) => other.title).join(', ') })}
+        </AppText>
+      ) : null}
+      <AppText variant="caption" muted>
+        {t('experiments.afterwards.fixed')}
+      </AppText>
+    </InsightCard>
+  );
+}
+
+/**
+ * Other runs with the same title, each on its own with its span, the mood before and in it, the
+ * days above and below the usual range and its verdict. Never added up across runs.
+ */
+function RunsBlock({ runs, today }: { runs: RunSummary<Experiment>[]; today: DateString }) {
+  const { t } = useTranslation();
+  return (
+    <InsightCard title={t('experiments.runs.title')}>
+      {runs.map((run) => (
+        <View key={run.experiment.id} style={styles.run}>
+          <ExperimentRow experiment={run.experiment} today={today} last />
+          {run.state === 'over' ? <RunNumbers run={run} /> : null}
+        </View>
+      ))}
+      <AppText variant="caption" muted>
+        {t('experiments.runs.hint')}
+      </AppText>
+    </InsightCard>
+  );
+}
+
+function RunNumbers({ run }: { run: RunSummary }) {
+  const { t } = useTranslation();
+  if (run.before === null || run.during === null) {
+    return (
+      <AppText variant="caption" muted>
+        {t('experiments.runs.none')}
+      </AppText>
+    );
+  }
+  const verdict = verdictShort(t, run.verdict);
+  return (
+    <>
+      <AppText variant="caption">
+        {t('experiments.runs.mood', { before: formatDecimal(run.before), during: formatDecimal(run.during) })}
+        {verdict ? ` · ${verdict}` : ''}
+      </AppText>
+      {run.usual ? (
+        <AppText variant="caption" muted>
+          {t('experiments.runs.usual', {
+            beforeAbove: run.usual.before.above,
+            beforeBelow: run.usual.before.below,
+            duringAbove: run.usual.after.above,
+            duringBelow: run.usual.after.below,
+          })}
+        </AppText>
+      ) : null}
+    </>
+  );
+}
+
 /** How often it was kept, by the answers in the entry editor. No comparison of the days with yes against those with no. */
 function CheckInBlock({ counts, over }: { counts: CheckInCounts; over: boolean }) {
   const { t } = useTranslation();
@@ -290,4 +459,5 @@ function CheckInBlock({ counts, over }: { counts: CheckInCounts; over: boolean }
 
 const styles = StyleSheet.create({
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
+  run: { gap: 2, paddingBottom: spacing.sm },
 });

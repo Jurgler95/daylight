@@ -356,12 +356,89 @@ describe('the comparison', () => {
     expect(screen.queryByText(/Zwischenstand/)).toBeNull();
     expect(screen.getByText(/es zeigt keine Ursache/)).toBeTruthy();
     // Every day of the experiment at "Super" lies above the usual range, with count and share on both sides.
-    expect(screen.getByText('Über deinem üblichen Bereich')).toBeTruthy();
+    expect(screen.getAllByText('Über deinem üblichen Bereich').length).toBeGreaterThan(0);
     expect(screen.getByText(/^\d+ Tage? \(\d+\s?%\) → 28 Tage \(100\s?%\)$/)).toBeTruthy();
-    expect(screen.getByText('Unter deinem üblichen Bereich')).toBeTruthy();
+    expect(screen.getAllByText('Unter deinem üblichen Bereich').length).toBeGreaterThan(0);
     expect(screen.queryByText('Jetzt beenden')).toBeNull();
     expect(screen.queryByText(BROKEN)).toBeNull();
     expect(getExperiment(db, over.id)!.result_seen).toBe(true);
+  });
+
+  it('shows "Danach" below the result once as many days have passed as it ran', async () => {
+    const db = diary('2025-09-27', { from: '2026-08-01', to: '2026-08-28' });
+    const over = add(db, 'Kein Kaffee', '2026-08-01');
+    mockParams = { id: String(over.id) };
+    await render(<ExperimentDetailScreen />);
+    expect(screen.getAllByText('Danach').length).toBeGreaterThan(0);
+    expect(screen.getByText(/^In den 28 Tagen nach dem Ende lag deine Stimmung im Schnitt bei \d,\d\.$/)).toBeTruthy();
+    expect(screen.getByText(/^Das liegt näher an der Zeit davor \(\d,\d\) als am Selbstversuch \(5,0\)\.$/)).toBeTruthy();
+    expect(screen.getByText(/^Danach: .+ bis .+\.$/)).toBeTruthy();
+    // Days above and below the usual range on all three sides, the verdict above unchanged and no new one.
+    expect(screen.getAllByText(/^\d+ Tage? \(\d+\s?%\) → 28 Tage \(100\s?%\) → \d+ Tage? \(\d+\s?%\)$/)).toHaveLength(1);
+    expect(screen.getAllByText(/der Fälle/)).toHaveLength(1);
+    expect(screen.getByText(/^Das Ergebnis oben bleibt, wie es am Ende war\./)).toBeTruthy();
+    expect(screen.queryByText(BROKEN)).toBeNull();
+  });
+
+  it('says from when on "Danach" shows', async () => {
+    const db = diary('2026-01-01');
+    const over = add(db, 'Kein Kaffee', '2026-08-20', 28);
+    mockParams = { id: String(over.id) };
+    await render(<ExperimentDetailScreen />);
+    expect(screen.getByText(/^Ab dem .*15\. Oktober.* steht hier, wie es nach dem Ende weiterging/)).toBeTruthy();
+    expect(screen.queryByText(/nach dem Ende lag deine Stimmung/)).toBeNull();
+  });
+
+  it('offers to do one that is over again, and lists the other runs on their own', async () => {
+    const db = diary('2025-09-27');
+    const first = createExperiment(db, { title: 'Kein Kaffee', note: 'Nach 14 Uhr', start_date: '2026-05-01', days: 28, check_in: true }, today);
+    const second = createExperiment(db, { title: 'kein kaffee', note: 'Nach 14 Uhr', start_date: '2026-07-01', days: 28, check_in: true }, today);
+    add(db, 'Tee', '2026-07-01', 14);
+    mockParams = { id: String(second.id) };
+    await render(<ExperimentDetailScreen />);
+    expect(screen.getByText('Weitere Durchläufe')).toBeTruthy();
+    expect(screen.getByLabelText(/^Kein Kaffee, .+, Lief 28 Tage$/)).toBeTruthy();
+    expect(screen.queryByLabelText(/^Tee,/)).toBeNull();
+    expect(screen.getByText(/^Stimmung davor \d,\d, im Selbstversuch \d,\d/)).toBeTruthy();
+    expect(screen.getByText(/^Tage über und unter dem üblichen Bereich: davor \d+ und \d+, im Selbstversuch \d+ und \d+$/)).toBeTruthy();
+    expect(screen.getByText(/Daylight rechnet sie nicht zusammen/)).toBeTruthy();
+    expect(screen.queryByText(BROKEN)).toBeNull();
+
+    mockParams = { id: String(first.id) };
+    await render(<ExperimentDetailScreen />);
+    await act(async () => fireEvent.press(screen.getByText('Noch einmal machen')));
+    // Started from the older run, the repeat follows the latest one.
+    expect(jest.requireMock('expo-router').router.push).toHaveBeenCalledWith({ pathname: '/experiments/new', params: { repeat: String(second.id) } });
+
+    // The form starts with title, note and question of the latest run and a new start today.
+    mockParams = { repeat: String(second.id) };
+    await render(<ExperimentFormScreen />);
+    expect(screen.getByText('Noch einmal machen')).toBeTruthy();
+    expect(screen.getByLabelText('Was probierst du?').props.value).toBe('kein kaffee');
+    expect(screen.getByText(/^Der letzte Durchlauf endete am/)).toBeTruthy();
+    expect(screen.getByLabelText('Dauer: 4 Wochen')).toBeTruthy();
+    // A start inside the second run is refused.
+    await pickStart(/^Beginn/, new Date(2026, 6, 10, 12));
+    await act(async () => fireEvent.press(screen.getByText('Selbstversuch anlegen')));
+    expect(screen.getByText('Ein Durchlauf mit diesem Namen fällt schon in diese Zeit. Wähl einen späteren Beginn.')).toBeTruthy();
+    expect(listExperiments(db)).toHaveLength(3);
+    // The inline picker of iOS stays open after a pick; a second tap closes it before the next one.
+    if (!jest.requireMock('@react-native-community/datetimepicker').DateTimePickerAndroid.open.mock.calls.length) {
+      await act(async () => fireEvent.press(screen.getByLabelText(/^Beginn/)));
+    }
+    await pickStart(/^Beginn/, new Date(2026, 8, 26, 12));
+    await act(async () => fireEvent.press(screen.getByText('Selbstversuch anlegen')));
+    const repeat = listExperiments(db).find((one) => one.start_date === today);
+    expect(repeat).toMatchObject({ title: 'kein kaffee', note: 'Nach 14 Uhr', check_in: true, end_date: '2026-10-23' });
+  });
+
+  it('has no "Noch einmal machen" while it runs', async () => {
+    const db = diary('2026-09-01');
+    const running = add(db, 'Kein Kaffee', '2026-09-10');
+    mockParams = { id: String(running.id) };
+    await render(<ExperimentDetailScreen />);
+    expect(screen.queryByText('Noch einmal machen')).toBeNull();
+    expect(screen.queryByText(/nach dem Ende/)).toBeNull();
   });
 
   it('names overlaps, seasons, the return to the usual and the many values', async () => {

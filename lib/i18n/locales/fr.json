@@ -1424,7 +1424,15 @@
     "health": "Santé",
     "healthShift": "{{before}} → {{after}}",
     "nameLabel": "Donne un nom à ce jour",
-    "setTitle": "Tournant marqué"
+    "setTitle": "Tournant marqué",
+    "noise": {
+      "unjudgeable": "La période avant le tournant ne suffit pas pour comparer avec tes variations habituelles."
+    },
+    "interim": "Point d'étape : l'après grandit encore. À partir du {{date}}, il remplit la durée choisie, et Daylight montre alors si l'écart dépasse tes variations habituelles.",
+    "allNoVerdict": "Avec « Tous », il n'y a pas d'avis sur tes variations habituelles, car aucun jour ne précède la période d'avant pour comparer. Choisis une durée plus courte pour en avoir un.",
+    "regression": "La période d'avant était sous ta moyenne, une partie de l'écart peut être le retour à l'habituel.",
+    "noCauseShort": "Cela décrit tes entrées, sans en montrer la cause.",
+    "scales": "Échelles"
   },
   "report": {
     "screenTitle": "Rapport en PDF",
@@ -1544,7 +1552,10 @@
       "baselineNeeded_other": "Daylight compare l’auto-expérience avec la période d’avant et a besoin pour cela d’environ {{count}} jours avec une entrée.",
       "baselineLater": "Commencer le {{date}}",
       "baselineLaterHint": "Avec une entrée par jour d’ici là, il y aura de quoi comparer. Tu peux aussi la créer telle quelle.",
-      "createAnyway": "Créer quand même"
+      "createAnyway": "Créer quand même",
+      "repeatTitle": "Refaire",
+      "repeatHint": "Le dernier essai s'est terminé le {{date}}. Chaque essai est comparé séparément avec la période d'avant.",
+      "beforeIsRun": "La période d'avant tombe dans un essai précédent. Tu compares alors avec lui plutôt qu'avec tes jours habituels."
     },
     "problem": {
       "title": "Donne un nom à l'auto-expérience (60 caractères au plus).",
@@ -1553,7 +1564,8 @@
       "startTooLate": "Le début peut se situer au plus dans 60 jours.",
       "endBeforeToday": "Avec cette durée, la fin tomberait avant aujourd'hui. Pour arrêter plus tôt, utilise « Terminer maintenant ».",
       "over": "Cette auto-expérience est déjà terminée, le début et la durée restent tels quels.",
-      "duplicate": "Une auto-expérience avec ce nom et ce début existe déjà."
+      "duplicate": "Une auto-expérience avec ce nom et ce début existe déjà.",
+      "runOverlap": "Un essai portant ce nom tombe déjà à cette période. Choisis un début plus tard."
     },
     "planned": "Elle commence le {{date}}. Dès le premier jour, tes entrées d'avant et de pendant apparaissent ici côte à côte.",
     "tooShort_one": "L'auto-expérience n'a duré que {{count}} jour. Une comparaison demande au moins {{min}} jours.",
@@ -1648,6 +1660,33 @@
       "a11y": "Auto-expérience {{title}}, jour {{day}} sur {{total}}, voir le point d'étape",
       "start": "Lancer une auto-expérience",
       "startHint": "Fixe-toi quelque chose pour quelques semaines et vois tes entrées d'avant et de pendant côte à côte"
+    },
+    "repeat": "Refaire",
+    "afterwards": {
+      "title": "Après",
+      "waiting": "À partir du {{date}}, tu verras ici comment ça s'est passé après la fin, sur autant de jours que l'auto-expérience a duré.",
+      "few": "Après la fin, il y a eu trop peu de jours avec une entrée : {{days}}, il en faut au moins {{min}}.",
+      "sentence_one": "Le jour après la fin, ton humeur était à {{after}}.",
+      "sentence_many": "Dans les {{count}} jours après la fin, ton humeur était en moyenne à {{after}}.",
+      "sentence_other": "Dans les {{count}} jours après la fin, ton humeur était en moyenne à {{after}}.",
+      "closer": {
+        "before": "C'est plus proche de la période d'avant ({{before}}) que de l'auto-expérience ({{during}}).",
+        "during": "C'est plus proche de l'auto-expérience ({{during}}) que de la période d'avant ({{before}}).",
+        "between": "C'est pile entre la période d'avant ({{before}}) et l'auto-expérience ({{during}})."
+      },
+      "window": "Après : du {{from}} au {{to}}.",
+      "legend": "Valeurs ci-dessous : avant → pendant l'auto-expérience → après.",
+      "three": "{{before}} → {{during}} → {{after}}",
+      "activityShift": "avant {{before}} des jours, pendant l'auto-expérience {{during}}, après {{after}}",
+      "overlap": "En cours pendant la période d'après : {{titles}}.",
+      "fixed": "Le résultat ci-dessus reste tel qu'il était à la fin. L'après décrit seulement la suite et ne montre pas de cause."
+    },
+    "runs": {
+      "title": "Autres essais",
+      "hint": "Chaque essai est comparé séparément avec la période d'avant. Daylight ne les additionne pas.",
+      "none": "Pas de comparaison : trop peu de jours avec une entrée.",
+      "mood": "Humeur avant {{before}}, pendant l'auto-expérience {{during}}",
+      "usual": "Jours au-dessus et au-dessous de ta plage habituelle : avant {{beforeAbove}} et {{beforeBelow}}, pendant l'auto-expérience {{duringAbove}} et {{duringBelow}}"
     }
   },
   "summary": {

@@ -1424,7 +1424,15 @@
     "health": "Saúde",
     "healthShift": "{{before}} → {{after}}",
     "nameLabel": "Dê um nome a este dia",
-    "setTitle": "Ponto de virada marcado"
+    "setTitle": "Ponto de virada marcado",
+    "noise": {
+      "unjudgeable": "Não há tempo suficiente antes do ponto de virada para comparar com seus altos e baixos habituais."
+    },
+    "interim": "Resultado parcial: o depois ainda está crescendo. A partir de {{date}} ele preenche o período escolhido, e então o Daylight mostra se a diferença vai além dos seus altos e baixos habituais.",
+    "allNoVerdict": "Com “Todos” não há avaliação em relação aos seus altos e baixos habituais, porque antes do período anterior não há dias para comparar. Escolha um período mais curto para isso.",
+    "regression": "O período anterior ficou abaixo da sua média, parte da diferença pode ser a volta ao habitual.",
+    "noCauseShort": "Isso descreve seus registros, não mostra uma causa.",
+    "scales": "Escalas"
   },
   "report": {
     "screenTitle": "Relatório em PDF",
@@ -1544,7 +1552,10 @@
       "baselineNeeded_other": "O Daylight compara o autoexperimento com o período anterior e precisa para isso de cerca de {{count}} dias com registro.",
       "baselineLater": "Começar em {{date}}",
       "baselineLaterHint": "Com registros diários até lá, haverá o suficiente para comparar. Você também pode criá-lo assim.",
-      "createAnyway": "Criar mesmo assim"
+      "createAnyway": "Criar mesmo assim",
+      "repeatTitle": "Fazer de novo",
+      "repeatHint": "A última rodada terminou em {{date}}. Cada rodada é comparada separadamente com o período anterior.",
+      "beforeIsRun": "O período anterior cai em uma rodada anterior. Assim você compara com ela em vez de com seus dias habituais."
     },
     "problem": {
       "title": "Dê um nome ao autoexperimento (no máximo 60 caracteres).",
@@ -1553,7 +1564,8 @@
       "startTooLate": "O início pode ser no máximo daqui a 60 dias.",
       "endBeforeToday": "Com essa duração, o fim ficaria antes de hoje. Para parar antes, use “Encerrar agora”.",
       "over": "Este autoexperimento já terminou, início e duração ficam como estão.",
-      "duplicate": "Já existe um autoexperimento com este nome e este início."
+      "duplicate": "Já existe um autoexperimento com este nome e este início.",
+      "runOverlap": "Já existe uma rodada com este nome nesse período. Escolha um início mais tarde."
     },
     "planned": "Começa em {{date}}. Desde o primeiro dia, seus registros de antes e de durante aparecem aqui lado a lado.",
     "tooShort_one": "O autoexperimento durou só {{count}} dia. Para comparar, são precisos pelo menos {{min}} dias.",
@@ -1648,6 +1660,33 @@
       "a11y": "Autoexperimento {{title}}, dia {{day}} de {{total}}, ver resultado parcial",
       "start": "Começar um autoexperimento",
       "startHint": "Proponha-se algo por algumas semanas e veja seus registros de antes e de durante lado a lado"
+    },
+    "repeat": "Fazer de novo",
+    "afterwards": {
+      "title": "Depois",
+      "waiting": "A partir de {{date}} você vê aqui como foi depois do fim, por tantos dias quanto durou o autoexperimento.",
+      "few": "Depois do fim houve poucos dias com registro: {{days}}, são necessários pelo menos {{min}}.",
+      "sentence_one": "No dia depois do fim seu humor ficou em {{after}}.",
+      "sentence_many": "Nos {{count}} dias depois do fim seu humor ficou em média em {{after}}.",
+      "sentence_other": "Nos {{count}} dias depois do fim seu humor ficou em média em {{after}}.",
+      "closer": {
+        "before": "Isso fica mais perto do período anterior ({{before}}) do que do autoexperimento ({{during}}).",
+        "during": "Isso fica mais perto do autoexperimento ({{during}}) do que do período anterior ({{before}}).",
+        "between": "Isso fica exatamente entre o período anterior ({{before}}) e o autoexperimento ({{during}})."
+      },
+      "window": "Depois: de {{from}} a {{to}}.",
+      "legend": "Valores abaixo: antes → no autoexperimento → depois.",
+      "three": "{{before}} → {{during}} → {{after}}",
+      "activityShift": "antes em {{before}} dos dias, no autoexperimento em {{during}}, depois em {{after}}",
+      "overlap": "Em andamento no período depois: {{titles}}.",
+      "fixed": "O resultado acima fica como estava no fim. O depois só descreve como seguiu e não mostra uma causa."
+    },
+    "runs": {
+      "title": "Outras rodadas",
+      "hint": "Cada rodada é comparada separadamente com o período anterior. O Daylight não as soma.",
+      "none": "Sem comparação: poucos dias com registro.",
+      "mood": "Humor antes {{before}}, no autoexperimento {{during}}",
+      "usual": "Dias acima e abaixo da sua faixa habitual: antes {{beforeAbove}} e {{beforeBelow}}, no autoexperimento {{duringAbove}} e {{duringBelow}}"
     }
   },
   "summary": {

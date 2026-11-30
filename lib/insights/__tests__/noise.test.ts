@@ -87,4 +87,18 @@ describe('noiseCheck', () => {
     const input = { start, beforeLength: 28, duringLength: 28, minDays: 7 };
     expect(noiseCheck({ ...input, series: later })).toEqual(noiseCheck({ ...input, series: base }));
   });
+
+  it('leaves a gap day out of the real pair and of every pair in the history', () => {
+    // A turning point: flat before, the turning day itself (just before `start`) far off, a jump after.
+    const base = series(400, 28, (i, inside) => (inside ? 5 : i === -1 ? 3 : 3));
+    const odd = new Map(base);
+    odd.set(addDaysToDateString(start, -1), 100);
+    const input = { start, beforeLength: 28, duringLength: 28, minDays: 7, gap: 1 };
+    const result = noiseCheck({ ...input, series: base })!;
+    // Days s from 29 to 400 - 1 - 28 before the start: the gap sits between the stretches of each pair too.
+    expect(result).toMatchObject({ kind: 'larger', share: 0, pairs: 400 - 1 - 28 - 29 + 1 });
+    expect(noiseCheck({ ...input, series: odd })).toEqual(result);
+    // Without the gap the turning day would count in "Davor".
+    expect(noiseCheck({ ...input, gap: 0, series: odd })).not.toEqual(result);
+  });
 });

@@ -1349,7 +1349,15 @@
     "health": "Sağlık",
     "healthShift": "{{before}} → {{after}}",
     "nameLabel": "Bu güne bir ad ver",
-    "setTitle": "Dönüm noktası belirlendi"
+    "setTitle": "Dönüm noktası belirlendi",
+    "noise": {
+      "unjudgeable": "Dönüm noktasından önceki süre, olağan iniş çıkışlarınla karşılaştırmak için yetmiyor."
+    },
+    "interim": "Ara durum: Sonrası hâlâ uzuyor. {{date}} tarihinden itibaren seçilen aralığı dolduruyor, o zaman Daylight farkın olağan iniş çıkışlarının ötesine geçip geçmediğini gösterir.",
+    "allNoVerdict": "“Tümü” seçiliyken olağan iniş çıkışlarına göre bir değerlendirme yok, çünkü önceki dönemden önce karşılaştırılacak gün yok. Bunun için daha kısa bir aralık seç.",
+    "regression": "Önceki dönem ortalamanın altındaydı, farkın bir kısmı alışılmış düzeye dönüş olabilir.",
+    "noCauseShort": "Bu, kayıtlarını betimler, bir neden göstermez.",
+    "scales": "Ölçekler"
   },
   "report": {
     "screenTitle": "PDF rapor",
@@ -1463,7 +1471,10 @@
       "baselineNeeded_other": "Daylight kişisel deneyi önceki dönemle karşılaştırır ve bunun için kaydı olan yaklaşık {{count}} güne ihtiyaç duyar.",
       "baselineLater": "{{date}} tarihinde başla",
       "baselineLaterHint": "O zamana kadar her gün kayıt eklersen karşılaştırmaya yeter. İstersen yine de oluşturabilirsin.",
-      "createAnyway": "Yine de oluştur"
+      "createAnyway": "Yine de oluştur",
+      "repeatTitle": "Bir daha yap",
+      "repeatHint": "Son tur {{date}} tarihinde bitti. Her tur kendi önceki dönemiyle ayrı karşılaştırılır.",
+      "beforeIsRun": "Önceki dönem daha önceki bir tura denk geliyor. Böylece alışık olduğun günlerle değil, o turla karşılaştırırsın."
     },
     "problem": {
       "title": "Kişisel deneye bir ad ver (en fazla 60 karakter).",
@@ -1472,7 +1483,8 @@
       "startTooLate": "Başlangıç en fazla 60 gün sonra olabilir.",
       "endBeforeToday": "Bu süreyle bitiş bugünden önceye düşer. Erken bitirmek için “Şimdi bitir” seçeneğini kullan.",
       "over": "Bu kişisel deney zaten bitti, başlangıç ve süre olduğu gibi kalır.",
-      "duplicate": "Bu ad ve başlangıçla kişisel bir deney zaten var."
+      "duplicate": "Bu ad ve başlangıçla kişisel bir deney zaten var.",
+      "runOverlap": "Bu adla bir tur zaten bu zamana denk geliyor. Daha geç bir başlangıç seç."
     },
     "planned": "{{date}} tarihinde başlıyor. İlk günden itibaren önceki kayıtların ve kişisel deney sırasındaki kayıtların burada yan yana görünür.",
     "tooShort_one": "Kişisel deney yalnızca {{count}} gün sürdü. Karşılaştırma için en az {{min}} gün gerekir.",
@@ -1561,6 +1573,32 @@
       "a11y": "Kişisel deney {{title}}, {{total}} günün {{day}}. günü, ara durumu gör",
       "start": "Kişisel deney başlat",
       "startHint": "Birkaç hafta boyunca bir şey dene ve öncesindeki kayıtlarınla o süredeki kayıtlarını yan yana gör"
+    },
+    "repeat": "Bir daha yap",
+    "afterwards": {
+      "title": "Sonrası",
+      "waiting": "{{date}} tarihinden itibaren burada, bitişten sonra nasıl devam ettiğini kişisel deneyin sürdüğü kadar gün boyunca görürsün.",
+      "few": "Bitişten sonra kayıtlı gün çok az: {{days}}, en az {{min}} gerekir.",
+      "sentence_one": "Bitişten sonraki gün ruh hâlin {{after}} idi.",
+      "sentence_other": "Bitişten sonraki {{count}} günde ruh hâlin ortalama {{after}} idi.",
+      "closer": {
+        "before": "Bu, önceki döneme ({{before}}), kişisel deneyden ({{during}}) daha yakın.",
+        "during": "Bu, kişisel deneye ({{during}}), önceki dönemden ({{before}}) daha yakın.",
+        "between": "Bu, önceki dönem ({{before}}) ile kişisel deney ({{during}}) arasında tam ortada."
+      },
+      "window": "Sonrası: {{from}} ile {{to}} arası.",
+      "legend": "Aşağıdaki değerler: önce → kişisel deneyde → sonrası.",
+      "three": "{{before}} → {{during}} → {{after}}",
+      "activityShift": "önce günlerin {{before}} kadarında, kişisel deneyde {{during}}, sonrasında {{after}} kadarında",
+      "overlap": "Sonraki dönemde süren: {{titles}}.",
+      "fixed": "Yukarıdaki sonuç bitişteki hâliyle kalır. Sonrası yalnızca nasıl devam ettiğini betimler ve bir neden göstermez."
+    },
+    "runs": {
+      "title": "Diğer turlar",
+      "hint": "Her tur kendi önceki dönemiyle ayrı karşılaştırılır. Daylight bunları toplamaz.",
+      "none": "Karşılaştırma yok: kayıtlı gün çok az.",
+      "mood": "Ruh hâli önce {{before}}, kişisel deneyde {{during}}",
+      "usual": "Olağan aralığının üstündeki ve altındaki günler: önce {{beforeAbove}} ve {{beforeBelow}}, kişisel deneyde {{duringAbove}} ve {{duringBelow}}"
     }
   },
   "summary": {

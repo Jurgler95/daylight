@@ -18,9 +18,15 @@ import {
   endFromStart,
   experimentLength,
   experimentState,
+  beforeInOwnRun,
   isDuplicate,
+  latestRun,
   newDatesProblem,
   newExperimentProblem,
+  overlapsOwnRun,
+  repeatLength,
+  repeatStart,
+  sameTitle,
   startBounds,
   TITLE_MAX_LENGTH,
   type ExperimentProblem,
@@ -33,27 +39,36 @@ import { mutate, useQuery } from '@/lib/store/dataVersion';
 import { useTheme } from '@/lib/theme';
 
 /**
- * `/experiments/new` sets up an experiment, `?id=` edits one. Title, note and the daily question
- * can always change; start and length only while it is planned or running. A plain page in
- * daylight, no dawn.
+ * `/experiments/new` sets up an experiment, `?id=` edits one, `?repeat=` sets up another run of one
+ * that is over ("Noch einmal machen": same title, note and daily question, a new start). Title,
+ * note and the daily question can always change; start and length only while it is planned or
+ * running. A plain page in daylight, no dawn.
  */
 export default function ExperimentFormScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const params = useLocalSearchParams<{ id?: string }>();
+  const params = useLocalSearchParams<{ id?: string; repeat?: string }>();
   const today = useToday();
   const existing = useExperiment(params.id ? Number(params.id) : -1);
+  const picked = useExperiment(!params.id && params.repeat ? Number(params.repeat) : -1);
   const experiments = useExperiments();
+  // A repeat follows the latest run of its title, whichever run it was started from.
+  const source = picked ? (latestRun(experiments, picked.title) ?? picked) : null;
   const answers = useExperimentDays(params.id ? Number(params.id) : -1);
   const editing = !!params.id;
-  const initialDays = existing ? experimentLength(existing) : DEFAULT_EXPERIMENT_WEEKS * 7;
-  const initialStart = (existing?.start_date ?? today) as DateString;
+  const initialDays = existing ? experimentLength(existing) : source ? repeatLength(source) : DEFAULT_EXPERIMENT_WEEKS * 7;
+  const initialStart = (existing?.start_date ?? (source ? repeatStart(source, initialDays, today) : today)) as DateString;
+  // What the form starts with, so leaving an untouched repeat asks nothing.
+  const initial = existing ?? source;
+  const initialTitle = initial?.title ?? '';
+  const initialNote = initial?.note ?? '';
+  const initialCheckIn = initial?.check_in ?? false;
 
-  const [title, setTitle] = useState(existing?.title ?? '');
-  const [note, setNote] = useState(existing?.note ?? '');
+  const [title, setTitle] = useState(initialTitle);
+  const [note, setNote] = useState(initialNote);
   const [start, setStart] = useState<DateString>(initialStart);
   const [days, setDays] = useState(initialDays);
-  const [checkIn, setCheckIn] = useState(existing?.check_in ?? false);
+  const [checkIn, setCheckIn] = useState(initialCheckIn);
   const [tried, setTried] = useState(false);
   const navigation = useNavigation();
   // Set right before a deliberate exit (saved), so the guard below lets it through.
@@ -68,16 +83,23 @@ export default function ExperimentFormScreen() {
       : datesChanged
         ? newDatesProblem(existing, { start, days }, today)
         : null;
-  const problem = datesProblem ?? (isDuplicate(experiments, { title, start_date: start }, existing?.id) ? 'duplicate' : null);
   const bounds = startBounds(today);
   const end = datesOpen ? endFromStart(start, days) : (existing!.end_date as DateString);
+  const problem =
+    datesProblem ??
+    (isDuplicate(experiments, { title, start_date: start }, existing?.id)
+      ? 'duplicate'
+      : (!existing || !sameTitle(existing, { title }) || datesChanged) && overlapsOwnRun(experiments, { title, start_date: start, end_date: end }, existing?.id)
+        ? 'runOverlap'
+        : null);
   // Before it is decided, not on the result page: with too few days before the start there is
   // nothing to compare with yet, and a later start gives the days before a chance to fill up.
   const entryDates = useQuery(() => new Set<string>(readInsightDays().map((day) => day.date)), []);
   const baseline = datesOpen && (!existing || experimentState(existing, today) === 'planned') ? experimentBaseline(entryDates, start, days, today) : null;
   const thin = baseline !== null && !baseline.enough;
-  const dirty =
-    title !== (existing?.title ?? '') || note !== (existing?.note ?? '') || checkIn !== (existing?.check_in ?? false) || datesChanged;
+  // "Davor" inside an earlier run of the same title compares run with run, not with the usual days.
+  const beforeIsRun = datesOpen && beforeInOwnRun(experiments, { title, start, days }, existing?.id);
+  const dirty = title !== initialTitle || note !== initialNote || checkIn !== initialCheckIn || datesChanged;
 
   usePreventRemove(dirty, ({ data }) => {
     if (leaving.current) {
@@ -140,7 +162,7 @@ export default function ExperimentFormScreen() {
     value % 7 === 0 ? t('experiments.form.weeks', { count: value / 7 }) : t('experiments.form.days', { count: value });
 
   return (
-    <Screen back title={t(existing ? 'experiments.form.editTitle' : 'experiments.form.newTitle')} backLabel={t('common.back')}>
+    <Screen back title={t(existing ? 'experiments.form.editTitle' : source ? 'experiments.form.repeatTitle' : 'experiments.form.newTitle')} backLabel={t('common.back')}>
       <Card>
         <TextField
           label={t('experiments.form.titleLabel')}
@@ -150,6 +172,16 @@ export default function ExperimentFormScreen() {
           onChangeText={setTitle}
         />
         <TextField label={t('experiments.form.noteLabel')} value={note} placeholder={t('experiments.form.notePlaceholder')} multiline onChangeText={setNote} />
+        {source ? (
+          <AppText variant="caption" muted>
+            {t('experiments.form.repeatHint', { date: formatLong(source.end_date as DateString) })}
+          </AppText>
+        ) : null}
+        {beforeIsRun ? (
+          <AppText variant="caption" muted>
+            {t('experiments.form.beforeIsRun')}
+          </AppText>
+        ) : null}
       </Card>
       <Card>
         <StartDateRow label={t('experiments.form.start')} value={start} min={bounds.min} max={bounds.max} disabled={!datesOpen} onChange={setStart} />
