@@ -25,10 +25,11 @@ Vorbereitet am 2026-11-25, noch nicht eingereicht. Die Inclusion Policy verlangt
 ## Geprüft (2026-11-30)
 
 - Rezept mit 1.2.0 im Image des Buildservers gebaut (lokal, x86 emuliert, ca. 30 Minuten und rund 16 GB Speicher). Der Build läuft durch, 1644 Gradle-Tasks. Gegen `daylight-1.2.0.apk` von GitHub (Gradle auf dem Runner, Temurin 17) aber 15 Dateien verschieden: `resources.arsc` (IP des Build-Rechners), 12 `.so` nur in der Build-ID (hängt an den Pfaden), `classes*.dex` (Bytecode und R8-Map-ID, JDK 17 gegen 21), dazu die Reihenfolge der Einträge. Daraus die Entscheidungen oben.
+- Danach `fdroid/build.sh` zweimal unabhängig gebaut, auf dem GitHub-Runner (`fdroid-build.yml`) und lokal im selben Image: zuerst nur `classes2.dex` verschieden (Reihenfolge der Glide-Module), nach `withDeterministicGlideModules.js` beide APKs Byte für Byte gleich (SHA-256 `af0e368d…`). Die Runner-APK mit einem Testschlüssel per `apksigner` signiert, `apksigcopier compare` gegen den lokalen Build: gleich. Das ist die Prüfung, die F-Droid mit `Binaries:` macht.
 
 ## Offen
 
-1. Den F-Droid-Build der Pipeline mit einem unabhängigen Build vergleichen (`apksigcopier compare`). Erst das zeigt, ob der Build auf verschiedenen Rechnern gleich ausfällt.
+1. Das erste Release mit dieser Pipeline (etwa 1.2.1) veröffentlichen; erst dessen GitHub-APK kann F-Droid übernehmen. Die Bilder in der App (expo-image) danach einmal am Gerät prüfen, weil die Glide-Module jetzt anders angemeldet werden.
 2. Ab 2026-12-30: Fork von fdroiddata, `metadata/de.behla.daylight.yml`, Merge Request mit der Vorlage für neue Apps.
 
 ## Rezept

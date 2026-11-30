@@ -14,9 +14,6 @@ on:
         description: Name des Artefakts mit der unsignierten APK
         value: ${{ jobs.build.outputs.artifact }}
   workflow_dispatch:
-  # VORÜBERGEHEND für den ersten Test vor dem Merge, danach entfernen
-  push:
-    branches: [feature/fdroid-reproduzierbar]
 
 permissions:
   contents: read
