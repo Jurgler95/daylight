@@ -41,6 +41,83 @@ export function changesIn(release: Release, language: Language): string[] {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.2.0',
+    store: true,
+    date: '2026-11-30',
+    changes: {
+      de: [
+        'Selbstversuche: Nimm dir ein paar Wochen etwas vor und vergleiche davor, währenddessen und danach',
+        'Zusammenfassungen nach jedem Monat und zum Jahresende, einzelne Karten lassen sich als Bild teilen',
+        'Mehrere Einträge und Erinnerungen pro Tag, die Stimmung tippst du direkt in der Erinnerung an',
+        'Automatische Sicherung in einen Ordner deiner Wahl und ein Bericht als PDF für Arzt oder Therapie',
+        'Einblicke und Wendepunkte zeigen, was über deine üblichen Schwankungen hinausgeht',
+      ],
+      en: [
+        'Self-experiments: commit to something for a few weeks and compare before, during and after',
+        'Summaries after every month and at the end of the year, with single cards to share as an image',
+        'Several entries and reminders per day, and you can tap your mood right in the reminder',
+        'Automatic backup to a folder of your choice and a PDF report for your doctor or therapist',
+        'Insights and turning points show what goes beyond your usual ups and downs',
+      ],
+      es: [
+        'Autoexperimentos: proponte algo durante unas semanas y compara antes, durante y después',
+        'Resúmenes después de cada mes y al final del año, con tarjetas sueltas para compartir como imagen',
+        'Varias entradas y recordatorios al día, y puedes marcar tu ánimo directamente en el recordatorio',
+        'Copia de seguridad automática en una carpeta que elijas y un informe PDF para tu médico o terapeuta',
+        'Análisis y puntos de inflexión muestran lo que va más allá de tus altibajos habituales',
+      ],
+      pt: [
+        'Autoexperimentos: proponha-se algo por algumas semanas e compare antes, durante e depois',
+        'Resumos depois de cada mês e no fim do ano, com cartões avulsos para compartilhar como imagem',
+        'Vários registros e lembretes por dia, e você marca seu humor direto no lembrete',
+        'Backup automático em uma pasta à sua escolha e um relatório em PDF para seu médico ou terapeuta',
+        'Análises e pontos de virada mostram o que vai além dos seus altos e baixos habituais',
+      ],
+      fr: [
+        'Auto-expériences : engage-toi quelques semaines et compare avant, pendant et après',
+        'Des bilans après chaque mois et en fin d’année, avec des cartes à partager en image',
+        'Plusieurs entrées et rappels par jour, et tu indiques ton humeur directement dans le rappel',
+        'Sauvegarde automatique dans un dossier de ton choix et un rapport PDF pour ton médecin ou thérapeute',
+        'Les aperçus et les tournants montrent ce qui dépasse tes hauts et bas habituels',
+      ],
+      it: [
+        'Autoesperimenti: prenditi un impegno per qualche settimana e confronta prima, durante e dopo',
+        'Riepiloghi dopo ogni mese e a fine anno, con singole schede da condividere come immagine',
+        'Più voci e promemoria al giorno, e puoi toccare il tuo umore direttamente nel promemoria',
+        'Backup automatico in una cartella a tua scelta e un report PDF per il medico o il terapeuta',
+        'Analisi e svolte mostrano cosa va oltre i tuoi soliti alti e bassi',
+      ],
+      nl: [
+        'Zelfexperimenten: neem je een paar weken iets voor en vergelijk ervoor, tijdens en erna',
+        'Overzichten na elke maand en aan het eind van het jaar, met losse kaarten om als afbeelding te delen',
+        'Meerdere registraties en herinneringen per dag, en je tikt je stemming direct in de herinnering aan',
+        'Automatische back-up naar een map naar keuze en een pdf-rapport voor je arts of therapeut',
+        'Inzichten en keerpunten laten zien wat buiten je gebruikelijke schommelingen valt',
+      ],
+      pl: [
+        'Eksperymenty na sobie: postanów coś na kilka tygodni i porównaj czas przed, w trakcie i po',
+        'Podsumowania po każdym miesiącu i na koniec roku, z kartami do udostępnienia jako obraz',
+        'Kilka wpisów i przypomnień dziennie, a nastrój zaznaczysz od razu w przypomnieniu',
+        'Automatyczna kopia zapasowa w wybranym folderze i raport PDF dla lekarza lub terapeuty',
+        'Wgląd i punkty zwrotne pokazują, co wykracza poza twoje zwykłe wahania',
+      ],
+      tr: [
+        'Kişisel deneyler: Birkaç haftalığına bir şey dene ve öncesini, sırasını ve sonrasını karşılaştır',
+        'Her aydan sonra ve yıl sonunda özetler, tek tek kartları görsel olarak paylaşabilirsin',
+        'Günde birden fazla kayıt ve hatırlatıcı, ruh halini doğrudan hatırlatıcıda seçebilirsin',
+        'Seçtiğin bir klasöre otomatik yedekleme ve doktorun ya da terapistin için PDF rapor',
+        'İçgörüler ve dönüm noktaları, olağan iniş çıkışlarının ötesine geçeni gösterir',
+      ],
+      id: [
+        'Eksperimen pribadi: tetapkan sesuatu selama beberapa minggu dan bandingkan sebelum, selama, dan sesudahnya',
+        'Ringkasan setelah setiap bulan dan di akhir tahun, dengan kartu yang bisa dibagikan sebagai gambar',
+        'Beberapa catatan dan pengingat per hari, dan kamu bisa memilih suasana hati langsung di pengingat',
+        'Cadangan otomatis ke folder pilihanmu dan laporan PDF untuk dokter atau terapis',
+        'Wawasan dan titik balik menunjukkan apa yang melampaui naik turunmu yang biasa',
+      ],
+    },
+  },
+  {
     version: '1.1.10',
     date: '2026-11-29',
     changes: {
