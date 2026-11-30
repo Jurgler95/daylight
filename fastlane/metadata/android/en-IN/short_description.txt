@@ -1,1 +1,1 @@
-Private mood tracker: offline, no account, no ads. Your entries stay with you.
+Log your mood in seconds. Offline, no account, no tracking. Open source.
