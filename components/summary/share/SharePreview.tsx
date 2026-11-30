@@ -12,7 +12,7 @@ import { formatShort, type DateString } from '@/lib/dates';
 import { exportErrorMessage, saveBase64ToPickedDirectory, shareBase64 } from '@/lib/export/files';
 import { useCloseOnLock } from '@/lib/lock/useCloseOnLock';
 import type { Summary } from '@/lib/summary';
-import { cardPrivacy, overviewDays, SHOWN, storyCard, type CardPhoto, type Reveal, type ShareTarget } from '@/lib/summary/share';
+import { cardPrivacy, overviewDayChoices, SHOWN, storyCard, type CardPhoto, type Reveal, type ShareTarget } from '@/lib/summary/share';
 import { TOUCH_TARGET, spacing, useTheme } from '@/lib/theme';
 
 import { loadSharePhoto } from './photo';
@@ -63,10 +63,11 @@ export function SharePreview({ target, summary, catalog, today, onClose }: Props
   const context = useMemo(() => ({ t, catalog, today, overviewDate }), [t, catalog, today, overviewDate]);
   const privacy = useMemo(() => cardPrivacy(target, summary, context), [target, summary, context]);
   const card = useMemo(() => storyCard(target, summary, context, reveal, photos), [target, summary, context, reveal, photos]);
-  // The overview offers a choice of day once there is more than one with a photo and the card has room for it.
+  // The overview offers the days the card has room for, once there is more than one. Not taken from
+  // the card itself: a pick the card could not show would otherwise take the choice away with it.
   const dayChoices = useMemo(
-    () => (target.kind === 'section' && target.section === 'overview' && card.kind === 'overview' && card.day ? overviewDays(summary) : []),
-    [target, card, summary],
+    () => (target.kind === 'section' && target.section === 'overview' ? overviewDayChoices(summary, context) : []),
+    [target, summary, context],
   );
   const scale = area.width > 0 ? Math.min(area.width / CARD_WIDTH, area.height / CARD_HEIGHT) : 0;
 
@@ -164,7 +165,7 @@ export function SharePreview({ target, summary, catalog, today, onClose }: Props
             </AppText>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.dayRow}>
               {dayChoices.map((day) => {
-                const selected = (overviewDate ?? dayChoices[0]!.date) === day.date;
+                const selected = (dayChoices.some((choice) => choice.date === overviewDate) ? overviewDate : dayChoices[0]!.date) === day.date;
                 const mood = levelMood(catalog, day.level);
                 return (
                   <Pressable

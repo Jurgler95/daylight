@@ -9,10 +9,12 @@ import {
   defaultGroups,
   defaultMoods,
   groupName,
+  guessJournalLanguage,
   isStandardMood,
   knownActivitiesByGroup,
   standardActivityKey,
   standardGroupKey,
+  standardLanguages,
   standardMoodLabel,
   starterActivities,
 } from '../known';
@@ -23,10 +25,10 @@ describe('standard names', () => {
   it('knows every mood of every language at its own level only', () => {
     for (const language of LANGUAGES) {
       for (const mood of defaultMoods(language)) {
-        expect(isStandardMood(mood.label, mood.level)).toBe(true);
+        expect(isStandardMood(mood.label, mood.level, [language])).toBe(true);
         expect(standardMoodLabel(mood.level, language)).toBe(mood.label);
         for (const other of [1, 2, 3, 4, 5].filter((level) => level !== mood.level)) {
-          expect(isStandardMood(mood.label, other)).toBe(false);
+          expect(isStandardMood(mood.label, other, [language])).toBe(false);
         }
       }
     }
@@ -36,10 +38,26 @@ describe('standard names', () => {
     expect(isStandardMood('rad', 5)).toBe(false);
   });
 
+  it('counts only German, English and the given languages, so a self-made "Normal" stays the user’s own', () => {
+    const normal = standardMoodLabel(3, 'es');
+    expect(isStandardMood(normal, 3, standardLanguages('en'))).toBe(false);
+    expect(isStandardMood(normal, 3, standardLanguages('en', ['es']))).toBe(true);
+    expect(isStandardMood('Good', 4, standardLanguages('pl'))).toBe(true);
+    expect(standardGroupKey(groupName('work', 'es'), standardLanguages('en'))).toBeNull();
+    expect(standardGroupKey(groupName('work', 'es'), standardLanguages('es'))).toBe('work');
+  });
+
+  it('guesses the language of a backup only from several of its standard names', () => {
+    const spanish = defaultMoods('es').map(({ label, level }) => ({ label, level }));
+    expect(guessJournalLanguage(spanish, defaultGroups('es').map((name) => ({ name })))).toBe('es');
+    const english = [...defaultMoods('en').map(({ label, level }) => ({ label, level })), { label: standardMoodLabel(3, 'es'), level: 3 }];
+    expect(guessJournalLanguage(english, defaultGroups('en').map((name) => ({ name })))).toBeNull();
+  });
+
   it('finds each group under its name in every language', () => {
     for (const language of LANGUAGES) {
-      defaultGroups(language).forEach((name, index) => expect(standardGroupKey(name)).toBe(GROUP_KEYS[index]));
-      expect(standardGroupKey(groupName('imported', language))).toBe('imported');
+      defaultGroups(language).forEach((name, index) => expect(standardGroupKey(name, [language])).toBe(GROUP_KEYS[index]));
+      expect(standardGroupKey(groupName('imported', language), [language])).toBe('imported');
     }
     expect(standardGroupKey('Hobbys')).toBeNull();
   });
@@ -50,7 +68,7 @@ describe('standard names', () => {
       starterActivities(language).forEach((starters, group) => {
         starters.forEach((activity, index) => {
           const key = german[group]![index]!.name;
-          expect(standardActivityKey(activity.name, GROUP_KEYS[group]!)).toBe(key);
+          expect(standardActivityKey(activity.name, GROUP_KEYS[group]!, [language])).toBe(key);
           expect(activityName(key as never, language)).toBe(activity.name);
         });
       });
@@ -65,7 +83,7 @@ describe('standard names', () => {
   it('has no two activities of one group sharing a name in any language', () => {
     for (const activity of knownActivitiesByGroup()) {
       for (const language of LANGUAGES) {
-        expect([language, standardActivityKey(activityName(activity.name as never, language), standardGroupKey(activity.group))]).toEqual([language, activity.name]);
+        expect([language, standardActivityKey(activityName(activity.name as never, language), standardGroupKey(activity.group), [language])]).toEqual([language, activity.name]);
       }
     }
   });

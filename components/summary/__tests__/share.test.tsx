@@ -9,7 +9,7 @@ import { buildCatalog, type Catalog } from '@/lib/catalog/catalog';
 import { addDaysToDateString, type DateString } from '@/lib/dates';
 import { buildSummary, parseSummaryKey, type MonthSummary, type Summary, type SummaryEntry, type SummarySource, type YearSummary } from '@/lib/summary';
 import { iconGlyph } from '@/lib/icons/glyph';
-import { cardPrivacy, overviewDays, storyCard, type CardFigure, type CardPhoto, type Reveal, type ShareTarget, type StoryCardModel } from '@/lib/summary/share';
+import { cardPrivacy, overviewDayChoices, overviewDays, storyCard, type CardFigure, type CardPhoto, type Reveal, type ShareTarget, type StoryCardModel } from '@/lib/summary/share';
 import { overviewLayout } from '@/lib/summary/cardLayout';
 import { palettes, ThemeContext } from '@/lib/theme';
 
@@ -283,6 +283,22 @@ describe('the story cards', () => {
     // A month without words, activities or photos offers no switch on the overview.
     const bare = month(source({ entries: entries('2026-01-01', 334).map((entry) => ({ ...entry, note: null, photos: [], activity_ids: [] })) }));
     expect(cardPrivacy({ kind: 'section', section: 'overview' }, bare, context)).toEqual({ text: null, photos: [], activities: false });
+  });
+
+  it('offers only days the overview has room for and never loses the day to a pick it cannot show', () => {
+    const summary = month();
+    const context = { t, catalog: catalog(), today };
+    const choices = overviewDayChoices(summary, context);
+    for (const day of choices) {
+      const card = storyCard({ kind: 'section', section: 'overview' }, summary, { ...context, overviewDate: day.date });
+      expect(card.kind === 'overview' && card.day).toBeTruthy();
+    }
+    // A day the card has no room for, picked anyway, falls back to the best one that fits.
+    const left = overviewDays(summary).find((day) => !choices.includes(day));
+    if (left) {
+      const card = storyCard({ kind: 'section', section: 'overview' }, summary, { ...context, overviewDate: left.date });
+      expect(card.kind === 'overview' && card.day).toBeTruthy();
+    }
   });
 
   it('puts the best day on the overview, with or without photo, and takes another one when picked', () => {
@@ -715,7 +731,9 @@ describe('the preview', () => {
 
   it('lets the overview pick another day and loads its photo', async () => {
     const summary = month();
-    const days = overviewDays(summary);
+    // Only the days the card has room for: a day without photo that would push out the days per mood is not offered.
+    const days = overviewDayChoices(summary, { t, catalog: catalog(), today });
+    expect(days.length).toBeGreaterThan(1);
     await open(summary, { kind: 'section', section: 'overview' });
     const choices = screen.getAllByRole('radio');
     expect(choices).toHaveLength(days.length);

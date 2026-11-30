@@ -151,7 +151,7 @@ export function applyDaylioImport(
   db: Database,
   parsed: ParsedDaylio,
   /** Without `store`, photos in the file are left out. */
-  options: { mode: ImportMode; choices?: ImportChoices; skipErrors?: boolean; source?: EntrySource; store?: PhotoStore },
+  options: { mode: ImportMode; choices?: ImportChoices; skipErrors?: boolean; source?: EntrySource; store?: PhotoStore; keep?: ReadonlySet<string> },
 ): ImportOutcome {
   if (parsed.errors.length > 0 && !options.skipErrors) throw new ImportHasErrorsError(parsed.errors.length);
   const files = parsed.photoFiles;
@@ -172,6 +172,7 @@ export function applyDaylioImport(
       return { added, duplicates: plan.duplicates, skipped: parsed.errors.length, photos };
     });
   } finally {
-    if (store) sweepPhotos(db, store);
+    // Photos of saved drafts are in no entry yet; without `keep` the sweep would delete them.
+    if (store) sweepPhotos(db, store, options.keep);
   }
 }

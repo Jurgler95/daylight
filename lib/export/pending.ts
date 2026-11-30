@@ -61,11 +61,13 @@ export interface ApplyOptions {
   skipErrors?: boolean;
   /** Where photos go; without one, a file's photos are left out. */
   store?: PhotoStore;
+  /** Photo files the cleanup after the import must leave, those of saved drafts (`savedDraftPhotos`). */
+  keep?: ReadonlySet<string>;
 }
 
 /** Writes a pending import in one transaction and returns how many entries were added. */
 export function applyPendingImport(db: Database, file: PendingImport, options: ApplyOptions): number {
-  if (file.kind === 'json') return applyImport(db, file.payload, options.mode, { store: options.store, files: file.photos }).added;
+  if (file.kind === 'json') return applyImport(db, file.payload, options.mode, { store: options.store, files: file.photos, keep: options.keep }).added;
   return applyDaylioImport(db, file.parsed, options).added;
 }
 

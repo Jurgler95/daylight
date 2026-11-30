@@ -30,7 +30,7 @@ import type { ImportMode } from '@/lib/daylio/apply';
 import { sweepPhotos, writePhotos, type PhotoStore } from '@/lib/photos/store';
 import { onEntryDays } from '@/lib/turning/rules';
 
-import { matchPayload, mergeImport } from './merge';
+import { matchPayload, mergeImport, payloadLanguages } from './merge';
 import { migrateExportFormat } from './migrateFormat';
 import { exportSchema, type ExportPayload } from './schema';
 import { experimentsLost } from './summary';
@@ -63,19 +63,20 @@ export interface ImportSummary {
 /** The name a new row will carry once `tidyStandards` has run: a standard one in the app's language. */
 function createdNames(payload: ExportPayload, matches: ReturnType<typeof matchPayload>): ImportSummary['created'] {
   const groupNames = new Map(payload.activity_groups.map((group) => [group.id, group.name]));
+  const languages = payloadLanguages(payload);
   const isNew = (found: Map<number, number | null>, id: number) => found.get(id) === null;
   const unique = (names: string[]) => [...new Set(names)];
   return {
     moods: unique(
       payload.moods
         .filter((mood) => isNew(matches.moods, mood.id))
-        .map((mood) => (isStandardMood(mood.label, mood.level) ? standardMoodLabel(mood.level as MoodLevel) : mood.label)),
+        .map((mood) => (isStandardMood(mood.label, mood.level, languages) ? standardMoodLabel(mood.level as MoodLevel) : mood.label)),
     ),
     groups: unique(
       payload.activity_groups
         .filter((group) => isNew(matches.groups, group.id))
         .map((group) => {
-          const key = standardGroupKey(group.name);
+          const key = standardGroupKey(group.name, languages);
           return key ? groupName(key) : group.name;
         }),
     ),
@@ -83,7 +84,7 @@ function createdNames(payload: ExportPayload, matches: ReturnType<typeof matchPa
       payload.activities
         .filter((activity) => isNew(matches.activities, activity.id))
         .map((activity) => {
-          const slot = standardActivityKey(activity.name, standardGroupKey(groupNames.get(activity.group_id) ?? ''));
+          const slot = standardActivityKey(activity.name, standardGroupKey(groupNames.get(activity.group_id) ?? '', languages), languages);
           return slot ? activityName(slot) : activity.name;
         }),
     ),
@@ -94,6 +95,8 @@ function createdNames(payload: ExportPayload, matches: ReturnType<typeof matchPa
 export interface PhotoTransfer {
   store?: PhotoStore;
   files?: ReadonlyMap<string, Uint8Array>;
+  /** Files the cleanup must leave although no entry points to them: the photos of saved drafts. */
+  keep?: ReadonlySet<string>;
 }
 
 /** Photo rows whose file is actually there, in the ZIP or already on the device; the rest is dropped. */
@@ -144,11 +147,11 @@ export function applyImport(db: Database, payload: ExportPayload, mode: ImportMo
       const result = mode === 'replace' ? replaceAll(tx, usable) : mergeImport(tx, usable);
       restoreHealth(tx, payload);
       // A backup from a journal in another language brings its standard moods and groups in that one.
-      tidyStandards(tx);
+      tidyStandards(tx, undefined, payloadLanguages(payload));
       return result;
     });
   } finally {
-    if (store) sweepPhotos(db, store);
+    if (store) sweepPhotos(db, store, photos.keep);
   }
 }
 

@@ -274,28 +274,45 @@ export function knownActivitiesByGroup(): { group: string; name: string; icon: I
  * own and stays as it is. Import aliases and variants ("rad", "Besuch") do not count here.
  */
 
-/** Every app language's name of each mood level, folded. */
-const STANDARD_MOOD_NAMES = new Map<number, Set<string>>(
-  ([5, 4, 3, 2, 1] as const).map((level) => [level, new Set(LANGUAGES.map((language) => fold(standardMoodLabel(level, language))))]),
-);
+/**
+ * The languages whose standard names count: German and English always, then `language` and any
+ * `extra` (the language a journal is switched away from, or the one a backup was made in). Not every
+ * language: a self-made "Normal" in an English journal is the Spanish name of level 3, and counting it
+ * as standard would merge it into "Okay" for good.
+ */
+export function standardLanguages(language: Language = currentLanguage(), extra: readonly (Language | null | undefined)[] = []): Language[] {
+  return [...new Set<Language>(['de', 'en', language, ...extra.filter((l): l is Language => !!l)])];
+}
+
+/** Per language, the folded name of each mood level. */
+const STANDARD_MOOD_NAMES = Object.fromEntries(
+  LANGUAGES.map((language) => [language, new Map(([5, 4, 3, 2, 1] as const).map((level) => [level as number, fold(standardMoodLabel(level, language))]))]),
+) as Record<Language, Map<number, string>>;
 
 /** The app's name of a mood level in `language`. */
 export function standardMoodLabel(level: MoodLevel, language: Language = currentLanguage()): string {
   return MOODS_BY_LANGUAGE[language].find((mood) => mood.level === level)?.label ?? '';
 }
 
-/** Whether `label` is the app's own name of `level` in any of its languages. */
-export function isStandardMood(label: string, level: number): boolean {
-  return STANDARD_MOOD_NAMES.get(level)?.has(fold(label.trim())) ?? false;
+/** Whether `label` is the app's own name of `level` in one of `languages`. */
+export function isStandardMood(label: string, level: number, languages: readonly Language[] = standardLanguages()): boolean {
+  const key = fold(label.trim());
+  return languages.some((language) => STANDARD_MOOD_NAMES[language].get(level) === key);
 }
 
-const GROUP_KEY_BY_NAME = new Map<string, GroupKey>(
-  (Object.keys(GROUP_NAMES) as GroupKey[]).flatMap((key) => Object.values(GROUP_NAMES[key]).map((name) => [fold(name), key] as const)),
-);
+/** Per language, each standard group name, folded, with its slot. */
+const GROUP_KEY_BY_NAME = Object.fromEntries(
+  LANGUAGES.map((language) => [language, new Map((Object.keys(GROUP_NAMES) as GroupKey[]).map((key) => [fold(GROUP_NAMES[key][language]), key] as const))]),
+) as Record<Language, Map<string, GroupKey>>;
 
-/** The slot of a standard group name in any app language, or null for a group of the user's own. */
-export function standardGroupKey(name: string): GroupKey | null {
-  return GROUP_KEY_BY_NAME.get(fold(name.trim())) ?? null;
+/** The slot of a standard group name in one of `languages`, or null for a group of the user's own. */
+export function standardGroupKey(name: string, languages: readonly Language[] = standardLanguages()): GroupKey | null {
+  const key = fold(name.trim());
+  for (const language of languages) {
+    const slot = GROUP_KEY_BY_NAME[language].get(key);
+    if (slot) return slot;
+  }
+  return null;
 }
 
 const ACTIVITY_NAMES_BY_KEY = new Map<ActivityKey, readonly string[]>(
@@ -310,27 +327,54 @@ export function activityName(key: ActivityKey, language: Language = currentLangu
   return english.charAt(0).toUpperCase() + english.slice(1);
 }
 
-/** Per standard group, every app language's name of each of its activities, folded. The first slot wins a clash. */
+/** Per standard group and language, the name of each of its activities, folded. The first slot wins a clash. */
 const STANDARD_ACTIVITY_KEYS = Object.fromEntries(
-  DEFAULT_GROUP_KEYS.map((group) => {
-    const keys = new Map<string, ActivityKey>();
-    for (const [names] of ACTIVITIES[group]) {
-      for (const language of LANGUAGES) {
-        const name = fold(activityName(names[0], language));
-        if (!keys.has(name)) keys.set(name, names[0]);
-      }
-    }
-    return [group, keys];
-  }),
-) as Record<DefaultGroupKey, Map<string, ActivityKey>>;
+  DEFAULT_GROUP_KEYS.map((group) => [
+    group,
+    Object.fromEntries(
+      LANGUAGES.map((language) => {
+        const keys = new Map<string, ActivityKey>();
+        for (const [names] of ACTIVITIES[group]) {
+          const name = fold(activityName(names[0], language));
+          if (!keys.has(name)) keys.set(name, names[0]);
+        }
+        return [language, keys];
+      }),
+    ),
+  ]),
+) as Record<DefaultGroupKey, Record<Language, Map<string, ActivityKey>>>;
 
 /**
- * The slot of a standard activity inside the standard group `group`, or null. Only within its own
- * group: a "Gut" in a group of the user's own is not the sleep one.
+ * The slot of a standard activity inside the standard group `group`, named in one of `languages`, or
+ * null. Only within its own group: a "Gut" in a group of the user's own is not the sleep one.
  */
-export function standardActivityKey(name: string, group: GroupKey | null): ActivityKey | null {
+export function standardActivityKey(name: string, group: GroupKey | null, languages: readonly Language[] = standardLanguages()): ActivityKey | null {
   if (!group || group === 'imported') return null;
-  return STANDARD_ACTIVITY_KEYS[group].get(fold(name.trim())) ?? null;
+  const key = fold(name.trim());
+  for (const language of languages) {
+    const slot = STANDARD_ACTIVITY_KEYS[group][language].get(key);
+    if (slot) return slot;
+  }
+  return null;
+}
+
+/**
+ * The language a backup was most likely made in: the one other than German and English whose
+ * standard mood and group names it carries most often, at least three of them. Null when none stands out.
+ */
+export function guessJournalLanguage(moods: readonly { label: string; level: number }[], groups: readonly { name: string }[]): Language | null {
+  let best: Language | null = null;
+  let bestCount = 2;
+  let tie = false;
+  for (const language of LANGUAGES) {
+    if (language === 'de' || language === 'en') continue;
+    const count =
+      moods.filter((mood) => isStandardMood(mood.label, mood.level, [language])).length +
+      groups.filter((group) => standardGroupKey(group.name, [language]) !== null).length;
+    if (count > bestCount) [best, bestCount, tie] = [language, count, false];
+    else if (count === bestCount && best !== null) tie = true;
+  }
+  return tie ? null : best;
 }
 
 const ACTIVITY_KEY_BY_ANY_NAME = new Map<string, { key: ActivityKey; group: DefaultGroupKey }>();

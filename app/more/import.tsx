@@ -9,6 +9,8 @@ import { AppText, Button, Card, EmptyState, Screen, Segmented, ToggleRow } from 
 import { getDb } from '@/db';
 import type { ImportMode } from '@/lib/daylio/apply';
 import type { ImportChoices } from '@/lib/daylio/plan';
+import { fileDraftStorage } from '@/lib/entry/draftFile';
+import { savedDraftPhotos } from '@/lib/entry/savedDrafts';
 import { applyPendingImport, usePendingImport } from '@/lib/export/pending';
 import { createdText, summaryText } from '@/lib/export/summary';
 import { useImportPreview } from '@/lib/export/useImportPreview';
@@ -47,7 +49,7 @@ export default function ImportScreen() {
   const run = () => {
     setBusy(true);
     try {
-      const added = mutate(() => applyPendingImport(getDb(), file, { mode, choices, skipErrors, store: filePhotoStore }));
+      const added = mutate(() => applyPendingImport(getDb(), file, { mode, choices, skipErrors, store: filePhotoStore, keep: savedDraftPhotos(fileDraftStorage) }));
       reloadSettings();
       haptics.confirm();
       setFile(null);

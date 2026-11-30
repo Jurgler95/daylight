@@ -1,6 +1,6 @@
 import { eq, inArray } from 'drizzle-orm';
 
-import { activityName, groupName, isStandardMood, standardActivityKey, standardGroupKey, standardMoodLabel } from '@/lib/daylio/known';
+import { activityName, groupName, isStandardMood, standardActivityKey, standardGroupKey, standardLanguages, standardMoodLabel } from '@/lib/daylio/known';
 import type { ActivityKey, GroupKey } from '@/lib/i18n/content';
 import { currentLanguage, type Language } from '@/lib/i18n/language';
 import { fold } from '@/lib/search/fold';
@@ -11,8 +11,10 @@ import { mergeActivities } from './activities';
 
 /**
  * Keeps the moods, groups and activities the app brought in the app's language and each of them
- * once. A row counts as standard while its name is still the app's name for its slot in one of its
- * languages (`lib/daylio/known.ts`); renamed rows are the user's own and stay as they are.
+ * once. A row counts as standard while its name is still the app's name for its slot in German,
+ * English, `language` or one of `also` (`standardLanguages` in `lib/daylio/known.ts`): the language a
+ * journal is switched away from, or the one a backup was made in. Renamed rows and names from other
+ * languages are the user's own and stay as they are, so a self-made "Normal" is never merged away.
  *
  * - Several standard moods of one level (a backup from a journal in another language) become one:
  *   their entries move to the one kept, the others go. Same for standard groups (their activities
@@ -22,10 +24,11 @@ import { mergeActivities } from './activities';
  * Cheap and idempotent: it reads three small tables and writes only what is off. Runs on every
  * start, after a language switch and after an import. Expects to run inside a transaction.
  */
-export function tidyStandards(tx: Database, language: Language = currentLanguage()): void {
-  tidyMoods(tx, language);
-  tidyGroups(tx, language);
-  tidyActivities(tx, language);
+export function tidyStandards(tx: Database, language: Language = currentLanguage(), also: readonly (Language | null | undefined)[] = []): void {
+  const languages = standardLanguages(language, also);
+  tidyMoods(tx, language, languages);
+  tidyGroups(tx, language, languages);
+  tidyActivities(tx, language, languages);
 }
 
 /** Active first, then the one already named in `language`, then the one further up the list. */
@@ -49,9 +52,9 @@ function bySlot<T, K>(rows: readonly T[], slot: (row: T) => K | null): Map<K, T[
   return slots;
 }
 
-function tidyMoods(tx: Database, language: Language): void {
+function tidyMoods(tx: Database, language: Language, languages: readonly Language[]): void {
   const rows = tx.select().from(moods).all();
-  const slots = bySlot<Mood, MoodLevel>(rows, (mood) => (isStandardMood(mood.label, mood.level) ? (mood.level as MoodLevel) : null));
+  const slots = bySlot<Mood, MoodLevel>(rows, (mood) => (isStandardMood(mood.label, mood.level, languages) ? (mood.level as MoodLevel) : null));
   for (const [level, standard] of slots) {
     const label = standardMoodLabel(level, language);
     const [keep, ...others] = keeperFirst(standard, (mood) => mood.label, label);
@@ -65,9 +68,9 @@ function tidyMoods(tx: Database, language: Language): void {
   }
 }
 
-function tidyGroups(tx: Database, language: Language): void {
+function tidyGroups(tx: Database, language: Language, languages: readonly Language[]): void {
   const groups = tx.select().from(activityGroups).all();
-  const slots = bySlot<ActivityGroup, GroupKey>(groups, (group) => standardGroupKey(group.name));
+  const slots = bySlot<ActivityGroup, GroupKey>(groups, (group) => standardGroupKey(group.name, languages));
   for (const [key, standard] of slots) {
     const name = groupName(key, language);
     const [keep, ...others] = keeperFirst(standard, (group) => group.name, name);
@@ -77,8 +80,8 @@ function tidyGroups(tx: Database, language: Language): void {
       let order = kept.reduce((max, activity) => Math.max(max, activity.sort_order), -1) + 1;
       const moving = tx.select().from(activities).where(eq(activities.group_id, other.id)).all();
       for (const activity of [...moving].sort((a, b) => a.sort_order - b.sort_order || a.id - b.id)) {
-        const slot = standardActivityKey(activity.name, key);
-        const twin = kept.find((candidate) => fold(candidate.name) === fold(activity.name) || (slot !== null && standardActivityKey(candidate.name, key) === slot));
+        const slot = standardActivityKey(activity.name, key, languages);
+        const twin = kept.find((candidate) => fold(candidate.name) === fold(activity.name) || (slot !== null && standardActivityKey(candidate.name, key, languages) === slot));
         if (twin) {
           mergeActivities(tx, activity.id, twin.id);
           continue;
@@ -93,12 +96,12 @@ function tidyGroups(tx: Database, language: Language): void {
   }
 }
 
-function tidyActivities(tx: Database, language: Language): void {
+function tidyActivities(tx: Database, language: Language, languages: readonly Language[]): void {
   for (const group of tx.select().from(activityGroups).all()) {
-    const key = standardGroupKey(group.name);
+    const key = standardGroupKey(group.name, languages);
     if (key === null || key === 'imported') continue;
     const rows = tx.select().from(activities).where(eq(activities.group_id, group.id)).all();
-    const slots = bySlot<Activity, ActivityKey>(rows, (activity) => standardActivityKey(activity.name, key));
+    const slots = bySlot<Activity, ActivityKey>(rows, (activity) => standardActivityKey(activity.name, key, languages));
     for (const [slot, standard] of slots) {
       const name = activityName(slot, language);
       const [keep, ...others] = keeperFirst(standard, (activity) => activity.name, name);

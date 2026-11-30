@@ -41,6 +41,15 @@ describe('backup archive', () => {
     expect(targetStore.files.get('photo-a.jpg')).toEqual(PHOTO);
   });
 
+  it('leaves the photos of saved drafts when it cleans up after an import', () => {
+    const { db, store } = journal();
+    const file = readImportBytes('daylight-export.zip', archive(db, store));
+    const target = createTestDb();
+    const targetStore = memoryPhotoStore({ 'draft.jpg': new Uint8Array([3]), 'left-over.jpg': new Uint8Array([7]) });
+    applyPendingImport(target, file, { mode: 'merge', store: targetStore, keep: new Set(['draft.jpg']) });
+    expect([...targetStore.files.keys()].sort()).toEqual(['draft.jpg', 'photo-a.jpg', 'photo-b.jpg']);
+  });
+
   it('merge brings the photos to entries that are already there', () => {
     const { db, store } = journal();
     const bytes = archive(db, store);

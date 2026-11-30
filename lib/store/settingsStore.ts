@@ -28,12 +28,18 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
   load: () => set({ settings: withLanguage(getSettings(getDb())) }),
   update: (patch) => {
     const previous = get().settings?.language ?? deviceLanguage();
-    const settings = withLanguage(updateSettings(getDb(), patch));
+    // One transaction: the moods, groups and activities the app brought follow the language (renamed
+    // ones stay). Only now does the old language still count as standard, so a stop in between must
+    // never leave the new language stored with the old names.
+    const stored = getDb().transaction((tx) => {
+      const row = updateSettings(tx, patch);
+      const next = row.language ?? deviceLanguage();
+      if (next !== previous) tidyStandards(tx, next, [previous]);
+      return row;
+    });
+    const settings = withLanguage(stored);
     set({ settings });
-    const language = settings.language ?? deviceLanguage();
-    if (language === previous) return;
-    // The moods, groups and activities the app brought follow the language; renamed ones stay.
-    getDb().transaction((tx) => tidyStandards(tx, language));
+    if ((settings.language ?? deviceLanguage()) === previous) return;
     useDataVersion.getState().bump();
   },
 }));

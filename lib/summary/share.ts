@@ -206,10 +206,20 @@ export function overviewDays(summary: Summary): SummaryDay[] {
   return summary.cardDays;
 }
 
-/** The day of the overview card: the one picked in the preview, else the best (`overviewDays`). */
-function overviewDay(summary: Summary, date?: DateString | null): SummaryDay | null {
-  const days = overviewDays(summary);
-  return (date ? days.find((day) => day.date === date) : undefined) ?? days[0] ?? null;
+/**
+ * The days the overview card has room for, best first: the ones the preview offers. A day without a
+ * photo is left out where its tile would push out the days per mood. The layout does not depend on
+ * the switches, so this holds whatever is switched on.
+ */
+export function overviewDayChoices(summary: Summary, context: CardContext): SummaryDay[] {
+  const base = cardBase(summary, context);
+  return overviewDays(summary).filter((day) => overviewCard(base, summary, context, HIDDEN, () => null, day).day !== null);
+}
+
+/** The day of the overview card: the one picked in the preview if it fits, else the best that fits. */
+function overviewDay(summary: Summary, context: CardContext): SummaryDay | null {
+  const days = overviewDayChoices(summary, context);
+  return (context.overviewDate ? days.find((day) => day.date === context.overviewDate) : undefined) ?? days[0] ?? null;
 }
 
 /**
@@ -224,8 +234,7 @@ export function cardPrivacy(target: ShareTarget, summary: Summary, context: Card
   if (target.kind === 'closing') return none;
   switch (target.section) {
     case 'overview': {
-      const card = storyCard(target, summary, context);
-      const day = card.kind === 'overview' && card.day ? overviewDay(summary, context.overviewDate) : null;
+      const day = overviewDay(summary, context);
       return { text: summary.words.length > 0 ? 'words' : null, photos: day?.photo ? [day.photo.file] : [], activities: summary.topActivities.length > 0 };
     }
     case 'shaped':
@@ -296,18 +305,21 @@ export function storyCard(
   reveal: Reveal = HIDDEN,
   photos: ReadonlyMap<string, CardPhoto> = new Map(),
 ): StoryCardModel {
-  const { t, today } = context;
-  const base: CardBase = {
-    eyebrow: t('summary.eyebrow'),
-    title: summaryTitle(t, summary.period, today),
-    tones: periodTones(summary),
-    season: summary.kind === 'month' ? seasonOf(summary.period.from) : null,
-  };
+  const base = cardBase(summary, context);
   const photo = (file: string) => (reveal.photo ? (photos.get(file) ?? null) : null);
 
   if (target.kind === 'day') return dayCard({ ...base, tones: [target.day.level] }, target.day, summary, context, reveal, photo);
   if (target.kind === 'closing') return closingCard(base, summary, context);
   return sectionCard(base, target.section, summary, context, reveal, photo);
+}
+
+function cardBase(summary: Summary, { t, today }: CardContext): CardBase {
+  return {
+    eyebrow: t('summary.eyebrow'),
+    title: summaryTitle(t, summary.period, today),
+    tones: periodTones(summary),
+    season: summary.kind === 'month' ? seasonOf(summary.period.from) : null,
+  };
 }
 
 function closingCard(base: CardBase, summary: Summary, { t, today }: CardContext): StoryCardModel {
@@ -353,11 +365,19 @@ function cardMoods(t: Translate, summary: Summary, catalog: Catalog): CardMood[]
   });
 }
 
-function overviewCard(base: CardBase, summary: Summary, context: CardContext, reveal: Reveal, photo: (file: string) => CardPhoto | null): StoryCardModel {
+/** The overview card with `day`, or with the day `overviewDay` picks; `day` is left out where the card has no room for it. */
+function overviewCard(
+  base: CardBase,
+  summary: Summary,
+  context: CardContext,
+  reveal: Reveal,
+  photo: (file: string) => CardPhoto | null,
+  only?: SummaryDay,
+): Extract<StoryCardModel, { kind: 'overview' }> {
   const { t, catalog } = context;
   const { big, facts } = overviewSplit(t, summary);
   const lines = summary.comparison ? comparisonLines(t, summary.comparison, summary.usual) : [];
-  const day = overviewDay(summary, context.overviewDate);
+  const day = only ?? overviewDay(summary, context);
   const mood = day ? levelMood(catalog, day.level) : null;
   const card: Extract<StoryCardModel, { kind: 'overview' }> = {
     ...base,

@@ -25,7 +25,7 @@ describe('tidyStandards', () => {
 
     tidyStandards(db, 'pl');
     expect(labels(db)[0]).toBe('5:Świetnie');
-    tidyStandards(db, 'de');
+    tidyStandards(db, 'de', ['pl']);
     expect(labels(db)).toEqual(['5:Super', '4:Prima', '3:Ok', '2:Schlecht', '1:Mies']);
     expect(groupNames(db)[1]).toBe('Schlaf');
   });
@@ -88,6 +88,17 @@ describe('tidyStandards', () => {
     createActivity(db, { group_id: own.id, name: 'Gut' });
     tidyStandards(db, 'en');
     expect(listActivities(db).map((activity) => activity.name)).toEqual(['Gut']);
+  });
+
+  it('never merges a self-made mood that carries the standard name of another language', () => {
+    const db = createTestDb();
+    tidyStandards(db, 'en');
+    // "Normal" is the Spanish name of level 3, made here by hand next to "Okay".
+    const normal = createMood(db, { label: 'Normal', level: 3 });
+    const entry = createEntry(db, { date: '2026-03-01', time: '20:00', mood_id: normal.id });
+    tidyStandards(db, 'en');
+    expect(labels(db)).toContain('3:Normal');
+    expect(listEntryDetails(db).find((row) => row.id === entry.id)?.mood_id).toBe(normal.id);
   });
 
   it('does nothing on a tidy journal', () => {

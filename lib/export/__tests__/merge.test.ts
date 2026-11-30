@@ -95,6 +95,48 @@ describe('JSON merge across languages', () => {
     expect(listMoods(target)).toHaveLength(6);
   });
 
+  it('lands a Spanish backup on the English standards but keeps a self-made "Normal" of an English journal', () => {
+    // A journal set up in Spanish: its standard names are those of Spanish.
+    applyLanguage('es');
+    const spanish = createTestDb();
+    tidyStandards(spanish, 'es');
+    const level3 = listMoods(spanish).find((mood) => mood.level === 3)!;
+    createEntry(spanish, { date: '2026-03-05', time: '20:00', mood_id: level3.id });
+    const payload = parseImport(JSON.stringify(buildExport(spanish, '1')));
+
+    const target = englishJournal();
+    const normal = createMood(target, { label: level3.label, level: 3 });
+    createEntry(target, { date: '2026-03-04', time: '20:00', mood_id: normal.id });
+    // Starting the app or merging an English backup leaves it alone.
+    tidyStandards(target, 'en');
+    applyImport(target, parseImport(JSON.stringify(buildExport(target, '1'))), 'merge');
+    expect(listMoods(target).map((mood) => mood.label)).toEqual(['Great', 'Good', 'Okay', 'Bad', 'Awful', level3.label]);
+
+    // A backup that is Spanish through and through brings its moods onto the English ones.
+    applyImport(target, payload, 'merge');
+    expect(listMoods(target).map((mood) => mood.label)).toEqual(['Great', 'Good', 'Okay', 'Bad', 'Awful']);
+    expect(listEntryDetails(target).find((entry) => entry.date === '2026-03-05')!.level).toBe(3);
+  });
+
+  it('merges a backup whose two groups land in one here without breaking on a shared activity', () => {
+    // Merged from two languages before the tidy-up existed: "Work" and "Arbeit", each with a "Meeting".
+    const source = createTestDb();
+    const arbeit = listGroups(source).find((group) => group.name === 'Arbeit')!;
+    const work = createGroup(source, 'Work');
+    const one = createActivity(source, { group_id: arbeit.id, name: 'Meeting' });
+    const two = createActivity(source, { group_id: work.id, name: 'Meeting' });
+    const mood = listMoods(source)[0]!.id;
+    createEntry(source, { date: '2026-03-01', time: '20:00', mood_id: mood, activity_ids: [one.id] });
+    createEntry(source, { date: '2026-03-02', time: '20:00', mood_id: mood, activity_ids: [two.id] });
+    const payload = parseImport(JSON.stringify(buildExport(source, '1')));
+
+    const target = createTestDb();
+    expect(applyImport(target, payload, 'merge')).toEqual({ added: 2, duplicates: 0 });
+    const meetings = listActivities(target).filter((activity) => activity.name === 'Meeting');
+    expect(meetings).toHaveLength(1);
+    expect(listEntryDetails(target).every((entry) => entry.activity_ids.includes(meetings[0]!.id))).toBe(true);
+  });
+
   it('names a replaced journal in the app language', () => {
     const payload = parseImport(JSON.stringify(buildExport(germanJournal(), '1')));
     const target = englishJournal();

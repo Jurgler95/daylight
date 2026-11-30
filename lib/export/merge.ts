@@ -17,7 +17,8 @@ import {
 import type { Database } from '@/db/types';
 import { today as todayDate, type DateString } from '@/lib/dates';
 import { entryIdsByKey, readCatalog } from '@/lib/daylio/apply';
-import { isStandardMood, standardActivityKey, standardGroupKey } from '@/lib/daylio/known';
+import { guessJournalLanguage, isStandardMood, standardActivityKey, standardGroupKey, standardLanguages } from '@/lib/daylio/known';
+import type { Language } from '@/lib/i18n/language';
 import type { Catalog } from '@/lib/daylio/plan';
 import { entryKey, takeKey } from '@/lib/daylio/plan';
 import { experimentKey, type ExperimentSpan } from '@/lib/experiments/rules';
@@ -39,36 +40,50 @@ function shownFirst<T extends { archived: boolean; sort_order: number; id: numbe
 }
 
 /**
- * A standard mood (the app's name for its level in any language) is the standard mood of that level
- * here, so "Gut" from a German backup lands on "Good". A mood of the user's own needs name and level.
+ * The languages whose standard names count for this backup: German, English, the app's language and
+ * the one the backup looks like it was made in (`guessJournalLanguage`). Shared with `tidyStandards`
+ * after the import, so both agree on what is standard.
+ */
+export function payloadLanguages(payload: Pick<ExportPayload, 'moods' | 'activity_groups'>): Language[] {
+  return standardLanguages(undefined, [guessJournalLanguage(payload.moods, payload.activity_groups)]);
+}
+
+/**
+ * A standard mood (the app's name for its level in one of `languages`) is the standard mood of that
+ * level here, so "Gut" from a German backup lands on "Good". A mood of the user's own needs name and level.
  */
 function matchMood<T extends { id: number; label: string; level: number; archived: boolean; sort_order: number }>(
   stored: readonly T[],
   mood: { label: string; level: number },
+  languages: readonly Language[],
 ): T | undefined {
   const same = stored.find((m) => fold(m.label) === fold(mood.label) && m.level === mood.level);
-  if (same || !isStandardMood(mood.label, mood.level)) return same;
-  return shownFirst(stored).find((m) => m.level === mood.level && isStandardMood(m.label, m.level));
+  if (same || !isStandardMood(mood.label, mood.level, languages)) return same;
+  return shownFirst(stored).find((m) => m.level === mood.level && isStandardMood(m.label, m.level, languages));
 }
 
-/** By folded name, and a standard group by its slot in any language ("Schlaf" is "Sleep"). */
-function matchGroup<T extends { id: number; name: string }>(stored: readonly T[], name: string): T | undefined {
+/** By folded name, and a standard group by its slot in one of `languages` ("Schlaf" is "Sleep"). */
+function matchGroup<T extends { id: number; name: string }>(stored: readonly T[], name: string, languages: readonly Language[]): T | undefined {
   const same = stored.find((g) => fold(g.name) === fold(name));
-  const key = standardGroupKey(name);
+  const key = standardGroupKey(name, languages);
   if (same || key === null) return same;
-  return stored.find((g) => standardGroupKey(g.name) === key);
+  return stored.find((g) => standardGroupKey(g.name, languages) === key);
 }
 
 /** By folded name inside the group, and a standard activity of a standard group by its slot ("Müde" is "Tired"). */
-function matchActivity(catalog: Catalog, groupId: number, name: string, payloadGroup: string): Catalog['activities'][number] | undefined {
-  const inGroup = catalog.activities.filter((a) => a.group_id === groupId);
+function matchActivity<T extends { group_id: number; name: string }>(
+  inGroup: readonly T[],
+  storedGroup: { name: string } | undefined,
+  name: string,
+  payloadGroup: string,
+  languages: readonly Language[],
+): T | undefined {
   const same = inGroup.find((a) => fold(a.name) === fold(name));
-  const groupKey = standardGroupKey(payloadGroup);
-  const slot = standardActivityKey(name, groupKey);
+  const groupKey = standardGroupKey(payloadGroup, languages);
+  const slot = standardActivityKey(name, groupKey, languages);
   if (same || slot === null) return same;
-  const storedGroup = catalog.groups.find((g) => g.id === groupId);
-  if (!storedGroup || standardGroupKey(storedGroup.name) !== groupKey) return undefined;
-  return inGroup.find((a) => standardActivityKey(a.name, groupKey) === slot);
+  if (!storedGroup || standardGroupKey(storedGroup.name, languages) !== groupKey) return undefined;
+  return inGroup.find((a) => standardActivityKey(a.name, groupKey, languages) === slot);
 }
 
 export interface Matches {
@@ -84,13 +99,23 @@ export interface Matches {
 
 export function matchPayload(db: Database, payload: ExportPayload): Matches {
   const catalog = readCatalog(db);
-  const groups = new Map(payload.activity_groups.map((group) => [group.id, matchGroup(catalog.groups, group.name)?.id ?? null]));
-  const moodMatches = new Map(payload.moods.map((mood) => [mood.id, matchMood(catalog.moods, mood)?.id ?? null]));
+  const languages = payloadLanguages(payload);
+  const groups = new Map(payload.activity_groups.map((group) => [group.id, matchGroup(catalog.groups, group.name, languages)?.id ?? null]));
+  const moodMatches = new Map(payload.moods.map((mood) => [mood.id, matchMood(catalog.moods, mood, languages)?.id ?? null]));
   const payloadGroups = new Map(payload.activity_groups.map((group) => [group.id, group.name]));
   const activityMatches = new Map(
     payload.activities.map((activity) => {
       const groupId = groups.get(activity.group_id) ?? null;
-      const match = groupId === null ? undefined : matchActivity(catalog, groupId, activity.name, payloadGroups.get(activity.group_id) ?? '');
+      const match =
+        groupId === null
+          ? undefined
+          : matchActivity(
+              catalog.activities.filter((a) => a.group_id === groupId),
+              catalog.groups.find((g) => g.id === groupId),
+              activity.name,
+              payloadGroups.get(activity.group_id) ?? '',
+              languages,
+            );
       return [activity.id, match?.id ?? null];
     }),
   );
@@ -182,11 +207,25 @@ export function mergeImport(tx: Database, payload: ExportPayload, today: DateStr
     tx.insert(scales).values(row).returning({ id: scales.id }).get().id,
   );
   const existingActivities = tx.select().from(activities).all();
+  const storedGroups = tx.select().from(activityGroups).all();
+  const payloadGroups = new Map(payload.activity_groups.map((group) => [group.id, group.name]));
+  const languages = payloadLanguages(payload);
   const activityIds = new Map<number, number>();
   for (const activity of [...payload.activities].sort((a, b) => a.sort_order - b.sort_order)) {
     const { id, ...rest } = activity;
     const groupId = groupIds.get(activity.group_id) as number;
-    const found = matches.activities.get(id) ?? null;
+    // Two groups of the backup ("Work" and "Arbeit") can land in one group here, so an activity may
+    // meet one this merge just added; inserting it again would break the unique group and name.
+    const found =
+      matches.activities.get(id) ??
+      matchActivity(
+        existingActivities.filter((a) => a.group_id === groupId),
+        storedGroups.find((g) => g.id === groupId),
+        activity.name,
+        payloadGroups.get(activity.group_id) ?? '',
+        languages,
+      )?.id ??
+      null;
     const order = nextOrder(existingActivities.filter((a) => a.group_id === groupId));
     const created = found ?? tx.insert(activities).values({ ...rest, group_id: groupId, sort_order: order }).returning().get();
     if (typeof created !== 'number') existingActivities.push(created);
