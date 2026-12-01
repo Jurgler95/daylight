@@ -29,6 +29,11 @@ Eingereicht am 2026-12-01 als Merge Request [fdroiddata!60046](https://gitlab.co
 - Rezept mit 1.2.0 im Image des Buildservers gebaut (lokal, x86 emuliert, ca. 30 Minuten und rund 16 GB Speicher). Der Build läuft durch, 1644 Gradle-Tasks. Gegen `daylight-1.2.0.apk` von GitHub (Gradle auf dem Runner, Temurin 17) aber 15 Dateien verschieden: `resources.arsc` (IP des Build-Rechners), 12 `.so` nur in der Build-ID (hängt an den Pfaden), `classes*.dex` (Bytecode und R8-Map-ID, JDK 17 gegen 21), dazu die Reihenfolge der Einträge. Daraus die Entscheidungen oben.
 - Danach `fdroid/build.sh` zweimal unabhängig gebaut, auf dem GitHub-Runner (`fdroid-build.yml`) und lokal im selben Image: zuerst nur `classes2.dex` verschieden (Reihenfolge der Glide-Module), nach `withDeterministicGlideModules.js` beide APKs Byte für Byte gleich (SHA-256 `af0e368d…`). Die Runner-APK mit einem Testschlüssel per `apksigner` signiert, `apksigcopier compare` gegen den lokalen Build: gleich. Das ist die Prüfung, die F-Droid mit `Binaries:` macht.
 
+## Geprüft (2026-12-01)
+
+- Pipeline 3137020422 im Merge Request (linsui hat sie angestoßen): `fdroid build` scheiterte, weil kein JDK 17 da war, `checkupdates` an der fehlenden Version (kein `UpdateCheckData`). Alle anderen Jobs grün, die Code-Quality-Meldungen zu den Fastlane-Texten sind nur Info.
+- Lokal im Image `fdroidserver:buildserver` (gleicher Digest wie `buildserver-trixie` der CI) mit Nachladen aus: Toolchain per sed auf 21 scheitert zweimal (Java 17 gegen Kotlin 21, dann `jvmTarget = '17'` in datetimepicker). Mit JDK 17 aus bookworm läuft der Build durch. Den Commit von 1.2.1 damit gebaut: `apksigcopier compare` gegen `daylight-1.2.1.apk` von GitHub gleich. Kein neues Release nötig, im Merge Request reicht das neue Rezept.
+
 ## Offen
 
 1. Merge Request !60046 begleiten: Pipeline-Ergebnis und Rückfragen der Prüfer. Kommt vor dem Merge ein neues Release, im Merge Request `versionName`, `versionCode`, `commit`, `CurrentVersion` und `CurrentVersionCode` nachziehen, nur die neueste Version im Rezept.
