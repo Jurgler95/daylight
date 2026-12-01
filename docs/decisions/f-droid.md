@@ -32,7 +32,8 @@ Eingereicht am 2026-12-01 als Merge Request [fdroiddata!60046](https://gitlab.co
 ## Geprüft (2026-12-01)
 
 - Pipeline 3137020422 im Merge Request (linsui hat sie angestoßen): `fdroid build` scheiterte, weil kein JDK 17 da war, `checkupdates` an der fehlenden Version (kein `UpdateCheckData`). Alle anderen Jobs grün, die Code-Quality-Meldungen zu den Fastlane-Texten sind nur Info.
-- Lokal im Image `fdroidserver:buildserver` (gleicher Digest wie `buildserver-trixie` der CI) mit Nachladen aus: Toolchain per sed auf 21 scheitert zweimal (Java 17 gegen Kotlin 21, dann `jvmTarget = '17'` in datetimepicker). Mit JDK 17 aus bookworm läuft der Build durch. Den Commit von 1.2.1 damit gebaut: `apksigcopier compare` gegen `daylight-1.2.1.apk` von GitHub gleich. Kein neues Release nötig, im Merge Request reicht das neue Rezept.
+- Lokal im Image `fdroidserver:buildserver` (gleicher Digest wie `buildserver-trixie` der CI) mit Nachladen aus: Toolchain per sed auf 21 scheitert zweimal (Java 17 gegen Kotlin 21, dann `jvmTarget = '17'` in datetimepicker). Mit JDK 17 aus bookworm läuft der Build durch. Den Commit von 1.2.1 damit gebaut: `apksigcopier compare` gegen `daylight-1.2.1.apk` von GitHub gleich.
+- Pipeline 3137909461 (neues Rezept, linsui hat dabei `scanignore` für `ReactAndroid/publish.gradle` gestrichen): Build läuft durch, aber 11 `.so` weichen von der GitHub-APK ab. Ursache: Gradle nimmt sein Home aus `user.home` (für root `/root`), nicht aus `$HOME`; `/root/.gradle/caches/...` (Prefab-Header von React Native) stand in `libappmodules.so` und den Codegen-Bibliotheken, die übrigen wichen in der Build-ID ab. Der lokale Vergleich oben lief ebenfalls als root und sah das deshalb nicht. `build.sh` setzt seitdem `GRADLE_USER_HOME=/home/vagrant/.gradle`. Damit 1.2.1 lokal gebaut: SHA-256 gleich mit der unsignierten APK aus der CI (`4bb979b5…`). Die veröffentlichte 1.2.1 ist nicht nachbaubar, im Merge Request steht deshalb 1.2.2.
 
 ## Offen
 
