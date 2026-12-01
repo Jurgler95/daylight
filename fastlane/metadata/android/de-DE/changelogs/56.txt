@@ -1,0 +1,3 @@
+• Den letzten Import kannst du 30 Tage lang rückgängig machen
+• Neu: Import aus Pixels-Sicherungen
+• Importe aus anderen Apps übernehmen jetzt auch Skalen, Gruppennamen und formatierte Notizen

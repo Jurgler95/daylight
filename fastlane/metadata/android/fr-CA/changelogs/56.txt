@@ -1,0 +1,3 @@
+• Tu peux annuler ton dernier import pendant 30 jours
+• Nouveau : import des sauvegardes Pixels
+• Les imports depuis d'autres apps reprennent aussi les échelles, les noms de groupes et les notes formatées

@@ -1,0 +1,3 @@
+• Puoi annullare l'ultima importazione per 30 giorni
+• Novità: importazione dei backup di Pixels
+• Le importazioni da altre app ora includono anche scale, nomi dei gruppi e note formattate

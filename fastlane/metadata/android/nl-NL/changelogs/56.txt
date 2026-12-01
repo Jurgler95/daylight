@@ -1,0 +1,3 @@
+• Je kunt je laatste import 30 dagen lang ongedaan maken
+• Nieuw: importeren uit Pixels-back-ups
+• Imports uit andere apps nemen nu ook schalen, groepsnamen en opgemaakte notities over

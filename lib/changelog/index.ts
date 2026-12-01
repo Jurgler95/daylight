@@ -41,6 +41,62 @@ export function changesIn(release: Release, language: Language): string[] {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.2.2',
+    date: '2026-12-01',
+    changes: {
+      de: [
+        'Den letzten Import kannst du 30 Tage lang rückgängig machen',
+        'Neu: Import aus Pixels-Sicherungen',
+        'Importe aus anderen Apps übernehmen jetzt auch Skalen, Gruppennamen und formatierte Notizen',
+      ],
+      en: [
+        'You can undo your last import for 30 days',
+        'New: import from Pixels backups',
+        'Imports from other apps now also bring over scales, group names and formatted notes',
+      ],
+      es: [
+        'Puedes deshacer tu última importación durante 30 días',
+        'Nuevo: importar copias de seguridad de Pixels',
+        'Las importaciones de otras apps ahora también traen escalas, nombres de grupos y notas con formato',
+      ],
+      pt: [
+        'Você pode desfazer sua última importação por 30 dias',
+        'Novo: importar backups do Pixels',
+        'Importações de outros apps agora também trazem escalas, nomes de grupos e notas formatadas',
+      ],
+      fr: [
+        'Tu peux annuler ton dernier import pendant 30 jours',
+        'Nouveau : import des sauvegardes Pixels',
+        "Les imports depuis d'autres apps reprennent aussi les échelles, les noms de groupes et les notes formatées",
+      ],
+      it: [
+        "Puoi annullare l'ultima importazione per 30 giorni",
+        'Novità: importazione dei backup di Pixels',
+        'Le importazioni da altre app ora includono anche scale, nomi dei gruppi e note formattate',
+      ],
+      nl: [
+        'Je kunt je laatste import 30 dagen lang ongedaan maken',
+        'Nieuw: importeren uit Pixels-back-ups',
+        'Imports uit andere apps nemen nu ook schalen, groepsnamen en opgemaakte notities over',
+      ],
+      pl: [
+        'Ostatni import możesz cofnąć przez 30 dni',
+        'Nowość: import kopii zapasowych z Pixels',
+        'Import z innych aplikacji przenosi teraz także skale, nazwy grup i sformatowane notatki',
+      ],
+      tr: [
+        'Son içe aktarmayı 30 gün boyunca geri alabilirsin',
+        'Yeni: Pixels yedeklerinden içe aktarma',
+        'Diğer uygulamalardan içe aktarma artık ölçekleri, grup adlarını ve biçimlendirilmiş notları da alıyor',
+      ],
+      id: [
+        'Kamu bisa membatalkan impor terakhir selama 30 hari',
+        'Baru: impor dari cadangan Pixels',
+        'Impor dari aplikasi lain kini juga membawa skala, nama grup, dan catatan berformat',
+      ],
+    },
+  },
+  {
     version: '1.2.1',
     date: '2026-12-01',
     changes: {

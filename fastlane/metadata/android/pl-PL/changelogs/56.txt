@@ -1,0 +1,3 @@
+• Ostatni import możesz cofnąć przez 30 dni
+• Nowość: import kopii zapasowych z Pixels
+• Import z innych aplikacji przenosi teraz także skale, nazwy grup i sformatowane notatki

@@ -1,0 +1,3 @@
+• Son içe aktarmayı 30 gün boyunca geri alabilirsin
+• Yeni: Pixels yedeklerinden içe aktarma
+• Diğer uygulamalardan içe aktarma artık ölçekleri, grup adlarını ve biçimlendirilmiş notları da alıyor

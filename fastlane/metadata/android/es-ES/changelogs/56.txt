@@ -1,0 +1,3 @@
+• Puedes deshacer tu última importación durante 30 días
+• Nuevo: importar copias de seguridad de Pixels
+• Las importaciones de otras apps ahora también traen escalas, nombres de grupos y notas con formato

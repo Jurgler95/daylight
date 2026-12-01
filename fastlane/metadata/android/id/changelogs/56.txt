@@ -1,0 +1,3 @@
+• Kamu bisa membatalkan impor terakhir selama 30 hari
+• Baru: impor dari cadangan Pixels
+• Impor dari aplikasi lain kini juga membawa skala, nama grup, dan catatan berformat
