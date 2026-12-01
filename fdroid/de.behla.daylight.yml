@@ -20,9 +20,9 @@ Repo: https://github.com/Jurgler95/daylight.git
 Binaries: https://github.com/Jurgler95/daylight/releases/download/v%v/daylight-%v.apk
 
 Builds:
-  - versionName: 1.2.0
-    versionCode: 54
-    commit: e455ee8b21f477d761faf4eefa56b1f303d9ebbe
+  - versionName: 1.2.1
+    versionCode: 55
+    commit: 1c2daf3f8f4ffff426c424c646a2f49382bc90b2
     sudo:
       - echo "deb https://deb.debian.org/debian forky main" > /etc/apt/sources.list.d/forky.list
       - apt-get update
@@ -66,5 +66,5 @@ AllowedAPKSigningKeys: 9d5eff541970f609857fb6f8431ce86274b46efb2e1b56a59b63cc870
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v\d+\.\d+\.\d+$
 UpdateCheckData: app.json|"versionCode":\s*(\d+)|.|"version":\s*"([^"]+)"
-CurrentVersion: 1.2.0
-CurrentVersionCode: 54
+CurrentVersion: 1.2.1
+CurrentVersionCode: 55

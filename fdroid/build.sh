@@ -48,7 +48,7 @@ printf 'sdk_path: /opt/android-sdk\n' > config.yml
 
 # Das Rezept mit Version und Commit dieses Builds. Repo nur für einen lokalen Clone ersetzen. Ohne
 # Binaries: Dieser Build erzeugt die APK für GitHub erst, es gibt noch keine zum Vergleichen.
-sed -e "s|^    versionName: .*|    versionName: $VERSION_NAME|" \
+sed -e "s|^  - versionName: .*|  - versionName: $VERSION_NAME|" \
     -e "s|^    versionCode: .*|    versionCode: $VERSION_CODE|" \
     -e "s|^    commit: .*|    commit: $COMMIT|" \
     -e "s|^CurrentVersion: .*|CurrentVersion: $VERSION_NAME|" \
