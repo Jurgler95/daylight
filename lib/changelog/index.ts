@@ -41,6 +41,22 @@ export function changesIn(release: Release, language: Language): string[] {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.2.1',
+    date: '2026-12-01',
+    changes: {
+      de: ['Kleinere Korrekturen im Hintergrund'],
+      en: ['Minor fixes in the background'],
+      es: ['Pequeñas correcciones internas'],
+      pt: ['Pequenas correções internas'],
+      fr: ['Petites corrections en arrière-plan'],
+      it: ['Piccole correzioni dietro le quinte'],
+      nl: ['Kleine verbeteringen op de achtergrond'],
+      pl: ['Drobne poprawki w tle'],
+      tr: ['Arka planda küçük düzeltmeler'],
+      id: ['Perbaikan kecil di latar belakang'],
+    },
+  },
+  {
     version: '1.2.0',
     store: true,
     date: '2026-11-30',
