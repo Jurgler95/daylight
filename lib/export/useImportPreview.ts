@@ -47,13 +47,15 @@ export function useImportPreview(file: PendingImport | null, choices: ImportChoi
       return json ? { summary: json, newMoods: [], newActivities: [], groupNames, errors: [], warnings: [] } : null;
     }
     const plan = buildImportPlan(file.parsed.entries, catalog, choices);
+    // Groups the file names (Pixels) are offered too, so the suggestion can be kept or changed back.
+    const named = plan.newGroups.filter((name) => !groupNames.includes(name));
     return {
       summary: summarizePlan(plan, storedExperiments),
       newMoods: plan.moods.filter((mood) => mood.existingId === null),
       newActivities: plan.activities.filter((activity) => activity.existingId === null),
-      groupNames,
+      groupNames: [...groupNames, ...named],
       errors: file.parsed.errors,
-      warnings: file.parsed.warnings,
+      warnings: [...file.parsed.warnings, ...plan.warnings],
     };
   }, [file, choices, mode, stored, storedGroups, storedExperiments, json]);
 }

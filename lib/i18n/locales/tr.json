@@ -50,7 +50,7 @@
     "saved": "Kaydedildi",
     "changelog": "Güncelleme geçmişi",
     "importError": {
-      "notBackup": "Daylight bu dosyayı okuyamıyor. Daylight yedeklerini (JSON veya ZIP) ve diğer günlük uygulamalarının dışa aktarımlarını ve yedeklerini okuyabilir.",
+      "notBackup": "Daylight bu dosyayı okuyamıyor. Daylight yedeklerini (JSON veya ZIP), Daylio dışa aktarımlarını (CSV) ve Daylio yedeklerini (.daylio), ayrıca Pixels yedeklerini (JSON) okur.",
       "damaged": "Daylight bu dosyayı okuyamıyor. Dosya eksik ya da bozuk. Başka bir yedek dene.",
       "newer": "Daylight bu dosyayı okuyamıyor. Dosya, Daylight'ın daha yeni bir sürümünden geliyor. Uygulamayı güncelle ve tekrar dene."
     },
@@ -93,7 +93,8 @@
     "summariesHint": "Her ayın ardından ve yıl sonunda bir geriye bakış, “Bugün”de bir notla. Kapalı: ne not ne de “Diğer” altında bir satır. Hiçbir şey silinmez.",
     "diarySection": "Günlük",
     "history": "Geçmiş ve arama",
-    "turningPoints": "Dönüm noktaları"
+    "turningPoints": "Dönüm noktaları",
+    "importHint": "İçe aktar, bir Daylight yedeğini ya da Daylio'daki (CSV dışa aktarımı veya fotoğraflı yedek) veya Pixels'taki (JSON yedeği) günlüğünü alır. Önce bir ön izleme neyin ekleneceğini gösterir."
   },
   "import": {
     "title": "İçe aktar",
@@ -142,12 +143,20 @@
       "scales": "Satır {{line}}: ölçekler okunamadı, atlandı: “{{value}}”",
       "duplicateActivity": "Satır {{line}}: “{{value}}” iki kez var, bir kez alındı",
       "duplicateScale": "Satır {{line}}: “{{value}}” ölçeği iki kez var, son değer alındı",
-      "photoMissing": "{{value}} tarihli kayıt: fotoğraf dosyada yok"
+      "photoMissing": "{{value}} tarihli kayıt: fotoğraf dosyada yok",
+      "noMood": "{{value}} günü: ruh hali olmayan not atlandı",
+      "voiceMemo": "{{value}} kaydı: sesli not aktarılmadı",
+      "scaleMismatch": "Satır {{line}}: “{{value}}” değeri mevcut ölçeğe uymuyor, atlandı"
     },
     "run": "İçe aktar",
     "done_one": "{{count}} kayıt içe aktarıldı",
     "done_other": "{{count}} kayıt içe aktarıldı",
-    "failed": "İçe aktarma başarısız"
+    "failed": "İçe aktarma başarısız",
+    "dayError": {
+      "date": "Gün {{line}}: tarih geçersiz: “{{value}}”",
+      "mood": "Gün {{line}}: ruh hali geçersiz: “{{value}}”",
+      "entry": "Gün {{line}}: okunamıyor"
+    }
   },
   "changelog": {
     "title": "Güncelleme geçmişi",
@@ -1735,5 +1744,25 @@
       "turningPoint": "Dönüm noktası",
       "experiment": "Kişisel deney"
     }
+  },
+  "importOffer": {
+    "title": "Başka bir uygulamadan mı geliyorsun?",
+    "body": "Daylight mevcut ruh hali günlüğünü etkinlikler, notlar ve fotoğraflarla birlikte CSV dışa aktarımından veya yedekten alır. Önce bir ön izleme görürsün ve içe aktarma geri alınabilir.",
+    "action": "Günlüğümü aktar"
+  },
+  "importUndo": {
+    "row": "Son içe aktarmayı geri al",
+    "title": "İçe aktarma geri alınsın mı?",
+    "body": "Daylight günlüğünü {{date}} tarihli içe aktarmadan önceki hâline döndürür (dosya “{{file}}”).",
+    "unchanged": "O zamandan beri hiçbir kayıt eklemedin veya değiştirmedin.",
+    "keep": "İçe aktarmayı koru",
+    "run": "Geri al",
+    "done": "İçe aktarma geri alındı",
+    "failed": "Geri alınamadı",
+    "offer": "Bir şey yanlış görünüyorsa içe aktarmayı {{days}} gün boyunca “Diğer” altında geri alabilirsin.",
+    "now": "Geri al",
+    "ok": "Tamam",
+    "changed_one": "O zamandan beri eklediğin veya değiştirdiğin {{count}} kayıt kaybolacak.",
+    "changed_other": "O zamandan beri eklediğin veya değiştirdiğin {{count}} kayıt kaybolacak."
   }
 }

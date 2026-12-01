@@ -4,10 +4,11 @@ import { FALLBACK_ACTIVITY_ICON, type IconName } from '@/lib/icons';
 import { fold } from '@/lib/search/fold';
 
 import type { Language } from '@/lib/i18n/language';
+import { DURATION_MAX_MINUTES } from '@/lib/scales/duration';
 import { NUMBER_MAX_DECIMALS } from '@/lib/scales/number';
 
 import { activityIdentity, defaultGroups, defaultMoods, knownActivity, knownActivityKey, knownMoodLevel, resolveGroupName, standardActivityKey, standardGroupKey } from './known';
-import type { RawEntry } from './parse';
+import type { RawEntry, RawScale, RowWarning } from './parse';
 
 /**
  * Pure import planning: from raw records and what the database already holds, work out which
@@ -21,7 +22,7 @@ export interface Catalog {
   groups: readonly { id: number; name: string }[];
   /** In display order (group order, then order inside the group). */
   activities: readonly { id: number; group_id: number; name: string }[];
-  scales: readonly { id: number; name: string; kind: ScaleKind }[];
+  scales: readonly { id: number; name: string; kind: ScaleKind; min: number; max: number }[];
   /** `entryKey` of the entries already stored, with how many entries share it. */
   entryKeys: ReadonlyMap<string, number>;
   /** Photo file names already stored, so a second import of the same backup brings none twice. */
@@ -67,7 +68,7 @@ export interface ImportPlan {
   newGroups: string[];
   /** Scales to create, with a range wide enough for every value in the file (at least 0 to 10). */
   /** A scale whose values carry decimals becomes a number scale, the others ratings over the range seen. */
-  newScales: { name: string; min: number; max: number; kind: 'rating' | 'number'; decimals: number }[];
+  newScales: { name: string; min: number; max: number; kind: ScaleKind; decimals: number }[];
   /** Records that would be added, file order. */
   entries: { raw: RawEntry; key: string }[];
   /** Records already stored. Rows repeated inside the file are all kept, as often as the file has them. */
@@ -75,6 +76,22 @@ export interface ImportPlan {
   /** Photos in the file, and how many of them are not stored yet (they also go to existing entries). */
   photos: number;
   newPhotos: number;
+  /** Values that do not fit the stored scale of their name; left out, said in the preview. */
+  warnings: RowWarning[];
+}
+
+/**
+ * Whether a value from the file fits a scale: a duration only into a duration (at most a day), a
+ * step of a rating only into a rating or number scale, within a rating's range and with its top. A plain number fits
+ * a duration as minutes, the way Daylight's own CSV writes it.
+ */
+export function scaleFits(scale: { kind: ScaleKind; min: number; max: number }, value: RawScale): boolean {
+  const whole = Math.round(value.value);
+  if (scale.kind === 'duration') return value.kind !== 'rating' && whole >= 0 && whole <= DURATION_MAX_MINUTES;
+  if (value.kind === 'duration') return false;
+  // "4/10" on a scale up to 5 is no 4 of 5: a stated top has to match the scale's.
+  if (scale.kind === 'rating') return whole >= scale.min && whole <= scale.max && (value.max === undefined || value.max === scale.max);
+  return Number.isFinite(value.value);
 }
 
 /** Default level for a mood name nobody recognises, until the user picks one. */
@@ -190,7 +207,22 @@ function standardTwin(name: string, catalog: Catalog): Catalog['activities'][num
   return catalog.activities.find((activity) => groups.has(activity.group_id) && standardActivityKey(activity.name, known.group) === known.key);
 }
 
-function resolveActivity(name: string, catalog: Catalog, choices: ImportChoices): Omit<PlannedActivity, 'count' | 'rank'> {
+/**
+ * The group a file names for a new activity, as this journal calls it: an existing group of that
+ * name or the standard group it stands for ("Emotions" is "Gefühle"). `fresh` is the name of a group
+ * that is neither, created only for activities Daylight does not know, so a known one ("Sport")
+ * stays in its standard group while "Töpfern" keeps the file's "Hobbys" instead of "Importiert".
+ */
+function hintedGroup(hint: string | undefined, catalog: Catalog): { known: string | null; fresh: string | null } {
+  const name = hint?.trim();
+  if (!name) return { known: null, fresh: null };
+  const existing = catalog.groups.find((group) => fold(group.name) === fold(name));
+  if (existing) return { known: existing.name, fresh: null };
+  const standard = standardGroupKey(name);
+  return standard ? { known: resolveGroupName(standard, catalog.groups.map((group) => group.name)), fresh: null } : { known: null, fresh: name };
+}
+
+function resolveActivity(name: string, catalog: Catalog, choices: ImportChoices, hint?: string): Omit<PlannedActivity, 'count' | 'rank'> {
   const key = fold(name);
   const groupNames = catalog.groups.map((group) => group.name);
   const existing = catalog.activities.find((activity) => fold(activity.name) === key) ?? standardTwin(name, catalog);
@@ -201,14 +233,15 @@ function resolveActivity(name: string, catalog: Catalog, choices: ImportChoices)
   const known = knownActivity(name);
   const chosen = choices.activityGroups?.[key];
   // "happy" goes to "Gefühle" or "Emotions", whichever of the two this journal has.
-  const group = chosen ?? resolveGroupName(known?.group ?? 'imported', groupNames);
+  const hinted = hintedGroup(hint, catalog);
+  const group = chosen ?? hinted.known ?? (known ? resolveGroupName(known.group, groupNames) : null) ?? hinted.fresh ?? resolveGroupName('imported', groupNames);
   return { key, name, existingId: null, group, icon: known?.icon ?? FALLBACK_ACTIVITY_ICON };
 }
 
 export function buildImportPlan(records: readonly RawEntry[], catalog: Catalog, choices: ImportChoices = {}): ImportPlan {
   const moods = new Map<string, PlannedMood>();
   const activities = new Map<string, Omit<PlannedActivity, 'rank'>>();
-  const scaleRanges = new Map<string, { name: string; min: number; max: number; decimals: number }>();
+  const scaleRanges = new Map<string, { name: string; min: number; max: number; decimals: number; duration: boolean; stated: boolean }>();
   for (const record of records) {
     const moodKey = fold(record.mood);
     const mood = moods.get(moodKey) ?? { ...resolveMood(record.mood, catalog, choices), count: 0 };
@@ -216,17 +249,21 @@ export function buildImportPlan(records: readonly RawEntry[], catalog: Catalog, 
     moods.set(moodKey, mood);
     for (const name of record.activities) {
       const key = fold(name);
-      const activity = activities.get(key) ?? { ...resolveActivity(name, catalog, choices), count: 0 };
+      const activity = activities.get(key) ?? { ...resolveActivity(name, catalog, choices, record.activityGroups?.[key]), count: 0 };
       activity.count++;
       activities.set(key, activity);
     }
     for (const scale of record.scales) {
-      const range = scaleRanges.get(fold(scale.name)) ?? { name: scale.name, min: 0, max: 10, decimals: 0 };
+      // A scale whose top the file states ("8/10") runs from 1 to that top, lower only if a value is;
+      // the others from 0 to at least 10.
+      const stated = scale.max !== undefined;
+      const range = scaleRanges.get(fold(scale.name)) ?? { name: scale.name, min: stated ? 1 : 0, max: stated ? (scale.max as number) : 10, decimals: 0, duration: false, stated };
       scaleRanges.set(fold(scale.name), {
         ...range,
         min: Math.min(range.min, scale.value),
-        max: Math.max(range.max, scale.value),
+        max: Math.max(range.max, scale.value, scale.max ?? range.max),
         decimals: Math.max(range.decimals, scale.decimals ?? 0),
+        duration: range.duration || scale.kind === 'duration',
       });
     }
   }
@@ -255,6 +292,16 @@ export function buildImportPlan(records: readonly RawEntry[], catalog: Catalog, 
     else toAdd.push({ raw: record, key });
   }
 
+  // A value for a scale that is already there has to fit it; a new scale is made to fit its values.
+  const storedScales = new Map(catalog.scales.map((scale) => [fold(scale.name), scale]));
+  const warnings: RowWarning[] = [];
+  for (const { raw } of toAdd) {
+    for (const scale of raw.scales) {
+      const stored = storedScales.get(fold(scale.name));
+      if (stored && !scaleFits(stored, scale)) warnings.push({ line: raw.line, code: 'scaleMismatch', value: scale.name });
+    }
+  }
+
   const photoNames = records.flatMap((record) => record.photos);
   const dates = records.map((record) => record.date).sort();
   const existingScales = new Set(catalog.scales.map((scale) => fold(scale.name)));
@@ -267,12 +314,17 @@ export function buildImportPlan(records: readonly RawEntry[], catalog: Catalog, 
     newGroups,
     newScales: [...scaleRanges]
       .filter(([key]) => !existingScales.has(key))
-      .map(([, { name, min, max, decimals }]) =>
-        decimals > 0 ? { name, min: 0, max: 0, kind: 'number' as const, decimals: Math.min(decimals, NUMBER_MAX_DECIMALS) } : { name, min, max, kind: 'rating' as const, decimals: 0 },
+      .map(([, { name, min, max, decimals, duration }]) =>
+        duration
+          ? { name, min: 0, max: 0, kind: 'duration' as const, decimals: 0 }
+          : decimals > 0
+            ? { name, min: 0, max: 0, kind: 'number' as const, decimals: Math.min(decimals, NUMBER_MAX_DECIMALS) }
+            : { name, min, max: Math.max(max, min + 1), kind: 'rating' as const, decimals: 0 },
       ),
     entries: toAdd,
     duplicates,
     photos: photoNames.length,
     newPhotos: new Set(photoNames.filter((name) => !catalog.photoNames.has(name))).size,
+    warnings,
   };
 }

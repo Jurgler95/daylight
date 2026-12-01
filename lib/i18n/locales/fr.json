@@ -53,7 +53,7 @@
     "saved": "Enregistré",
     "changelog": "Historique des mises à jour",
     "importError": {
-      "notBackup": "Daylight ne peut pas lire ce fichier. Il accepte les sauvegardes Daylight (JSON ou ZIP) ainsi que les exports et sauvegardes d'autres applis de journal.",
+      "notBackup": "Daylight ne peut pas lire ce fichier. Il lit les sauvegardes Daylight (JSON ou ZIP), les exports Daylio (CSV) et les sauvegardes Daylio (.daylio), ainsi que les sauvegardes Pixels (JSON).",
       "damaged": "Daylight ne peut pas lire ce fichier. Il est incomplet ou endommagé. Essaie une autre sauvegarde.",
       "newer": "Daylight ne peut pas lire ce fichier. Il provient d'une version plus récente de Daylight. Mets l'appli à jour et réessaie."
     },
@@ -96,7 +96,8 @@
     "summariesHint": "Un retour en arrière après chaque mois et en fin d'année, avec un message sur « Aujourd'hui ». Désactivé : ni message ni ligne dans « Plus ». Rien n'est supprimé.",
     "diarySection": "Journal",
     "history": "Historique et recherche",
-    "turningPoints": "Tournants"
+    "turningPoints": "Tournants",
+    "importHint": "Importer reprend une sauvegarde Daylight ou ton journal de Daylio (export CSV ou sauvegarde avec photos) ou de Pixels (sauvegarde JSON). Un aperçu montre d'abord ce qui sera ajouté."
   },
   "import": {
     "title": "Importer",
@@ -154,13 +155,21 @@
       "scales": "Ligne {{line}} : échelles « {{value}} » illisibles, ignorées",
       "duplicateActivity": "Ligne {{line}} : « {{value}} » en double, reprise une fois",
       "duplicateScale": "Ligne {{line}} : échelle « {{value}} » en double, dernière valeur reprise",
-      "photoMissing": "Entrée du {{value}} : photo absente du fichier"
+      "photoMissing": "Entrée du {{value}} : photo absente du fichier",
+      "noMood": "Jour {{value}} : note sans humeur, ignorée",
+      "voiceMemo": "Entrée du {{value}} : mémo vocal non repris",
+      "scaleMismatch": "Ligne {{line}} : la valeur de « {{value}} » ne correspond pas à l'échelle existante, ignorée"
     },
     "run": "Importer",
     "done_one": "{{count}} entrée importée",
     "done_other": "{{count}} entrées importées",
     "done_many": "{{count}} entrées importées",
-    "failed": "Échec de l'import"
+    "failed": "Échec de l'import",
+    "dayError": {
+      "date": "Jour {{line}} : date « {{value}} » invalide",
+      "mood": "Jour {{line}} : humeur « {{value}} » invalide",
+      "entry": "Jour {{line}} : illisible"
+    }
   },
   "changelog": {
     "title": "Historique des mises à jour",
@@ -1828,5 +1837,26 @@
       "turningPoint": "Tournant",
       "experiment": "Auto-expérience"
     }
+  },
+  "importOffer": {
+    "title": "Tu viens d'une autre app ?",
+    "body": "Daylight reprend ton journal d'humeur existant avec activités, notes et photos, sous forme d'export CSV ou de sauvegarde. Tu vois d'abord un aperçu, et l'import peut être annulé.",
+    "action": "Reprendre mon journal"
+  },
+  "importUndo": {
+    "row": "Annuler le dernier import",
+    "title": "Annuler l'import ?",
+    "body": "Daylight rétablit ton journal tel qu'il était avant l'import du {{date}} (fichier « {{file}} »).",
+    "unchanged": "Tu n'as ajouté ni modifié aucune entrée depuis.",
+    "keep": "Garder l'import",
+    "run": "Annuler l'import",
+    "done": "Import annulé",
+    "failed": "Échec de l'annulation",
+    "offer": "Si quelque chose ne va pas, tu peux annuler l'import dans « Plus » pendant {{days}} jours.",
+    "now": "Annuler",
+    "ok": "C'est bon",
+    "changed_one": "{{count}} entrée ajoutée ou modifiée depuis sera perdue.",
+    "changed_many": "{{count}} entrées ajoutées ou modifiées depuis seront perdues.",
+    "changed_other": "{{count}} entrées ajoutées ou modifiées depuis seront perdues."
   }
 }

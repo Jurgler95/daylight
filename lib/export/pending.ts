@@ -7,16 +7,18 @@ import { DAYLIO_BACKUP_ENTRY, isZip, parseDaylioBackupFiles, unzip } from '@/lib
 import { parseDaylioCsv, type ParsedDaylio } from '@/lib/daylio/parse';
 import type { ImportChoices } from '@/lib/daylio/plan';
 import type { PhotoStore } from '@/lib/photos/store';
+import { isPixelsBackup, parsePixels } from '@/lib/pixels/parse';
 
 import { isBackupArchive, readBackupArchive } from './archive';
 import { detectFormat } from './detect';
-import { applyImport, parseImport } from './import';
+import { applyImport, parseImport, parseImportValue } from './import';
 import { ImportFormatError, type ImportFormatCode } from './migrateFormat';
 import type { ExportPayload } from './schema';
 
 /**
- * A picked file, parsed and validated, waiting in the import preview. `csv` covers everything
- * Daylio produces (CSV and `.daylio` backup), `json` a Daylight backup, with photos when it was a ZIP.
+ * A picked file, parsed and validated, waiting in the import preview. `csv` covers every file of
+ * another app (Daylio's CSV and `.daylio` backup, a Pixels backup), all read into the same records;
+ * `json` a Daylight backup, with photos when it was a ZIP.
  */
 export type PendingImport =
   | { kind: 'csv'; name: string; parsed: ParsedDaylio }
@@ -47,10 +49,26 @@ export function readImportBytes(name: string, bytes: Uint8Array): PendingImport 
   return { kind: 'json', name, payload, photos };
 }
 
+/** JSON of any shape; whatever does not parse goes on to `parseImport`, which says why. */
+function parseJson(text: string): unknown {
+  try {
+    return JSON.parse(text.startsWith('\uFEFF') ? text.slice(1) : text);
+  } catch {
+    return null;
+  }
+}
+
 /** Detects the format and parses the whole file. Throws on anything unreadable; never touches the database. */
 export function readImportFile(name: string, text: string): PendingImport {
   const format = detectFormat(text);
-  if (format === 'json') return { kind: 'json', name, payload: parseImport(text) };
+  if (format === 'json' || format === 'json-list') {
+    // A Pixels backup is JSON too; it is told apart by its shape, never by the name.
+    const value = parseJson(text);
+    if (isPixelsBackup(value)) return { kind: 'csv', name, parsed: parsePixels(value) };
+    if (format === 'json-list') throw new UnknownFormatError(name);
+    // Unreadable JSON goes through `parseImport` once more, so the error is the one it always was.
+    return { kind: 'json', name, payload: value === null ? parseImport(text) : parseImportValue(value) };
+  }
   if (format === 'daylio-csv') return { kind: 'csv', name, parsed: parseDaylioCsv(text) };
   throw new UnknownFormatError(name);
 }

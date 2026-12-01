@@ -50,7 +50,7 @@
     "saved": "Saved",
     "changelog": "Update history",
     "importError": {
-      "notBackup": "Daylight can't read this file. It reads Daylight backups (JSON or ZIP) and exports and backups from other diary apps.",
+      "notBackup": "Daylight can't read this file. It reads Daylight backups (JSON or ZIP), Daylio exports (CSV) and Daylio backups (.daylio), and Pixels backups (JSON).",
       "damaged": "Daylight can't read this file. It is incomplete or damaged. Try another backup.",
       "newer": "Daylight can't read this file. It comes from a newer version of Daylight. Update the app and try again."
     },
@@ -93,7 +93,8 @@
     "summariesHint": "A look back after every month and at the end of the year, with a note on “Today”. Off: no note and no row under “More”. Nothing is deleted.",
     "diarySection": "Diary",
     "history": "History and search",
-    "turningPoints": "Turning points"
+    "turningPoints": "Turning points",
+    "importHint": "Import takes a Daylight backup or your journal from Daylio (CSV export or backup with photos) or Pixels (JSON backup). A preview shows first what will be added."
   },
   "import": {
     "title": "Import",
@@ -142,12 +143,20 @@
       "scales": "Row {{line}}: scales “{{value}}” not readable, skipped",
       "duplicateActivity": "Row {{line}}: “{{value}}” twice, taken once",
       "duplicateScale": "Row {{line}}: scale “{{value}}” twice, last value taken",
-      "photoMissing": "Entry from {{value}}: photo missing in the file"
+      "photoMissing": "Entry from {{value}}: photo missing in the file",
+      "noMood": "Day {{value}}: note without a mood, skipped",
+      "voiceMemo": "Entry from {{value}}: voice memo not brought over",
+      "scaleMismatch": "Row {{line}}: value for “{{value}}” doesn't fit the existing scale, skipped"
     },
     "run": "Import",
     "done_one": "{{count}} entry imported",
     "done_other": "{{count}} entries imported",
-    "failed": "Import failed"
+    "failed": "Import failed",
+    "dayError": {
+      "date": "Day {{line}}: date “{{value}}” invalid",
+      "mood": "Day {{line}}: mood “{{value}}” invalid",
+      "entry": "Day {{line}}: unreadable"
+    }
   },
   "changelog": {
     "title": "Update history",
@@ -1735,5 +1744,25 @@
       "turningPoint": "Turning point",
       "experiment": "Self-experiment"
     }
+  },
+  "importOffer": {
+    "title": "Coming from another app?",
+    "body": "Daylight brings over your existing mood journal with activities, notes and photos, as a CSV export or as a backup. You see a preview first, and the import can be undone.",
+    "action": "Bring my journal over"
+  },
+  "importUndo": {
+    "row": "Undo last import",
+    "title": "Undo the import?",
+    "body": "Daylight restores your journal as it was before the import on {{date}} (file “{{file}}”).",
+    "unchanged": "You haven't added or changed any entry since then.",
+    "keep": "Keep import",
+    "run": "Undo",
+    "done": "Import undone",
+    "failed": "Undo failed",
+    "offer": "If something looks wrong, you can undo the import under “More” for {{days}} days.",
+    "now": "Undo",
+    "ok": "Looks good",
+    "changed_one": "{{count}} entry you added or changed since then will be lost.",
+    "changed_other": "{{count}} entries you added or changed since then will be lost."
   }
 }

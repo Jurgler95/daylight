@@ -10,6 +10,8 @@ import { nowTime, today, type DateString } from '@/lib/dates';
 import { useToday } from '@/lib/dates/useToday';
 import { askingOn, endOnDayBefore } from '@/lib/experiments/rules';
 import { useExperimentAnswers, useExperiments } from '@/lib/experiments/useExperiments';
+import { undoPhotoNames } from '@/lib/export/undo';
+import { fileUndoStorage } from '@/lib/export/undoFile';
 import { haptics } from '@/lib/haptics';
 import { filePhotoStore } from '@/lib/photos/fileStore';
 import { noteSaveForReview } from '@/lib/review/useReviewPrompt';
@@ -66,7 +68,10 @@ export interface EntryEditor {
 
 /** Files of photos that are gone from the database; failing to delete one only leaves it for the next sweep. */
 function removePhotoFiles(names: readonly string[]): void {
+  // Photos the last import's undo would bring back stay; the sweep takes them once the undo is gone.
+  const spared = undoPhotoNames(fileUndoStorage);
   for (const name of names) {
+    if (spared.has(name)) continue;
     try {
       filePhotoStore.remove(name);
     } catch {

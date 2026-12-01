@@ -53,7 +53,7 @@
     "saved": "Salvato",
     "changelog": "Cronologia aggiornamenti",
     "importError": {
-      "notBackup": "Daylight non riesce a leggere questo file. Legge i backup di Daylight (JSON o ZIP) e le esportazioni e i backup di altre app di diario.",
+      "notBackup": "Daylight non riesce a leggere questo file. Legge i backup di Daylight (JSON o ZIP), le esportazioni di Daylio (CSV) e i backup di Daylio (.daylio), e i backup di Pixels (JSON).",
       "damaged": "Daylight non riesce a leggere questo file. È incompleto o danneggiato. Prova con un altro backup.",
       "newer": "Daylight non riesce a leggere questo file. Viene da una versione più recente di Daylight. Aggiorna l'app e riprova."
     },
@@ -96,7 +96,8 @@
     "summariesHint": "Uno sguardo indietro dopo ogni mese e a fine anno, con un avviso in «Oggi». Disattivato: né avviso né voce in «Altro». Non viene cancellato nulla.",
     "diarySection": "Diario",
     "history": "Cronologia e ricerca",
-    "turningPoints": "Svolte"
+    "turningPoints": "Svolte",
+    "importHint": "Importa riprende un backup di Daylight o il tuo diario da Daylio (esportazione CSV o backup con foto) o da Pixels (backup JSON). Prima un'anteprima mostra cosa verrà aggiunto."
   },
   "import": {
     "title": "Importa",
@@ -154,13 +155,21 @@
       "scales": "Riga {{line}}: scale “{{value}}” non leggibili, saltate",
       "duplicateActivity": "Riga {{line}}: “{{value}}” due volte, presa una volta sola",
       "duplicateScale": "Riga {{line}}: scala “{{value}}” due volte, preso l'ultimo valore",
-      "photoMissing": "Voce del {{value}}: foto mancante nel file"
+      "photoMissing": "Voce del {{value}}: foto mancante nel file",
+      "noMood": "Giorno {{value}}: nota senza umore, saltata",
+      "voiceMemo": "Voce del {{value}}: memo vocale non importato",
+      "scaleMismatch": "Riga {{line}}: il valore di “{{value}}” non rientra nella scala esistente, saltato"
     },
     "run": "Importa",
     "done_one": "{{count}} voce importata",
     "done_other": "{{count}} voci importate",
     "done_many": "{{count}} voci importate",
-    "failed": "Importazione non riuscita"
+    "failed": "Importazione non riuscita",
+    "dayError": {
+      "date": "Giorno {{line}}: data “{{value}}” non valida",
+      "mood": "Giorno {{line}}: umore “{{value}}” non valido",
+      "entry": "Giorno {{line}}: non leggibile"
+    }
   },
   "changelog": {
     "title": "Cronologia aggiornamenti",
@@ -1828,5 +1837,26 @@
       "turningPoint": "Svolta",
       "experiment": "Autoesperimento"
     }
+  },
+  "importOffer": {
+    "title": "Arrivi da un'altra app?",
+    "body": "Daylight riprende il tuo diario dell'umore con attività, note e foto, come esportazione CSV o come backup. Prima vedi un'anteprima, e l'importazione si può annullare.",
+    "action": "Porta qui il diario"
+  },
+  "importUndo": {
+    "row": "Annulla l'ultima importazione",
+    "title": "Annullare l'importazione?",
+    "body": "Daylight ripristina il diario com'era prima dell'importazione del {{date}} (file «{{file}}»).",
+    "unchanged": "Da allora non hai aggiunto né modificato nessuna voce.",
+    "keep": "Mantieni l'importazione",
+    "run": "Annulla",
+    "done": "Importazione annullata",
+    "failed": "Annullamento non riuscito",
+    "offer": "Se qualcosa non va, puoi annullare l'importazione in «Altro» per {{days}} giorni.",
+    "now": "Annulla",
+    "ok": "Va bene",
+    "changed_one": "{{count}} voce aggiunta o modificata da allora andrà persa.",
+    "changed_many": "{{count}} voci aggiunte o modificate da allora andranno perse.",
+    "changed_other": "{{count}} voci aggiunte o modificate da allora andranno perse."
   }
 }

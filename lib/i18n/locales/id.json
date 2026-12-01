@@ -50,7 +50,7 @@
     "saved": "Tersimpan",
     "changelog": "Riwayat pembaruan",
     "importError": {
-      "notBackup": "Daylight tidak dapat membaca file ini. Daylight membaca cadangan Daylight (JSON atau ZIP) serta ekspor dan cadangan dari aplikasi jurnal lain.",
+      "notBackup": "Daylight tidak bisa membaca file ini. Daylight membaca cadangan Daylight (JSON atau ZIP), ekspor Daylio (CSV) dan cadangan Daylio (.daylio), serta cadangan Pixels (JSON).",
       "damaged": "Daylight tidak dapat membaca file ini. File tidak lengkap atau rusak. Coba cadangan lain.",
       "newer": "Daylight tidak dapat membaca file ini. File berasal dari versi Daylight yang lebih baru. Perbarui aplikasi lalu coba lagi."
     },
@@ -93,7 +93,8 @@
     "summariesHint": "Kilas balik setelah setiap bulan dan di akhir tahun, dengan pemberitahuan di “Hari ini”. Mati: tidak ada pemberitahuan dan tidak ada baris di “Lainnya”. Tidak ada yang dihapus.",
     "diarySection": "Buku harian",
     "history": "Riwayat dan pencarian",
-    "turningPoints": "Titik balik"
+    "turningPoints": "Titik balik",
+    "importHint": "Impor mengambil cadangan Daylight atau jurnalmu dari Daylio (ekspor CSV atau cadangan beserta foto) atau Pixels (cadangan JSON). Pratinjau lebih dulu menunjukkan apa yang akan ditambahkan."
   },
   "import": {
     "title": "Impor",
@@ -142,12 +143,20 @@
       "scales": "Baris {{line}}: skala “{{value}}” tidak dapat dibaca, dilewati",
       "duplicateActivity": "Baris {{line}}: “{{value}}” muncul dua kali, diambil sekali",
       "duplicateScale": "Baris {{line}}: skala “{{value}}” muncul dua kali, nilai terakhir diambil",
-      "photoMissing": "Entri dari {{value}}: foto tidak ada di file"
+      "photoMissing": "Entri dari {{value}}: foto tidak ada di file",
+      "noMood": "Hari {{value}}: catatan tanpa suasana hati, dilewati",
+      "voiceMemo": "Entri {{value}}: memo suara tidak diambil",
+      "scaleMismatch": "Baris {{line}}: nilai untuk “{{value}}” tidak cocok dengan skala yang ada, dilewati"
     },
     "run": "Impor",
     "done_one": "{{count}} entri diimpor",
     "done_other": "{{count}} entri diimpor",
-    "failed": "Impor gagal"
+    "failed": "Impor gagal",
+    "dayError": {
+      "date": "Hari {{line}}: tanggal “{{value}}” tidak valid",
+      "mood": "Hari {{line}}: suasana hati “{{value}}” tidak valid",
+      "entry": "Hari {{line}}: tidak terbaca"
+    }
   },
   "changelog": {
     "title": "Riwayat pembaruan",
@@ -1718,5 +1727,25 @@
       "turningPoint": "Titik balik",
       "experiment": "Eksperimen pribadi"
     }
+  },
+  "importOffer": {
+    "title": "Pindah dari aplikasi lain?",
+    "body": "Daylight mengambil jurnal suasana hatimu beserta aktivitas, catatan, dan foto, dari ekspor CSV atau cadangan. Kamu melihat pratinjau lebih dulu, dan impor bisa dibatalkan.",
+    "action": "Pindahkan jurnalku"
+  },
+  "importUndo": {
+    "row": "Batalkan impor terakhir",
+    "title": "Batalkan impor?",
+    "body": "Daylight mengembalikan jurnalmu seperti sebelum impor pada {{date}} (file “{{file}}”).",
+    "unchanged": "Sejak itu kamu belum menambah atau mengubah entri apa pun.",
+    "keep": "Simpan impor",
+    "run": "Batalkan",
+    "done": "Impor dibatalkan",
+    "failed": "Gagal membatalkan",
+    "offer": "Jika ada yang salah, kamu bisa membatalkan impor di “Lainnya” selama {{days}} hari.",
+    "now": "Batalkan",
+    "ok": "Sudah benar",
+    "changed_one": "{{count}} entri yang kamu tambah atau ubah sejak itu akan hilang.",
+    "changed_other": "{{count}} entri yang kamu tambah atau ubah sejak itu akan hilang."
   }
 }

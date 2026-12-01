@@ -50,7 +50,7 @@
     "saved": "Opgeslagen",
     "changelog": "Updategeschiedenis",
     "importError": {
-      "notBackup": "Daylight kan dit bestand niet lezen. Het leest Daylight-back-ups (JSON of ZIP) en exports en back-ups van andere dagboek-apps.",
+      "notBackup": "Daylight kan dit bestand niet lezen. Het leest Daylight-back-ups (JSON of ZIP), Daylio-exports (CSV) en Daylio-back-ups (.daylio), en Pixels-back-ups (JSON).",
       "damaged": "Daylight kan dit bestand niet lezen. Het is onvolledig of beschadigd. Probeer een andere back-up.",
       "newer": "Daylight kan dit bestand niet lezen. Het komt uit een nieuwere versie van Daylight. Werk de app bij en probeer het opnieuw."
     },
@@ -93,7 +93,8 @@
     "summariesHint": "Een terugblik na elke maand en aan het eind van het jaar, met een melding op ‘Vandaag’. Uit: geen melding en geen regel onder ‘Meer’. Er wordt niets verwijderd.",
     "diarySection": "Dagboek",
     "history": "Geschiedenis en zoeken",
-    "turningPoints": "Keerpunten"
+    "turningPoints": "Keerpunten",
+    "importHint": "Importeren neemt een Daylight-back-up of je dagboek uit Daylio (CSV-export of back-up met foto's) of Pixels (JSON-back-up) over. Eerst laat een voorbeeld zien wat erbij komt."
   },
   "import": {
     "title": "Importeren",
@@ -142,12 +143,20 @@
       "scales": "Regel {{line}}: schalen “{{value}}” niet leesbaar, overgeslagen",
       "duplicateActivity": "Regel {{line}}: “{{value}}” dubbel, één keer overgenomen",
       "duplicateScale": "Regel {{line}}: schaal “{{value}}” dubbel, laatste waarde overgenomen",
-      "photoMissing": "Registratie van {{value}}: foto ontbreekt in het bestand"
+      "photoMissing": "Registratie van {{value}}: foto ontbreekt in het bestand",
+      "noMood": "Dag {{value}}: notitie zonder stemming, overgeslagen",
+      "voiceMemo": "Registratie van {{value}}: spraakmemo niet overgenomen",
+      "scaleMismatch": "Regel {{line}}: waarde voor “{{value}}” past niet bij de bestaande schaal, overgeslagen"
     },
     "run": "Importeren",
     "done_one": "{{count}} registratie geïmporteerd",
     "done_other": "{{count}} registraties geïmporteerd",
-    "failed": "Importeren mislukt"
+    "failed": "Importeren mislukt",
+    "dayError": {
+      "date": "Dag {{line}}: datum “{{value}}” ongeldig",
+      "mood": "Dag {{line}}: stemming “{{value}}” ongeldig",
+      "entry": "Dag {{line}}: onleesbaar"
+    }
   },
   "changelog": {
     "title": "Updategeschiedenis",
@@ -1735,5 +1744,25 @@
       "turningPoint": "Keerpunt",
       "experiment": "Zelfexperiment"
     }
+  },
+  "importOffer": {
+    "title": "Kom je van een andere app?",
+    "body": "Daylight neemt je bestaande stemmingsdagboek over met activiteiten, notities en foto's, als CSV-export of als back-up. Eerst zie je een voorbeeld, en de import kun je ongedaan maken.",
+    "action": "Dagboek overnemen"
+  },
+  "importUndo": {
+    "row": "Laatste import ongedaan maken",
+    "title": "Import ongedaan maken?",
+    "body": "Daylight zet je dagboek terug zoals het was vóór de import van {{date}} (bestand ‘{{file}}’).",
+    "unchanged": "Je hebt sindsdien geen registratie toegevoegd of gewijzigd.",
+    "keep": "Import houden",
+    "run": "Ongedaan maken",
+    "done": "Import ongedaan gemaakt",
+    "failed": "Ongedaan maken mislukt",
+    "offer": "Klopt er iets niet, dan kun je de import {{days}} dagen lang onder ‘Meer’ ongedaan maken.",
+    "now": "Ongedaan maken",
+    "ok": "Klopt",
+    "changed_one": "{{count}} registratie die je sindsdien hebt toegevoegd of gewijzigd, gaat verloren.",
+    "changed_other": "{{count}} registraties die je sindsdien hebt toegevoegd of gewijzigd, gaan verloren."
   }
 }

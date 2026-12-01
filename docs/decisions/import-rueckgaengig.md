@@ -1,0 +1,19 @@
+# Import rückgängig und auffindbar
+
+Stand: 30.11.2026. Wer wechselt, soll ohne Angst importieren können und den Import überhaupt finden.
+
+## Entscheidungen
+
+1. **Stand vor dem Import als Sicherung in der App.** Direkt vor dem Schreiben baut der Import-Screen mit `buildExport` den bisherigen Stand und legt ihn nach dem Import im privaten Dokumentordner ab (`import-undo.json`, dazu die kleine `import-undo-info.json` mit Zeitpunkt, Dateiname, Zahl und Fotonamen). Es gibt immer nur einen, der nächste Import ersetzt ihn. Rückgängig ist ein „Ersetzen“ mit dieser Sicherung (`applyImport`), also derselbe, gut getestete Weg wie beim Wiederherstellen. Der Code steht in `lib/export/undo.ts`.
+2. **Fotos werden nicht kopiert, sondern verschont.** Solange der Stand gemerkt ist, lassen alle Stellen, die Fotodateien löschen, die Dateien liegen, auf die er zeigt: die Aufräumrunden (`keptPhotoNames`: Entwürfe plus Rückgängig, auch in den Entwicklerwerkzeugen) und der Editor beim Entfernen eines Fotos oder Löschen eines Eintrags. So holt Rückgängig auch nach einem „Ersetzen“ oder nach einem gelöschten alten Eintrag die Fotos zurück, ohne dass sie doppelt Platz brauchen. Fotos, die der Import gebracht hat, räumt das Rückgängig weg.
+3. **30 Tage.** Danach verwirft der App-Start den Stand, und die verschonten Fotos dürfen gehen. Vorher verschwindet er mit dem nächsten Import, mit „Import behalten“ oder mit „Alle Daten löschen“.
+4. **Rückgängig verliert spätere Änderungen, und die App sagt das.** Direkt nach dem Import bietet die Meldung „Rückgängig“ an. Später steht unter Mehr, Daten die Zeile „Letzten Import rückgängig machen“ mit dem Datum. Vor dem Rückgängigmachen zählt die App die Einträge, die seit dem Import angelegt oder geändert wurden (`updated_at`), und nennt die Zahl. Gelöschte Einträge zählt sie nicht. Gesundheitsdaten, die ein Import ergänzt hat, bleiben auch nach dem Rückgängigmachen da. Hat der Import „Gesundheitsdaten in der Sicherung“ eingeschaltet, stellt das Rückgängig die Einstellung von vorher wieder her (sie ist gerätelokal und steht deshalb in der kleinen Datei, nicht im Stand).
+5. **Klappt das Ablegen nicht** (etwa bei vollem Speicher), gilt der Import trotzdem. Dann gibt es kein Rückgängig, und auch ein älterer gemerkter Stand wird verworfen, weil er den neuen Import überspringen würde. Beim Ablegen geht die alte kleine Datei zuerst und die neue kommt zuletzt; endet die App dazwischen, gibt es kein Rückgängig, und der App-Start räumt den verwaisten Stand weg. Der Ablauf steht in `lib/export/importWithUndo.ts`, damit er getestet ist.
+6. **Auffindbar.** Solange das Tagebuch leer ist, zeigt Heute unter der Stimmungswahl die Karte „Du kommst von einer anderen App?“ mit dem Knopf „Tagebuch übernehmen“, der den Import öffnet. Mit dem ersten Eintrag verschwindet sie, deshalb hat sie kein „Später“. Unter Mehr, Daten erklärt ein Satz, was „Importieren“ liest, und die Meldung bei unbekannten Dateien zählt die lesbaren Formate auf. Beide nennen die Quell-Apps beim Namen (siehe `importe-pixels-und-neuere-formate.md`, Entscheidung 6).
+6a. **„Alle Daten löschen“ löscht den gemerkten Stand zuerst.** Er ist eine vollständige Kopie des Tagebuchs. Lässt er sich nicht löschen, bricht das Löschen mit einer Fehlermeldung ab, statt „gelöscht“ zu melden und die Kopie zurückzulassen.
+7. **Store-Kurzbeschreibung unverändert.** Die deutsche hat 79 von 80 Zeichen, und bis etwa 23.12.2026 läuft der Vergleich nach der Titeländerung. Der Wechsel steht schon in der Langbeschreibung.
+
+## Offene Punkte
+
+- **Gerät:** Import mit „Zusammenführen“ und mit „Ersetzen“ (mit Fotos), dann sofort und später über Mehr rückgängig machen. Nach dem Neustart muss die Zeile unter Mehr noch da sein.
+- **Große Tagebücher:** Der Stand wird synchron gebaut und geschrieben, wie bei der Sicherung. Bei mehreren Jahren mit vielen Einträgen die Dauer des Imports beobachten.

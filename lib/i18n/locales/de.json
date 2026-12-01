@@ -50,7 +50,7 @@
     "saved": "Gespeichert",
     "changelog": "Updatehistorie",
     "importError": {
-      "notBackup": "Daylight kann diese Datei nicht einlesen. Passend sind Daylight-Sicherungen (JSON oder ZIP) sowie Exporte und Sicherungen anderer Tagebuch-Apps.",
+      "notBackup": "Daylight kann diese Datei nicht einlesen. Passend sind Daylight-Sicherungen (JSON oder ZIP), Daylio-Exporte (CSV) und Daylio-Sicherungen (.daylio) sowie Pixels-Sicherungen (JSON).",
       "damaged": "Daylight kann diese Datei nicht einlesen. Sie ist unvollständig oder beschädigt. Versuch es mit einer anderen Sicherung.",
       "newer": "Daylight kann diese Datei nicht einlesen. Sie stammt aus einer neueren Version von Daylight. Aktualisiere die App und versuch es noch einmal."
     },
@@ -93,7 +93,8 @@
     "summariesHint": "Ein Rückblick nach jedem Monat und zum Jahresende, mit Hinweis auf „Heute“. Aus: weder Hinweis noch Eintrag unter „Mehr“. Gelöscht wird nichts.",
     "diarySection": "Tagebuch",
     "history": "Verlauf und Suche",
-    "turningPoints": "Wendepunkte"
+    "turningPoints": "Wendepunkte",
+    "importHint": "Importieren übernimmt eine Daylight-Sicherung, dein Tagebuch aus Daylio (CSV-Export oder Sicherung mit Fotos) oder aus Pixels (JSON-Sicherung). Vorher zeigt eine Vorschau, was dazukommt."
   },
   "import": {
     "title": "Import",
@@ -142,12 +143,20 @@
       "scales": "Zeile {{line}}: Skalen „{{value}}“ nicht lesbar, übersprungen",
       "duplicateActivity": "Zeile {{line}}: „{{value}}“ doppelt, einmal übernommen",
       "duplicateScale": "Zeile {{line}}: Skala „{{value}}“ doppelt, letzter Wert übernommen",
-      "photoMissing": "Eintrag vom {{value}}: Foto fehlt in der Datei"
+      "photoMissing": "Eintrag vom {{value}}: Foto fehlt in der Datei",
+      "noMood": "Tag {{value}}: Notiz ohne Stimmung, übersprungen",
+      "voiceMemo": "Eintrag vom {{value}}: Sprachnotiz nicht übernommen",
+      "scaleMismatch": "Zeile {{line}}: Wert für „{{value}}“ passt nicht zur vorhandenen Skala, übersprungen"
     },
     "run": "Importieren",
     "done_one": "{{count}} Eintrag importiert",
     "done_other": "{{count}} Einträge importiert",
-    "failed": "Import fehlgeschlagen"
+    "failed": "Import fehlgeschlagen",
+    "dayError": {
+      "date": "Tag {{line}}: Datum „{{value}}“ ungültig",
+      "mood": "Tag {{line}}: Stimmung „{{value}}“ ungültig",
+      "entry": "Tag {{line}}: nicht lesbar"
+    }
   },
   "changelog": {
     "title": "Updatehistorie",
@@ -1735,5 +1744,25 @@
       "turningPoint": "Wendepunkt",
       "experiment": "Selbstversuch"
     }
+  },
+  "importOffer": {
+    "title": "Du kommst von einer anderen App?",
+    "body": "Daylight übernimmt dein bisheriges Stimmungstagebuch mit Aktivitäten, Notizen und Fotos, als CSV-Export oder als Sicherung. Vorher siehst du eine Vorschau, und der Import lässt sich rückgängig machen.",
+    "action": "Tagebuch übernehmen"
+  },
+  "importUndo": {
+    "row": "Letzten Import rückgängig machen",
+    "title": "Import rückgängig machen?",
+    "body": "Daylight stellt den Stand vor dem Import vom {{date}} wieder her (Datei „{{file}}“).",
+    "unchanged": "Seitdem hast du keinen Eintrag angelegt oder geändert.",
+    "keep": "Import behalten",
+    "run": "Rückgängig machen",
+    "done": "Import rückgängig gemacht",
+    "failed": "Rückgängig machen fehlgeschlagen",
+    "offer": "Stimmt etwas nicht, kannst du den Import {{days}} Tage lang unter „Mehr“ rückgängig machen.",
+    "now": "Rückgängig",
+    "ok": "Passt",
+    "changed_one": "{{count}} Eintrag, den du seitdem angelegt oder geändert hast, geht dabei verloren.",
+    "changed_other": "{{count}} Einträge, die du seitdem angelegt oder geändert hast, gehen dabei verloren."
   }
 }

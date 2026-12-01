@@ -11,6 +11,8 @@ import { deviceLanguage, isLanguage, LANGUAGE_NAMES, LANGUAGES, upper } from '@/
 import { exportErrorMessage } from '@/lib/export/files';
 import { useBackupStatus } from '@/lib/export/useBackupStatus';
 import { useDataTransfer } from '@/lib/export/useDataTransfer';
+import { keptPhotoNames } from '@/lib/export/undoFile';
+import { undoDay, useImportUndo } from '@/lib/export/useImportUndo';
 import { filePhotoStore } from '@/lib/photos/fileStore';
 import { sweepPhotos } from '@/lib/photos/store';
 import { useRateApp } from '@/lib/review/useReviewPrompt';
@@ -21,6 +23,7 @@ import { useSummariesEnabled } from '@/lib/summary/enabled';
 export default function MoreScreen() {
   const { t } = useTranslation();
   const transfer = useDataTransfer();
+  const importUndo = useImportUndo();
   const guard = (action: () => Promise<void>) => () => {
     action().catch((error: unknown) => Alert.alert(t('common.error'), exportErrorMessage(error, t)));
   };
@@ -78,12 +81,18 @@ export default function MoreScreen() {
           {upper(t('settings.data'))}
         </AppText>
         <ListRow icon="download-outline" label={t('settings.import')} onPress={guard(transfer.pickImport)} />
+        {importUndo.info ? (
+          <ListRow icon="arrow-undo-outline" label={t('importUndo.row')} value={undoDay(importUndo.info)} onPress={importUndo.undo} />
+        ) : null}
         <ListRow icon="sync-outline" label={t('autoBackup.title')} value={autoBackupValue} onPress={go('/more/backup')} />
         <ListRow icon="share-outline" label={t('settings.exportJson')} value={backupValue} onPress={guard(transfer.exportJson)} />
         <ListRow icon="folder-outline" label={t('settings.saveJson')} onPress={guard(transfer.saveJson)} />
         <ListRow icon="grid-outline" label={t('settings.exportCsv')} onPress={guard(transfer.exportCsv)} />
         <ListRow icon="document-text-outline" label={t('settings.report')} onPress={go('/more/report')} />
         <ListRow icon="trash-outline" label={t('settings.deleteAll')} destructive onPress={go('/more/delete')} />
+        <AppText variant="caption" muted>
+          {t('settings.importHint')}
+        </AppText>
         <AppText variant="caption" muted>
           {t('settings.backupHint')}
         </AppText>
@@ -227,13 +236,13 @@ function DevTools() {
       deleteAllData(getDb());
       loadSampleData(getDb());
     });
-    sweepPhotos(getDb(), filePhotoStore);
+    sweepPhotos(getDb(), filePhotoStore, keptPhotoNames());
     load();
     setCounts(countRows(getDb()));
   };
   const wipe = () => {
     mutate(() => deleteAllData(getDb()));
-    sweepPhotos(getDb(), filePhotoStore);
+    sweepPhotos(getDb(), filePhotoStore, keptPhotoNames());
     load();
     setCounts(countRows(getDb()));
   };
