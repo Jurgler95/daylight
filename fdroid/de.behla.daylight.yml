@@ -34,6 +34,9 @@ Builds:
     srclibs:
       - reproducible-apk-tools@v0.3.0
     prebuild:
+      - sed -i 's/jvmToolchain(17)/jvmToolchain(21)/' node_modules/@react-native/gradle-plugin/*/build.gradle.kts
+        node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/utils/JdkConfiguratorUtils.kt
+        node_modules/expo-modules-core/android/ExpoModulesCorePlugin.gradle
       - npx expo prebuild --platform android --clean --no-install
       - sed -i -e '/signingConfig /d' android/app/build.gradle
       - printf '\norg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g\n' >> android/gradle.properties
@@ -61,5 +64,6 @@ AllowedAPKSigningKeys: 9d5eff541970f609857fb6f8431ce86274b46efb2e1b56a59b63cc870
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags ^v\d+\.\d+\.\d+$
+UpdateCheckData: app.json|"versionCode":\s*(\d+)|.|"version":\s*"([^"]+)"
 CurrentVersion: 1.2.0
 CurrentVersionCode: 54

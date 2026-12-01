@@ -30,6 +30,11 @@ APP=de.behla.daylight
 # Build-IDs der nativen Bibliotheken
 export HOME=$HOME_DIR
 
+# Wie in der CI von fdroiddata: Gradle darf kein JDK nachladen. Sonst holt es sich still das JDK 17,
+# das React Native als Toolchain verlangt, und baut anders als F-Droid, wo nur JDK 21 da ist
+mkdir -p "$HOME_DIR/.gradle"
+printf 'org.gradle.java.installations.auto-download=false\n' >> "$HOME_DIR/.gradle/gradle.properties"
+
 apt-get update -qq
 apt-get install -y -qq git >/dev/null
 
