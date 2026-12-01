@@ -2,7 +2,7 @@
 
 ## Status
 
-Vorbereitet am 2026-11-25, noch nicht eingereicht. Die Inclusion Policy verlangt drei Monate aktive Entwicklung; das Repo ist vom 2026-09-30, ein Merge Request auf fdroiddata hat also frühestens ab 2026-12-30 Aussicht. IzzyOnDroid kommt nicht in Frage, weil es mit generativer KI geschriebene Apps ablehnt. F-Droid selbst hat dazu keine Regel (Stand 2026-11, Diskussion in gitlab.com/fdroid/admin#641 offen), Apps mit offen angegebener KI-Nutzung wurden aufgenommen. Im Merge Request die KI-Nutzung offen nennen, wie im README.
+Eingereicht am 2026-12-01 als Merge Request [fdroiddata!60046](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/60046) (Fork `paul.behla1/fdroiddata`, Branch `daylight`), mit Version 1.2.1. Die Inclusion Policy verlangt drei Monate aktive Entwicklung, außer die App hat nachweislich Nutzer (Quality Control, Punkt 6). Das Repo ist vom 2026-09-30; im Merge Request deshalb mit den Nutzerzahlen begründet (Play: 43 monatlich aktive Geräte, 50 Installationen in 28 Tagen; rund 160 APK-Downloads auf GitHub). Die Pipeline im Fork startet nicht, weil GitLab das neue Konto verifizieren will; laut Vorlage nichts verifizieren, sondern im Merge Request um das Anstoßen der CI bitten (getan). IzzyOnDroid kommt nicht in Frage, weil es mit generativer KI geschriebene Apps ablehnt. F-Droid selbst hat dazu keine Regel (Stand 2026-11, Diskussion in gitlab.com/fdroid/admin#641 offen), Apps mit offen angegebener KI-Nutzung wurden aufgenommen. Im Merge Request die KI-Nutzung offen nennen, wie im README.
 
 ## Entscheidung
 
@@ -11,7 +11,7 @@ Vorbereitet am 2026-11-25, noch nicht eingereicht. Die Inclusion Policy verlangt
 - **Kein Baseline-Profil** (`plugins/withoutBaselineProfile.js`), weil `baseline.prof` nicht deterministisch ist.
 - **NDK nicht eigens festgelegt.** Es gilt die Version von React Native (0.86: `27.1.12297006`, F-Droid `ndk: r27b`). Hebt ein Update von React Native sie, muss nur das Feld `ndk` im Rezept mitziehen.
 - **Anti-Feature `NonFreeDep`** selbst angeben: Health Connect ist bis Android 13 die App von Google, ab Android 14 Teil des Systems, und in Daylight optional.
-- **Die GitHub-APK baut der F-Droid-Weg** (seit 2026-11-30). `fdroid/build.sh` baut mit fdroidserver und dem Rezept im Image des Buildservers, unter `/home/vagrant/build/de.behla.daylight` und mit `HOME=/home/vagrant`, so wie der Buildserver. Die Release-Pipeline ruft das in `.github/workflows/fdroid-build.yml` auf (ohne Secrets) und signiert die unsignierte APK danach nur mit `apksigner`. Vorher baute die Pipeline mit Gradle direkt auf dem Runner; das ergab eine andere APK (siehe Geprüft 2026-11-30). Das App Bundle für Play baut weiter Gradle auf dem Runner, es muss nicht reproduzierbar sein.
+- **Die GitHub-APK baut der F-Droid-Weg** (seit 2026-11-30, erstes Release damit 1.2.1 am 2026-12-01, Bilder am Gerät geprüft). `fdroid/build.sh` baut mit fdroidserver und dem Rezept im Image des Buildservers, unter `/home/vagrant/build/de.behla.daylight` und mit `HOME=/home/vagrant`, so wie der Buildserver. Die Release-Pipeline ruft das in `.github/workflows/fdroid-build.yml` auf (ohne Secrets) und signiert die unsignierte APK danach nur mit `apksigner`. Vorher baute die Pipeline mit Gradle direkt auf dem Runner; das ergab eine andere APK (siehe Geprüft 2026-11-30). Das App Bundle für Play baut weiter Gradle auf dem Runner, es muss nicht reproduzierbar sein.
 - **Entwicklungsserver fest auf localhost** (`plugins/withFixedDevServerIp.js`, Gradle-Eigenschaft `reactNativeDevServerIp`). Sonst schreibt React Native die IP des Build-Rechners als Ressource in jede APK.
 - **Feste Reihenfolge der Glide-Module von expo-image** (`plugins/withDeterministicGlideModules.js`). Der KSP-Prozessor von Glide schreibt die per `@GlideModule` angemeldeten Module in Dateisystem-Reihenfolge in den generierten Code; auf dem GitHub-Runner und lokal kam eine andere heraus, `classes2.dex` wich ab. Das Plugin ruft die Module beim Prebuild stattdessen sortiert aus `ExpoImageAppGlideModule` auf und bricht ab, wenn eine neue expo-image-Version nicht mehr zum Muster passt.
 - **fdroidserver und Image festgelegt:** in `build.sh` ein Commit vom master (das Release 2.4.6 scheitert beim Setzen von `SOURCE_DATE_EPOCH`), in `fdroid-build.yml` der Digest des Images. F-Droid baut mit dem jeweils aktuellen Stand; weicht ein F-Droid-Build ab, beides nachziehen.
@@ -29,8 +29,8 @@ Vorbereitet am 2026-11-25, noch nicht eingereicht. Die Inclusion Policy verlangt
 
 ## Offen
 
-1. Das erste Release mit dieser Pipeline (etwa 1.2.1) veröffentlichen; erst dessen GitHub-APK kann F-Droid übernehmen. Die Bilder in der App (expo-image) danach einmal am Gerät prüfen, weil die Glide-Module jetzt anders angemeldet werden.
-2. Ab 2026-12-30: Fork von fdroiddata, `metadata/de.behla.daylight.yml`, Merge Request mit der Vorlage für neue Apps.
+1. Merge Request !60046 begleiten: Pipeline-Ergebnis und Rückfragen der Prüfer. Kommt vor dem Merge ein neues Release, im Merge Request `versionName`, `versionCode`, `commit`, `CurrentVersion` und `CurrentVersionCode` nachziehen, nur die neueste Version im Rezept.
+2. Nach der Aufnahme: Kuketz-Empfehlungsecke vorschlagen (listet nur F-Droid-Apps), F-Droid-Badge ins README.
 
 ## Rezept
 
