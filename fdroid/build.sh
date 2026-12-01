@@ -29,6 +29,10 @@ APP=de.behla.daylight
 # Auch das Home wie auf dem Buildserver: Pfade unter ~/.gradle (etwa Header aus AARs) landen in den
 # Build-IDs der nativen Bibliotheken
 export HOME=$HOME_DIR
+# Gradle nimmt sein Home aus user.home der JVM, also aus /etc/passwd (für root /root), nicht aus
+# $HOME. Ohne diese Zeile landet /root/.gradle/caches/... in den .so (Prefab-Header von React Native),
+# F-Droid baut als vagrant mit /home/vagrant/.gradle, und die APKs weichen ab (MR-Pipeline 3137909461)
+export GRADLE_USER_HOME=$HOME_DIR/.gradle
 
 # Wie in der CI von fdroiddata: Gradle darf kein JDK nachladen. Sonst holt es sich still das JDK 17,
 # das React Native als Toolchain verlangt, und baut anders als F-Droid, wo nur JDK 21 da ist
