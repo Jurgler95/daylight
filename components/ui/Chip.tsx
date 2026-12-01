@@ -66,10 +66,11 @@ export function Chip({ label, selected, onPress, color, icon, onLongPress }: Pro
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ selected: !!selected }}
+      style={styles.press}
     >
       <Animated.View style={[styles.chip, animated]}>
         {icon ? <MaterialCommunityIcons name={icon} size={18} color={selected ? colors.textOnAccent : colors.text} /> : null}
-        <AppText variant="label" color={selected ? colors.textOnAccent : colors.text}>
+        <AppText variant="label" color={selected ? colors.textOnAccent : colors.text} numberOfLines={1} style={styles.label}>
           {label}
         </AppText>
       </Animated.View>
@@ -78,6 +79,9 @@ export function Chip({ label, selected, onPress, color, icon, onLongPress }: Pro
 }
 
 const styles = StyleSheet.create({
+  // A long activity name ends in "…" instead of pushing the chip past the edge of the screen.
+  press: { maxWidth: '100%' },
+  label: { flexShrink: 1 },
   chip: {
     minHeight: TOUCH_TARGET,
     paddingHorizontal: spacing.lg,

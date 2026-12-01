@@ -1,6 +1,6 @@
 import { StyleSheet, TextInput, View } from 'react-native';
 
-import { TOUCH_TARGET, radius, spacing, useTheme } from '@/lib/theme';
+import { MAX_FONT_SCALE, TOUCH_TARGET, radius, spacing, useTheme } from '@/lib/theme';
 
 import { AppText } from './AppText';
 
@@ -23,6 +23,7 @@ export function TextField({ label, value, placeholder, multiline, maxLength, onC
         {label}
       </AppText>
       <TextInput
+        maxFontSizeMultiplier={MAX_FONT_SCALE}
         value={value}
         onChangeText={onChangeText}
         onBlur={onBlur}

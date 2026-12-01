@@ -15,7 +15,7 @@ import { cancelAll } from '@/lib/notifications';
 import { deleteAllPhotoFiles } from '@/lib/photos/fileStore';
 import { mutate } from '@/lib/store/dataVersion';
 import { useSettingsStore } from '@/lib/store/settingsStore';
-import { TOUCH_TARGET, radius, spacing, useTheme } from '@/lib/theme';
+import { MAX_FONT_SCALE, TOUCH_TARGET, radius, spacing, useTheme } from '@/lib/theme';
 
 /** Deletes the database file itself and migrates a fresh one, after the word is typed. */
 export default function DeleteDataScreen() {
@@ -61,6 +61,7 @@ export default function DeleteDataScreen() {
       <Card>
         <AppText variant="label">{t('settings.deleteConfirm', { word })}</AppText>
         <TextInput
+          maxFontSizeMultiplier={MAX_FONT_SCALE}
           value={typed}
           onChangeText={setTyped}
           autoCapitalize="characters"

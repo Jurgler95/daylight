@@ -192,6 +192,12 @@ export const radius = {
 /** Minimum size for any interactive element (WCAG / platform guidance). */
 export const TOUCH_TARGET = 44;
 
+/**
+ * How far text, typed text included, grows with the system font size. Beyond this the layout of
+ * cards and rows breaks; up to it every screen is checked to still fit.
+ */
+export const MAX_FONT_SCALE = 1.6;
+
 export const typography = {
   display: { fontSize: 42, lineHeight: 46, fontWeight: '800', letterSpacing: -1 },
   title: { fontSize: 27, lineHeight: 32, fontWeight: '800', letterSpacing: -0.6 },

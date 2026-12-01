@@ -6,7 +6,7 @@ import { AppText, Card, Chip } from '@/components/ui';
 import type { GroupWithActivities } from '@/lib/catalog/catalog';
 import { haptics } from '@/lib/haptics';
 import type { IconName } from '@/lib/icons';
-import { TOUCH_TARGET, radius, spacing, useTheme } from '@/lib/theme';
+import { MAX_FONT_SCALE, TOUCH_TARGET, radius, spacing, useTheme } from '@/lib/theme';
 
 interface Props {
   item: GroupWithActivities;
@@ -94,6 +94,7 @@ export function ActivityGroupCard({ item, selected, collapsed, selectedLabel, on
           ))}
           {!onAdd ? null : adding ? (
             <TextInput
+              maxFontSizeMultiplier={MAX_FONT_SCALE}
               value={text}
               onChangeText={setText}
               onSubmitEditing={add}

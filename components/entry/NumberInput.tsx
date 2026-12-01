@@ -4,7 +4,7 @@ import { StyleSheet, TextInput, View } from 'react-native';
 import { AppText } from '@/components/ui/AppText';
 import { formatDecimal } from '@/lib/insights/format';
 import { parseNumberInput } from '@/lib/scales/number';
-import { TOUCH_TARGET, radius, spacing, useTheme } from '@/lib/theme';
+import { MAX_FONT_SCALE, TOUCH_TARGET, radius, spacing, useTheme } from '@/lib/theme';
 
 interface Props {
   label: string;
@@ -53,6 +53,7 @@ export function NumberInput({ label, value, unit, decimals, invalidLabel, tooPre
         </AppText>
         <View style={[styles.field, { backgroundColor: colors.surfaceMuted }]}>
           <TextInput
+            maxFontSizeMultiplier={MAX_FONT_SCALE}
             value={text}
             onChangeText={change}
             onBlur={() => typeof parsed !== 'string' && setText(textOf(parsed, decimals))}

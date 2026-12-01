@@ -36,7 +36,7 @@ import { haptics } from '@/lib/haptics';
 import { upper } from '@/lib/i18n/language';
 import { readInsightDays } from '@/lib/insights/useInsights';
 import { mutate, useQuery } from '@/lib/store/dataVersion';
-import { TOUCH_TARGET, radius, spacing } from '@/lib/theme';
+import { MAX_FONT_SCALE, TOUCH_TARGET, radius, spacing } from '@/lib/theme';
 import { roomInYear, TURNING_POINTS_PER_YEAR, yearOf } from '@/lib/turning/rules';
 import { readTurningPoints } from '@/lib/turning/useTurningPoints';
 
@@ -262,6 +262,7 @@ export default function TurningPointScreen() {
                   {upper(t('turning.nameLabel'))}
                 </AppText>
                 <TextInput
+                  maxFontSizeMultiplier={MAX_FONT_SCALE}
                   ref={titleRef}
                   value={title}
                   onChangeText={(text) => {
@@ -286,6 +287,7 @@ export default function TurningPointScreen() {
                 ) : null}
               </Animated.View>
               <TextInput
+                maxFontSizeMultiplier={MAX_FONT_SCALE}
                 value={note}
                 onChangeText={setNote}
                 placeholder={t('turning.notePlaceholder')}

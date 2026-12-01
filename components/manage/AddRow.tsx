@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { haptics } from '@/lib/haptics';
-import { TOUCH_TARGET, radius, spacing, useTheme } from '@/lib/theme';
+import { MAX_FONT_SCALE, TOUCH_TARGET, radius, spacing, useTheme } from '@/lib/theme';
 
 interface Props {
   placeholder: string;
@@ -27,6 +27,7 @@ export function AddRow({ placeholder, addLabel, onAdd }: Props) {
   return (
     <View style={styles.row}>
       <TextInput
+        maxFontSizeMultiplier={MAX_FONT_SCALE}
         value={text}
         onChangeText={setText}
         onSubmitEditing={add}

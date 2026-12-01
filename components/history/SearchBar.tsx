@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
-import { TOUCH_TARGET, radius, spacing, useTheme } from '@/lib/theme';
+import { MAX_FONT_SCALE, TOUCH_TARGET, radius, spacing, useTheme } from '@/lib/theme';
 
 interface Props {
   value: string;
@@ -18,6 +18,7 @@ export function SearchBar({ value, placeholder, label, clearLabel, onChange }: P
     <View style={[styles.bar, { backgroundColor: colors.surfaceMuted }]}>
       <Ionicons name="search" size={18} color={colors.textMuted} />
       <TextInput
+        maxFontSizeMultiplier={MAX_FONT_SCALE}
         value={value}
         onChangeText={onChange}
         placeholder={placeholder}

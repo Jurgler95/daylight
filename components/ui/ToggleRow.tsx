@@ -1,5 +1,6 @@
-import { StyleSheet, Switch, View } from 'react-native';
+import { Pressable, StyleSheet, Switch, View } from 'react-native';
 
+import { haptics } from '@/lib/haptics';
 import { TOUCH_TARGET, spacing, useTheme } from '@/lib/theme';
 
 import { AppText } from './AppText';
@@ -12,10 +13,23 @@ interface Props {
   onChange: (value: boolean) => void;
 }
 
+/**
+ * The whole row flips the switch, not only the small thumb at its end: the label is the bigger
+ * target. Screen readers still find the switch on its own, with label and hint.
+ */
 export function ToggleRow({ label, hint, value, disabled, onChange }: Props) {
   const { colors } = useTheme();
   return (
-    <View style={styles.row}>
+    <Pressable
+      onPress={() => {
+        haptics.tick();
+        onChange(!value);
+      }}
+      disabled={disabled}
+      accessible={false}
+      importantForAccessibility="no"
+      style={({ pressed }) => [styles.row, { opacity: pressed && !disabled ? 0.7 : 1 }]}
+    >
       <View style={styles.text}>
         <AppText>{label}</AppText>
         {hint ? (
@@ -33,7 +47,7 @@ export function ToggleRow({ label, hint, value, disabled, onChange }: Props) {
         trackColor={{ true: colors.accent, false: colors.surfaceMuted }}
         thumbColor={colors.switchThumb}
       />
-    </View>
+    </Pressable>
   );
 }
 

@@ -1,6 +1,6 @@
 import { Text, type TextProps } from 'react-native';
 
-import { typography, useTheme, type TypographyVariant } from '@/lib/theme';
+import { MAX_FONT_SCALE, typography, useTheme, type TypographyVariant } from '@/lib/theme';
 
 interface Props extends TextProps {
   variant?: TypographyVariant;
@@ -13,7 +13,7 @@ export function AppText({ variant = 'body', muted, color, style, ...rest }: Prop
   return (
     <Text
       {...rest}
-      maxFontSizeMultiplier={1.6}
+      maxFontSizeMultiplier={MAX_FONT_SCALE}
       style={[
         typography[variant],
         { color: color ?? (muted ? colors.textMuted : colors.text) },

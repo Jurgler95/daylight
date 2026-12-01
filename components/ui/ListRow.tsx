@@ -42,7 +42,7 @@ export function ListRow({ icon, label, value, destructive, iconColor, onPress }:
         {label}
       </AppText>
       {value ? (
-        <AppText variant="label" muted>
+        <AppText variant="label" muted numberOfLines={1} style={styles.value}>
           {value}
         </AppText>
       ) : null}
@@ -62,4 +62,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: TOUCH_TARGET + 4 },
   icon: { width: 38, height: 38, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   label: { flex: 1 },
+  // The label matters more: a long value, like a file name, ends in "…" before it squeezes the label.
+  value: { flexShrink: 1, maxWidth: '45%' },
 });

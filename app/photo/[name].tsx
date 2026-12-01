@@ -9,7 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { viewerPhotos } from '@/components/photo/openPhoto';
 import { Photo } from '@/components/photo/Photo';
 import { ZoomableView } from '@/components/photo/ZoomableView';
-import { TOUCH_TARGET, spacing } from '@/lib/theme';
+import { MAX_FONT_SCALE, TOUCH_TARGET, spacing } from '@/lib/theme';
 
 /**
  * A photo on its own, whole and on black. Pinch or double tap to zoom in. With several photos in the
@@ -55,7 +55,7 @@ export default function PhotoScreen() {
       />
       {photos.length > 1 ? (
         <View pointerEvents="none" style={[styles.counter, { top: insets.top + spacing.sm }]}>
-          <Text style={styles.counterText}>
+          <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={styles.counterText}>
             {index + 1} / {photos.length}
           </Text>
         </View>
