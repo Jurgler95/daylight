@@ -27,6 +27,10 @@ Builds:
       - echo "deb https://deb.debian.org/debian forky main" > /etc/apt/sources.list.d/forky.list
       - apt-get update
       - apt-get install -y -t forky nodejs npm
+      - echo "deb https://deb.debian.org/debian bookworm main" > /etc/apt/sources.list.d/bookworm.list
+      - echo "deb https://security.debian.org/debian-security bookworm-security main" >> /etc/apt/sources.list.d/bookworm.list
+      - apt-get update
+      - apt-get install -y -t bookworm openjdk-17-jdk-headless
     init:
       - export CI=1 EXPO_NO_TELEMETRY=1
       - npm ci --no-audit --no-fund
@@ -34,9 +38,6 @@ Builds:
     srclibs:
       - reproducible-apk-tools@v0.3.0
     prebuild:
-      - sed -i '/jvmToolchain\|JavaVersion/s/17/21/' node_modules/@react-native/gradle-plugin/*/build.gradle.kts
-        node_modules/@react-native/gradle-plugin/react-native-gradle-plugin/src/main/kotlin/com/facebook/react/utils/JdkConfiguratorUtils.kt
-        node_modules/expo-modules-core/android/ExpoModulesCorePlugin.gradle
       - npx expo prebuild --platform android --clean --no-install
       - sed -i -e '/signingConfig /d' android/app/build.gradle
       - printf '\norg.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g\n' >> android/gradle.properties
