@@ -288,7 +288,9 @@ curl -s https://gitlab.com/api/v4/projects/fdroid%2Ffdroiddata/merge_requests/60
   NDK, neue native Bibliothek), gehört das zusätzlich ins Rezept; dann vorher mit
   `fdroid/de.behla.daylight.yml` im Repo abgleichen, das bis auf die Versionsfelder gleich sein
   muss. Danach `git -C "$W" commit -am "Daylight $VERSION" && git -C "$W" push`. Scheitert der
-  Push an der Anmeldung, Paul die fünf Werte nennen und den Web-Editor verlinken:
+  Push an der Anmeldung (Zugang ist ein Personal Access Token mit `write_repository`, seit
+  2026-12-02 im Git Credential Manager für `gitlab.com`, Nutzer `paul.behla1`; meist ist er
+  abgelaufen), Paul die fünf Werte nennen und den Web-Editor verlinken:
   `https://gitlab.com/paul.behla1/fdroiddata/-/edit/daylight/metadata/de.behla.daylight.yml`.
   Der Merge Request übernimmt den Commit, im Fork startet eine Pipeline. Ihr Ergebnis abwarten
   (etwa 30 Minuten), wichtig ist der Build mit dem Vergleich gegen die APK aus dem Release:
