@@ -38,7 +38,7 @@ Eingereicht am 2026-12-01 als Merge Request [fdroiddata!60046](https://gitlab.co
 
 ## Offen
 
-1. Merge Request !60046 begleiten: Pipeline-Ergebnis und Rückfragen der Prüfer. Kommt vor dem Merge ein neues Release, im Merge Request `versionName`, `versionCode`, `commit`, `CurrentVersion` und `CurrentVersionCode` nachziehen, nur die neueste Version im Rezept.
+1. Merge Request !60046 begleiten: Pipeline-Ergebnis und Rückfragen der Prüfer. Stand 2026-12-02: laut Prüfer fast fertig, der Test steht wegen einer langen Warteschlange noch aus. Bis zum Merge verlangen die Prüfer, dass der Merge Request bei jedem Release nachzieht (`versionName`, `versionCode`, `commit`, `CurrentVersion`, `CurrentVersionCode`, nur die neueste Version im Rezept). Das macht Schritt 9 des Deploy-Skills; er fragt den Stand des Merge Requests ab und hört nach dem Merge von selbst damit auf.
 2. Nach der Aufnahme: Kuketz-Empfehlungsecke vorschlagen (listet nur F-Droid-Apps), F-Droid-Badge ins README.
 
 ## Rezept

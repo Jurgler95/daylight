@@ -249,11 +249,59 @@ unbekannten Quellen zu installieren. Meldet es einen Signaturkonflikt, stammt di
 Version aus einem Build mit anderem Schlüssel und muss einmal deinstalliert werden (vorher unter
 „Mehr" eine Sicherung teilen).
 
-## 9. Melden
+## 9. F-Droid
+
+F-Droid baut Daylight selbst aus dem Tag auf GitHub (`docs/decisions/f-droid.md`). Was nach dem
+Release zu tun ist, hängt am Merge Request
+[fdroiddata!60046](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/60046). Zuerst den Stand
+abfragen, ohne Anmeldung:
+
+```bash
+curl -s https://gitlab.com/api/v4/projects/fdroid%2Ffdroiddata/merge_requests/60046 | python3 -c "import json,sys; print(json.load(sys.stdin)['state'])"
+```
+
+- **`merged`:** nichts tun. Der Update-Bot von F-Droid findet den Tag selbst (`AutoUpdateMode`),
+  baut und vergleicht mit der APK aus dem Release; das dauert meist einige Tage. Melden, welche
+  Version F-Droid gerade zeigt:
+  `curl -s https://f-droid.org/api/v1/packages/de.behla.daylight` (`suggestedVersionName`; vor dem
+  ersten Erscheinen eine Fehlerseite). Diesen Schritt dann aus dem Skill streichen, wenn Paul es
+  möchte.
+- **`closed`:** nichts tun und Paul melden, dass der Merge Request geschlossen ist.
+- **`opened`:** Die Prüfer verlangen, dass der Merge Request bei jedem Release nachzieht. Im Fork
+  `paul.behla1/fdroiddata`, Branch `daylight`, in `metadata/de.behla.daylight.yml` die fünf Felder
+  auf das neue Release setzen, nur die neueste Version bleibt im Rezept. Der Push geht nach außen,
+  vorher Paul die Werte zeigen und fragen:
+
+  ```bash
+  CODE=$(node -p "require('./app.json').expo.android.versionCode")
+  COMMIT=$(git rev-parse "v$VERSION^{commit}")
+  W=$(mktemp -d) && git clone --depth 1 --branch daylight https://gitlab.com/paul.behla1/fdroiddata.git "$W"
+  sed -i '' -e "s|^  - versionName: .*|  - versionName: $VERSION|" \
+    -e "s|^    versionCode: .*|    versionCode: $CODE|" \
+    -e "s|^    commit: .*|    commit: $COMMIT|" \
+    -e "s|^CurrentVersion: .*|CurrentVersion: $VERSION|" \
+    -e "s|^CurrentVersionCode: .*|CurrentVersionCode: $CODE|" "$W/metadata/de.behla.daylight.yml"
+  git -C "$W" diff
+  ```
+
+  Der Diff darf nur diese fünf Zeilen zeigen. Ändert sich am Bauen etwas (React Native hebt das
+  NDK, neue native Bibliothek), gehört das zusätzlich ins Rezept; dann vorher mit
+  `fdroid/de.behla.daylight.yml` im Repo abgleichen, das bis auf die Versionsfelder gleich sein
+  muss. Danach `git -C "$W" commit -am "Daylight $VERSION" && git -C "$W" push`. Scheitert der
+  Push an der Anmeldung, Paul die fünf Werte nennen und den Web-Editor verlinken:
+  `https://gitlab.com/paul.behla1/fdroiddata/-/edit/daylight/metadata/de.behla.daylight.yml`.
+  Der Merge Request übernimmt den Commit, im Fork startet eine Pipeline. Ihr Ergebnis abwarten
+  (etwa 30 Minuten), wichtig ist der Build mit dem Vergleich gegen die APK aus dem Release:
+
+  ```bash
+  curl -s "https://gitlab.com/api/v4/projects/paul.behla1%2Ffdroiddata/pipelines?ref=daylight&per_page=1" | python3 -c "import json,sys; p=json.load(sys.stdin)[0]; print(p['status'], p['web_url'])"
+  ```
+
+## 10. Melden
 
 Kurz zusammenfassen: neue Versionsnummer und `versionCode`, die Stichpunkte, die in der App
 stehen, Link zum GitHub-Release, Größe von APK und App Bundle und dass Manifest- und
-Signaturprüfung durchliefen. Beide sind mit dem eigenen Release-Schlüssel signiert (Fingerabdruck
+Signaturprüfung durchliefen. Dazu der Stand bei F-Droid aus Schritt 9. Beide sind mit dem eigenen Release-Schlüssel signiert (Fingerabdruck
 im README), der zugleich der App-Signaturschlüssel in der Play Console ist. Melden, ob es ein GitHub- oder
 ein Store-Release war, und beim Store-Release, ob der Play-Upload durchlief und in welche Spur die
 Version ging.
