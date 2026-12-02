@@ -34,6 +34,28 @@ import '@/lib/i18n';
 void SplashScreen.preventAutoHideAsync();
 
 /**
+ * Longest the splash screen waits for the first screen to lay out, so a screen that never reports
+ * its layout can never keep the app hidden.
+ */
+const SPLASH_FALLBACK_MS = 3000;
+
+let splashHidden = false;
+/** Hides the splash screen once; later calls do nothing. */
+function hideSplash() {
+  if (splashHidden) return;
+  splashHidden = true;
+  SplashScreen.hide();
+}
+
+/**
+ * Hides the splash screen one frame after the first screen has laid out, so it gives way to the
+ * finished screen and never to an empty page while the navigator is still being drawn.
+ */
+function hideSplashAfterLayout() {
+  requestAnimationFrame(hideSplash);
+}
+
+/**
  * The tabs lie under every screen reached by a link, so a tap on a reminder that opens the editor
  * on a cold start still leads back to "Heute".
  */
@@ -54,14 +76,20 @@ export default function RootLayout() {
   );
 }
 
-/** Keeps the splash screen up until the database is migrated and the settings are loaded. */
+/**
+ * Keeps the splash screen up until the database is migrated, the settings are loaded and the first
+ * screen has laid out (`hideSplashAfterLayout` in `AppShell`). The error screen hides it at once.
+ */
 function Root() {
   const bootstrap = useAppBootstrap();
   const { colors, scheme } = useTheme();
   const { t } = useTranslation();
 
   useEffect(() => {
-    if (bootstrap.state !== 'loading') SplashScreen.hide();
+    if (bootstrap.state === 'error') hideSplash();
+    if (bootstrap.state !== 'ready') return;
+    const fallback = setTimeout(hideSplash, SPLASH_FALLBACK_MS);
+    return () => clearTimeout(fallback);
   }, [bootstrap.state]);
 
   if (bootstrap.state === 'loading') return null;
@@ -106,7 +134,7 @@ function AppShell() {
       <AutoBackup />
       {/* A draft Android ended the app over, offered once after unlocking. */}
       <DraftPrompt />
-      <View style={styles.flex} importantForAccessibility={locked ? 'no-hide-descendants' : 'auto'} accessibilityElementsHidden={locked}>
+      <View style={styles.flex} onLayout={hideSplashAfterLayout} importantForAccessibility={locked ? 'no-hide-descendants' : 'auto'} accessibilityElementsHidden={locked}>
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
           <Stack.Screen name="(tabs)" />
           {/* One open editor per day: a reminder's link for another day opens on top and keeps the draft below,

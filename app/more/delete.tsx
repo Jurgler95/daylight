@@ -12,6 +12,7 @@ import { removeImportUndo } from '@/lib/export/undo';
 import { fileUndoStorage } from '@/lib/export/undoFile';
 import { revokeAccess } from '@/lib/health/client';
 import { cancelAll } from '@/lib/notifications';
+import { clearResults } from '@/lib/outlook/persist';
 import { deleteAllPhotoFiles } from '@/lib/photos/fileStore';
 import { mutate } from '@/lib/store/dataVersion';
 import { useSettingsStore } from '@/lib/store/settingsStore';
@@ -41,6 +42,8 @@ export default function DeleteDataScreen() {
       deleteAllPhotoFiles();
       removeAllSavedDrafts(fileDraftStorage);
       deleteCachedCopies();
+      // Outlook results computed from the old diary, also the copy in memory.
+      clearResults();
       await runMigrations();
       mutate(() => load());
       router.back();

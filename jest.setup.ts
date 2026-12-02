@@ -6,3 +6,5 @@ jest.mock('react-native-keyboard-controller', () => require('react-native-keyboa
 // when the machine is busy; the release action runs the whole suite, so give it room. The config
 // module alone, since the package entry needs `expect`, which does not exist yet in setupFiles.
 require('@testing-library/react-native/dist/config').configure({ asyncUtilTimeout: 5000 });
+// Finished outlook backtests are kept in a file between starts; under Jest every run computes afresh.
+require('@/lib/outlook/persist').setResultStorage(null);

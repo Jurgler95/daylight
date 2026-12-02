@@ -11,6 +11,7 @@ import { cached, useDataVersion, useQuery } from '@/lib/store/dataVersion';
 import { useSettingsStore } from '@/lib/store/settingsStore';
 
 import { outlookContradicts } from './agree';
+import { clearResults, readResult, writeResult } from './persist';
 import type { Outlook } from './outlook';
 import { tomorrowSteps, WINDOW_DAYS, type BodyByDate, type GoodTomorrow, type TomorrowResult } from './tomorrow';
 
@@ -41,7 +42,8 @@ interface TomorrowState {
  * The backtest refits the model about fifty times a year of diary, so like the outlook's it runs
  * outside rendering in slices of a few milliseconds, once per distinct diary, shared by every screen.
  * Runs for different days queue up instead of cancelling each other (around midnight both may be
- * asked for); a newer run for the same day replaces the older.
+ * asked for); a newer run for the same day replaces the older. Finished results are kept on disk
+ * too (`persist.ts`), so a start with nothing changed does not fit the model again.
  */
 const useTomorrowStore = create<TomorrowState>(() => ({ byDay: {} }));
 const SLICE_MS = 12;
@@ -68,6 +70,7 @@ function startNext(): void {
         const { byDay } = useTomorrowStore.getState();
         // Only the day the app looks at and the day before it are ever asked for.
         const kept = Object.fromEntries(Object.entries(byDay).filter(([day]) => day >= addDaysToDateString(job.input.today, -1)));
+        writeResult(RESULT_KIND, job.signature, next.value);
         useTomorrowStore.setState({ byDay: { ...kept, [job.input.today]: { signature: job.signature, result: next.value } } });
         startNext();
         return;
@@ -78,9 +81,25 @@ function startNext(): void {
   setTimeout(step, 0);
 }
 
+/** Under this name finished hints outlive the app (`persist.ts`). */
+const RESULT_KIND = 'tomorrow';
+
 function run(input: Parameters<typeof tomorrowSteps>[0], signature: string): void {
   if (running?.job.signature === signature || queue.some((job) => job.signature === signature)) return;
   if (useTomorrowStore.getState().byDay[input.today]?.signature === signature) return;
+  // The same diary, day and hint days as at the last start: the result is on disk.
+  const stored = readResult<TomorrowResult>(RESULT_KIND, signature);
+  if (stored) {
+    queue = queue.filter((job) => job.input.today !== input.today);
+    if (running && running.job.input.today === input.today) {
+      running.cancelled = true;
+      running = null;
+      startNext();
+    }
+    const { byDay } = useTomorrowStore.getState();
+    useTomorrowStore.setState({ byDay: { ...byDay, [input.today]: { signature, result: stored } } });
+    return;
+  }
   // A newer diary for the same day makes the older run pointless.
   queue = queue.filter((job) => job.input.today !== input.today);
   if (running && running.job.input.today === input.today) {
@@ -96,6 +115,7 @@ export function resetTomorrow(): void {
   if (running) running.cancelled = true;
   running = null;
   queue = [];
+  clearResults();
   useTomorrowStore.setState({ byDay: {} });
 }
 

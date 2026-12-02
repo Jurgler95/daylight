@@ -12,6 +12,7 @@ import { useSettingsStore } from '@/lib/store/settingsStore';
 
 import { backtestOrigins, casesForOrigin, HORIZONS, mostFrequentLevel, originKeys, scoreBacktest, type BacktestCase, type BacktestResult } from './backtest';
 import { buildOutlook, type Outlook } from './outlook';
+import { clearResults, readResult, writeResult } from './persist';
 import { plansByDay } from './plans';
 
 /** What the backtest saw: every day's date, mean and activities. Plans and notes do not matter to it. */
@@ -30,6 +31,8 @@ interface BacktestState {
  * milliseconds between frames, once per distinct diary, and every screen shares the result. Until a
  * new one is ready the previous result stands in: one more entry hardly moves it. The cases of each
  * cut-off are kept by `originKeys`, so saving today's entry only refits the last week of cut-offs.
+ * The finished result is kept on disk as well (`persist.ts`), so a start with an unchanged diary
+ * shows the outlook at once instead of fitting the model hundreds of times again.
  */
 const useBacktestStore = create<BacktestState>(() => ({ signature: null, result: null }));
 
@@ -38,9 +41,19 @@ const SLICE_MS = 12;
 const caseCache = new Map<string, BacktestCase[]>();
 let job: { signature: string; cancelled: boolean } | null = null;
 
+/** Under this name the finished backtest outlives the app (`persist.ts`). */
+const RESULT_KIND = 'backtest';
+
 function runBacktest(days: readonly InsightDay[], signature: string): void {
   if (job?.signature === signature || useBacktestStore.getState().signature === signature) return;
   if (job) job.cancelled = true;
+  // The same diary as at the last start: its result is on disk, nothing to fit again.
+  const stored = readResult<BacktestResult>(RESULT_KIND, signature);
+  if (stored) {
+    job = null;
+    useBacktestStore.setState({ signature, result: stored });
+    return;
+  }
   const current = { signature, cancelled: false };
   job = current;
   const origins = backtestOrigins(days);
@@ -68,7 +81,9 @@ function runBacktest(days: readonly InsightDay[], signature: string): void {
     const used = new Set(keys);
     for (const key of caseCache.keys()) if (!used.has(key)) caseCache.delete(key);
     job = null;
-    useBacktestStore.setState({ signature, result: scoreBacktest(collected.flat()) });
+    const result = scoreBacktest(collected.flat());
+    writeResult(RESULT_KIND, signature, result);
+    useBacktestStore.setState({ signature, result });
   };
   setTimeout(step, 0);
 }
@@ -82,6 +97,7 @@ export function resetBacktest(): void {
   if (job) job.cancelled = true;
   job = null;
   caseCache.clear();
+  clearResults();
   useBacktestStore.setState({ signature: null, result: null });
 }
 
