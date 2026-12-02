@@ -8,8 +8,8 @@ import { MIN_SIDE_DAYS } from '@/lib/insights/effects';
 import { settledValue } from '@/lib/insights/healthStats';
 import type { LinkFinding, Links } from '@/lib/insights/links';
 import { yearPixels, type PixelMonth } from '@/lib/insights/pixels';
-import type { ScaleFacts } from '@/lib/insights/scales';
-import { mean } from '@/lib/insights/stats';
+import { scaleDayValue, type ScaleFacts } from '@/lib/insights/scales';
+import { mean, median } from '@/lib/insights/stats';
 import { goodStreaks } from '@/lib/insights/swings';
 import { usualCounts, usualRanges, type UsualRange } from '@/lib/insights/usual';
 import { GOOD_LEVEL, MIN_WORD_DAYS, words } from '@/lib/insights/words';
@@ -49,6 +49,8 @@ export const MIN_PHASE_DAYS = 3;
 /** Health in the year needs this many days with a value, a month this many to be named. */
 export const MIN_YEAR_HEALTH_DAYS = 30;
 export const MIN_MONTH_HEALTH_DAYS = 7;
+/** A duration scale is named in the summary from this many days with minutes in the period. */
+export const MIN_DURATION_DAYS = 1;
 /** Findings shown under "Was gute Tage ausmacht". */
 export const SUMMARY_LINKS = 3;
 
@@ -71,6 +73,8 @@ export interface SummarySource {
   health: readonly HealthDay[] | null;
   /** Active scales, for the experiment verdicts. */
   scales: readonly ScaleFacts[];
+  /** Duration scales for the totals, archived ones included so older periods keep theirs; `scales` without it. */
+  durationScales?: readonly ScaleFacts[];
   /** Activities whose group describes the mood: never among the most common activities or the one of good days. */
   moodActivityIds: ReadonlySet<number>;
   /** Days taken out of all summaries (E6). */
@@ -171,6 +175,24 @@ export interface SummaryExperiment {
   verdict: NoiseVerdict | null;
 }
 
+/**
+ * The minutes of a duration scale (sport, reading) over the period. A total alone can hide very
+ * different periods (AGENTS.md), so the typical day and the longest day come along.
+ */
+export interface SummaryDuration {
+  scaleId: number;
+  /** Minutes over all days of the period, hidden days included like the other counts. */
+  total: number;
+  /** Days with more than zero minutes. */
+  days: number;
+  /** Median minutes of those days. */
+  median: number;
+  /** The day with the most minutes, never a hidden day (E6); null below two days or when only hidden days are left. */
+  longest: { date: DateString; minutes: number } | null;
+  /** The period before as a whole; null for a year "bisher" (a part against a whole) or without minutes there. */
+  previous: { from: DateString; total: number; days: number } | null;
+}
+
 export interface SummaryWord {
   word: string;
   days: number;
@@ -181,9 +203,9 @@ export interface SummaryWord {
  * the period before, days, entries, photos). "shaped": "Was deinen Monat geprägt hat", the most
  * common activities, the one of good days and the most common words.
  */
-export type MonthSection = 'overview' | 'shaped' | 'timeline' | 'photos' | 'milestones';
+export type MonthSection = 'overview' | 'shaped' | 'durations' | 'timeline' | 'photos' | 'milestones';
 /** "Was gute Tage ausmacht" is no section here: its rows join later from `useLinks` (`summaryRows`). */
-export type YearSection = 'overview' | 'shaped' | 'chapters' | 'phases' | 'milestones' | 'health' | 'closing';
+export type YearSection = 'overview' | 'shaped' | 'durations' | 'chapters' | 'phases' | 'milestones' | 'health' | 'closing';
 
 /**
  * What month and year share: the overview and what shaped the period. The story cards take these
@@ -201,6 +223,8 @@ interface SummaryBase {
   goodDayActivity: GoodDayActivity | null;
   /** The most common words of the notes, most days first: up to `MONTH_WORDS` in a month, `YEAR_WORDS` in a year. */
   words: SummaryWord[];
+  /** Duration scales with minutes in the period, in catalogue order. */
+  durations: SummaryDuration[];
   turningPoints: { id: number; date: DateString; title: string }[];
   experiments: SummaryExperiment[];
   /** The strongest days by date: of the month, or of each month and of the year. */
@@ -466,6 +490,43 @@ function goodDayActivity(data: PeriodData, moodActivityIds: ReadonlySet<number>)
   return shift ? { activityId: shift.activityId, goodShare: shift.afterShare, otherShare: shift.beforeShare } : null;
 }
 
+/** Days with more than zero minutes of `scale`; zero is mostly an entry that left the scale alone. */
+function durationDays(days: readonly InsightDay[], scale: ScaleFacts): { date: DateString; minutes: number }[] {
+  return days.flatMap((day) => {
+    const minutes = scaleDayValue(day, scale);
+    return minutes !== null && minutes > 0 ? [{ date: day.date, minutes }] : [];
+  });
+}
+
+/**
+ * Every duration scale with minutes in the period: the total, the typical and the longest day, and
+ * the total of the period before. A year "bisher" gets no period before, since its total would
+ * meet a whole year.
+ */
+function durations(source: SummarySource, data: PeriodData, allDays: readonly InsightDay[], previous: SummaryPeriod, soFar: boolean): SummaryDuration[] {
+  const previousDays = soFar ? [] : allDays.filter((day) => day.date >= previous.from && day.date <= previous.to);
+  return (source.durationScales ?? source.scales).flatMap((scale) => {
+    if (scale.kind !== 'duration') return [];
+    const values = durationDays(data.days, scale);
+    if (values.length < MIN_DURATION_DAYS) return [];
+    const sum = (list: { minutes: number }[]) => list.reduce((total, value) => total + value.minutes, 0);
+    const longest = values
+      .filter((value) => !source.hiddenDays.has(value.date))
+      .reduce<{ date: DateString; minutes: number } | null>((best, value) => (!best || value.minutes > best.minutes ? value : best), null);
+    const before = durationDays(previousDays, scale);
+    return [
+      {
+        scaleId: scale.id,
+        total: sum(values),
+        days: values.length,
+        median: median(values.map((value) => value.minutes))!,
+        longest: values.length >= 2 ? longest : null,
+        previous: before.length ? { from: previous.from, total: sum(before), days: before.length } : null,
+      },
+    ];
+  });
+}
+
 /**
  * The period next to the one before, with `minDays` on both sides. `previous` is the period before
  * as a whole: a year "bisher" meets the full year before.
@@ -509,6 +570,7 @@ function baseOf(
     topActivities: topActivities(data, source.moodActivityIds),
     goodDayActivity: goodDayActivity(data, source.moodActivityIds),
     words: monthly ? wordCounts(data, data.shown, MIN_WORD_DAYS).slice(0, MONTH_WORDS) : wordCounts(data, data.shown, MIN_YEAR_WORD_DAYS).slice(0, YEAR_WORDS),
+    durations: durations(source, data, allDays, previous, isSoFar(period, source.today)),
   };
 }
 
@@ -545,6 +607,7 @@ function monthSummary(source: SummarySource, allDays: readonly InsightDay[], ran
   };
   const sections: MonthSection[] = ['overview'];
   if (hasShaped(summary)) sections.push('shaped');
+  if (summary.durations.length) sections.push('durations');
   if (timeline.length) sections.push('timeline');
   if (photos.length) sections.push('photos');
   if (turningPoints.length || experiments.length) sections.push('milestones');
@@ -627,6 +690,7 @@ function yearSummary(source: SummarySource, allDays: readonly InsightDay[], rang
   };
   const sections: YearSection[] = ['overview'];
   if (hasShaped(summary)) sections.push('shaped');
+  if (summary.durations.length) sections.push('durations');
   if (chapters.length) sections.push('chapters');
   if (bestPhase || summary.bestMonth || mostAbove || mostBelow) sections.push('phases');
   if (turningPoints.length || experiments.length) sections.push('milestones');

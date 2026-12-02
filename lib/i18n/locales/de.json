@@ -1419,6 +1419,7 @@
     "meanMood": "Ø Stimmung",
     "usualColumn": "Über / unter",
     "meanSleep": "Ø Schlaf",
+    "scaleTotal": "{{name}} gesamt",
     "tooFew": "zu wenig",
     "monthsNote": "Monatswerte für Schlaf und Skalen erst ab {{min}} Werten.",
     "usualNote": "Über / unter: Tage über und unter dem üblichen Bereich, in dem etwa die Hälfte der Tage liegt.",
@@ -1672,6 +1673,17 @@
       "days_one": "An {{count}} Tag",
       "days_other": "An {{count}} Tagen"
     },
+    "durations": {
+      "title": "Wofür du dir Zeit genommen hast",
+      "total_one": "{{total}} an {{count}} Tag",
+      "total_other": "{{total}} an {{count}} Tagen",
+      "spread": "An einem typischen Tag {{median}}, am längsten {{longest}} am {{date}}",
+      "typical": "An einem typischen Tag {{median}}",
+      "previousMonth_one": "Im {{month}} {{total}} an {{count}} Tag",
+      "previousMonth_other": "Im {{month}} {{total}} an {{count}} Tagen",
+      "previousYear_one": "{{year}}: {{total}} an {{count}} Tag",
+      "previousYear_other": "{{year}}: {{total}} an {{count}} Tagen"
+    },
     "photos": {
       "title": "Fotos des Monats"
     },
@@ -1739,6 +1751,7 @@
       "showNote": "Notiz zeigen",
       "showWords": "Wörter zeigen",
       "showTitles": "Titel zeigen",
+      "showNames": "Namen zeigen",
       "showPhoto": "Foto zeigen",
       "showPhotos": "Fotos zeigen",
       "showActivities": "Aktivitäten zeigen",

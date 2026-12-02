@@ -1494,6 +1494,7 @@
     "meanMood": "Umore medio",
     "usualColumn": "Sopra / sotto",
     "meanSleep": "Sonno medio",
+    "scaleTotal": "{{name}} in totale",
     "tooFew": "troppo pochi",
     "monthsNote": "Valori mensili di sonno e scale solo da {{min}} valori.",
     "usualNote": "Sopra / sotto: giorni sopra e sotto l'intervallo abituale, che contiene circa metà dei giorni.",
@@ -1764,6 +1765,20 @@
       "days_many": "{{count}} giorni",
       "days_other": "{{count}} giorni"
     },
+    "durations": {
+      "title": "A cosa hai dedicato tempo",
+      "total_one": "{{total}} in {{count}} giorno",
+      "total_other": "{{total}} in {{count}} giorni",
+      "total_many": "{{total}} in {{count}} giorni",
+      "spread": "Un giorno tipico {{median}}, il più lungo {{longest}} il {{date}}",
+      "typical": "Un giorno tipico {{median}}",
+      "previousMonth_one": "A {{month}} {{total}} in {{count}} giorno",
+      "previousMonth_other": "A {{month}} {{total}} in {{count}} giorni",
+      "previousMonth_many": "A {{month}} {{total}} in {{count}} giorni",
+      "previousYear_one": "Nel {{year}} {{total}} in {{count}} giorno",
+      "previousYear_other": "Nel {{year}} {{total}} in {{count}} giorni",
+      "previousYear_many": "Nel {{year}} {{total}} in {{count}} giorni"
+    },
     "photos": {
       "title": "Foto del mese"
     },
@@ -1832,6 +1847,7 @@
       "showNote": "Mostra nota",
       "showWords": "Mostra parole",
       "showTitles": "Mostra titoli",
+      "showNames": "Mostra nomi",
       "showPhoto": "Mostra foto",
       "showPhotos": "Mostra le foto",
       "showActivities": "Mostra attività",

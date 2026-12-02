@@ -231,6 +231,26 @@ describe('a number scale in the report', () => {
   });
 });
 
+describe('a duration scale in the report', () => {
+  it('adds the minutes of each month next to the mean, with their days', () => {
+    const base = source();
+    const sport = { id: 5, name: 'Sport', min: 0, max: 0, kind: 'duration', unit: '', decimals: 0, sort_order: 1, archived: false, describes_mood: false, carry_over: false, ...stamp } as Scale;
+    const catalog = buildCatalog({ moods: [...base.catalog.moods], groups: [...base.catalog.groups], activities: [...base.catalog.activities], scales: [...base.catalog.scales, sport] });
+    // Every other day 45 minutes, the others nothing at all or a zero that is no day of sport.
+    const entries = base.entries.map((e, i) => ({ ...e, scales: [...(e.scales ?? []), ...(i % 2 ? [] : [{ scale_id: 5, value: 45 }]), ...(i === 1 ? [{ scale_id: 5, value: 0 }] : [])] }));
+    const src = { ...base, catalog, entries };
+    const report = buildReport(src, { ...defaultReportOptions(src), scaleIds: [3, 5] });
+    const days = entries.filter((e) => e.scales.some((x) => x.scale_id === 5 && x.value > 0)).length;
+    const minutes = report.months.reduce((sum, month) => sum + (month.totals[1]?.minutes ?? 0), 0);
+    expect(minutes).toBe(days * 45);
+    expect(report.months.every((month) => month.totals[0] === null)).toBe(true);
+    const html = renderReportHtml(report, de, (id) => src.catalog.activityById.get(id)?.name ?? '', 'de');
+    expect(html).toContain('Sport gesamt');
+    expect(html).not.toContain('Stress gesamt');
+    expect(html).not.toMatch(/NaN|undefined|Infinity/);
+  });
+});
+
 describe('the report against a sample year', () => {
   const db = createTestDb();
   applySample(db, generateSample({ today }));

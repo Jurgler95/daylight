@@ -1419,6 +1419,7 @@
     "meanMood": "Avg. mood",
     "usualColumn": "Above / below",
     "meanSleep": "Avg. sleep",
+    "scaleTotal": "{{name}} total",
     "tooFew": "too few",
     "monthsNote": "Monthly values for sleep and scales only from {{min}} values.",
     "usualNote": "Above / below: days above and below the usual range, where about half of all days fall.",
@@ -1672,6 +1673,17 @@
       "days_one": "On {{count}} day",
       "days_other": "On {{count}} days"
     },
+    "durations": {
+      "title": "What you made time for",
+      "total_one": "{{total}} on {{count}} day",
+      "total_other": "{{total}} on {{count}} days",
+      "spread": "A typical day {{median}}, longest {{longest}} on {{date}}",
+      "typical": "A typical day {{median}}",
+      "previousMonth_one": "In {{month}} {{total}} on {{count}} day",
+      "previousMonth_other": "In {{month}} {{total}} on {{count}} days",
+      "previousYear_one": "In {{year}} {{total}} on {{count}} day",
+      "previousYear_other": "In {{year}} {{total}} on {{count}} days"
+    },
     "photos": {
       "title": "Photos of the month"
     },
@@ -1739,6 +1751,7 @@
       "showNote": "Show note",
       "showWords": "Show words",
       "showTitles": "Show titles",
+      "showNames": "Show names",
       "showPhoto": "Show photo",
       "showPhotos": "Show photos",
       "showActivities": "Show activities",

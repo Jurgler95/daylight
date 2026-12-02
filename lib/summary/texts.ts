@@ -1,13 +1,13 @@
 import type { TFunction } from 'i18next';
 
 import type { MoodLevel } from '@/db/schema';
-import { formatMonthInText, formatMonthLong, formatRange, type DateString } from '@/lib/dates';
+import { formatMonthInText, formatMonthLong, formatRange, formatShort, type DateString } from '@/lib/dates';
 import { verdictShort } from '@/lib/experiments/view';
-import { formatMetric } from '@/lib/health/format';
+import { formatDuration, formatMetric } from '@/lib/health/format';
 import { formatDecimal, formatPercent } from '@/lib/insights/format';
 import { roundLevel } from '@/lib/mood/dayMood';
 
-import type { HealthMetricKey, PeriodComparison, Summary, SummaryExperiment, SummaryStats, UsualDays, YearChapter, YearSummary } from './build';
+import type { HealthMetricKey, PeriodComparison, Summary, SummaryDuration, SummaryExperiment, SummaryStats, UsualDays, YearChapter, YearSummary } from './build';
 import { isSoFar, type SummaryPeriod } from './period';
 
 /**
@@ -210,4 +210,41 @@ export function healthLines(t: TFunction, summary: YearSummary): (TextLine & { m
       .filter(Boolean)
       .join('. '),
   }));
+}
+
+/** "Wofür du dir Zeit genommen hast". */
+export function durationsTitle(t: TFunction): string {
+  return t('summary.durations.title');
+}
+
+/**
+ * One duration scale over the period: the total and its days, the typical and the longest day (a
+ * total alone hides whether it came from many short days or a few long ones), and the period before.
+ * The name is the caller's, since a story card hides it without its switch (E14).
+ */
+export function durationDetail(t: TFunction, summary: Summary, duration: SummaryDuration): string {
+  const parts = [t('summary.durations.total', { total: formatDuration(duration.total), count: duration.days })];
+  if (duration.days >= 2) {
+    parts.push(
+      duration.longest
+        ? t('summary.durations.spread', { median: formatDuration(duration.median), longest: formatDuration(duration.longest.minutes), date: formatShort(duration.longest.date) })
+        : t('summary.durations.typical', { median: formatDuration(duration.median) }),
+    );
+  }
+  const previous = duration.previous;
+  if (previous) {
+    const values = { total: formatDuration(previous.total), count: previous.days };
+    parts.push(
+      summary.kind === 'month'
+        ? t('summary.durations.previousMonth', { ...values, month: formatMonthInText(previous.from) })
+        : t('summary.durations.previousYear', { ...values, year: previous.from.slice(0, 4) }),
+    );
+  }
+  // A part ending on an abbreviated date ("5. Nov.") already has its full stop.
+  return parts.map((part, i) => (i < parts.length - 1 && !part.endsWith('.') ? `${part}.` : part)).join(' ');
+}
+
+/** Every duration scale of the summary with its detail; names are the caller's. */
+export function durationLines(t: TFunction, summary: Summary): { scaleId: number; detail: string }[] {
+  return summary.durations.map((duration) => ({ scaleId: duration.scaleId, detail: durationDetail(t, summary, duration) }));
 }

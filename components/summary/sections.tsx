@@ -26,6 +26,8 @@ import {
   closingDetail,
   closingTitle,
   comparisonLines,
+  durationLines,
+  durationsTitle,
   experimentDetail,
   healthLines,
   overviewSplit,
@@ -223,6 +225,18 @@ function ShapedSection({ summary, context }: { summary: Summary; context: Sectio
   );
 }
 
+/** "Wofür du dir Zeit genommen hast": the minutes of every duration scale, with the typical and the longest day. */
+function DurationsSection({ summary, context }: { summary: Summary; context: SectionContext }) {
+  const { t } = useTranslation();
+  return (
+    <InsightCard title={durationsTitle(t)} action={<ShareButton section="durations" />}>
+      {durationLines(t, summary).map((line) => (
+        <InfoLine key={line.scaleId} icon="timer-outline" title={context.catalog.scaleById.get(line.scaleId)?.name ?? ''} detail={line.detail} />
+      ))}
+    </InsightCard>
+  );
+}
+
 /** Up to twelve photos as small squares; each opens full screen and swipes through the others. */
 function PhotosSection({ summary }: { summary: MonthSummary }) {
   const { t } = useTranslation();
@@ -377,6 +391,8 @@ export function SummaryBlock({ section, summary, context }: { section: BlockSect
       return <OverviewSection summary={summary} context={context} />;
     case 'shaped':
       return <ShapedSection summary={summary} context={context} />;
+    case 'durations':
+      return <DurationsSection summary={summary} context={context} />;
     case 'photos':
       return summary.kind === 'month' ? <PhotosSection summary={summary} /> : null;
     case 'milestones':

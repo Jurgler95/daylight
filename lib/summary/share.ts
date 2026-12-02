@@ -16,6 +16,8 @@ import {
   closingDetail,
   closingTitle,
   comparisonLines,
+  durationLines,
+  durationsTitle,
   experimentDetail,
   healthLines,
   overviewSplit,
@@ -64,7 +66,7 @@ export const HIDDEN: Reveal = { text: false, photo: false, activities: false };
 export const SHOWN: Reveal = { text: true, photo: true, activities: true };
 
 /** Which switch a card offers and under which label. */
-export type TextKind = 'note' | 'words' | 'titles';
+export type TextKind = 'note' | 'words' | 'titles' | 'names';
 
 export interface CardPrivacy {
   /** Null when the card holds no private text. */
@@ -239,6 +241,8 @@ export function cardPrivacy(target: ShareTarget, summary: Summary, context: Card
     }
     case 'shaped':
       return { ...none, text: summary.words.length > 0 ? 'words' : null, activities: summary.topActivities.length > 0 || summary.goodDayActivity !== null };
+    case 'durations':
+      return { ...none, text: 'names' };
     case 'milestones':
       return { ...none, text: summary.turningPoints.length + summary.experiments.length > 0 ? 'titles' : null };
     case 'photos':
@@ -424,6 +428,15 @@ function sectionCard(
       words: cardWords(t, summary, reveal),
       period,
     });
+  }
+  if (name === 'durations') {
+    // Names of scales are as private as those of activities (E14): without the switch only the minutes stand.
+    const lines = durationLines(t, summary).map(({ scaleId, detail }) => ({
+      title: reveal.text ? (context.catalog.scaleById.get(scaleId)?.name ?? null) : null,
+      detail,
+      icon: 'timer-outline' as const,
+    }));
+    return section(base, durationsTitle(t), lines, { period });
   }
   if (summary.kind === 'month' && name === 'photos') {
     const level = new Map(summary.band.map((day) => [day.date, day.level]));

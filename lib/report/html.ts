@@ -187,7 +187,7 @@ function firstPage(report: Report, t: Translate): string {
     t('report.meanMood'),
     ...(hasUsual ? [t('report.usualColumn')] : []),
     ...(report.sleep ? [t('report.meanSleep')] : []),
-    ...report.scales.map((scale) => `Ø ${scale.name}`),
+    ...report.scales.flatMap((scale) => (scale.kind === 'duration' ? [`Ø ${scale.name}`, t('report.scaleTotal', { name: scale.name })] : [`Ø ${scale.name}`])),
   ];
   const tooFew = `<span class="faint">${escapeHtml(t('report.tooFew'))}</span>`;
   const monthRows = report.months
@@ -197,9 +197,13 @@ function firstPage(report: Report, t: Translate): string {
         month.mean === null ? '' : formatDecimal(month.mean),
         ...(hasUsual ? [month.usual === null || month.days === 0 ? '' : `${month.usual.above} / ${month.usual.below}`] : []),
         ...(report.sleep ? [month.sleep === null ? tooFew : sleepValue(month.sleep)] : []),
-        ...report.scales.map((scale, index) => {
+        ...report.scales.flatMap((scale, index) => {
           const value = month.scales[index];
-          return value === null || value === undefined ? tooFew : escapeHtml(scaleValue(scale, value));
+          const mean = value === null || value === undefined ? tooFew : escapeHtml(scaleValue(scale, value));
+          if (scale.kind !== 'duration') return [mean];
+          // Next to the mean the minutes of the month, with their days: a total alone hides how they were spread.
+          const total = month.totals[index];
+          return [mean, total && total.days > 0 ? escapeHtml(`${formatDuration(total.minutes)} (${t('report.daysCount', { count: total.days })})`) : ''];
         }),
       ];
       return `<tr>${cells.map((cell, index) => `<td${index ? ' class="num"' : ''}>${cell}</td>`).join('')}</tr>`;

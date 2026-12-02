@@ -1569,6 +1569,7 @@
     "meanMood": "Śr. nastrój",
     "usualColumn": "Powyżej / poniżej",
     "meanSleep": "Śr. sen",
+    "scaleTotal": "{{name}} łącznie",
     "tooFew": "za mało",
     "monthsNote": "Wartości miesięczne snu i skal dopiero od {{min}} wartości.",
     "usualNote": "Powyżej / poniżej: dni poza zwykłym zakresem, w którym mieści się około połowy dni.",
@@ -1856,6 +1857,23 @@
       "days_many": "W {{count}} dniach",
       "days_other": "W {{count}} dniach"
     },
+    "durations": {
+      "title": "Na co był czas",
+      "total_one": "{{total}} w {{count}} dniu",
+      "total_other": "{{total}} w {{count}} dniach",
+      "total_few": "{{total}} w {{count}} dniach",
+      "total_many": "{{total}} w {{count}} dniach",
+      "spread": "Typowy dzień {{median}}, najdłużej {{longest}}, {{date}}",
+      "typical": "Typowy dzień {{median}}",
+      "previousMonth_one": "{{month}}: {{total}} w {{count}} dniu",
+      "previousMonth_other": "{{month}}: {{total}} w {{count}} dniach",
+      "previousMonth_few": "{{month}}: {{total}} w {{count}} dniach",
+      "previousMonth_many": "{{month}}: {{total}} w {{count}} dniach",
+      "previousYear_one": "Rok {{year}}: {{total}} w {{count}} dniu",
+      "previousYear_other": "Rok {{year}}: {{total}} w {{count}} dniach",
+      "previousYear_few": "Rok {{year}}: {{total}} w {{count}} dniach",
+      "previousYear_many": "Rok {{year}}: {{total}} w {{count}} dniach"
+    },
     "photos": {
       "title": "Zdjęcia miesiąca"
     },
@@ -1925,6 +1943,7 @@
       "showNote": "Pokaż notatkę",
       "showWords": "Pokaż słowa",
       "showTitles": "Pokaż tytuły",
+      "showNames": "Pokaż nazwy",
       "showPhoto": "Pokaż zdjęcie",
       "showPhotos": "Pokaż zdjęcia",
       "showActivities": "Pokaż aktywności",

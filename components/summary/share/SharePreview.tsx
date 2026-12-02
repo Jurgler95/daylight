@@ -128,7 +128,11 @@ export function SharePreview({ target, summary, catalog, today, onClose }: Props
       if (await saveBase64ToPickedDirectory(name, 'image/png', base64)) Alert.alert(t('settings.saved'));
     });
   const share = () => render((name, base64) => shareBase64(name, 'image/png', base64));
-  const textLabel = privacy.text === 'words' ? t('summary.share.showWords') : privacy.text === 'titles' ? t('summary.share.showTitles') : t('summary.share.showNote');
+  const textLabel = privacy.text === 'words' ? t('summary.share.showWords') : privacy.text === 'titles'
+        ? t('summary.share.showTitles')
+        : privacy.text === 'names'
+          ? t('summary.share.showNames')
+          : t('summary.share.showNote');
   const blocked = busy || loading || scale === 0;
 
   return (

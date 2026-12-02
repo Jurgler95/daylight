@@ -1494,6 +1494,7 @@
     "meanMood": "Humeur moy.",
     "usualColumn": "Dessus / dessous",
     "meanSleep": "Sommeil moy.",
+    "scaleTotal": "{{name}} au total",
     "tooFew": "trop peu",
     "monthsNote": "Valeurs mensuelles du sommeil et des échelles à partir de {{min}} valeurs.",
     "usualNote": "Dessus / dessous : jours hors de la plage habituelle, qui contient environ la moitié des jours.",
@@ -1764,6 +1765,20 @@
       "days_many": "{{count}} jours",
       "days_other": "{{count}} jours"
     },
+    "durations": {
+      "title": "Ce à quoi tu as consacré du temps",
+      "total_one": "{{total}} sur {{count}} jour",
+      "total_other": "{{total}} sur {{count}} jours",
+      "total_many": "{{total}} sur {{count}} jours",
+      "spread": "Un jour type {{median}}, le plus long {{longest}} le {{date}}",
+      "typical": "Un jour type {{median}}",
+      "previousMonth_one": "En {{month}}, {{total}} sur {{count}} jour",
+      "previousMonth_other": "En {{month}}, {{total}} sur {{count}} jours",
+      "previousMonth_many": "En {{month}}, {{total}} sur {{count}} jours",
+      "previousYear_one": "En {{year}}, {{total}} sur {{count}} jour",
+      "previousYear_other": "En {{year}}, {{total}} sur {{count}} jours",
+      "previousYear_many": "En {{year}}, {{total}} sur {{count}} jours"
+    },
     "photos": {
       "title": "Photos du mois"
     },
@@ -1832,6 +1847,7 @@
       "showNote": "Afficher la note",
       "showWords": "Afficher les mots",
       "showTitles": "Afficher les titres",
+      "showNames": "Afficher les noms",
       "showPhoto": "Afficher la photo",
       "showPhotos": "Afficher les photos",
       "showActivities": "Afficher les activités",

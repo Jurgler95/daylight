@@ -40,6 +40,7 @@ export function readSummarySource(today: DateString, options: SummaryOptions): S
     experiments: readExperiments(),
     health: options.healthEnabled ? cached('healthDays', () => listHealthDays(getDb())) : null,
     scales: catalog.scales,
+    durationScales: [...catalog.scaleById.values()].filter((scale) => scale.kind === 'duration').sort((a, b) => a.sort_order - b.sort_order || a.id - b.id),
     moodActivityIds: new Set(catalog.activities.filter((activity) => activityDescribesMood(catalog, activity.id)).map((activity) => activity.id)),
     hiddenDays: readSummaryHiddenDays(),
     streaksEnabled: options.streaksEnabled,

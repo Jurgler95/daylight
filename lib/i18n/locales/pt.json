@@ -1494,6 +1494,7 @@
     "meanMood": "Humor médio",
     "usualColumn": "Acima / abaixo",
     "meanSleep": "Sono médio",
+    "scaleTotal": "{{name}} no total",
     "tooFew": "poucos dados",
     "monthsNote": "Valores mensais de sono e escalas só a partir de {{min}} valores.",
     "usualNote": "Acima / abaixo: dias acima e abaixo da faixa habitual, onde fica cerca de metade dos dias.",
@@ -1764,6 +1765,20 @@
       "days_many": "Em {{count}} dias",
       "days_other": "Em {{count}} dias"
     },
+    "durations": {
+      "title": "Para o que você reservou tempo",
+      "total_one": "{{total}} em {{count}} dia",
+      "total_other": "{{total}} em {{count}} dias",
+      "total_many": "{{total}} em {{count}} dias",
+      "spread": "Um dia típico {{median}}, o mais longo {{longest}} em {{date}}",
+      "typical": "Um dia típico {{median}}",
+      "previousMonth_one": "Em {{month}}, {{total}} em {{count}} dia",
+      "previousMonth_other": "Em {{month}}, {{total}} em {{count}} dias",
+      "previousMonth_many": "Em {{month}}, {{total}} em {{count}} dias",
+      "previousYear_one": "Em {{year}}, {{total}} em {{count}} dia",
+      "previousYear_other": "Em {{year}}, {{total}} em {{count}} dias",
+      "previousYear_many": "Em {{year}}, {{total}} em {{count}} dias"
+    },
     "photos": {
       "title": "Fotos do mês"
     },
@@ -1832,6 +1847,7 @@
       "showNote": "Mostrar nota",
       "showWords": "Mostrar palavras",
       "showTitles": "Mostrar títulos",
+      "showNames": "Mostrar nomes",
       "showPhoto": "Mostrar foto",
       "showPhotos": "Mostrar fotos",
       "showActivities": "Mostrar atividades",

@@ -1419,6 +1419,7 @@
     "meanMood": "Ort. ruh hali",
     "usualColumn": "Üstünde / altında",
     "meanSleep": "Ort. uyku",
+    "scaleTotal": "{{name}} toplam",
     "tooFew": "çok az",
     "monthsNote": "Uyku ve ölçeklerin aylık değerleri ancak {{min}} değerden itibaren.",
     "usualNote": "Üstünde / altında: olağan aralığın dışındaki günler; günlerin yaklaşık yarısı bu aralıkta.",
@@ -1672,6 +1673,17 @@
       "days_one": "{{count}} günde",
       "days_other": "{{count}} günde"
     },
+    "durations": {
+      "title": "Zaman ayırdıkların",
+      "total_one": "{{count}} günde {{total}}",
+      "total_other": "{{count}} günde {{total}}",
+      "spread": "Tipik bir gün {{median}}, en uzun {{date}} tarihinde {{longest}}",
+      "typical": "Tipik bir gün {{median}}",
+      "previousMonth_one": "{{month}} ayında {{count}} günde {{total}}",
+      "previousMonth_other": "{{month}} ayında {{count}} günde {{total}}",
+      "previousYear_one": "{{year}} yılında {{count}} günde {{total}}",
+      "previousYear_other": "{{year}} yılında {{count}} günde {{total}}"
+    },
     "photos": {
       "title": "Ayın fotoğrafları"
     },
@@ -1739,6 +1751,7 @@
       "showNote": "Notu göster",
       "showWords": "Kelimeleri göster",
       "showTitles": "Başlıkları göster",
+      "showNames": "İsimleri göster",
       "showPhoto": "Fotoğrafı göster",
       "showPhotos": "Fotoğrafları göster",
       "showActivities": "Aktiviteleri göster",

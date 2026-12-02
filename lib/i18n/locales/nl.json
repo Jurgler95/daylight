@@ -1419,6 +1419,7 @@
     "meanMood": "Gem. stemming",
     "usualColumn": "Boven / onder",
     "meanSleep": "Gem. slaap",
+    "scaleTotal": "{{name}} totaal",
     "tooFew": "te weinig",
     "monthsNote": "Maandwaarden voor slaap en schalen pas vanaf {{min}} waarden.",
     "usualNote": "Boven / onder: dagen boven en onder het gebruikelijke bereik, met ongeveer de helft van de dagen.",
@@ -1672,6 +1673,17 @@
       "days_one": "Op {{count}} dag",
       "days_other": "Op {{count}} dagen"
     },
+    "durations": {
+      "title": "Waar je tijd voor maakte",
+      "total_one": "{{total}} op {{count}} dag",
+      "total_other": "{{total}} op {{count}} dagen",
+      "spread": "Een gewone dag {{median}}, het langst {{longest}} op {{date}}",
+      "typical": "Een gewone dag {{median}}",
+      "previousMonth_one": "In {{month}} {{total}} op {{count}} dag",
+      "previousMonth_other": "In {{month}} {{total}} op {{count}} dagen",
+      "previousYear_one": "In {{year}} {{total}} op {{count}} dag",
+      "previousYear_other": "In {{year}} {{total}} op {{count}} dagen"
+    },
     "photos": {
       "title": "Foto's van de maand"
     },
@@ -1739,6 +1751,7 @@
       "showNote": "Notitie tonen",
       "showWords": "Woorden tonen",
       "showTitles": "Titels tonen",
+      "showNames": "Namen tonen",
       "showPhoto": "Foto tonen",
       "showPhotos": "Foto's tonen",
       "showActivities": "Activiteiten tonen",

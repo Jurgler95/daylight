@@ -1414,6 +1414,7 @@
     "meanMood": "Rata-rata suasana hati",
     "usualColumn": "Atas / bawah",
     "meanSleep": "Rata-rata tidur",
+    "scaleTotal": "{{name}} total",
     "tooFew": "terlalu sedikit",
     "monthsNote": "Nilai bulanan tidur dan skala baru dari {{min}} nilai.",
     "usualNote": "Atas / bawah: hari di atas dan di bawah rentang biasa, tempat sekitar separuh hari berada.",
@@ -1655,6 +1656,17 @@
       "days_one": "{{count}} hari",
       "days_other": "{{count}} hari"
     },
+    "durations": {
+      "title": "Hal yang kamu luangkan waktu untuknya",
+      "total_one": "{{total}} dalam {{count}} hari",
+      "total_other": "{{total}} dalam {{count}} hari",
+      "spread": "Hari biasa {{median}}, terlama {{longest}} pada {{date}}",
+      "typical": "Hari biasa {{median}}",
+      "previousMonth_one": "Pada {{month}} {{total}} dalam {{count}} hari",
+      "previousMonth_other": "Pada {{month}} {{total}} dalam {{count}} hari",
+      "previousYear_one": "Pada {{year}} {{total}} dalam {{count}} hari",
+      "previousYear_other": "Pada {{year}} {{total}} dalam {{count}} hari"
+    },
     "photos": {
       "title": "Foto bulan ini"
     },
@@ -1722,6 +1734,7 @@
       "showNote": "Tampilkan catatan",
       "showWords": "Tampilkan kata",
       "showTitles": "Tampilkan judul",
+      "showNames": "Tampilkan nama",
       "showPhoto": "Tampilkan foto",
       "showPhotos": "Tampilkan foto-foto",
       "showActivities": "Tampilkan aktivitas",
