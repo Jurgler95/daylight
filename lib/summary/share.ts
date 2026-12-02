@@ -16,7 +16,7 @@ import {
   closingDetail,
   closingTitle,
   comparisonLines,
-  durationLines,
+  durationCardLines,
   durationsTitle,
   experimentDetail,
   healthLines,
@@ -431,7 +431,7 @@ function sectionCard(
   }
   if (name === 'durations') {
     // Names of scales are as private as those of activities (E14): without the switch only the minutes stand.
-    const lines = durationLines(t, summary).map(({ scaleId, detail }) => ({
+    const lines = durationCardLines(t, summary).map(({ scaleId, detail }) => ({
       title: reveal.text ? (context.catalog.scaleById.get(scaleId)?.name ?? null) : null,
       detail,
       icon: 'timer-outline' as const,

@@ -1497,6 +1497,7 @@
     "scaleTotal": "{{name}} au total",
     "tooFew": "trop peu",
     "monthsNote": "Valeurs mensuelles du sommeil et des échelles à partir de {{min}} valeurs.",
+    "totalNote": "« Au total » compte toutes les minutes du mois dans la période, sans minimum. Pour les durées, la moyenne et le total ne comptent que les jours avec plus de 0 minute.",
     "usualNote": "Dessus / dessous : jours hors de la plage habituelle, qui contient environ la moitié des jours.",
     "turningPoints": "Tournants personnels",
     "activities": "Activités et humeur",

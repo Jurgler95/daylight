@@ -159,6 +159,11 @@ function chart(report: Report, t: Translate): string {
   return `<svg width="${width}" height="${n(height)}" viewBox="-2 -12 ${width + 4} ${n(height + 12)}" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">${parts.join('')}</svg>`;
 }
 
+/** Columns the months table may have to stand beside the distribution (measured at A4, two duration scales did not fit). */
+export const MONTH_COLUMNS_BESIDE = 7;
+/** Over the whole width the table holds about ten columns at the usual size; with more its text gets smaller. */
+export const MONTH_COLUMNS_FULL = 10;
+
 function kpi(value: string, labelText: string): string {
   return `<div class="kpi"><div class="v">${escapeHtml(value)}</div><div class="l">${escapeHtml(labelText)}</div></div>`;
 }
@@ -193,7 +198,8 @@ function firstPage(report: Report, t: Translate): string {
   const monthRows = report.months
     .map((month) => {
       const cells = [
-        escapeHtml(formatMonthLong(month.month)),
+        // A month the period cuts says which of its days are in it, so its counts are not read as a whole month.
+        escapeHtml(formatMonthLong(month.month)) + (month.range ? `<br><span class="faint">${escapeHtml(formatRange(month.range.from, month.range.to))}</span>` : ''),
         month.mean === null ? '' : formatDecimal(month.mean),
         ...(hasUsual ? [month.usual === null || month.days === 0 ? '' : `${month.usual.above} / ${month.usual.below}`] : []),
         ...(report.sleep ? [month.sleep === null ? tooFew : sleepValue(month.sleep)] : []),
@@ -203,13 +209,21 @@ function firstPage(report: Report, t: Translate): string {
           if (scale.kind !== 'duration') return [mean];
           // Next to the mean the minutes of the month, with their days: a total alone hides how they were spread.
           const total = month.totals[index];
-          return [mean, total && total.days > 0 ? escapeHtml(`${formatDuration(total.minutes)} (${t('report.daysCount', { count: total.days })})`) : ''];
+          // On two lines, so the column stays as narrow as the mean beside it.
+          return [mean, total && total.days > 0 ? `${escapeHtml(formatDuration(total.minutes))}<br><span class="faint">${escapeHtml(t('report.daysCount', { count: total.days }))}</span>` : ''];
         }),
       ];
       return `<tr>${cells.map((cell, index) => `<td${index ? ' class="num"' : ''}>${cell}</td>`).join('')}</tr>`;
     })
     .join('');
-  const monthsNote = [hasUsual ? t('report.usualNote') : '', report.sleep || report.scales.length ? t('report.monthsNote', { min: MIN_MONTH_VALUES }) : '']
+  const hasTotals = report.scales.some((scale) => scale.kind === 'duration');
+  // Beside the distribution the months table holds about seven columns on A4; with more it goes below it, over the whole width.
+  const stacked = monthHead.length > MONTH_COLUMNS_BESIDE;
+  const monthsNote = [
+    hasUsual ? t('report.usualNote') : '',
+    report.sleep || report.scales.length ? t('report.monthsNote', { min: MIN_MONTH_VALUES }) : '',
+    hasTotals ? t('report.totalNote') : '',
+  ]
     .filter(Boolean)
     .join(' ');
   const turning = report.turningPoints.length
@@ -229,8 +243,8 @@ ${talking}
 <h2>${escapeHtml(t('report.overview'))}</h2><div class="kpis k${kpis.length}">${kpis.join('')}</div>
 <h2>${escapeHtml(t('report.course'))}</h2>${chart(report, t)}
 <div class="note">${escapeHtml(t('report.chartNote'))}</div>
-<div class="two"><div><h2>${escapeHtml(t('report.distribution'))}</h2>${distribution}</div>
-<div><h2>${escapeHtml(t('report.months'))}</h2><table><thead><tr>${monthHead.map((head, index) => `<th${index ? ' class="num"' : ''}>${escapeHtml(head)}</th>`).join('')}</tr></thead><tbody>${monthRows}</tbody></table>
+<div class="${stacked ? 'two stacked' : 'two'}"><div><h2>${escapeHtml(t('report.distribution'))}</h2>${distribution}</div>
+<div><h2>${escapeHtml(t('report.months'))}</h2><table${monthHead.length > MONTH_COLUMNS_FULL ? ' class="dense"' : ''}><thead><tr>${monthHead.map((head, index) => `<th${index ? ' class="num"' : ''}>${escapeHtml(head)}</th>`).join('')}</tr></thead><tbody>${monthRows}</tbody></table>
 ${monthsNote ? `<div class="note">${escapeHtml(monthsNote)}</div>` : ''}${turning}</div></div>
 </section>`;
 }
@@ -318,6 +332,8 @@ h2.first { margin-top: 0; }
 .note { color: #6b7385; font-size: 8px; margin-top: 4px; }
 .faint { color: #9aa0ad; }
 .two { display: grid; grid-template-columns: 1fr 1.15fr; gap: 16px; }
+.two.stacked { grid-template-columns: 1fr; gap: 0; }
+table.dense th, table.dense td { font-size: 7.5px; padding-left: 2px; padding-right: 2px; white-space: normal; }
 .drow { display: grid; grid-template-columns: 70px 1fr 46px; align-items: center; gap: 5px; margin-bottom: 2px; }
 .track { background: #f1f2f6; border-radius: 2px; }
 .bar { height: 8px; border-radius: 2px; }
@@ -327,6 +343,7 @@ thead { display: table-header-group; }
 th { text-align: left; font-weight: 600; color: ${MUTED}; border-bottom: 1px solid ${INK}; padding: 3px; font-size: 8.5px; }
 td { padding: 2.5px 3px; border-bottom: 1px solid #e6e9ef; vertical-align: top; }
 .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+th.num { white-space: normal; }
 tr { break-inside: avoid; }
 tbody.day { break-inside: avoid; }
 tr.grp td { font-weight: 700; color: ${MUTED}; padding-top: 7px; border-bottom: none; }

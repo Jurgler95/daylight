@@ -2,7 +2,7 @@ import type { MoodLevel } from '@/db/schema';
 import { activityLabel, levelMood, type Catalog } from '@/lib/catalog/catalog';
 import { addDaysToDateString, type DateString } from '@/lib/dates';
 import { buildDays, type EntryFacts, type InsightDay } from '@/lib/insights/days';
-import { scaleDayValue, type ScaleFacts } from '@/lib/insights/scales';
+import { durationTotal, scaleDayValue, type ScaleFacts } from '@/lib/insights/scales';
 import { mean } from '@/lib/insights/stats';
 import { usualCounts, usualRanges, type UsualRange } from '@/lib/insights/usual';
 
@@ -74,7 +74,7 @@ export interface ReportDay {
   mean: number | null;
   level: MoodLevel | null;
   sleep: number | null;
-  /** Values of the chosen scales by id, only those given that day. */
+  /** Values of the chosen scales by id, only those given that day; a duration only above zero minutes. */
   scales: Map<number, number>;
   /** Activity ids in catalogue order. */
   activities: number[];
@@ -106,10 +106,13 @@ export interface ReportMonth {
   /** Per chosen scale, in the order of `scales`; null when too few values. */
   scales: (number | null)[];
   /**
-   * Per chosen scale, in the order of `scales`: for a duration the minutes of the month and the days
-   * with more than zero (no minimum, a sum needs none); null for other kinds.
+   * Per chosen scale, in the order of `scales`: for a duration the minutes of the month inside the
+   * period and the days with more than zero, without a minimum (a cut month says so by `range`);
+   * null for other kinds.
    */
   totals: ({ minutes: number; days: number } | null)[];
+  /** The days of the month inside the period when the period cuts it (its first or last month); null for a whole month. */
+  range: { from: DateString; to: DateString } | null;
   /**
    * Days of the month (inside the period) above and below the usual range that held on them, the
    * ranges worked out over the whole diary. Null while the diary has no usual range.
@@ -287,7 +290,8 @@ export function buildReport(source: ReportSource, options: ReportOptions): Repor
     const values = new Map<number, number>();
     if (insight) for (const scale of scales) {
       const value = scaleDayValue(insight, scale);
-      if (value !== null) values.set(scale.id, value);
+      // Zero minutes are no time spent (`durationDays`): the mean and the total of a duration both count only days above it.
+      if (value !== null && !(scale.kind === 'duration' && value === 0)) values.set(scale.id, value);
     }
     days.push({
       date,
@@ -325,8 +329,10 @@ export function buildReport(source: ReportSource, options: ReportOptions): Repor
   const monthKeys = [...new Set(days.map((day) => day.date.slice(0, 7)))];
   const months: ReportMonth[] = monthKeys.map((key) => {
     const inMonth = days.filter((day) => day.date.startsWith(key));
+    const first = inMonth[0]!;
+    const last = inMonth[inMonth.length - 1]!;
     const moods = inMonth.map((day) => day.mean).filter((value): value is number => value !== null);
-    const counts = usualCounts(usualSource.allDays, usualSource.ranges, { from: inMonth[0]!.date, to: inMonth[inMonth.length - 1]!.date });
+    const counts = usualCounts(usualSource.allDays, usualSource.ranges, { from: first.date, to: last.date });
     return {
       month: `${key}-01` as DateString,
       days: moods.length,
@@ -335,11 +341,10 @@ export function buildReport(source: ReportSource, options: ReportOptions): Repor
       scales: scales.map((scale) =>
         meanOrNull(inMonth.map((day) => day.scales.get(scale.id)).filter((value): value is number => value !== undefined), MIN_MONTH_VALUES),
       ),
-      totals: scales.map((scale) => {
-        if (scale.kind !== 'duration') return null;
-        const minutes = inMonth.map((day) => day.scales.get(scale.id) ?? 0).filter((value) => value > 0);
-        return { minutes: minutes.reduce((sum, value) => sum + value, 0), days: minutes.length };
-      }),
+      totals: scales.map((scale) =>
+        scale.kind === 'duration' ? durationTotal(inMonth.flatMap((day) => (day.scales.has(scale.id) ? [{ minutes: day.scales.get(scale.id)! }] : []))) : null,
+      ),
+      range: first.date !== `${key}-01` || addDaysToDateString(last.date, 1).startsWith(key) ? { from: first.date, to: last.date } : null,
       usual: counts ? { above: counts.above, below: counts.below } : null,
     };
   });

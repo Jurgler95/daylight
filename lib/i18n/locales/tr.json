@@ -1422,6 +1422,7 @@
     "scaleTotal": "{{name}} toplam",
     "tooFew": "çok az",
     "monthsNote": "Uyku ve ölçeklerin aylık değerleri ancak {{min}} değerden itibaren.",
+    "totalNote": "“Toplam”, dönem içindeki ayın tüm dakikalarını alt sınır olmadan sayar. Sürelerde ortalama ve toplam yalnızca 0 dakikadan fazla olan günleri sayar.",
     "usualNote": "Üstünde / altında: olağan aralığın dışındaki günler; günlerin yaklaşık yarısı bu aralıkta.",
     "turningPoints": "Kendi dönüm noktaları",
     "activities": "Etkinlikler ve ruh hali",
@@ -1679,8 +1680,8 @@
       "total_other": "{{count}} günde {{total}}",
       "spread": "Tipik bir gün {{median}}, en uzun {{date}} tarihinde {{longest}}",
       "typical": "Tipik bir gün {{median}}",
-      "previousMonth_one": "{{month}} ayında {{count}} günde {{total}}",
-      "previousMonth_other": "{{month}} ayında {{count}} günde {{total}}",
+      "previousMonth_one": "Önceki ayda ({{month}}) {{count}} günde {{total}}",
+      "previousMonth_other": "Önceki ayda ({{month}}) {{count}} günde {{total}}",
       "previousYear_one": "{{year}} yılında {{count}} günde {{total}}",
       "previousYear_other": "{{year}} yılında {{count}} günde {{total}}"
     },

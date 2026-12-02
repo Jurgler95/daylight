@@ -1497,6 +1497,7 @@
     "scaleTotal": "{{name}} no total",
     "tooFew": "poucos dados",
     "monthsNote": "Valores mensais de sono e escalas só a partir de {{min}} valores.",
+    "totalNote": "“No total” soma todos os minutos do mês dentro do período, sem mínimo. Nas durações, a média e o total contam só dias com mais de 0 minutos.",
     "usualNote": "Acima / abaixo: dias acima e abaixo da faixa habitual, onde fica cerca de metade dos dias.",
     "turningPoints": "Marcos próprios",
     "activities": "Atividades e humor",

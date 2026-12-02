@@ -1497,6 +1497,7 @@
     "scaleTotal": "{{name}} in totale",
     "tooFew": "troppo pochi",
     "monthsNote": "Valori mensili di sonno e scale solo da {{min}} valori.",
+    "totalNote": "«In totale» somma tutti i minuti del mese nel periodo, senza minimo. Per le durate, media e totale contano solo i giorni con più di 0 minuti.",
     "usualNote": "Sopra / sotto: giorni sopra e sotto l'intervallo abituale, che contiene circa metà dei giorni.",
     "turningPoints": "Svolte personali",
     "activities": "Attività e umore",

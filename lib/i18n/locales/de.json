@@ -1422,6 +1422,7 @@
     "scaleTotal": "{{name}} gesamt",
     "tooFew": "zu wenig",
     "monthsNote": "Monatswerte für Schlaf und Skalen erst ab {{min}} Werten.",
+    "totalNote": "„Gesamt“ zählt alle Minuten des Monats im Zeitraum, ohne Mindestzahl. Bei Dauern zählen Ø und Gesamt nur Tage mit mehr als 0 Minuten.",
     "usualNote": "Über / unter: Tage über und unter dem üblichen Bereich, in dem etwa die Hälfte der Tage liegt.",
     "turningPoints": "Eigene Wendepunkte",
     "activities": "Aktivitäten und Stimmung",

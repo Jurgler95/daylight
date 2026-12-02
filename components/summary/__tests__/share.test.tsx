@@ -4,10 +4,10 @@ import { processColor, TurboModuleRegistry } from 'react-native';
 
 import { activityNames } from '@/components/insights/names';
 import i18n from '@/lib/i18n';
-import type { Activity, ActivityGroup, Mood, MoodLevel } from '@/db/schema';
+import type { Activity, ActivityGroup, Mood, MoodLevel, Scale } from '@/db/schema';
 import { buildCatalog, type Catalog } from '@/lib/catalog/catalog';
 import { addDaysToDateString, type DateString } from '@/lib/dates';
-import { buildSummary, parseSummaryKey, type MonthSummary, type Summary, type SummaryEntry, type SummarySource, type YearSummary } from '@/lib/summary';
+import { buildSummary, durationCardLines, parseSummaryKey, type MonthSummary, type Summary, type SummaryEntry, type SummarySource, type YearSummary } from '@/lib/summary';
 import { iconGlyph } from '@/lib/icons/glyph';
 import { cardPrivacy, overviewDayChoices, overviewDays, storyCard, type CardFigure, type CardPhoto, type Reveal, type ShareTarget, type StoryCardModel } from '@/lib/summary/share';
 import { overviewLayout } from '@/lib/summary/cardLayout';
@@ -37,8 +37,8 @@ jest.mock('@/lib/export/files', () => ({
 jest.mock('../share/photo', () => ({ loadSharePhoto: jest.fn(async () => ({ base64: 'U0VDUkVUUEhPVE8=', width: 1080, height: 720 })) }));
 
 const SECRET_PHOTO = 'U0VDUkVUUEhPVE8=';
-/** Everything private in the diary below: note words, titles, activity names and photo files. */
-const PRIVATE = ['Meeresrauschen', 'Geheimnis', 'Geheime Sache', 'Kein Kaffee', 'Spazieren', '.jpg', SECRET_PHOTO, 'data:image'];
+/** Everything private in the diary below: note words, titles, activity and scale names and photo files. */
+const PRIVATE = ['Meeresrauschen', 'Geheimnis', 'Geheime Sache', 'Kein Kaffee', 'Spazieren', 'Geheimtraining', '.jpg', SECRET_PHOTO, 'data:image'];
 const OFF: Reveal = { text: false, photo: false, activities: false };
 const ON: Reveal = { text: true, photo: true, activities: true };
 
@@ -46,13 +46,15 @@ const loadSharePhoto = () => jest.requireMock('../share/photo').loadSharePhoto a
 const files = () => jest.requireMock('@/lib/export/files') as { shareBase64: jest.Mock };
 
 const stamp = { created_at: '', updated_at: '' };
+/** A duration scale with a private name, so the card of its section has something to hide. */
+const TRAINING = { id: 9, name: 'Geheimtraining', min: 0, max: 0, kind: 'duration', unit: '', decimals: 0, sort_order: 0, archived: false, describes_mood: false, carry_over: false, ...stamp } as Scale;
 function catalog(): Catalog {
   const moods = ([5, 4, 3, 2, 1] as const).map(
     (level, index): Mood => ({ id: index + 1, label: ['Super', 'Gut', 'Ok', 'Mies', 'Lausig'][index]!, level, icon: 'x', sort_order: index, archived: false, ...stamp }) as Mood,
   );
   const groups = [{ id: 1, name: 'Draußen', sort_order: 0, archived: false, describes_mood: false, ...stamp } as ActivityGroup];
   const activities = [{ id: 7, group_id: 1, name: 'Spazieren', icon: 'walk', sort_order: 0, archived: false, ...stamp } as Activity];
-  return buildCatalog({ moods, groups, activities, scales: [] });
+  return buildCatalog({ moods, groups, activities, scales: [TRAINING] });
 }
 
 let nextId = 1;
@@ -70,6 +72,7 @@ function entries(start: string, count: number): SummaryEntry[] {
       note_title: null,
       note: day % 3 === 0 || day === 8 ? 'Meeresrauschen und ein Geheimnis am Abend' : null,
       photos: day % 5 === 0 || day === 8 ? [`p${i}.jpg`] : [],
+      scales: i % 4 === 0 ? [{ scale_id: TRAINING.id, value: 45 + (i % 3) * 30 }] : [],
     };
   });
 }
@@ -80,7 +83,7 @@ function source(patch: Partial<SummarySource> = {}): SummarySource {
     turningPoints: [{ id: 3, date: '2026-11-12', title: 'Geheime Sache' }],
     experiments: [{ id: 4, title: 'Kein Kaffee', start_date: '2026-11-02', end_date: '2026-11-16' }],
     health: null,
-    scales: [],
+    scales: [TRAINING],
     moodActivityIds: new Set(),
     hiddenDays: new Set(),
     streaksEnabled: true,
@@ -150,11 +153,11 @@ function mix(a: string, b: string, share: number): string {
 describe('the story cards', () => {
   it('has a diary with something private in every place a card could show it', () => {
     const m = month();
-    expect(m.sections).toEqual(['overview', 'shaped', 'timeline', 'photos', 'milestones']);
+    expect(m.sections).toEqual(['overview', 'shaped', 'durations', 'timeline', 'photos', 'milestones']);
     expect(m.words.map((w) => w.word)).toContain('Meeresrauschen');
     expect(m.timeline.some((day) => day.note && day.photo)).toBe(true);
     const y = year();
-    expect(y.sections).toEqual(expect.arrayContaining(['overview', 'shaped', 'chapters', 'milestones', 'phases', 'closing']));
+    expect(y.sections).toEqual(expect.arrayContaining(['overview', 'shaped', 'durations', 'chapters', 'milestones', 'phases', 'closing']));
     expect(y.words.map((w) => w.word)).toContain('Meeresrauschen');
   });
 
@@ -166,7 +169,7 @@ describe('the story cards', () => {
       const summary = build();
       const all = targets(summary);
       expect(all.length).toBeGreaterThan(5);
-      expect(all.map(nameOf)).toEqual(expect.arrayContaining(['overview', 'shaped', 'milestones', 'day', 'closing']));
+      expect(all.map(nameOf)).toEqual(expect.arrayContaining(['overview', 'shaped', 'durations', 'milestones', 'day', 'closing']));
       for (const target of all) {
         const out = await drawnIn(scheme, summary, target, OFF);
         for (const secret of PRIVATE) expect({ target: nameOf(target), has: out.includes(secret) ? secret : null }).toEqual({ target: nameOf(target), has: null });
@@ -744,10 +747,26 @@ describe('the preview', () => {
     expect(screen.getAllByRole('radio')[withPhoto]!.props.accessibilityState).toMatchObject({ selected: true });
   });
 
+  it('shows the names of the duration scales only with their switch, the total either way', async () => {
+    const summary = month();
+    const target: ShareTarget = { kind: 'section', section: 'durations' };
+    expect(cardPrivacy(target, summary, { t, catalog: catalog(), today })).toEqual({ text: 'names', photos: [], activities: false });
+    const on = await drawn(summary, target, ON);
+    const off = await drawn(summary, target, OFF);
+    expect(on).toContain('Geheimtraining');
+    expect(off).not.toContain('Geheimtraining');
+    const total = durationCardLines(t, summary)[0]!.detail;
+    expect(total).toMatch(/^\d.* an \d+ Tagen$/);
+    expect(off).toContain(total);
+  });
+
   it('names the switch after what it shows and has none on a card without anything private', async () => {
     await open(month(), { kind: 'section', section: 'shaped' });
     expect(screen.getByRole('switch', { name: 'Wörter zeigen' })).toBeTruthy();
     expect(screen.getByRole('switch', { name: 'Aktivitäten zeigen' })).toBeTruthy();
+    await screen.unmount();
+    await open(month(), { kind: 'section', section: 'durations' });
+    expect(screen.getByRole('switch', { name: 'Namen zeigen' }).props.value).toBe(true);
     await screen.unmount();
     await open(month(), { kind: 'closing' });
     expect(screen.queryByRole('switch')).toBeNull();

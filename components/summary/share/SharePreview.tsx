@@ -31,6 +31,9 @@ function fileName(target: ShareTarget, summary: Summary): string {
   return `daylight-${summary.period.key}-${part}.png`;
 }
 
+/** The label of the text switch, by what the card would show. */
+const TEXT_LABELS = { words: 'summary.share.showWords', titles: 'summary.share.showTitles', names: 'summary.share.showNames', note: 'summary.share.showNote' } as const;
+
 /**
  * The preview of one story card (E4, E11). It is only mounted while open, so no card is built on
  * the summary screen (E13). Every switch starts on (Paul, 2026-11-29) and can be switched off for
@@ -128,11 +131,7 @@ export function SharePreview({ target, summary, catalog, today, onClose }: Props
       if (await saveBase64ToPickedDirectory(name, 'image/png', base64)) Alert.alert(t('settings.saved'));
     });
   const share = () => render((name, base64) => shareBase64(name, 'image/png', base64));
-  const textLabel = privacy.text === 'words' ? t('summary.share.showWords') : privacy.text === 'titles'
-        ? t('summary.share.showTitles')
-        : privacy.text === 'names'
-          ? t('summary.share.showNames')
-          : t('summary.share.showNote');
+  const textLabel = t(TEXT_LABELS[privacy.text ?? 'note']);
   const blocked = busy || loading || scale === 0;
 
   return (

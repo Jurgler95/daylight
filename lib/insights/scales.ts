@@ -43,6 +43,22 @@ export function scaleDayValue(day: InsightDay, scale: ScaleFacts): number | null
   return scale.kind === 'duration' ? Math.min(values.sum, DURATION_MAX_MINUTES) : values.sum / values.count;
 }
 
+/**
+ * The days of `days` with more than zero minutes of a duration scale, in their order. Zero is no
+ * time spent: an entry mostly left the scale alone, or an import carried a zero.
+ */
+export function durationDays(days: readonly InsightDay[], scale: ScaleFacts): { date: DateString; minutes: number }[] {
+  return days.flatMap((day) => {
+    const minutes = scaleDayValue(day, scale);
+    return minutes !== null && minutes > 0 ? [{ date: day.date, minutes }] : [];
+  });
+}
+
+/** Minutes and days of `durationDays`, for a total that always names its days. */
+export function durationTotal(list: readonly { minutes: number }[]): { minutes: number; days: number } {
+  return { minutes: list.reduce((sum, value) => sum + value.minutes, 0), days: list.length };
+}
+
 export interface ScaleSummary {
   mean: number;
   median: number;

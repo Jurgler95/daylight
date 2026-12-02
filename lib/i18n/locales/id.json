@@ -1417,6 +1417,7 @@
     "scaleTotal": "{{name}} total",
     "tooFew": "terlalu sedikit",
     "monthsNote": "Nilai bulanan tidur dan skala baru dari {{min}} nilai.",
+    "totalNote": "“Total” menjumlahkan semua menit bulan itu dalam periode, tanpa batas minimum. Untuk durasi, rata-rata dan total hanya menghitung hari dengan lebih dari 0 menit.",
     "usualNote": "Atas / bawah: hari di atas dan di bawah rentang biasa, tempat sekitar separuh hari berada.",
     "turningPoints": "Titik balik sendiri",
     "activities": "Aktivitas dan suasana hati",

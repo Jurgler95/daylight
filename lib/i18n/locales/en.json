@@ -1422,6 +1422,7 @@
     "scaleTotal": "{{name}} total",
     "tooFew": "too few",
     "monthsNote": "Monthly values for sleep and scales only from {{min}} values.",
+    "totalNote": "“Total” counts every minute of the month within the period, with no minimum. For durations, the average and the total only count days with more than 0 minutes.",
     "usualNote": "Above / below: days above and below the usual range, where about half of all days fall.",
     "turningPoints": "Own turning points",
     "activities": "Activities and mood",

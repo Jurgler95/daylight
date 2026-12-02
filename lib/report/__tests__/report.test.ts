@@ -4,7 +4,7 @@ import { listEntryDetails } from '@/db/repositories/entries';
 import type { Activity, ActivityGroup, Mood, Scale } from '@/db/schema';
 import { createTestDb } from '@/db/testDb';
 import { buildCatalog, type Catalog } from '@/lib/catalog/catalog';
-import { addDaysToDateString, type DateString } from '@/lib/dates';
+import { addDaysToDateString, formatRange, type DateString } from '@/lib/dates';
 import { generateSample } from '@/lib/dev/generateSample';
 import { applySample } from '@/lib/dev/sample';
 import { setCurrentLanguage, LANGUAGES } from '@/lib/i18n/language';
@@ -247,6 +247,13 @@ describe('a duration scale in the report', () => {
     const html = renderReportHtml(report, de, (id) => src.catalog.activityById.get(id)?.name ?? '', 'de');
     expect(html).toContain('Sport gesamt');
     expect(html).not.toContain('Stress gesamt');
+    expect(html).toContain('„Gesamt“ zählt alle Minuten');
+    // The zero is no day of sport: the mean is that of the days with minutes, as the total counts them.
+    expect(report.scales[1]).toMatchObject({ mean: 45, days });
+    // A month the period cuts says which days of it are in the report.
+    const cut = report.months.filter((month) => month.range !== null);
+    expect(cut.length).toBeGreaterThan(0);
+    for (const month of cut) expect(html).toContain(formatRange(month.range!.from, month.range!.to));
     expect(html).not.toMatch(/NaN|undefined|Infinity/);
   });
 });

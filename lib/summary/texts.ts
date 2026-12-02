@@ -223,7 +223,7 @@ export function durationsTitle(t: TFunction): string {
  * The name is the caller's, since a story card hides it without its switch (E14).
  */
 export function durationDetail(t: TFunction, summary: Summary, duration: SummaryDuration): string {
-  const parts = [t('summary.durations.total', { total: formatDuration(duration.total), count: duration.days })];
+  const parts = [durationTotalText(t, duration)];
   if (duration.days >= 2) {
     parts.push(
       duration.longest
@@ -247,4 +247,18 @@ export function durationDetail(t: TFunction, summary: Summary, duration: Summary
 /** Every duration scale of the summary with its detail; names are the caller's. */
 export function durationLines(t: TFunction, summary: Summary): { scaleId: number; detail: string }[] {
   return summary.durations.map((duration) => ({ scaleId: duration.scaleId, detail: durationDetail(t, summary, duration) }));
+}
+
+/**
+ * The detail of a duration on a story card, where a line holds about 30 characters: the total and
+ * its days and nothing else ("6 h 15 min an 4 Tagen"), without a colon, so a card without the
+ * names never splits it into a head and a tail of different numbers.
+ */
+export function durationCardLines(t: TFunction, summary: Summary): { scaleId: number; detail: string }[] {
+  return summary.durations.map((duration) => ({ scaleId: duration.scaleId, detail: durationTotalText(t, duration) }));
+}
+
+/** "6 h 15 min an 4 Tagen". */
+function durationTotalText(t: TFunction, duration: SummaryDuration): string {
+  return t('summary.durations.total', { total: formatDuration(duration.total), count: duration.days });
 }

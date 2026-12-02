@@ -1422,6 +1422,7 @@
     "scaleTotal": "{{name}} totaal",
     "tooFew": "te weinig",
     "monthsNote": "Maandwaarden voor slaap en schalen pas vanaf {{min}} waarden.",
+    "totalNote": "„Totaal” telt alle minuten van de maand binnen de periode, zonder minimum. Bij duren tellen gemiddelde en totaal alleen dagen met meer dan 0 minuten.",
     "usualNote": "Boven / onder: dagen boven en onder het gebruikelijke bereik, met ongeveer de helft van de dagen.",
     "turningPoints": "Eigen keerpunten",
     "activities": "Activiteiten en stemming",
