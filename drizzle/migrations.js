@@ -26,6 +26,7 @@ import m0021 from './0021_third_boomer.sql';
 import m0022 from './0022_streaks_enabled.sql';
 import m0023 from './0023_soft_baron_zemo.sql';
 import m0024 from './0024_summaries.sql';
+import m0025 from './0025_carry_over.sql';
 
   export default {
     journal,
@@ -54,7 +55,8 @@ m0020,
 m0021,
 m0022,
 m0023,
-m0024
+m0024,
+m0025
     }
   }
   

@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
 import { getDb } from '@/db';
-import { deleteEntry, getEntryDetails, saveEntry, turningPointLostBy } from '@/db/repositories/entries';
+import { carriedScaleValues, deleteEntry, getEntryDetails, saveEntry, turningPointLostBy } from '@/db/repositories/entries';
 import { setExperimentDays } from '@/db/repositories/experiments';
 import type { Experiment, TurningPoint } from '@/db/schema';
 import { useCatalog } from '@/lib/catalog/useCatalog';
@@ -19,7 +19,7 @@ import { mutate, useQuery } from '@/lib/store/dataVersion';
 import { useSettingsStore } from '@/lib/store/settingsStore';
 import { celebrateSave } from '@/lib/streak/celebrate';
 
-import { checkInAnswer, defaultTime, draftFromEntry, draftToInput, newDraft, sameDraft, tapCheckIn, type EntryDraft } from './draft';
+import { checkInAnswer, defaultTime, draftFromEntry, draftToInput, newDraft, recarry, sameDraft, tapCheckIn, type EntryDraft } from './draft';
 import { fileDraftStorage } from './draftFile';
 import { debounce, DRAFT_SAVE_DELAY_MS, draftKey, editorOpened, readSavedDraft, removeSavedDraft, restorableDraft, writeSavedDraft } from './savedDrafts';
 
@@ -90,7 +90,11 @@ export function useEntryEditor(target: EditorTarget): EntryEditor {
   // `reminder_time` is the latest of the daily reminder's times.
   const reminderTime = useSettingsStore((s) => s.settings?.reminder_time ?? '20:30');
   const [initial] = useState<EntryDraft | null>(() => {
-    if (target.kind === 'new') return newDraft(target.date, defaultTime(target.date, today(), nowTime(), reminderTime), target.moodId);
+    if (target.kind === 'new') {
+      // Scales set to carry over start with their last value; it belongs to how the editor opened, so closing untouched asks nothing.
+      const draft = newDraft(target.date, defaultTime(target.date, today(), nowTime(), reminderTime), target.moodId);
+      return { ...draft, scales: carriedScaleValues(getDb(), target.date) };
+    }
     const entry = getEntryDetails(getDb(), target.id);
     return entry ? draftFromEntry(entry) : null;
   });
@@ -183,9 +187,17 @@ export function useEntryEditor(target: EditorTarget): EntryEditor {
     checkIns,
     tapCheckIn: (experimentId, kept) =>
       setDraft((current) => (current ? { ...current, check_ins: tapCheckIn(current.check_ins, stored, experimentId, kept) } : current)),
-    // Another day drops the changed answers: they were given for the day before.
+    // Another day drops the changed answers: they were given for the day before. A new entry also
+    // swaps the carried-over values of the day it leaves for those of the new day, so a day with a
+    // value gets none twice. Both are read for the draft's own day, also a resumed draft's.
     update: (patch) =>
-      setDraft((current) => (current ? { ...current, ...patch, ...(patch.date !== undefined && patch.date !== current.date ? { check_ins: {} } : {}) } : current)),
+      setDraft((current) => {
+        if (!current) return current;
+        if (patch.date === undefined || patch.date === current.date) return { ...current, ...patch };
+        const scales = patch.scales ?? current.scales;
+        const carried = target.kind === 'new' ? recarry(scales, carriedScaleValues(getDb(), current.date), carriedScaleValues(getDb(), patch.date)) : scales;
+        return { ...current, ...patch, check_ins: {}, scales: carried };
+      }),
     savedDraft: offer !== null,
     resumeSaved: () => {
       if (offer) setDraft(offer);

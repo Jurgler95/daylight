@@ -421,3 +421,20 @@ describe('detectFormat', () => {
     expect(detectFormat('')).toBe('unknown');
   });
 });
+
+describe('carrying the last value over in the backup', () => {
+  it('travels with the scale, and a file from before it carries nothing over', () => {
+    const db = sampled();
+    const energy = listScales(db)[0]!;
+    updateScale(db, energy.id, { carry_over: true });
+    const file = buildExport(db, '1.0.0', 'X');
+    expect(file.scales.map((scale) => scale.carry_over)).toEqual([true]);
+
+    const target = createTestDb();
+    applyImport(target, parseImport(JSON.stringify(file)), 'replace');
+    expect(buildExport(target, '1.0.0', 'X')).toEqual(file);
+
+    const old = { ...file, scales: file.scales.map(({ carry_over: _carry, ...scale }) => scale) };
+    expect(parseImport(JSON.stringify(old)).scales.every((scale) => !scale.carry_over)).toBe(true);
+  });
+});

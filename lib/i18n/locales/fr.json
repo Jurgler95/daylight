@@ -315,6 +315,8 @@
     "describesMood": "Décrit l’humeur",
     "describesMoodGroupHint": "Pour les groupes comme « Émotions », qui décrivent comment la journée a été vécue. Les aperçus les présentent à part.",
     "describesMoodScaleHint": "Pour les échelles qui évaluent l’humeur elle-même, comme la satisfaction. Les aperçus les présentent à part.",
+    "carryOver": "Reprendre la dernière valeur",
+    "carryOverHint": "Une nouvelle entrée commence avec la dernière valeur avant son jour, par exemple pour le poids.",
     "usage_one": "{{count}} entrée",
     "usage_other": "{{count}} entrées",
     "usage_many": "{{count}} entrées",

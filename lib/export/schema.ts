@@ -22,6 +22,7 @@ import { countByYear, TURNING_POINTS_PER_YEAR } from '@/lib/turning/rules';
  * versions drop them, and a replace with a backup without them leaves no experiments behind.
  * `describes_mood` on groups and scales is optional in the same way: without it a group is marked
  * by its name, exactly as the migration marked the groups of an existing installation.
+ * A scale's `carry_over` is optional too: older backups carry nothing over.
  * `summary_hidden_days` (days taken out of the summaries) is optional the same way: a replace with a
  * backup without it leaves the days hidden on this device as they are.
  */
@@ -72,6 +73,8 @@ export const scaleSchema = z.object({
   archived: z.boolean(),
   // Backups from before the mark have no scale that carries it.
   describes_mood: z.boolean().default(false),
+  // Backups from before the option carry nothing over.
+  carry_over: z.boolean().default(false),
 });
 
 export const entrySchema = z.object({

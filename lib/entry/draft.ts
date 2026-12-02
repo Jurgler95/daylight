@@ -68,6 +68,28 @@ export function setScale(scales: Readonly<Record<number, number>>, scaleId: numb
   return next;
 }
 
+/**
+ * A new entry moved to another day: the values carried over for the old day make way for the new
+ * day's. A value the user changed or cleared stays as it is; only untouched carried values move.
+ */
+export function recarry(
+  scales: Readonly<Record<number, number>>,
+  before: Readonly<Record<number, number>>,
+  after: Readonly<Record<number, number>>,
+): Record<number, number> {
+  const next = { ...scales };
+  for (const key of Object.keys(before)) {
+    const id = Number(key);
+    if (next[id] === before[id]) delete next[id];
+  }
+  for (const key of Object.keys(after)) {
+    const id = Number(key);
+    const cleared = id in before && !(id in scales);
+    if (!(id in next) && !cleared) next[id] = after[id]!;
+  }
+  return next;
+}
+
 function sameSet(a: readonly number[], b: readonly number[]): boolean {
   return a.length === b.length && a.every((value) => b.includes(value));
 }

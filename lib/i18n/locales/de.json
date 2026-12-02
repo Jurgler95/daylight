@@ -295,6 +295,8 @@
     "describesMood": "Beschreibt die Stimmung",
     "describesMoodGroupHint": "Für Gruppen wie „Gefühle“, die beschreiben, wie der Tag war. Die Einblicke zeigen sie getrennt.",
     "describesMoodScaleHint": "Für Skalen, die die Stimmung selbst bewerten, etwa Zufriedenheit. Die Einblicke zeigen sie getrennt.",
+    "carryOver": "Letzten Wert übernehmen",
+    "carryOverHint": "Ein neuer Eintrag startet mit dem letzten Wert vor seinem Tag, etwa fürs Gewicht.",
     "usage_one": "{{count}} Eintrag",
     "usage_other": "{{count}} Einträge",
     "levelUsage_one": "Stufe {{level}}, {{count}} Eintrag",

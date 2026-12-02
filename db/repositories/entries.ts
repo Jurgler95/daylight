@@ -1,9 +1,9 @@
-import { and, asc, desc, eq, gte, inArray, lte, min, ne } from 'drizzle-orm';
+import { and, asc, desc, eq, gte, inArray, lt, lte, min, ne } from 'drizzle-orm';
 
 import type { DateString } from '@/lib/dates';
 
 import { chunked } from '../chunks';
-import { entries, entryActivities, entryScales, moods, turningPoints, type Entry, type EntrySource, type MoodLevel, type TurningPoint } from '../schema';
+import { entries, entryActivities, entryScales, moods, scales, turningPoints, type Entry, type EntrySource, type MoodLevel, type TurningPoint } from '../schema';
 import type { Database } from '../types';
 import { assertDate, assertTime, now, optionalText } from '../validate';
 import { listPhotos, photosByEntry, photosForEntries, setPhotos } from './photos';
@@ -124,6 +124,41 @@ export function entryIdOnDate(db: Database, date: string, exceptId: number | nul
     .where(and(eq(entries.date, date), exceptId !== null ? ne(entries.id, exceptId) : undefined))
     .orderBy(asc(entries.time), asc(entries.id))
     .get()?.id;
+}
+
+/**
+ * What a new entry on `date` starts with for the scales set to carry their last value over: the
+ * value of the latest entry before that day that has one, however long ago. A scale the day already
+ * holds a value for starts empty, so a second entry does not repeat it. Durations never carry over:
+ * they are an amount per day, carried on they would fill rest days with minutes. Archived scales are
+ * not in the entry, so they carry nothing.
+ */
+export function carriedScaleValues(db: Database, date: string): Record<number, number> {
+  const carried: Record<number, number> = {};
+  const scaleIds = db
+    .select({ id: scales.id })
+    .from(scales)
+    .where(and(eq(scales.carry_over, true), eq(scales.archived, false), ne(scales.kind, 'duration')))
+    .all()
+    .map((row) => row.id);
+  for (const scaleId of scaleIds) {
+    const onDay = db
+      .select({ value: entryScales.value })
+      .from(entryScales)
+      .innerJoin(entries, eq(entries.id, entryScales.entry_id))
+      .where(and(eq(entryScales.scale_id, scaleId), eq(entries.date, date)))
+      .get();
+    if (onDay) continue;
+    const last = db
+      .select({ value: entryScales.value })
+      .from(entryScales)
+      .innerJoin(entries, eq(entries.id, entryScales.entry_id))
+      .where(and(eq(entryScales.scale_id, scaleId), lt(entries.date, date)))
+      .orderBy(desc(entries.date), desc(entries.time), desc(entries.id))
+      .get();
+    if (last) carried[scaleId] = last.value;
+  }
+  return carried;
 }
 
 /** The mood of the day's last entry (latest time, then newest), or null when the day has none; what the mood widget marks. */

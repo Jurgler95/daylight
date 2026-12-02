@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react-native';
 
 import type { Database } from '@/db';
-import { createEntry, createExperiment, deleteExperiment, listEntries, listExperimentDays, listMoods } from '@/db/repositories';
+import { createEntry, createExperiment, createScale, deleteExperiment, getEntryDetails, listEntries, listExperimentDays, listMoods, updateScale } from '@/db/repositories';
 import { createTestDb } from '@/db/testDb';
 import type { DateString } from '@/lib/dates';
 import { mutate, useDataVersion } from '@/lib/store/dataVersion';
@@ -140,5 +140,39 @@ describe('entry editor', () => {
     deleteExperiment(mockDb!, running.id);
     expect(() => result.current.save()).toThrow('not found');
     expect(on(day)).toEqual([]);
+  });
+
+  it('starts a new entry with the last value of a scale set to carry over, without counting as a change', async () => {
+    const weight = createScale(mockDb!, { name: 'Gewicht', kind: 'number', unit: 'kg', decimals: 1 });
+    updateScale(mockDb!, weight.id, { carry_over: true });
+    createEntry(mockDb!, { date: other, time: '08:00', mood_id: mood, scales: [{ scale_id: weight.id, value: 79.4 }] });
+
+    const { result } = await open({ kind: 'new', date: day, moodId: mood });
+    expect(result.current.draft?.scales).toEqual({ [weight.id]: 79.4 });
+    expect(result.current.dirty).toBe(false);
+    await act(async () => {
+      result.current.save();
+    });
+    const saved = on(day)[0]!;
+    expect(getEntryDetails(mockDb!, saved.id)?.scales).toEqual([{ scale_id: weight.id, value: 79.4 }]);
+  });
+
+  it('swaps the carried-over values when a new entry moves to another day, keeping what the user changed', async () => {
+    const weight = createScale(mockDb!, { name: 'Gewicht', kind: 'number', unit: 'kg', decimals: 1 });
+    const job = createScale(mockDb!, { name: 'Zufriedenheit im Job', min: 1, max: 5 });
+    const steps = createScale(mockDb!, { name: 'Schritte', kind: 'number' });
+    for (const scale of [weight, job, steps]) updateScale(mockDb!, scale.id, { carry_over: true });
+    createEntry(mockDb!, { date: '2026-09-10', time: '08:00', mood_id: mood, scales: [{ scale_id: weight.id, value: 82 }, { scale_id: job.id, value: 3 }] });
+    createEntry(mockDb!, { date: other, time: '08:00', mood_id: mood, scales: [{ scale_id: weight.id, value: 79.4 }, { scale_id: job.id, value: 4 }, { scale_id: steps.id, value: 9000 }] });
+
+    const { result } = await open({ kind: 'new', date: day, moodId: mood });
+    expect(result.current.draft?.scales).toEqual({ [weight.id]: 79.4, [job.id]: 4, [steps.id]: 9000 });
+    // Steps typed by hand stay on any day.
+    await act(async () => result.current.update({ scales: { [weight.id]: 79.4, [job.id]: 4, [steps.id]: 12000 } }));
+    await act(async () => result.current.update({ date: '2026-09-10' as DateString }));
+    // The 10th has values already: nothing carried, so the day holds no repeated value.
+    expect(result.current.draft?.scales).toEqual({ [steps.id]: 12000 });
+    await act(async () => result.current.update({ date: '2026-09-15' as DateString }));
+    expect(result.current.draft?.scales).toEqual({ [weight.id]: 82, [job.id]: 3, [steps.id]: 12000 });
   });
 });

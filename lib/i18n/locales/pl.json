@@ -335,6 +335,8 @@
     "describesMood": "Opisuje nastrój",
     "describesMoodGroupHint": "Dla grup takich jak „Emocje”, które opisują, jaki był dzień. Wgląd pokazuje je osobno.",
     "describesMoodScaleHint": "Dla skal, które oceniają sam nastrój, na przykład zadowolenie. Wgląd pokazuje je osobno.",
+    "carryOver": "Przenieś ostatnią wartość",
+    "carryOverHint": "Nowy wpis zaczyna się od ostatniej wartości sprzed jego dnia, na przykład dla wagi.",
     "usage_one": "{{count}} wpis",
     "usage_few": "{{count}} wpisy",
     "usage_many": "{{count}} wpisów",

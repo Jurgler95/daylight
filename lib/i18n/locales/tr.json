@@ -295,6 +295,8 @@
     "describesMood": "Ruh halini anlatır",
     "describesMoodGroupHint": "“Duygular” gibi, günün nasıl geçtiğini anlatan gruplar için. İçgörüler bunları ayrı gösterir.",
     "describesMoodScaleHint": "Memnuniyet gibi, ruh halinin kendisini değerlendiren ölçekler için. İçgörüler bunları ayrı gösterir.",
+    "carryOver": "Son değeri aktar",
+    "carryOverHint": "Yeni kayıt, örneğin kilo için, kendi gününden önceki son değerle başlar.",
     "usage_one": "{{count}} kayıt",
     "usage_other": "{{count}} kayıt",
     "levelUsage_one": "Seviye {{level}}, {{count}} kayıt",

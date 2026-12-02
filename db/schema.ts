@@ -106,6 +106,8 @@ export const scales = sqliteTable('scales', {
   archived: integer('archived', { mode: 'boolean' }).notNull().default(false),
   /** The scale rates the mood itself (contentment, tension), like `activityGroups.describes_mood`. */
   describes_mood: integer('describes_mood', { mode: 'boolean' }).notNull().default(false),
+  /** A new entry starts with the last value saved for this scale, as long as its day has none yet (`carriedScaleValues`). Not for durations. */
+  carry_over: integer('carry_over', { mode: 'boolean' }).notNull().default(false),
 });
 
 export const entryScales = sqliteTable(

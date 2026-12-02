@@ -1,0 +1,1 @@
+ALTER TABLE `scales` ADD `carry_over` integer DEFAULT false NOT NULL;

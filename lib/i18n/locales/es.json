@@ -315,6 +315,8 @@
     "describesMood": "Describe el ánimo",
     "describesMoodGroupHint": "Para grupos como «Emociones», que describen cómo fue el día. Los análisis los muestran aparte.",
     "describesMoodScaleHint": "Para escalas que valoran el propio ánimo, como la satisfacción. Los análisis las muestran aparte.",
+    "carryOver": "Usar el último valor",
+    "carryOverHint": "Una nueva entrada empieza con el último valor anterior a su día, por ejemplo para el peso.",
     "usage_one": "{{count}} entrada",
     "usage_other": "{{count}} entradas",
     "usage_many": "{{count}} entradas",

@@ -295,6 +295,8 @@
     "describesMood": "Describes the mood",
     "describesMoodGroupHint": "For groups like “Emotions” that describe how the day felt. Insights lists them separately.",
     "describesMoodScaleHint": "For scales that rate the mood itself, such as contentment. Insights lists them separately.",
+    "carryOver": "Carry over last value",
+    "carryOverHint": "A new entry starts with the last value before its day, for example for weight.",
     "usage_one": "{{count}} entry",
     "usage_other": "{{count}} entries",
     "levelUsage_one": "Level {{level}}, {{count}} entry",

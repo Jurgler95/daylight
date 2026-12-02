@@ -295,6 +295,8 @@
     "describesMood": "Menggambarkan suasana hati",
     "describesMoodGroupHint": "Untuk grup seperti “Perasaan”, yang menggambarkan bagaimana harimu terasa. Wawasan menampilkannya terpisah.",
     "describesMoodScaleHint": "Untuk skala yang menilai suasana hati itu sendiri, misalnya kepuasan. Wawasan menampilkannya terpisah.",
+    "carryOver": "Gunakan nilai terakhir",
+    "carryOverHint": "Catatan baru dimulai dengan nilai terakhir sebelum harinya, misalnya untuk berat badan.",
     "usage_one": "{{count}} entri",
     "usage_other": "{{count}} entri",
     "levelUsage_one": "Tingkat {{level}}, {{count}} entri",

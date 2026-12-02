@@ -295,6 +295,8 @@
     "describesMood": "Beschrijft de stemming",
     "describesMoodGroupHint": "Voor groepen als “Gevoelens”, die beschrijven hoe de dag voelde. De inzichten tonen ze apart.",
     "describesMoodScaleHint": "Voor schalen die de stemming zelf beoordelen, zoals tevredenheid. De inzichten tonen ze apart.",
+    "carryOver": "Laatste waarde overnemen",
+    "carryOverHint": "Een nieuwe registratie begint met de laatste waarde vóór die dag, bijvoorbeeld voor gewicht.",
     "usage_one": "{{count}} registratie",
     "usage_other": "{{count}} registraties",
     "levelUsage_one": "Niveau {{level}}, {{count}} registratie",

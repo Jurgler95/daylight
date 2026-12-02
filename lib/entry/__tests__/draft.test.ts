@@ -1,7 +1,7 @@
 import type { EntryDetails } from '@/db/repositories/entries';
 import type { DateString } from '@/lib/dates';
 
-import { checkInAnswer, defaultTime, draftFromEntry, draftToInput, newDraft, sameDraft, setScale, tapCheckIn, toggleId } from '../draft';
+import { checkInAnswer, defaultTime, draftFromEntry, draftToInput, newDraft, recarry, sameDraft, setScale, tapCheckIn, toggleId } from '../draft';
 
 const d = (s: string) => s as DateString;
 
@@ -90,5 +90,15 @@ describe('entry draft', () => {
   it('uses the current time today and the reminder time for earlier days', () => {
     expect(defaultTime(d('2026-09-26'), d('2026-09-26'), '09:12', '20:30')).toBe('09:12');
     expect(defaultTime(d('2026-09-24'), d('2026-09-26'), '09:12', '20:30')).toBe('20:30');
+  });
+});
+
+describe('recarry', () => {
+  it('moves only untouched carried values and keeps what was typed or cleared', () => {
+    // 1 untouched, 2 changed by hand, 3 cleared by hand, 4 typed without being carried.
+    const before = { 1: 80, 2: 30, 3: 5 };
+    const scales = { 1: 80, 2: 50, 4: 7 };
+    expect(recarry(scales, before, { 1: 82, 2: 45, 3: 4, 5: 1 })).toEqual({ 1: 82, 2: 50, 4: 7, 5: 1 });
+    expect(recarry(scales, before, {})).toEqual({ 2: 50, 4: 7 });
   });
 });

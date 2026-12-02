@@ -61,6 +61,17 @@ export default function ScaleScreen() {
           onChange={(describes_mood) => write(() => updateScale(getDb(), scale.id, { describes_mood }))}
         />
       </Card>
+      {/* A duration is an amount per day: carried on it would fill rest days with minutes. */}
+      {scale.kind !== 'duration' ? (
+        <Card>
+          <ToggleRow
+            label={t('manage.carryOver')}
+            hint={t('manage.carryOverHint')}
+            value={scale.carry_over}
+            onChange={(carry_over) => write(() => updateScale(getDb(), scale.id, { carry_over }))}
+          />
+        </Card>
+      ) : null}
       <Card>
         <ToggleRow
           label={t('manage.archive')}

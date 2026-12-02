@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react-native';
 import { AppState, type AppStateStatus } from 'react-native';
 
 import type { Database } from '@/db';
-import { createEntry, listActivities, listEntries, listMoods, updateEntry } from '@/db/repositories';
+import { createEntry, createScale, getEntryDetails, listActivities, listEntries, listMoods, updateEntry, updateScale } from '@/db/repositories';
 import { createActivity } from '@/db/repositories/activities';
 import { listGroups } from '@/db/repositories/groups';
 import { createTestDb } from '@/db/testDb';
@@ -154,5 +154,34 @@ describe('saved drafts in the entry editor', () => {
     await act(async () => second.result.current.resumeSaved());
     expect(second.result.current.draft?.activity_ids).toEqual([activity.id]);
     expect(listActivities(mockDb!).some((row) => row.id === activity.id)).toBe(true);
+  });
+
+  it('a resumed draft on another day swaps the values carried over for its own day, not for the day it was opened on', async () => {
+    const weight = createScale(mockDb!, { name: 'Gewicht', kind: 'number', unit: 'kg', decimals: 1 });
+    updateScale(mockDb!, weight.id, { carry_over: true });
+    createEntry(mockDb!, { date: '2026-09-10', time: '08:00', mood_id: mood, scales: [{ scale_id: weight.id, value: 82 }] });
+    createEntry(mockDb!, { date: '2026-09-16', time: '08:00', mood_id: mood, scales: [{ scale_id: weight.id, value: 81 }] });
+    createEntry(mockDb!, { date: '2026-09-18', time: '08:00', mood_id: mood, scales: [{ scale_id: weight.id, value: 79.4 }] });
+
+    const first = await open(newOn(day));
+    expect(first.result.current.draft?.scales).toEqual({ [weight.id]: 79.4 });
+    await act(async () => first.result.current.update({ mood_id: mood, date: '2026-09-15' as DateString }));
+    expect(first.result.current.draft?.scales).toEqual({ [weight.id]: 82 });
+    await wait(DRAFT_SAVE_DELAY_MS);
+    // The app ends; the draft is kept under the day the editor was opened on.
+
+    const second = await open(newOn(day));
+    await act(async () => second.result.current.resumeSaved());
+    expect(second.result.current.draft).toMatchObject({ date: '2026-09-15', scales: { [weight.id]: 82 } });
+    await act(async () => second.result.current.update({ date: '2026-09-17' as DateString }));
+    expect(second.result.current.draft?.scales).toEqual({ [weight.id]: 81 });
+    // The 16th has a weight already: it gets no second one.
+    await act(async () => second.result.current.update({ date: '2026-09-16' as DateString }));
+    expect(second.result.current.draft?.scales).toEqual({});
+    await act(async () => {
+      second.result.current.save();
+    });
+    const onSixteenth = listEntries(mockDb!).filter((entry) => entry.date === '2026-09-16');
+    expect(onSixteenth.map((entry) => getEntryDetails(mockDb!, entry.id)?.scales)).toEqual([[{ scale_id: weight.id, value: 81 }], []]);
   });
 });

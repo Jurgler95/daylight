@@ -28,7 +28,7 @@ function catalog(): Catalog {
     { id: 11, group_id: 1, name: 'Entspannt <b>', icon: 'x', sort_order: 1, archived: false, ...stamp } as Activity,
     { id: 20, group_id: 2, name: 'Arbeit', icon: 'x', sort_order: 0, archived: false, ...stamp } as Activity,
   ];
-  const scales: Scale[] = [{ id: 3, name: 'Stress', min: 1, max: 5, kind: 'rating', unit: '', decimals: 0, sort_order: 0, archived: false, describes_mood: false, ...stamp } as Scale];
+  const scales: Scale[] = [{ id: 3, name: 'Stress', min: 1, max: 5, kind: 'rating', unit: '', decimals: 0, sort_order: 0, archived: false, describes_mood: false, carry_over: false, ...stamp } as Scale];
   return buildCatalog({ moods, groups, activities, scales });
 }
 
@@ -213,7 +213,7 @@ describe('a number scale in the report', () => {
   /** The ten days with a weight each, two weighings on the 20th, and a unit that needs escaping. */
   function weighed(): ReportSource {
     const base = source();
-    const weight = { id: 4, name: 'Gewicht', min: 0, max: 0, kind: 'number', unit: '<kg>', decimals: 1, sort_order: 1, archived: false, describes_mood: false, ...stamp } as Scale;
+    const weight = { id: 4, name: 'Gewicht', min: 0, max: 0, kind: 'number', unit: '<kg>', decimals: 1, sort_order: 1, archived: false, describes_mood: false, carry_over: false, ...stamp } as Scale;
     const scales = [...base.catalog.scales, weight];
     const catalog = buildCatalog({ moods: [...base.catalog.moods], groups: [...base.catalog.groups], activities: [...base.catalog.activities], scales });
     const entries = base.entries.map((e, i) => ({ ...e, scales: [...(e.scales ?? []), { scale_id: 4, value: 72 + i * 0.3 }] }));

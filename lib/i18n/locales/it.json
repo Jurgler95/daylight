@@ -315,6 +315,8 @@
     "describesMood": "Descrive l’umore",
     "describesMoodGroupHint": "Per gruppi come «Emozioni», che descrivono com’è andata la giornata. Le analisi li mostrano a parte.",
     "describesMoodScaleHint": "Per le scale che valutano l’umore stesso, come la soddisfazione. Le analisi le mostrano a parte.",
+    "carryOver": "Riprendi l’ultimo valore",
+    "carryOverHint": "Una nuova voce parte dall’ultimo valore prima del suo giorno, ad esempio per il peso.",
     "usage_one": "{{count}} voce",
     "usage_other": "{{count}} voci",
     "usage_many": "{{count}} voci",
