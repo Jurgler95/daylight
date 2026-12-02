@@ -70,7 +70,7 @@ function startNext(): void {
         const { byDay } = useTomorrowStore.getState();
         // Only the day the app looks at and the day before it are ever asked for.
         const kept = Object.fromEntries(Object.entries(byDay).filter(([day]) => day >= addDaysToDateString(job.input.today, -1)));
-        writeResult(RESULT_KIND, job.signature, next.value);
+        writeResult(RESULT_KIND, job.signature, next.value, 2);
         useTomorrowStore.setState({ byDay: { ...kept, [job.input.today]: { signature: job.signature, result: next.value } } });
         startNext();
         return;

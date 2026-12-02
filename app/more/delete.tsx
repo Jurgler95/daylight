@@ -12,7 +12,8 @@ import { removeImportUndo } from '@/lib/export/undo';
 import { fileUndoStorage } from '@/lib/export/undoFile';
 import { revokeAccess } from '@/lib/health/client';
 import { cancelAll } from '@/lib/notifications';
-import { clearResults } from '@/lib/outlook/persist';
+import { resetTomorrow } from '@/lib/outlook/useGoodTomorrow';
+import { resetBacktest } from '@/lib/outlook/useOutlook';
 import { deleteAllPhotoFiles } from '@/lib/photos/fileStore';
 import { mutate } from '@/lib/store/dataVersion';
 import { useSettingsStore } from '@/lib/store/settingsStore';
@@ -42,8 +43,10 @@ export default function DeleteDataScreen() {
       deleteAllPhotoFiles();
       removeAllSavedDrafts(fileDraftStorage);
       deleteCachedCopies();
-      // Outlook results computed from the old diary, also the copy in memory.
-      clearResults();
+      // Outlook results computed from the old diary, in memory and on disk. Running computations
+      // stop too, so none of them writes an old result back while the new database is set up.
+      resetBacktest();
+      resetTomorrow();
       await runMigrations();
       mutate(() => load());
       router.back();

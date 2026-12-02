@@ -82,7 +82,7 @@ function runBacktest(days: readonly InsightDay[], signature: string): void {
     for (const key of caseCache.keys()) if (!used.has(key)) caseCache.delete(key);
     job = null;
     const result = scoreBacktest(collected.flat());
-    writeResult(RESULT_KIND, signature, result);
+    writeResult(RESULT_KIND, signature, result, 1);
     useBacktestStore.setState({ signature, result });
   };
   setTimeout(step, 0);

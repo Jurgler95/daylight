@@ -1,4 +1,5 @@
 import { act, renderHook, waitFor } from '@testing-library/react-native';
+import Constants from 'expo-constants';
 
 import type { Database } from '@/db';
 import { createTestDb } from '@/db/testDb';
@@ -39,7 +40,7 @@ describe('stored outlook results', () => {
     const storage = memoryStorage();
     setResultStorage(storage);
     clearResults();
-    writeResult('backtest', '2026-09-25:4:1,2|2026-09-26:3:', { origins: 1 });
+    writeResult('backtest', '2026-09-25:4:1,2|2026-09-26:3:', { origins: 1 }, 1);
     expect(readResult('backtest', '2026-09-25:4:1,2|2026-09-26:3:')).toEqual({ origins: 1 });
     expect(readResult('backtest', '2026-09-25:4:1,2|2026-09-26:4:')).toBeNull();
     expect(readResult('tomorrow', '2026-09-25:4:1,2|2026-09-26:3:')).toBeNull();
@@ -47,18 +48,36 @@ describe('stored outlook results', () => {
     expect(signatureKey('a')).not.toBe(signatureKey('b'));
   });
 
-  it('keep the newest three per kind', () => {
+  it('keep only the newest few per kind, as many as the caller asks for', () => {
     setResultStorage(memoryStorage());
     clearResults();
-    for (const n of [1, 2, 3, 4]) writeResult('tomorrow', `s${n}`, n);
-    expect(readResult('tomorrow', 's1')).toBeNull();
-    expect([2, 3, 4].map((n) => readResult('tomorrow', `s${n}`))).toEqual([2, 3, 4]);
+    for (const n of [1, 2, 3]) writeResult('tomorrow', `s${n}`, n, 2);
+    writeResult('backtest', 'a', 'a', 1);
+    writeResult('backtest', 'b', 'b', 1);
+    expect([1, 2, 3].map((n) => readResult('tomorrow', `s${n}`))).toEqual([null, 2, 3]);
+    expect([readResult('backtest', 'a'), readResult('backtest', 'b')]).toEqual([null, 'b']);
+  });
+
+  it('are not used after an app update, even for the same diary', () => {
+    setResultStorage(memoryStorage());
+    clearResults();
+    const config = Constants.expoConfig!;
+    const before = config.version;
+    try {
+      config.version = '1.2.2';
+      writeResult('backtest', 'same diary', 'old model', 1);
+      expect(readResult('backtest', 'same diary')).toBe('old model');
+      config.version = '1.2.3';
+      expect(readResult('backtest', 'same diary')).toBeNull();
+    } finally {
+      config.version = before;
+    }
   });
 
   it('are gone after clearing, on disk too', () => {
     const storage = memoryStorage();
     setResultStorage(storage);
-    writeResult('backtest', 'x', 1);
+    writeResult('backtest', 'x', 1, 1);
     clearResults();
     expect(readResult('backtest', 'x')).toBeNull();
     expect(storage.text).toBe('{}');
