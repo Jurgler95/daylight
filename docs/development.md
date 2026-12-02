@@ -94,7 +94,7 @@ JS nennt `modules/daylight-launcher` nur das gewünschte Icon, auch das Logo. Um
 
 ## Store-Grafiken
 
-App-Icon (512 × 512), Feature Graphic (1024 × 500) und acht Screenshots (1080 × 1920) für Google Play liegen je Store-Sprache in `fastlane/metadata/android/<locale>/images/` (`de-DE`, `en-US`, `es-ES`, `es-419`, `pt-BR`, `fr-FR`, `it-IT`), der Ordnerstruktur von fastlane supply, die auch F-Droid liest. Quelle ist die Vorlage `store/graphics.html` mit den Texten aus `store/text/<sprache>.js` und den App-Screenshots aus `store/screens/<sprache>/`. Neu rendern mit headless Chrome, ohne Argument alle Sprachen:
+App-Icon (512 × 512), Feature Graphic (1024 × 500) und acht Screenshots (1080 × 1920) für Google Play liegen je Store-Sprache in `fastlane/metadata/android/<locale>/images/` (`de-DE`, `en-US`, `es-ES`, `es-419`, `pt-BR`, `fr-FR`, `it-IT`, `nl-NL`, `pl-PL`, `tr-TR`, `id`), der Ordnerstruktur von fastlane supply, die auch F-Droid liest. Quelle ist die Vorlage `store/graphics.html` mit den Texten aus `store/text/<sprache>.js` und den App-Screenshots aus `store/screens/<sprache>/`. Neu rendern mit headless Chrome, ohne Argument alle Sprachen:
 
 ```bash
 node scripts/store-graphics.mjs
@@ -103,7 +103,7 @@ node scripts/store-graphics.mjs es fr
 
 Einzelne Grafik im Browser ansehen: `store/graphics.html?asset=shot-3&lang=en` (oder `icon`, `feature`; ohne `lang` Deutsch).
 
-Weitere Store-Sprachen haben nur Texte, keinen `images`-Ordner: `nl-NL`, `pl-PL`, `tr-TR` und `id`, deren App-Screenshots noch fehlen (die Texte der Grafiken liegen schon in `store/text/<sprache>.js`; nach den Aufnahmen in `ALL` in `scripts/store-graphics.mjs` aufnehmen und aus `store/locales.mjs` streichen), dazu Varianten mit Oberfläche in ihrer Sprache (`en-GB`, `en-AU`, `en-IN`, `en-CA`, `es-US`, `fr-CA`, `pt-PT`). Welche Bilder sie bekommen, steht in `store/locales.mjs`; ohne eigene Bilder zeigte Play die der Standardsprache. `scripts/store-images.mjs` kopiert sie erst beim Upload in einen eigenen Ordner (`store.yml`, `store-icon.yml`), damit die 15 MB je Bildersatz nicht mehrfach im Repo liegen. Dieselbe Zuordnung legt fest, in welcher Sprache dort „Neu in dieser Version“ steht. Eine neue Store-Sprache braucht also einen Ordner mit `title.txt`, `short_description.txt` und `full_description.txt` und einen Eintrag in `store/locales.mjs`; ob alles zusammenpasst, prüft `node scripts/store-images.mjs --check`.
+Weitere Store-Sprachen haben nur Texte, keinen `images`-Ordner: Varianten mit Oberfläche in ihrer Sprache (`en-GB`, `en-AU`, `en-IN`, `en-CA`, `es-US`, `fr-CA`, `pt-PT`). Welche Bilder sie bekommen, steht in `store/locales.mjs`; ohne eigene Bilder zeigte Play die der Standardsprache. `scripts/store-images.mjs` kopiert sie erst beim Upload in einen eigenen Ordner (`store.yml`, `store-icon.yml`), damit die 15 MB je Bildersatz nicht mehrfach im Repo liegen. Dieselbe Zuordnung legt fest, in welcher Sprache dort „Neu in dieser Version“ steht. Eine neue Store-Sprache braucht also einen Ordner mit `title.txt`, `short_description.txt` und `full_description.txt` und einen Eintrag in `store/locales.mjs`; ob alles zusammenpasst, prüft `node scripts/store-images.mjs --check`.
 
 Das Store-Icon zeigt das Design aus `store/season.js` (ein Schlüssel aus `lib/seasons/designs.ts` oder `null` fürs Logo) als `store/icon-<schlüssel>.svg`. Die Feature Graphic bleibt beim Logo. Den Schalter stellt die Action `.github/workflows/store-icon.yml` (siehe Play Store, vorerst nur von Hand gestartet), lokal geht es so:
 
@@ -112,16 +112,20 @@ node scripts/store-season.mjs --write   # season.js auf das Design von heute (Eu
 node scripts/store-graphics.mjs --icon  # nur die Store-Icons neu rendern
 ```
 
-Die App-Screenshots stammen aus dem Pixel-9-Emulator mit den Beispieldaten, die in der Sprache der App geladen werden, sonst tragen Stimmungen und Gruppen die Namen der anderen Sprache. Je Sprache die App-Daten leeren und die Sprache vor dem ersten Start setzen, denn eine in der App gewählte Sprache hat Vorrang vor `set-app-locales`:
+Die App-Screenshots stammen aus dem Pixel-9-Emulator mit eigenen Aufnahme-Daten: `store/sample/build.gen.ts` baut aus den eingebauten Beispieldaten je Sprache eine Sicherung mit mehr Streuung, zwei Skalen (Angst, Energie), Gesundheitsdaten, einem Wendepunkt, einem beendeten Selbstversuch und einem Eintrag am Morgen, dazu den PDF-Bericht als HTML. Heute ist dabei der Tag des Aufrufs, Aufnahmen und Daten müssen also vom selben Tag sein. Die Designs zur Jahreszeit sind in den Daten ausgeschaltet, damit die Bilder das ganze Jahr passen.
+
+`scripts/store-screens.sh` nimmt je Sprache alles auf, was die Vorlage braucht (Heute, Benachrichtigung, Sicherung, Jahr in Pixeln hell und dunkel, Monate, Zusammenhänge, Selbstversuch, Zusammenfassung, Kalender; Kalender und das helle Jahr in Pixeln nur für den WhatsApp-Status), und rendert die erste Seite des Berichts. Vorher einmal am Emulator: 1.3.0 oder neuer als Release-APK installiert, 24-Stunden-Format, Demo-Modus der System-UI mit Uhr 20:30:
 
 ```bash
-adb shell pm clear de.behla.daylight
-adb shell cmd locale set-app-locales de.behla.daylight --locales en-US
+adb shell settings put system time_12_24 24
+adb shell settings put global sysui_demo_allowed 1
+adb shell am broadcast -a com.android.systemui.demo -e command enter
+adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 2030
+scripts/store-screens.sh de en      # ohne Argument alle zehn Sprachen, je Sprache etwa 6 Minuten
+node scripts/store-graphics.mjs
 ```
 
-Dann „Beispieldaten laden“ und die App einmal neu starten, erst dann stimmen Daten und Wochentage. Datum (7. Oktober 2026) und 24-Stunden-Format in den Einstellungen des Emulators setzen, Uhr und Statusleiste über den Demo-Modus der System-UI auf 20:30 festsetzen.
-
-Auf dem Emulator (Android 37) zeichnet der Tagesstreifen unter „Heute“ die Ausblick-Ringe der kommenden Tage direkt nach dem Start eckig statt rund. Vor Aufnahmen mit dem Streifen ihn deshalb weit in die Vergangenheit und zurück wischen, einen vergangenen Tag antippen und dann „Heute“, danach sind die Ringe rund.
+Das Skript leert die App, setzt die Sprache, spielt die Sicherung über „Importieren“ ein (Ersetzen), stellt eine Erinnerung fünf Minuten in die Zukunft und wartet auf sie. Die Bilder landen in `store/screens/<sprache>/`. Mit `ANDROID_SERIAL` läuft es auf einem bestimmten Emulator. Parallel auf frisch angelegten AVDs war es am 2026-12-02 nicht zuverlässig (dunkles Design griff nicht, Importe brachen ab) und vier Emulatoren überlasteten den Mac; verlässlich ist ein Lauf auf dem eingerichteten Pixel-9-Emulator, gut sechs Minuten je Sprache. Danach alle Bilder ansehen: Daten und Auswertungen sind echt gerechnet, ein Hinweis oder Stern der App kann im Bild stehen.
 
 ## Release
 

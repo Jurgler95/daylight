@@ -56,7 +56,7 @@ const PLAY_LIMIT = 500;
  */
 const PLAY_LOCALES = { de: ['de-DE'], en: ['en-US'], es: ['es-ES', 'es-419'], pt: ['pt-BR'], fr: ['fr-FR'], it: ['it-IT'], nl: ['nl-NL'], pl: ['pl-PL'], tr: ['tr-TR'], id: ['id'] };
 for (const [locale, source] of Object.entries(BORROWED_IMAGES)) {
-  // Übersetzte Sprachen, die nur noch die Bilder leihen (nl-NL …), bekommen den Text in ihrer eigenen Sprache.
+  // Eine Locale, die oben schon steht, behält den Text in ihrer eigenen Sprache, auch wenn sie Bilder leiht.
   if (Object.values(PLAY_LOCALES).some((locales) => locales.includes(locale))) continue;
   const language = Object.keys(PLAY_LOCALES).find((key) => PLAY_LOCALES[key].includes(source));
   if (!language) {

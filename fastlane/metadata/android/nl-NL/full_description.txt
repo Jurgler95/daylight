@@ -9,7 +9,7 @@ Daylight heeft helemaal geen internettoestemming. Je registraties staan in een d
 Exodus Privacy vindt geen enkele tracker in Daylight: https://reports.exodus-privacy.eu.org/en/reports/de.behla.daylight/latest/
 
 ⚡ In een paar seconden bijgehouden
-Vijf stemmingen en activiteiten in groepen zoals gevoelens, slaap, weer, sociaal en werk. Hernoem, herschik, archiveer of voeg je eigen activiteiten toe, met iconen.
+Vijf stemmingen en activiteiten in groepen zoals gevoelens, slaap, weer, sociaal en werk. Hernoem, herschik, archiveer of voeg je eigen activiteiten toe, met iconen. Ook meerdere keren per dag: tik je stemming direct in de herinnering aan.
 
 📅 Stemmingskalender
 Elke dag in zijn eigen kleur, zodat goede en zware periodes in één oogopslag opvallen. Dagen met meerdere registraties zijn gemarkeerd, geplande activiteiten verschijnen op de komende dagen.
@@ -18,13 +18,16 @@ Elke dag in zijn eigen kleur, zodat goede en zware periodes in één oogopslag o
 Elke dag een vakje in de kleur van je stemming, twaalf maanden in één beeld. Zo zie je hoe maanden en seizoenen voelden, en een tik op een vakje opent die dag.
 
 📊 Inzicht in je patronen
-Verloop en 7-daags gemiddelde, verdeling, weekdagen en maanden, rustige en onrustige weken, reeksen, welke activiteiten samengaan met betere of slechtere dagen, wat er de dag erna vaak volgt en veelgebruikte woorden in je notities. Altijd een beschrijving van je registraties, nooit een diagnose.
+Verloop en 7-daags gemiddelde, verdeling, weekdagen en maanden, rustige en onrustige weken, reeksen, welke activiteiten samengaan met betere of slechtere dagen, wat er de dag erna vaak volgt en veelgebruikte woorden in je notities. Altijd een beschrijving van je registraties, nooit een diagnose. Vergelijkingen tonen niet alleen het gemiddelde, maar ook de dagen boven en onder je gebruikelijke bereik.
 
-🌅 Keerpunten
-Markeer tot vier dagen per jaar die iets hebben veranderd, zoals een nieuwe baan of een verhuizing. Daylight vergelijkt de tijd ervoor met de tijd erna: stemming, activiteiten en gezondheidsgegevens.
+🌅 Keerpunten en zelfexperimenten
+Markeer tot vier dagen per jaar die iets hebben veranderd, zoals een nieuwe baan of een verhuizing. Daylight vergelijkt de tijd ervoor met de tijd erna: stemming, activiteiten en gezondheidsgegevens. Of neem je iets voor een paar weken voor, zoals elke dag wandelen, en vergelijk ervoor, tijdens en erna.
+
+🗓️ Overzichten
+Na elke maand en aan het eind van het jaar een terugblik met de dagen die eruit springen. Deel losse kaarten als afbeelding.
 
 🔭 Een eerlijke vooruitblik
-Daylight schat de komende zeven dagen in, maar alleen waar dat met jouw eigen gegevens aantoonbaar beter werkt dan gewoon gokken. Anders doet de vooruitblik een stap terug en zegt dat ook.
+Daylight schat de komende zeven dagen in, maar alleen waar dat met jouw gegevens aantoonbaar beter is dan gokken.
 
 🏆 Beloningen voor volhouden
 Sterren voor dagen en weken op rij, voor notities, foto's, activiteiten, slaap en stappen. Alleen het bijhouden wordt beloond, nooit hoe een dag was.
@@ -36,7 +39,7 @@ Stappen, slaap, hartslag in rust en beweging uit Health Connect, bijvoorbeeld va
 App-vergrendeling met de schermvergrendeling van je toestel, geen screenshots zolang de vergrendeling aan staat, geen Android-back-up in de cloud. De optionele herinnering 's avonds verraadt niets uit je dagboek.
 
 📦 Jouw gegevens, jouw bestanden
-Deel of bewaar een volledige back-up met foto's, zet hem op elk moment terug en exporteer als CSV. Kom je van een andere stemmingsdagboek-app? Daylight importeert een bestaand dagboek volledig, als CSV-export of als back-up met foto's, en laat een voorbeeld zien voordat er iets verandert.
+Automatische back-up naar een map naar keuze, een volledige back-up met foto's om te delen, CSV-export en een pdf-rapport voor arts of therapeut. Kom je van een andere stemmingsdagboek-app? Daylight importeert een bestaand dagboek volledig, als CSV-export of als back-up met foto's, en laat een voorbeeld zien voordat er iets verandert.
 
 Beschikbaar in het Nederlands, Engels, Duits, Spaans, Frans, Italiaans, Pools, Portugees (Brazilië), Turks en Indonesisch.
 

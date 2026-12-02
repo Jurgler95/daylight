@@ -9,7 +9,7 @@ Daylight no tiene ningún permiso de internet. Tus entradas están en una base d
 Exodus Privacy no encuentra ningún rastreador en Daylight: https://reports.exodus-privacy.eu.org/es/reports/de.behla.daylight/latest/
 
 ⚡ Registrado en segundos
-Cinco estados de ánimo y actividades ordenadas en grupos como emociones, sueño, clima, social y trabajo. Cambia nombres, reordena, archiva o añade las tuyas, con iconos.
+Cinco estados de ánimo y actividades ordenadas en grupos como emociones, sueño, clima, social y trabajo. Cambia nombres, reordena, archiva o añade las tuyas, con iconos. También varias veces al día: marca tu ánimo directamente en el recordatorio.
 
 📅 Calendario de ánimo
 Cada día con su color, así las etapas buenas y las difíciles se ven de un vistazo. Los días con más de una entrada están marcados y las actividades planeadas aparecen en los próximos días.
@@ -18,13 +18,16 @@ Cada día con su color, así las etapas buenas y las difíciles se ven de un vis
 Cada día un cuadro del color de tu estado de ánimo, doce meses en una imagen. Así ves cómo se sintieron los meses y las estaciones, y al tocar un cuadro se abre ese día.
 
 📊 Análisis de tus patrones
-Seguimiento del estado de ánimo con evolución y promedio de 7 días, distribución, días de la semana y meses, semanas tranquilas y agitadas, rachas, qué actividades coinciden con días mejores o peores, qué suele venir al día siguiente y las palabras frecuentes en tus notas. Siempre una descripción de tus entradas, nunca un diagnóstico.
+Seguimiento del estado de ánimo con evolución y promedio de 7 días, distribución, días de la semana y meses, semanas tranquilas y agitadas, rachas, qué actividades coinciden con días mejores o peores, qué suele venir al día siguiente y las palabras frecuentes en tus notas. Siempre una descripción de tus entradas, nunca un diagnóstico. Las comparaciones no muestran solo la media, también los días por encima y por debajo de tu rango habitual.
 
-🌅 Puntos de inflexión
-Marca hasta cuatro días al año que cambiaron algo, como un trabajo nuevo o una mudanza. Daylight compara el tiempo de antes con el de después: ánimo, actividades y datos de salud.
+🌅 Puntos de inflexión y autoexperimentos
+Marca hasta cuatro días al año que cambiaron algo, como un trabajo nuevo o una mudanza. Daylight compara el tiempo de antes con el de después: ánimo, actividades y datos de salud. O proponte algo durante unas semanas, como caminar cada día, y compara antes, durante y después.
+
+🗓️ Resúmenes
+Tras cada mes y al final del año, un repaso con los días que destacan. Comparte tarjetas sueltas como imagen.
 
 🔭 Una previsión honesta
-Daylight estima los próximos siete días, pero solo donde, con tus propios datos, acierta de forma medible más que una simple suposición. Si no, la previsión se hace a un lado y te lo dice.
+Daylight estima los próximos siete días, pero solo donde, con tus datos, acierta de forma medible más que adivinar.
 
 🏆 Logros por mantener el hábito
 Estrellas por días y semanas seguidos, por notas, fotos, actividades, sueño y pasos. Solo se premia la constancia, nunca cómo fue un día.
@@ -36,7 +39,7 @@ Pasos, sueño, pulso en reposo y ejercicio de Health Connect, por ejemplo de un 
 Bloqueo de la app con el bloqueo de pantalla de tu dispositivo, sin capturas de pantalla mientras el bloqueo está activo, sin copia de seguridad de Android en la nube. El recordatorio opcional por la noche no revela nada de tu diario.
 
 📦 Tus datos, tus archivos
-Comparte o guarda una copia de seguridad completa con fotos, restáurala cuando quieras y exporta como CSV. ¿Vienes de otra app de diario emocional? Daylight importa un diario existente por completo, como exportación CSV o como copia de seguridad con fotos, y muestra una vista previa antes de cambiar nada.
+Copia de seguridad automática en la carpeta que elijas, copia completa con fotos para compartir, exportación CSV y un informe PDF para tu médico o terapeuta. ¿Vienes de otra app de diario emocional? Daylight importa un diario existente por completo, como exportación CSV o como copia de seguridad con fotos, y muestra una vista previa antes de cambiar nada.
 
 Disponible en español, alemán, inglés, francés, italiano, neerlandés, polaco, portugués (Brasil), turco e indonesio.
 

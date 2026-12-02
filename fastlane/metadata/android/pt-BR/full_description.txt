@@ -9,7 +9,7 @@ O Daylight não tem nenhuma permissão de internet. Seus registros ficam em um b
 O Exodus Privacy não encontra nenhum rastreador no Daylight: https://reports.exodus-privacy.eu.org/pt-br/reports/de.behla.daylight/latest/
 
 ⚡ Registro em segundos
-Cinco humores e atividades organizadas em grupos como sentimentos, sono, clima, pessoas e trabalho. Renomeie, reordene, arquive ou crie as suas, com ícones.
+Cinco humores e atividades organizadas em grupos como sentimentos, sono, clima, pessoas e trabalho. Renomeie, reordene, arquive ou crie as suas, com ícones. Também várias vezes por dia: toque no humor direto no lembrete.
 
 📅 Calendário de humor
 Cada dia na sua cor, assim as fases boas e as difíceis aparecem num relance. Dias com mais de um registro ficam marcados, e as atividades planejadas aparecem nos próximos dias.
@@ -18,13 +18,16 @@ Cada dia na sua cor, assim as fases boas e as difíceis aparecem num relance. Di
 Cada dia um quadradinho na cor do seu humor, doze meses numa imagem só. Assim você vê como foram os meses e as estações, e um toque no quadradinho abre o dia.
 
 📊 Análises dos seus padrões
-Evolução e média de 7 dias, distribuição, dias da semana e meses, semanas calmas e agitadas, sequências, quais atividades acompanham dias melhores ou piores, o que costuma vir no dia seguinte e as palavras mais frequentes nas suas anotações. Sempre uma descrição dos seus registros, nunca um diagnóstico.
+Evolução e média de 7 dias, distribuição, dias da semana e meses, semanas calmas e agitadas, sequências, quais atividades acompanham dias melhores ou piores, o que costuma vir no dia seguinte e as palavras mais frequentes nas suas anotações. Sempre uma descrição dos seus registros, nunca um diagnóstico. As comparações não mostram só a média, mas também os dias acima e abaixo da sua faixa habitual.
 
-🌅 Pontos de virada
-Marque até quatro dias por ano que mudaram algo, como um emprego novo ou uma mudança de casa. O Daylight compara o período antes com o período depois: humor, atividades e dados de saúde.
+🌅 Pontos de virada e autoexperimentos
+Marque até quatro dias por ano que mudaram algo, como um emprego novo ou uma mudança de casa. O Daylight compara o período antes com o período depois: humor, atividades e dados de saúde. Ou proponha-se algo por algumas semanas, como caminhar todo dia, e compare antes, durante e depois.
+
+🗓️ Resumos
+Depois de cada mês e no fim do ano, uma retrospectiva com os dias que se destacam. Compartilhe cartões como imagem.
 
 🔭 Uma previsão honesta
-O Daylight estima os próximos sete dias, mas só onde isso comprovadamente funciona melhor nos seus próprios dados do que um simples chute. Caso contrário, a previsão não é exibida, e o app avisa.
+O Daylight estima os próximos sete dias, mas só onde isso comprovadamente supera o chute nos seus dados.
 
 🏆 Conquistas por manter o hábito
 Estrelas por dias e semanas seguidos, por anotações, fotos, atividades, sono e passos. Só o registro é recompensado, nunca como foi o dia.
@@ -36,7 +39,7 @@ Passos, sono, pulso em repouso e exercício do Health Connect, por exemplo de um
 Bloqueio do app com o bloqueio de tela do seu aparelho, sem capturas de tela enquanto o bloqueio estiver ativo, sem backup do Android na nuvem. O lembrete opcional à noite não revela nada do seu diário.
 
 📦 Seus dados, seus arquivos
-Compartilhe ou salve um backup completo com fotos, restaure quando quiser e exporte como CSV. Vem de outro app de diário de humor? O Daylight importa um diário existente por completo, como exportação CSV ou como backup com fotos, e mostra uma prévia antes de mudar qualquer coisa.
+Backup automático na pasta que você escolher, backup completo com fotos para compartilhar, exportação CSV e um relatório em PDF para seu médico ou terapeuta. Vem de outro app de diário de humor? O Daylight importa um diário existente por completo, como exportação CSV ou como backup com fotos, e mostra uma prévia antes de mudar qualquer coisa.
 
 Disponível em português, inglês, alemão, espanhol, francês, italiano, holandês, polonês, turco e indonésio.
 

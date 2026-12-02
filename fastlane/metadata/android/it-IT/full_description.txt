@@ -9,7 +9,7 @@ Daylight non ha alcuna autorizzazione Internet. Le tue voci stanno in un databas
 Exodus Privacy non trova nessun tracker in Daylight: https://reports.exodus-privacy.eu.org/it/reports/de.behla.daylight/latest/
 
 ⚡ Una voce in pochi secondi
-Cinque umori, attività ordinate in gruppi come emozioni, sonno, meteo, persone e lavoro. Rinomina, riordina, archivia o aggiungi le tue, con icone.
+Cinque umori, attività ordinate in gruppi come emozioni, sonno, meteo, persone e lavoro. Rinomina, riordina, archivia o aggiungi le tue, con icone. Anche più volte al giorno: tocca l'umore direttamente nel promemoria.
 
 📅 Calendario dell'umore
 Ogni giorno nel suo colore, così i periodi belli e quelli difficili saltano subito all'occhio. I giorni con più voci sono segnati, le attività in programma compaiono nei giorni a venire.
@@ -18,13 +18,16 @@ Ogni giorno nel suo colore, così i periodi belli e quelli difficili saltano sub
 Ogni giorno un quadratino nel colore del tuo umore, dodici mesi in un'immagine. Così vedi come sono andati mesi e stagioni, e toccando un quadratino si apre quel giorno.
 
 📊 Analisi dei tuoi schemi
-Monitoraggio dell'umore nel tempo: andamento e media su 7 giorni, distribuzione, giorni della settimana e mesi, settimane tranquille e agitate, serie, quali attività vanno insieme a giorni migliori o peggiori, cosa arriva spesso il giorno dopo e le parole più frequenti nelle tue note. Sempre una descrizione delle tue voci, mai una diagnosi.
+Monitoraggio dell'umore nel tempo: andamento e media su 7 giorni, distribuzione, giorni della settimana e mesi, settimane tranquille e agitate, serie, quali attività vanno insieme a giorni migliori o peggiori, cosa arriva spesso il giorno dopo e le parole più frequenti nelle tue note. Sempre una descrizione delle tue voci, mai una diagnosi. I confronti non mostrano solo la media, ma anche i giorni sopra e sotto il tuo intervallo abituale.
 
-🌅 Svolte
-Segna fino a quattro giorni all'anno che hanno cambiato qualcosa, come un nuovo lavoro o un trasloco. Daylight confronta il periodo prima con quello dopo: umore, attività e dati sulla salute.
+🌅 Svolte e autoesperimenti
+Segna fino a quattro giorni all'anno che hanno cambiato qualcosa, come un nuovo lavoro o un trasloco. Daylight confronta il periodo prima con quello dopo: umore, attività e dati sulla salute. Oppure prenditi un impegno per qualche settimana, come camminare ogni giorno, e confronta prima, durante e dopo.
+
+🗓️ Riepiloghi
+Dopo ogni mese e a fine anno un riepilogo con i giorni che spiccano. Condividi singole schede come immagine.
 
 🔭 Una previsione onesta
-Daylight stima i prossimi sette giorni, ma solo dove sui tuoi dati funziona in modo verificabile meglio che tirare a indovinare. Altrimenti la previsione si fa da parte e lo dice.
+Daylight stima i prossimi sette giorni, ma solo dove sui tuoi dati batte in modo verificabile il tirare a indovinare.
 
 🏆 Traguardi per la costanza
 Stelle per giorni e settimane di fila, per note, foto, attività, sonno e passi. Viene premiata solo la costanza nello scrivere, mai com'è andata una giornata.
@@ -36,7 +39,7 @@ Passi, sonno, battito a riposo e allenamento da Health Connect, per esempio da u
 Blocco app con il blocco schermo del dispositivo, niente screenshot mentre il blocco è attivo, nessun backup di Android nel cloud. Il promemoria serale facoltativo non rivela nulla del tuo diario.
 
 📦 I tuoi dati, i tuoi file
-Condividi o salva un backup completo con le foto, ripristinalo quando vuoi ed esporta in CSV. Arrivi da un'altra app di diario emotivo? Daylight importa per intero un diario esistente, come esportazione CSV o come backup con foto, e prima ti mostra un'anteprima.
+Backup automatico nella cartella che scegli, backup completo con foto da condividere, esportazione CSV e un report PDF per il medico o il terapeuta. Arrivi da un'altra app di diario emotivo? Daylight importa per intero un diario esistente, come esportazione CSV o come backup con foto, e prima ti mostra un'anteprima.
 
 In italiano, inglese, tedesco, spagnolo, francese, olandese, polacco, portoghese, turco e indonesiano.
 

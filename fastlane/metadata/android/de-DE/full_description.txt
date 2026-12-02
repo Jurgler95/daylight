@@ -9,7 +9,7 @@ Daylight hat überhaupt keine Internet-Berechtigung. Deine Einträge liegen in e
 Exodus Privacy findet in Daylight keinen einzigen Tracker: https://reports.exodus-privacy.eu.org/de/reports/de.behla.daylight/latest/
 
 ⚡ In Sekunden eingetragen
-Fünf Stimmungen, Aktivitäten in Gruppen wie Gefühle, Schlaf, Wetter, Soziales und Arbeit. Umbenennen, umsortieren, archivieren oder eigene ergänzen, mit Icons.
+Fünf Stimmungen, Aktivitäten in Gruppen wie Gefühle, Schlaf, Wetter, Soziales und Arbeit. Umbenennen, umsortieren, archivieren oder eigene ergänzen, mit Icons. Auch mehrmals am Tag, die Stimmung tippst du direkt in der Erinnerung an.
 
 📅 Stimmungskalender
 Jeder Tag in seiner Farbe, so fallen gute und schwere Phasen auf einen Blick auf. Tage mit mehreren Einträgen sind markiert, geplante Aktivitäten erscheinen an den kommenden Tagen.
@@ -18,13 +18,16 @@ Jeder Tag in seiner Farbe, so fallen gute und schwere Phasen auf einen Blick auf
 Jeder Tag ein Kästchen in der Farbe deiner Stimmung, zwölf Monate auf einem Bild. So siehst du, wie sich Monate und Jahreszeiten angefühlt haben, und ein Tipp öffnet den Tag.
 
 📊 Einblicke in deine Muster
-Verlauf und 7-Tage-Schnitt, Verteilung, Wochentage und Monate, ruhige und unruhige Wochen, Serien, welche Aktivitäten mit besseren oder schlechteren Tagen zusammenfallen, was oft am Folgetag kommt, und häufige Wörter in deinen Notizen. Immer eine Beschreibung deiner Einträge, nie eine Diagnose.
+Verlauf und 7-Tage-Schnitt, Verteilung, Wochentage und Monate, ruhige und unruhige Wochen, Serien, welche Aktivitäten mit besseren oder schlechteren Tagen zusammenfallen, was oft am Folgetag kommt, und häufige Wörter in deinen Notizen. Immer eine Beschreibung deiner Einträge, nie eine Diagnose. Vergleiche zeigen nicht nur den Schnitt, sondern auch die Tage über und unter deinem üblichen Bereich.
 
-🌅 Wendepunkte
-Markiere bis zu vier Tage im Jahr, die etwas verändert haben, etwa einen neuen Job oder einen Umzug. Daylight vergleicht die Zeit davor mit der Zeit danach: Stimmung, Aktivitäten und Gesundheitsdaten.
+🌅 Wendepunkte und Selbstversuche
+Markiere bis zu vier Tage im Jahr, die etwas verändert haben, etwa einen neuen Job oder einen Umzug. Daylight vergleicht die Zeit davor mit der Zeit danach: Stimmung, Aktivitäten und Gesundheitsdaten. Oder nimm dir ein paar Wochen etwas vor, etwa jeden Tag spazieren, und vergleiche davor, währenddessen und danach.
+
+🗓️ Zusammenfassungen
+Nach jedem Monat und zum Jahresende ein Rückblick mit den Tagen, die herausstechen. Einzelne Karten teilst du als Bild.
 
 🔭 Ein ehrlicher Ausblick
-Daylight schätzt die nächsten sieben Tage, aber nur dort, wo das auf deinen eigenen Daten nachweislich besser funktioniert als simples Raten. Sonst tritt der Ausblick zurück und sagt das auch.
+Daylight schätzt die nächsten sieben Tage, aber nur, wo das auf deinen Daten nachweislich besser ist als Raten.
 
 🏆 Erfolge fürs Dranbleiben
 Sterne für Tage und Wochen am Stück, für Notizen, Fotos, Aktivitäten, Schlaf und Schritte. Belohnt wird nur das Festhalten, nie wie ein Tag war.
@@ -36,7 +39,7 @@ Schritte, Schlaf, Ruhepuls und Training aus Health Connect, etwa von einer Smart
 App-Sperre über die Displaysperre deines Geräts, keine Screenshots bei aktiver Sperre, kein Android-Cloud-Backup. Die optionale Erinnerung am Abend verrät nichts aus deinem Tagebuch.
 
 📦 Deine Daten, deine Dateien
-Eine vollständige Sicherung mit Fotos teilen oder speichern, jederzeit wiederherstellen und als CSV exportieren. Du kommst von einer anderen Stimmungstagebuch-App? Daylight übernimmt ein bestehendes Tagebuch vollständig, als CSV-Export oder als Sicherung mit Fotos, und zeigt vorher eine Vorschau.
+Automatische Sicherung in einen Ordner deiner Wahl, vollständige Sicherung mit Fotos zum Teilen, CSV-Export und ein Bericht als PDF für Arzt oder Therapie. Du kommst von einer anderen Stimmungstagebuch-App? Daylight übernimmt ein bestehendes Tagebuch vollständig, als CSV-Export oder als Sicherung mit Fotos, und zeigt vorher eine Vorschau.
 
 Auf Deutsch, Englisch, Spanisch, Französisch, Italienisch, Niederländisch, Polnisch, Portugiesisch (Brasilien), Türkisch und Indonesisch.
 

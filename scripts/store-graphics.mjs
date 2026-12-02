@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Rendert die Play-Store-Grafiken aus `store/graphics.html` nach `fastlane/metadata/android/<locale>/images/`
- * (de-DE, en-US, es-ES, es-419, pt-BR, fr-FR, it-IT), in der Ordnerstruktur, die fastlane supply und F-Droid erwarten.
+ * (de-DE, en-US, es-ES, es-419, pt-BR, fr-FR, it-IT, nl-NL, pl-PL, tr-TR, id), in der Ordnerstruktur, die fastlane supply und F-Droid erwarten.
  * Die Texte der Grafiken stehen je Sprache in `store/text/<lang>.js`. Weitere Store-Sprachen ohne eigene Grafiken
  * (`store/locales.mjs`) bekommen beim Upload die Bilder einer dieser Locales, siehe `scripts/store-images.mjs`.
  *
@@ -12,7 +12,7 @@
  *
  * Braucht Google Chrome (oder CHROME=/pfad/zu/chrome) und Netz für die Schrift von Google Fonts.
  * Die Screenshots der App liegen in `store/screens/<lang>/` und stammen aus einem Pixel-9-Emulator mit den
- * eingebauten Beispieldaten in der jeweiligen Sprache.
+ * Aufnahme-Daten aus `store/sample/build.gen.ts` in der jeweiligen Sprache (siehe docs/development.md, Store-Grafiken).
  */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, rmSync } from 'node:fs';
@@ -21,24 +21,24 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PAGE = pathToFileURL(join(ROOT, 'store/graphics.html')).href;
-const ALL = [['de', 'de-DE'], ['en', 'en-US'], ['es', 'es-ES'], ['es', 'es-419'], ['pt', 'pt-BR'], ['fr', 'fr-FR'], ['it', 'it-IT']];
-// Übersetzt, aber noch ohne Screenshots in store/screens/<lang>/: erst nach den Aufnahmen in ALL aufnehmen
-// (und in store/locales.mjs streichen). Texte der Grafiken stehen schon in store/text/<lang>.js.
-// ['nl', 'nl-NL'], ['pl', 'pl-PL'], ['tr', 'tr-TR'], ['id', 'id']
+const ALL = [
+  ['de', 'de-DE'], ['en', 'en-US'], ['es', 'es-ES'], ['es', 'es-419'], ['pt', 'pt-BR'], ['fr', 'fr-FR'], ['it', 'it-IT'],
+  ['nl', 'nl-NL'], ['pl', 'pl-PL'], ['tr', 'tr-TR'], ['id', 'id'],
+];
 const ICON_ONLY = process.argv.includes('--icon');
 const ONLY = process.argv.slice(2).filter((arg) => !arg.startsWith('--'));
 const LOCALES = ONLY.length ? ALL.filter(([lang]) => ONLY.includes(lang)) : ALL;
 const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 
 const SHOTS = [
-  ['shot-1', '1_today'],
-  ['shot-2', '2_entry'],
-  ['shot-3', '3_calendar'],
+  ['shot-1', '1_quick_entry'],
+  ['shot-2', '2_private'],
+  ['shot-3', '3_year_in_pixels'],
   ['shot-4', '4_insights'],
-  ['shot-5', '5_year_in_pixels'],
-  ['shot-6', '6_outlook'],
-  ['shot-7', '7_turning_points'],
-  ['shot-8', '8_private'],
+  ['shot-5', '5_connections'],
+  ['shot-6', '6_self_experiments'],
+  ['shot-7', '7_summaries'],
+  ['shot-8', '8_pdf_report'],
 ];
 
 function render(lang, asset, file, [width, height]) {

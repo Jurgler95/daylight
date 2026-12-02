@@ -9,7 +9,7 @@ O Daylight não tem qualquer permissão de internet. Os teus registos ficam numa
 O Exodus Privacy não encontra nenhum rastreador no Daylight: https://reports.exodus-privacy.eu.org/pt-br/reports/de.behla.daylight/latest/
 
 ⚡ Registo em segundos
-Cinco humores e atividades organizadas em grupos como emoções, sono, tempo, social e trabalho. Muda o nome, reordena, arquiva ou cria as tuas, com ícones.
+Cinco humores e atividades organizadas em grupos como emoções, sono, tempo, social e trabalho. Muda o nome, reordena, arquiva ou cria as tuas, com ícones. Também várias vezes por dia: toca no humor diretamente no lembrete.
 
 📅 Calendário de humor
 Cada dia na sua cor, para que as fases boas e as difíceis se vejam num relance. Os dias com mais de um registo ficam marcados e as atividades planeadas aparecem nos próximos dias.
@@ -18,13 +18,16 @@ Cada dia na sua cor, para que as fases boas e as difíceis se vejam num relance.
 Cada dia um quadrado na cor do teu humor, doze meses numa só imagem. Assim vês como foram os meses e as estações, e um toque num quadrado abre esse dia.
 
 📊 Análises dos teus padrões
-Evolução e média de 7 dias, distribuição, dias da semana e meses, semanas calmas e agitadas, sequências, que atividades acompanham dias melhores ou piores, o que costuma vir no dia seguinte e as palavras mais frequentes nas tuas notas. Sempre uma descrição dos teus registos, nunca um diagnóstico.
+Evolução e média de 7 dias, distribuição, dias da semana e meses, semanas calmas e agitadas, sequências, que atividades acompanham dias melhores ou piores, o que costuma vir no dia seguinte e as palavras mais frequentes nas tuas notas. Sempre uma descrição dos teus registos, nunca um diagnóstico. As comparações não mostram só a média, mas também os dias acima e abaixo da tua faixa habitual.
 
-🌅 Pontos de viragem
-Marca até quatro dias por ano que mudaram alguma coisa, como um emprego novo ou uma mudança de casa. O Daylight compara o período antes com o período depois: humor, atividades e dados de saúde.
+🌅 Pontos de viragem e autoexperiências
+Marca até quatro dias por ano que mudaram alguma coisa, como um emprego novo ou uma mudança de casa. O Daylight compara o período antes com o período depois: humor, atividades e dados de saúde. Ou propõe-te algo durante algumas semanas, como caminhar todos os dias, e compara antes, durante e depois.
+
+🗓️ Resumos
+Depois de cada mês e no fim do ano, uma retrospetiva com os dias que se destacam. Partilha cartões como imagem.
 
 🔭 Uma previsão honesta
-O Daylight estima os próximos sete dias, mas só onde isso funciona comprovadamente melhor com os teus próprios dados do que um simples palpite. Caso contrário, a previsão não aparece e a app avisa.
+O Daylight estima os próximos sete dias, mas só onde isso comprovadamente supera um palpite com os teus dados.
 
 🏆 Conquistas por manteres o hábito
 Estrelas por dias e semanas seguidos, por notas, fotos, atividades, sono e passos. Só o registo é recompensado, nunca a forma como correu o dia.
@@ -36,7 +39,7 @@ Passos, sono, frequência cardíaca em repouso e exercício do Health Connect, p
 Bloqueio da app com o bloqueio de ecrã do teu dispositivo, sem capturas de ecrã enquanto o bloqueio estiver ativo, sem cópia de segurança do Android na cloud. O lembrete opcional à noite não revela nada do teu diário.
 
 📦 Os teus dados, os teus ficheiros
-Partilha ou guarda uma cópia de segurança completa com fotos, restaura-a quando quiseres e exporta em CSV. Vens de outra app de diário de humor? O Daylight importa um diário existente por completo, como exportação CSV ou como cópia de segurança com fotos, e mostra uma pré-visualização antes de alterar o que quer que seja.
+Cópia de segurança automática na pasta que escolheres, cópia completa com fotos para partilhar, exportação CSV e um relatório em PDF para o teu médico ou terapeuta. Vens de outra app de diário de humor? O Daylight importa um diário existente por completo, como exportação CSV ou como cópia de segurança com fotos, e mostra uma pré-visualização antes de alterar o que quer que seja.
 
 A app está disponível em português do Brasil, inglês, alemão, espanhol, francês, italiano, neerlandês, polaco, turco e indonésio.
 

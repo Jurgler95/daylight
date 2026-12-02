@@ -9,7 +9,7 @@ Daylight sama sekali tidak punya izin internet. Entrimu tersimpan di database di
 Exodus Privacy tidak menemukan pelacak apa pun di Daylight: https://reports.exodus-privacy.eu.org/en/reports/de.behla.daylight/latest/
 
 ⚡ Tercatat dalam hitungan detik
-Lima suasana hati dan aktivitas yang dikelompokkan seperti emosi, tidur, cuaca, sosial, dan pekerjaan. Ganti nama, ubah urutan, arsipkan, atau tambahkan aktivitasmu sendiri, lengkap dengan ikon.
+Lima suasana hati dan aktivitas yang dikelompokkan seperti emosi, tidur, cuaca, sosial, dan pekerjaan. Ganti nama, ubah urutan, arsipkan, atau tambahkan aktivitasmu sendiri, lengkap dengan ikon. Bisa beberapa kali sehari: ketuk suasana hati langsung di pengingat.
 
 📅 Kalender suasana hati
 Setiap hari dengan warnanya sendiri, sehingga masa-masa baik dan berat langsung terlihat. Hari dengan lebih dari satu entri ditandai, dan aktivitas yang direncanakan muncul di hari-hari mendatang.
@@ -18,16 +18,19 @@ Setiap hari dengan warnanya sendiri, sehingga masa-masa baik dan berat langsung 
 Setiap hari satu kotak dengan warna suasana hatimu, dua belas bulan dalam satu gambar. Kamu bisa melihat bagaimana rasanya bulan dan musim berlalu, dan ketuk satu kotak untuk membuka hari itu.
 
 📊 Wawasan tentang polamu
-Tren dan rata-rata 7 hari, distribusi, hari dalam seminggu dan bulan, minggu yang tenang dan gelisah, hari beruntun, aktivitas mana yang menyertai hari lebih baik atau lebih buruk, apa yang biasanya menyusul keesokan harinya, dan kata-kata yang sering muncul di catatanmu. Selalu gambaran dari entrimu, tidak pernah diagnosis.
+Tren dan rata-rata 7 hari, distribusi, hari dalam seminggu dan bulan, minggu yang tenang dan gelisah, hari beruntun, aktivitas mana yang menyertai hari lebih baik atau lebih buruk, apa yang biasanya menyusul keesokan harinya, dan kata-kata yang sering muncul di catatanmu. Selalu gambaran dari entrimu, tidak pernah diagnosis. Perbandingan tidak hanya menampilkan rata-rata, tetapi juga hari di atas dan di bawah rentang biasamu.
 
-🌅 Titik balik
-Tandai hingga empat hari per tahun yang mengubah sesuatu, seperti pekerjaan baru atau pindah rumah. Daylight membandingkan masa sebelum dan sesudahnya: suasana hati, aktivitas, dan data kesehatan.
+🌅 Titik balik dan eksperimen pribadi
+Tandai hingga empat hari per tahun yang mengubah sesuatu, seperti pekerjaan baru atau pindah rumah. Daylight membandingkan masa sebelum dan sesudahnya: suasana hati, aktivitas, dan data kesehatan. Atau coba sesuatu selama beberapa minggu, lalu bandingkan sebelum, selama, dan sesudahnya.
+
+🗓️ Ringkasan
+Setelah tiap bulan dan di akhir tahun, kilas balik dengan hari-hari yang menonjol. Bagikan kartu sebagai gambar.
 
 🔭 Perkiraan yang jujur
-Daylight memperkirakan tujuh hari ke depan, tetapi hanya jika pada datamu sendiri cara itu terbukti lebih baik daripada sekadar menebak. Jika tidak, perkiraan mundur dan memberitahumu.
+Daylight memperkirakan tujuh hari ke depan, tetapi hanya jika pada datamu terbukti lebih baik daripada menebak.
 
 🏆 Penghargaan untuk konsistensi
-Bintang untuk hari dan minggu berturut-turut, untuk catatan, foto, aktivitas, tidur, dan langkah. Hanya kebiasaan mencatat yang dihargai, tidak pernah bagaimana harimu berjalan.
+Bintang untuk hari berturut-turut, catatan, foto, dan lainnya. Hanya kebiasaan mencatat yang dihargai, tidak pernah bagaimana harimu berjalan.
 
 ❤️ Data kesehatan, jika kamu mau
 Langkah, tidur, denyut jantung istirahat, dan olahraga dari Health Connect, misalnya dari smartwatch, di samping suasana hatimu. Hanya dibaca, dan hanya setelah kamu menyetujuinya.
@@ -36,7 +39,7 @@ Langkah, tidur, denyut jantung istirahat, dan olahraga dari Health Connect, misa
 Kunci aplikasi dengan kunci layar perangkatmu, tanpa tangkapan layar selama kunci aktif, tanpa cadangan cloud Android. Pengingat malam yang opsional tidak mengungkapkan apa pun dari jurnalmu.
 
 📦 Datamu, filemu
-Bagikan atau simpan cadangan lengkap dengan foto, pulihkan kapan saja, dan ekspor sebagai CSV. Pindah dari aplikasi jurnal suasana hati lain? Daylight mengimpor jurnal yang sudah ada secara lengkap, sebagai ekspor CSV atau cadangan dengan foto, dan menampilkan pratinjau sebelum ada yang berubah.
+Cadangan otomatis ke folder pilihanmu, cadangan lengkap dengan foto untuk dibagikan, ekspor CSV, dan laporan PDF untuk dokter atau terapis. Pindah dari aplikasi jurnal suasana hati lain? Daylight mengimpor jurnal yang sudah ada secara lengkap, sebagai ekspor CSV atau cadangan dengan foto, dan menampilkan pratinjau sebelum ada yang berubah.
 
 Tersedia dalam bahasa Indonesia, Inggris, Jerman, Spanyol, Prancis, Italia, Belanda, Polandia, Portugis (Brasil), dan Turki.
 

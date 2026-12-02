@@ -9,7 +9,7 @@ Daylight w ogóle nie ma uprawnienia do internetu. Twoje wpisy są zapisane w ba
 Exodus Privacy nie znajduje w Daylight żadnych trackerów: https://reports.exodus-privacy.eu.org/en/reports/de.behla.daylight/latest/
 
 ⚡ Wpis w kilka sekund
-Pięć nastrojów i aktywności podzielone na grupy, takie jak emocje, sen, pogoda, życie towarzyskie i praca. Zmieniaj nazwy i kolejność, archiwizuj lub dodawaj własne aktywności z ikonami.
+Pięć nastrojów i aktywności podzielone na grupy, takie jak emocje, sen, pogoda, życie towarzyskie i praca. Zmieniaj nazwy i kolejność, archiwizuj lub dodawaj własne aktywności z ikonami. Także kilka razy dziennie: zaznacz nastrój prosto w przypomnieniu.
 
 📅 Kalendarz nastroju
 Każdy dzień w swoim kolorze, dzięki czemu dobre i trudne okresy widać na pierwszy rzut oka. Dni z więcej niż jednym wpisem są oznaczone, a zaplanowane aktywności pojawiają się w nadchodzących dniach.
@@ -18,13 +18,16 @@ Każdy dzień w swoim kolorze, dzięki czemu dobre i trudne okresy widać na pie
 Każdy dzień to kwadrat w kolorze Twojego nastroju, dwanaście miesięcy na jednym obrazie. Widzisz, jakie były miesiące i pory roku, a stuknięcie w kwadrat otwiera ten dzień.
 
 📊 Wgląd w Twoje wzorce
-Przebieg i średnia z 7 dni, rozkład, dni tygodnia i miesiące, spokojne i niespokojne tygodnie, serie, które aktywności idą w parze z lepszymi lub gorszymi dniami, co zwykle następuje dzień później i najczęstsze słowa w notatkach. Zawsze opis Twoich wpisów, nigdy diagnoza.
+Przebieg i średnia z 7 dni, rozkład, dni tygodnia i miesiące, spokojne i niespokojne tygodnie, serie, które aktywności idą w parze z lepszymi lub gorszymi dniami, co zwykle następuje dzień później i najczęstsze słowa w notatkach. Zawsze opis Twoich wpisów, nigdy diagnoza. Porównania pokazują nie tylko średnią, ale też dni powyżej i poniżej Twojego zwykłego zakresu.
 
-🌅 Punkty zwrotne
-Zaznacz do czterech dni w roku, które coś zmieniły, na przykład nową pracę lub przeprowadzkę. Daylight porównuje czas przed i po: nastrój, aktywności i dane o zdrowiu.
+🌅 Punkty zwrotne i samoeksperymenty
+Zaznacz do czterech dni w roku, które coś zmieniły, na przykład nową pracę lub przeprowadzkę. Daylight porównuje czas przed i po: nastrój, aktywności i dane o zdrowiu. Albo postanów coś na kilka tygodni, na przykład codzienny spacer, i porównaj czas przed, w trakcie i po.
+
+🗓️ Podsumowania
+Po każdym miesiącu i na koniec roku podsumowanie z dniami, które się wyróżniają. Pojedyncze karty udostępnisz jako obraz.
 
 🔭 Uczciwa prognoza
-Daylight szacuje najbliższe siedem dni, ale tylko tam, gdzie na Twoich własnych danych działa to wymiernie lepiej niż zwykłe zgadywanie. W przeciwnym razie prognoza się wycofuje i mówi o tym wprost.
+Daylight szacuje najbliższe siedem dni, ale tylko tam, gdzie na Twoich danych działa to lepiej niż zgadywanie.
 
 🏆 Nagrody za wytrwałość
 Gwiazdki za kolejne dni i tygodnie, za notatki, zdjęcia, aktywności, sen i kroki. Nagradzane jest tylko prowadzenie dziennika, nigdy to, jaki był dzień.
@@ -36,7 +39,7 @@ Kroki, sen, tętno spoczynkowe i ćwiczenia z Health Connect, na przykład ze sm
 Blokada aplikacji za pomocą blokady ekranu urządzenia, brak zrzutów ekranu, gdy blokada jest włączona, brak kopii zapasowej Androida w chmurze. Opcjonalne wieczorne przypomnienie nie zdradza nic z Twojego dziennika.
 
 📦 Twoje dane, Twoje pliki
-Udostępnij lub zapisz pełną kopię zapasową ze zdjęciami, przywróć ją w dowolnej chwili i eksportuj do CSV. Przechodzisz z innej aplikacji do dziennika nastroju? Daylight importuje istniejący dziennik w całości, jako eksport CSV lub kopię zapasową ze zdjęciami, i pokazuje podgląd, zanim cokolwiek się zmieni.
+Automatyczna kopia zapasowa w wybranym folderze, pełna kopia ze zdjęciami do udostępnienia, eksport CSV i raport PDF dla lekarza lub terapeuty. Przechodzisz z innej aplikacji do dziennika nastroju? Daylight importuje istniejący dziennik w całości, jako eksport CSV lub kopię zapasową ze zdjęciami, i pokazuje podgląd, zanim cokolwiek się zmieni.
 
 Dostępna po polsku, angielsku, niemiecku, hiszpańsku, francusku, włosku, niderlandzku, portugalsku (Brazylia), turecku i indonezyjsku.
 
