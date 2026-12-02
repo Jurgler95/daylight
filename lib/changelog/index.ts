@@ -41,6 +41,83 @@ export function changesIn(release: Release, language: Language): string[] {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.3.0',
+    store: true,
+    date: '2026-12-02',
+    changes: {
+      de: [
+        'Skalen wie das Gewicht können den letzten Wert in neue Einträge übernehmen',
+        'Die App startet schneller und ohne leeren Bildschirm',
+        'Den letzten Import kannst du 30 Tage lang rückgängig machen',
+        'Neu: Import aus Pixels, und Importe übernehmen jetzt auch Skalen und Gruppennamen',
+        'Schalter reagieren auf die ganze Zeile, und große Schrift passt auch in Eingabefelder',
+      ],
+      en: [
+        'Scales like weight can carry their last value over into new entries',
+        'The app starts faster and without a blank screen',
+        'You can undo your last import for 30 days',
+        'New: import from Pixels, and imports now also bring over scales and group names',
+        'Switches respond to the whole row, and large text also fits in input fields',
+      ],
+      es: [
+        'Escalas como el peso pueden usar el último valor en nuevas entradas',
+        'La app se abre más rápido y sin pantalla en blanco',
+        'Puedes deshacer tu última importación durante 30 días',
+        'Nuevo: importar desde Pixels, y las importaciones ahora también traen escalas y nombres de grupos',
+        'Los interruptores responden en toda la fila y el texto grande cabe también en los campos',
+      ],
+      pt: [
+        'Escalas como o peso podem usar o último valor em novos registros',
+        'O app abre mais rápido e sem tela em branco',
+        'Você pode desfazer sua última importação por 30 dias',
+        'Novo: importar do Pixels, e as importações agora também trazem escalas e nomes de grupos',
+        'Os interruptores respondem na linha inteira e o texto grande cabe também nos campos',
+      ],
+      fr: [
+        'Les échelles comme le poids peuvent reprendre la dernière valeur dans les nouvelles entrées',
+        "L'app démarre plus vite et sans écran vide",
+        'Tu peux annuler ton dernier import pendant 30 jours',
+        'Nouveau : import depuis Pixels, et les imports reprennent aussi les échelles et les noms de groupes',
+        'Les interrupteurs réagissent sur toute la ligne et le grand texte tient aussi dans les champs',
+      ],
+      it: [
+        "Scale come il peso possono riprendere l'ultimo valore nelle nuove voci",
+        "L'app si avvia più in fretta e senza schermata vuota",
+        "Puoi annullare l'ultima importazione per 30 giorni",
+        'Novità: importazione da Pixels, e le importazioni ora includono anche scale e nomi dei gruppi',
+        "Gli interruttori rispondono su tutta la riga e il testo grande entra anche nei campi",
+      ],
+      nl: [
+        'Schalen zoals gewicht kunnen de laatste waarde overnemen in nieuwe registraties',
+        'De app start sneller en zonder leeg scherm',
+        'Je kunt je laatste import 30 dagen lang ongedaan maken',
+        'Nieuw: importeren uit Pixels, en imports nemen nu ook schalen en groepsnamen over',
+        'Schakelaars reageren op de hele rij en grote tekst past ook in invoervelden',
+      ],
+      pl: [
+        'Skale takie jak waga mogą przenosić ostatnią wartość do nowych wpisów',
+        'Aplikacja uruchamia się szybciej i bez pustego ekranu',
+        'Ostatni import możesz cofnąć przez 30 dni',
+        'Nowość: import z Pixels, a import przenosi teraz także skale i nazwy grup',
+        'Przełączniki reagują na cały wiersz, a duży tekst mieści się też w polach',
+      ],
+      tr: [
+        'Kilo gibi ölçekler son değeri yeni kayıtlara aktarabilir',
+        'Uygulama daha hızlı ve boş ekran olmadan açılıyor',
+        'Son içe aktarmayı 30 gün boyunca geri alabilirsin',
+        'Yeni: Pixels’ten içe aktarma, içe aktarmalar artık ölçekleri ve grup adlarını da alıyor',
+        'Anahtarlar tüm satıra dokununca çalışıyor, büyük yazı giriş alanlarına da sığıyor',
+      ],
+      id: [
+        'Skala seperti berat badan bisa memakai nilai terakhir di catatan baru',
+        'Aplikasi terbuka lebih cepat dan tanpa layar kosong',
+        'Kamu bisa membatalkan impor terakhir selama 30 hari',
+        'Baru: impor dari Pixels, dan impor kini juga membawa skala dan nama grup',
+        'Sakelar merespons di seluruh baris, dan teks besar juga muat di kolom isian',
+      ],
+    },
+  },
+  {
     version: '1.2.2',
     date: '2026-12-01',
     changes: {

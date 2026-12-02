@@ -1,0 +1,5 @@
+• Kilo gibi ölçekler son değeri yeni kayıtlara aktarabilir
+• Uygulama daha hızlı ve boş ekran olmadan açılıyor
+• Son içe aktarmayı 30 gün boyunca geri alabilirsin
+• Yeni: Pixels’ten içe aktarma, içe aktarmalar artık ölçekleri ve grup adlarını da alıyor
+• Anahtarlar tüm satıra dokununca çalışıyor, büyük yazı giriş alanlarına da sığıyor

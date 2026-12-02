@@ -1,0 +1,5 @@
+• Scales like weight can carry their last value over into new entries
+• The app starts faster and without a blank screen
+• You can undo your last import for 30 days
+• New: import from Pixels, and imports now also bring over scales and group names
+• Switches respond to the whole row, and large text also fits in input fields

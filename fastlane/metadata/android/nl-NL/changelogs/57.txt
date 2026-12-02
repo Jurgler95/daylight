@@ -1,0 +1,5 @@
+• Schalen zoals gewicht kunnen de laatste waarde overnemen in nieuwe registraties
+• De app start sneller en zonder leeg scherm
+• Je kunt je laatste import 30 dagen lang ongedaan maken
+• Nieuw: importeren uit Pixels, en imports nemen nu ook schalen en groepsnamen over
+• Schakelaars reageren op de hele rij en grote tekst past ook in invoervelden

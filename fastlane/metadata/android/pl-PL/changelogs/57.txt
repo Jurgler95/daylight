@@ -1,0 +1,5 @@
+• Skale takie jak waga mogą przenosić ostatnią wartość do nowych wpisów
+• Aplikacja uruchamia się szybciej i bez pustego ekranu
+• Ostatni import możesz cofnąć przez 30 dni
+• Nowość: import z Pixels, a import przenosi teraz także skale i nazwy grup
+• Przełączniki reagują na cały wiersz, a duży tekst mieści się też w polach

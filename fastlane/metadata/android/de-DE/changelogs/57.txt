@@ -1,0 +1,5 @@
+• Skalen wie das Gewicht können den letzten Wert in neue Einträge übernehmen
+• Die App startet schneller und ohne leeren Bildschirm
+• Den letzten Import kannst du 30 Tage lang rückgängig machen
+• Neu: Import aus Pixels, und Importe übernehmen jetzt auch Skalen und Gruppennamen
+• Schalter reagieren auf die ganze Zeile, und große Schrift passt auch in Eingabefelder

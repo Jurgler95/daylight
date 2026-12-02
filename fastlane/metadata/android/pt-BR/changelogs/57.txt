@@ -1,0 +1,5 @@
+• Escalas como o peso podem usar o último valor em novos registros
+• O app abre mais rápido e sem tela em branco
+• Você pode desfazer sua última importação por 30 dias
+• Novo: importar do Pixels, e as importações agora também trazem escalas e nomes de grupos
+• Os interruptores respondem na linha inteira e o texto grande cabe também nos campos

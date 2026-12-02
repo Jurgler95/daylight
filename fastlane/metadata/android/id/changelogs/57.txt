@@ -1,0 +1,5 @@
+• Skala seperti berat badan bisa memakai nilai terakhir di catatan baru
+• Aplikasi terbuka lebih cepat dan tanpa layar kosong
+• Kamu bisa membatalkan impor terakhir selama 30 hari
+• Baru: impor dari Pixels, dan impor kini juga membawa skala dan nama grup
+• Sakelar merespons di seluruh baris, dan teks besar juga muat di kolom isian

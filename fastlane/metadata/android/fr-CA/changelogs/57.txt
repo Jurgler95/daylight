@@ -1,0 +1,5 @@
+• Les échelles comme le poids peuvent reprendre la dernière valeur dans les nouvelles entrées
+• L'app démarre plus vite et sans écran vide
+• Tu peux annuler ton dernier import pendant 30 jours
+• Nouveau : import depuis Pixels, et les imports reprennent aussi les échelles et les noms de groupes
+• Les interrupteurs réagissent sur toute la ligne et le grand texte tient aussi dans les champs

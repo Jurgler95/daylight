@@ -1,0 +1,5 @@
+• Scale come il peso possono riprendere l'ultimo valore nelle nuove voci
+• L'app si avvia più in fretta e senza schermata vuota
+• Puoi annullare l'ultima importazione per 30 giorni
+• Novità: importazione da Pixels, e le importazioni ora includono anche scale e nomi dei gruppi
+• Gli interruttori rispondono su tutta la riga e il testo grande entra anche nei campi
