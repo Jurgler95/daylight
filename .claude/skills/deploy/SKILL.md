@@ -216,6 +216,16 @@ lässt sich der Lauf mit `gh run rerun <id> --failed` wiederholen. Ein halb ange
 Release-Entwurf wird dabei weiterverwendet. Ein Codefehler wird behoben und als neue
 Patch-Version veröffentlicht, siehe die Ausnahme in Schritt 4.
 
+Scheitert `fdroid / build` schon beim Start des Containers mit „Docker pull failed“ und „not found“,
+hat F-Droid das festgelegte Image aus der Registry genommen. Den aktuellen Digest des Tags
+`buildserver` holen, in `.github/workflows/fdroid-build.yml` eintragen, committen, pushen und die
+Pipeline für dieselbe Version neu starten (nicht `rerun`, der nähme die alte Datei):
+
+```bash
+TOKEN=$(curl -s "https://gitlab.com/jwt/auth?service=container_registry&scope=repository:fdroid/fdroidserver:pull" | python3 -c "import json,sys;print(json.load(sys.stdin)['token'])")
+curl -sI -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.docker.distribution.manifest.v2+json" https://registry.gitlab.com/v2/fdroid/fdroidserver/manifests/buildserver | grep -i docker-content-digest
+```
+
 Scheitert der Schritt „Signaturschlüssel bereitstellen" oder „Signatur prüfen": nicht ausliefern.
 Fehlen die Secrets `DAYLIGHT_KEYSTORE_BASE64` und `DAYLIGHT_KEYSTORE_PASSWORD` im Repo, das
 melden; sie kommen aus `~/.keystores/daylight-release.jks` und dem Schlüsselbund-Eintrag
