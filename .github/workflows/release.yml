@@ -1,5 +1,6 @@
 # Baut die sideloadbare APK, prüft ihr Manifest und stellt sie als GitHub-Release bereit. Nur mit
-# `-f play=true` geht danach auch das App Bundle in den Play Store (play.yml), siehe
+# `-f store=true` geht danach auch das App Bundle in den Play Store (play.yml) und die Version an
+# F-Droid (Tag `store-vX.Y.Z`, ebenfalls play.yml), siehe
 # docs/decisions/github-und-store-releases.md. Angestoßen
 # vom Deploy-Skill (.claude/skills/deploy) per `gh workflow run release.yml --ref main -f
 # version=1.0.11`, nachdem Version, Updatehistorie und Commit auf main liegen. Übernommen aus der
@@ -17,12 +18,12 @@ on:
       version:
         description: Version wie in app.json, ohne v
         required: true
-      # Standard ist nur GitHub: Patches gehen als APK auf GitHub, in den Play Store nur auf
-      # ausdrückliche Anweisung (Minor-Versionen und kritische Patches). Ein Store-Release braucht
-      # `store: true` am Eintrag der Updatehistorie, das prüft der Schritt „Versionen und
-      # Updatehistorie abgleichen". Ein Upload lässt sich später mit play.yml nachholen.
-      play:
-        description: App Bundle in den Play Store laden (nur auf ausdrückliche Anweisung)
+      # Standard ist nur GitHub: Patches gehen als APK auf GitHub, in Play Store und F-Droid nur auf
+      # ausdrückliche Anweisung (Minor-Versionen und kritische Patches), beide immer zusammen. Ein
+      # Store-Release braucht `store: true` am Eintrag der Updatehistorie, das prüft der Schritt
+      # „Versionen und Updatehistorie abgleichen". Ein Upload lässt sich später mit play.yml nachholen.
+      store:
+        description: In Play Store und F-Droid veröffentlichen (nur auf ausdrückliche Anweisung)
         type: boolean
         default: false
 
@@ -76,7 +77,7 @@ jobs:
 
       - name: Versionen und Updatehistorie abgleichen
         env:
-          PLAY: ${{ inputs.play }}
+          STORE: ${{ inputs.store }}
         run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON .github/scripts/release-notes.mjs "$VERSION" > release-notes.md
 
       - run: npm ci
@@ -208,11 +209,12 @@ jobs:
           gh release upload "$TAG" "daylight-$VERSION.apk" "daylight-$VERSION.aab" "daylight-$VERSION-mapping.txt" --clobber
           gh release edit "$TAG" --draft=false
 
-  # Danach geht das App Bundle in den Play Store, siehe play.yml. Ein eigener Workflow, damit sich ein
-  # gescheiterter Upload wiederholen lässt, ohne neu zu bauen oder das Release anzufassen.
+  # Danach geht das App Bundle in den Play Store und die Version an F-Droid, siehe play.yml. Ein
+  # eigener Workflow, damit sich ein gescheiterter Upload wiederholen lässt, ohne neu zu bauen oder
+  # das Release anzufassen.
   play:
     needs: apk
-    if: inputs.play
+    if: inputs.store
     uses: ./.github/workflows/play.yml
     with:
       version: ${{ inputs.version }}

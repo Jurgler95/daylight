@@ -1,6 +1,6 @@
 ---
 name: deploy
-description: Neue Daylight-Version veröffentlichen: hebt die Versionsnummer, schreibt einen kurzen Eintrag in die Updatehistorie der App, committet, pusht und startet die GitHub-Action, die die APK baut, ihr Manifest prüft (kein INTERNET, keine Cloud-Sicherung, Health Connect nur lesend) und sie als GitHub-Release mit Versions-Tag ablegt. Standard ist ein reines GitHub-Release (Patch, play=false); in den Play Store nur, wenn Paul es ausdrücklich sagt (Minor-Version oder kritischer Patch, gebündelte Stichpunkte, store: true). Meldet am Ende den Link zum Release, von dem das Handy die APK lädt. Nutzen, wenn nach einem Deploy, Release, einer neuen Version, einem APK-Build oder "/deploy" bzw. "/apk-release" gefragt wird.
+description: Neue Daylight-Version veröffentlichen: hebt die Versionsnummer, schreibt einen kurzen Eintrag in die Updatehistorie der App, committet, pusht und startet die GitHub-Action, die die APK baut, ihr Manifest prüft (kein INTERNET, keine Cloud-Sicherung, Health Connect nur lesend) und sie als GitHub-Release mit Versions-Tag ablegt. Standard ist ein reines GitHub-Release (Patch, store=false); in Play Store und F-Droid (immer beide zusammen) nur, wenn Paul es ausdrücklich sagt (Minor-Version oder kritischer Patch, gebündelte Stichpunkte, store: true). Meldet am Ende den Link zum Release, von dem das Handy die APK lädt. Nutzen, wenn nach einem Deploy, Release, einer neuen Version, einem APK-Build oder "/deploy" bzw. "/apk-release" gefragt wird.
 ---
 
 # Deploy
@@ -9,7 +9,7 @@ Ein Durchlauf bringt eine neue sideloadbare Version heraus: Versionsnummer hoch,
 ergänzt, Commit gepusht, dann `.github/workflows/release.yml` auf dem Branch gestartet. Die
 Pipeline baut die APK und das App Bundle für den Play Store, prüft Manifest und Signatur, legt
 beides mit den Stichpunkten als GitHub-Release ab,
-setzt dabei den Tag `vX.Y.Z` und lädt nur bei einem Store-Release das App Bundle in den Play Store. Gebaut wird nicht mehr lokal. Den Tag nie selbst setzen oder pushen:
+setzt dabei den Tag `vX.Y.Z` und lädt nur bei einem Store-Release das App Bundle in den Play Store und gibt die Version mit dem Tag `store-vX.Y.Z` für F-Droid frei. Gebaut wird nicht mehr lokal. Den Tag nie selbst setzen oder pushen:
 der Workflow bricht ab, wenn er schon existiert. Die Schritte laufen in dieser Reihenfolge, nichts
 überspringen. Übernommen aus der Zyklus-App (`../menstruation-cycle/.claude/skills/deploy/`),
 ergänzt um die Manifestprüfung.
@@ -22,14 +22,17 @@ Hintergrund: `docs/decisions/github-und-store-releases.md`.
 
 | | GitHub-Release (Standard) | Store-Release |
 |---|---|---|
-| Wann | Jeder Deploy, auch „neue Version", „APK", „File drop", „Release" | Nur wenn Paul im Gespräch ausdrücklich den Play Store nennt |
+| Wann | Jeder Deploy, auch „neue Version", „APK", „File drop", „Release" | Nur wenn Paul im Gespräch ausdrücklich Play Store, F-Droid oder die Stores nennt |
 | Versionssprung | `patch` | meist `minor`, bei einem kritischen Fehler auch `patch` |
 | Eintrag in der Updatehistorie | Stichpunkte nur zu dieser Version, ohne `store` | `store: true`, Stichpunkte fassen alles seit dem letzten Eintrag mit `store: true` zusammen |
-| Pipeline | `-f play=false` | `-f play=true` |
+| Pipeline | `-f store=false` | `-f store=true` |
+| Ziel | GitHub-Release | GitHub-Release, Play Store und F-Droid |
 
 Im Zweifel ist es ein GitHub-Release; ist unklar, ob der Play Store gemeint ist, vor dem Start der
-Pipeline fragen. Die Pipeline prüft, dass `play` und `store: true` zusammenpassen, und bricht sonst
-vor dem Build ab. Der Eingang `play` steht in `release.yml` auf `false`, trotzdem immer ausdrücklich
+Pipeline fragen. Play Store und F-Droid gibt es nur zusammen, damit beide immer dieselbe Version
+zeigen: F-Droid übernimmt nur Versionen mit dem Tag `store-vX.Y.Z`, und den setzt `play.yml` erst nach
+einem Upload in die Produktion. Die Pipeline prüft, dass `store` und `store: true` zusammenpassen, und bricht sonst
+vor dem Build ab. Der Eingang `store` steht in `release.yml` auf `false`, trotzdem immer ausdrücklich
 mitgeben.
 
 In jedem Eintrag steht der wichtigste Punkt zuerst: Nach einem Update zeigt die App ein Blatt „Neu in
@@ -150,11 +153,11 @@ bekommen die Sprache ihrer Bilder, etwa `en-GB` Englisch und `pt-PT` Portugiesis
 
 ```bash
 npm run typecheck && npm test
-PLAY=false node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON .github/scripts/release-notes.mjs "$VERSION"   # Store-Release: PLAY=true
+STORE=false node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON .github/scripts/release-notes.mjs "$VERSION"   # Store-Release: STORE=true
 node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON .github/scripts/release-notes.mjs "$VERSION" --changelogs
 ```
 
-`PLAY` muss zur Art des Releases passen: `true` verlangt `store: true` am Eintrag, `false` verbietet es.
+`STORE` muss zur Art des Releases passen: `true` verlangt `store: true` am Eintrag, `false` verbietet es.
 
 Der zweite Aufruf schreibt die Stichpunkte je Store-Sprache nach
 `fastlane/metadata/android/<sprache>/changelogs/<versionCode>.txt`. Die Dateien gehören in den
@@ -182,8 +185,8 @@ git add -A
 git commit -m "Version $VERSION: ..."
 git push origin HEAD
 # GitHub-Release (Standard):
-GH_TOKEN=$(gh auth token --user Jurgler95) gh workflow run release.yml --repo Jurgler95/daylight --ref "$(git branch --show-current)" -f version="$VERSION" -f play=false
-# Store-Release, nur auf ausdrückliche Anweisung: dasselbe mit -f play=true
+GH_TOKEN=$(gh auth token --user Jurgler95) gh workflow run release.yml --repo Jurgler95/daylight --ref "$(git branch --show-current)" -f version="$VERSION" -f store=false
+# Store-Release (Play Store und F-Droid), nur auf ausdrückliche Anweisung: dasselbe mit -f store=true
 ```
 
 Wird der Push abgelehnt, weil `origin` voraus ist: holen, neu aufsetzen, lokal erneut prüfen
@@ -240,9 +243,9 @@ git fetch --tags origin
 Das Release muss genau eine `daylight-$VERSION.apk`, eine `daylight-$VERSION.aab` und die R8-Zuordnung `daylight-$VERSION-mapping.txt` tragen, der
 Fetch holt den Tag, den der Workflow gesetzt hat. Bei einem GitHub-Release ist der Job `play`
 übersprungen, das ist richtig so. Bei einem Store-Release lädt der Job `play` (`play.yml`) die
-`.aab` in den Play Store, in Produktion (oder in die Spur aus der Repo-Variable `PLAY_TRACK`, falls gesetzt). Scheitert nur dieser Job, ist das GitHub-Release trotzdem vollständig: Ursache aus dem Log
+`.aab` in den Play Store, in Produktion (oder in die Spur aus der Repo-Variable `PLAY_TRACK`, falls gesetzt), und setzt nach einem Upload in Produktion den Tag `store-v$VERSION` für F-Droid (`git ls-remote --tags origin "store-v$VERSION"` zeigt ihn). Scheitert nur dieser Job, ist das GitHub-Release trotzdem vollständig: Ursache aus dem Log
 melden (`--log-failed`). Fehlt das Secret `PLAY_SERVICE_ACCOUNT_JSON`, geht die `.aab` von Hand
-hoch; sonst lässt sich nur der Upload mit `gh workflow run play.yml --ref main -f
+hoch und `store-v$VERSION` fehlt, F-Droid bekommt die Version dann nicht; sonst lässt sich der Upload samt Tag mit `gh workflow run play.yml --ref main -f
 version="$VERSION"` wiederholen. Aufs Handy kommt die APK direkt aus dem GitHub-Release, der Link reicht. Lehnt
 das Handy die Installation ab: unter Android muss dem Browser einmalig erlaubt werden, Apps aus
 unbekannten Quellen zu installieren. Meldet es einen Signaturkonflikt, stammt die installierte
@@ -251,8 +254,9 @@ Version aus einem Build mit anderem Schlüssel und muss einmal deinstalliert wer
 
 ## 9. F-Droid
 
-F-Droid baut Daylight selbst aus dem Tag auf GitHub (`docs/decisions/f-droid.md`). Was nach dem
-Release zu tun ist, hängt am Merge Request
+F-Droid baut Daylight selbst aus dem Tag `store-vX.Y.Z` auf GitHub, nur Store-Releases (`docs/decisions/f-droid.md`). Bei einem reinen
+GitHub-Release diesen Schritt überspringen und nur melden, dass F-Droid die Version nicht bekommt. Was nach einem
+Store-Release zu tun ist, hängt am Merge Request
 [fdroiddata!60046](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/60046). Zuerst den Stand
 abfragen, ohne Anmeldung:
 
@@ -260,14 +264,16 @@ abfragen, ohne Anmeldung:
 curl -s https://gitlab.com/api/v4/projects/fdroid%2Ffdroiddata/merge_requests/60046 | python3 -c "import json,sys; print(json.load(sys.stdin)['state'])"
 ```
 
-- **`merged`:** nichts tun. Der Update-Bot von F-Droid findet den Tag selbst (`AutoUpdateMode`),
+- **`merged`:** nichts tun. Der Update-Bot von F-Droid findet den Tag `store-v…` selbst (`AutoUpdateMode`),
   baut und vergleicht mit der APK aus dem Release; das dauert meist einige Tage. Melden, welche
   Version F-Droid gerade zeigt:
   `curl -s https://f-droid.org/api/v1/packages/de.behla.daylight` (`suggestedVersionName`; vor dem
   ersten Erscheinen eine Fehlerseite). Diesen Schritt dann aus dem Skill streichen, wenn Paul es
   möchte.
 - **`closed`:** nichts tun und Paul melden, dass der Merge Request geschlossen ist.
-- **`opened`:** Die Prüfer verlangen, dass der Merge Request bei jedem Release nachzieht. Im Fork
+- **`opened`:** Die Prüfer verlangen, dass der Merge Request bei jedem Release nachzieht, für F-Droid zählen
+  seit 2026-12-03 nur die Store-Releases. Steht im Rezept des Forks noch `UpdateCheckMode: Tags ^v…`, gehört die
+  Zeile mit `^store-v\d+\.\d+\.\d+$` aus `fdroid/de.behla.daylight.yml` dazu. Im Fork
   `paul.behla1/fdroiddata`, Branch `daylight`, in `metadata/de.behla.daylight.yml` die fünf Felder
   auf das neue Release setzen, nur die neueste Version bleibt im Rezept. Der Push geht nach außen,
   vorher Paul die Werte zeigen und fragen:
@@ -284,7 +290,7 @@ curl -s https://gitlab.com/api/v4/projects/fdroid%2Ffdroiddata/merge_requests/60
   git -C "$W" diff
   ```
 
-  Der Diff darf nur diese fünf Zeilen zeigen. Ändert sich am Bauen etwas (React Native hebt das
+  Der Diff darf nur diese fünf Zeilen zeigen (beim ersten Mal dazu die Zeile `UpdateCheckMode`). Ändert sich am Bauen etwas (React Native hebt das
   NDK, neue native Bibliothek), gehört das zusätzlich ins Rezept; dann vorher mit
   `fdroid/de.behla.daylight.yml` im Repo abgleichen, das bis auf die Versionsfelder gleich sein
   muss. Danach `git -C "$W" commit -am "Daylight $VERSION" && git -C "$W" push`. Scheitert der

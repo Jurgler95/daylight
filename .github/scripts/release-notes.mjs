@@ -19,10 +19,11 @@
  * „Neu in dieser Version" aus dem Stand des Versions-Tags, die Dateien müssen also mit dem
  * Release-Commit ins Repo (Deploy-Skill, Schritt 5). store.yml lädt sie nicht hoch.
  *
- * Mit der Umgebungsvariable `PLAY=true` (Store-Release) verlangt es `store: true` am Eintrag, mit
- * `PLAY=false` (nur GitHub) verbietet es das Feld. So passen Updatehistorie und Play Store immer
- * zusammen: ein Store-Eintrag fasst alles seit dem vorigen zusammen, ein GitHub-Eintrag nicht.
- * release.yml setzt die Variable aus seinem Eingang `play`, ohne sie wird nichts davon geprüft.
+ * Mit der Umgebungsvariable `STORE=true` (Store-Release: Play Store und F-Droid) verlangt es
+ * `store: true` am Eintrag, mit `STORE=false` (nur GitHub) verbietet es das Feld. So passen
+ * Updatehistorie und Stores immer zusammen: ein Store-Eintrag fasst alles seit dem vorigen
+ * zusammen, ein GitHub-Eintrag nicht. release.yml setzt die Variable aus seinem Eingang `store`,
+ * ohne sie wird nichts davon geprüft.
  *
  * Braucht Node 22.18 oder neuer, weil die Updatehistorie direkt als TypeScript geladen wird, und
  * die Versions-Tags im lokalen Klon. Übernommen aus der Zyklus-App.
@@ -89,10 +90,10 @@ if (release) {
     if (count === 0) problems.push(`Der Eintrag in der Updatehistorie hat keine Stichpunkte auf ${language}`);
     else if (count !== changes.de?.length) problems.push(`Deutsch hat ${changes.de?.length ?? 0} Stichpunkte, ${language} ${count}`);
   }
-  if (process.env.PLAY === 'true' && !release.store) {
-    problems.push(`${version} soll in den Play Store, der Eintrag in der Updatehistorie hat aber kein \`store: true\` und fasst damit nicht alles seit dem letzten Store-Release zusammen`);
+  if (process.env.STORE === 'true' && !release.store) {
+    problems.push(`${version} soll in Play Store und F-Droid, der Eintrag in der Updatehistorie hat aber kein \`store: true\` und fasst damit nicht alles seit dem letzten Store-Release zusammen`);
   }
-  if (process.env.PLAY === 'false' && release.store) {
+  if (process.env.STORE === 'false' && release.store) {
     problems.push(`${version} geht nur auf GitHub, der Eintrag in der Updatehistorie hat aber \`store: true\``);
   }
   for (const [locale, text] of Object.entries(whatsnew(release))) {

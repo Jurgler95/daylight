@@ -64,7 +64,7 @@ Builds:
 AllowedAPKSigningKeys: 9d5eff541970f609857fb6f8431ce86274b46efb2e1b56a59b63cc87041fc98a
 
 AutoUpdateMode: Version
-UpdateCheckMode: Tags ^v\d+\.\d+\.\d+$
+UpdateCheckMode: Tags ^store-v\d+\.\d+\.\d+$
 UpdateCheckData: app.json|"versionCode":\s*(\d+)|.|"version":\s*"([^"]+)"
 CurrentVersion: 1.2.1
 CurrentVersionCode: 55

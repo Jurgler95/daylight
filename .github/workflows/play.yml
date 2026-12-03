@@ -4,9 +4,13 @@
 # `gh workflow run play.yml --ref main -f version=1.0.24`.
 #
 # Jede Version geht direkt in Produktion. Die Repo-Variable PLAY_TRACK lenkt sie stattdessen in eine
-# andere Spur, etwa `alpha` für den geschlossenen Test. Der Zugang ist ein Dienstkonto aus Google Cloud, in der Play Console nur für Daylight
-# freigegeben, sein JSON-Schlüssel liegt im Secret PLAY_SERVICE_ACCOUNT_JSON (siehe
-# docs/development.md, Play Store).
+# andere Spur, etwa `alpha` für den geschlossenen Test. Nach einem Upload in Produktion setzt der Job
+# `fdroid` den Tag `store-vX.Y.Z`; nur auf solche Tags hört F-Droid (UpdateCheckMode im Rezept). So
+# erscheint eine Version auf F-Droid genau dann, wenn sie auch im Play Store ist.
+#
+# Der Zugang ist ein Dienstkonto aus Google Cloud, in der Play Console nur für Daylight freigegeben,
+# sein JSON-Schlüssel liegt im Secret PLAY_SERVICE_ACCOUNT_JSON (siehe docs/development.md, Play
+# Store).
 name: Play Store
 run-name: Play Store ${{ inputs.version }}
 
@@ -82,3 +86,26 @@ jobs:
           status: completed
           whatsNewDirectory: whatsnew
           mappingFile: ${{ env.MAPPING }}
+
+  # Gibt die Version für F-Droid frei: ein zweiter Tag auf demselben Commit wie `vX.Y.Z`. Nur nach
+  # einem Upload in Produktion, nicht für eine Testspur, damit Play und F-Droid gleich bleiben.
+  fdroid:
+    needs: upload
+    if: (vars.PLAY_TRACK || 'production') == 'production'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ inputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Tag store-v${{ inputs.version }} setzen
+        run: |
+          SHA=$(gh api "repos/$GITHUB_REPOSITORY/commits/v$VERSION" --jq .sha)
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/store-v$VERSION" >/dev/null 2>&1; then
+            echo "store-v$VERSION gibt es schon"
+          else
+            gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/store-v$VERSION" -f sha="$SHA" >/dev/null
+            echo "store-v$VERSION auf $SHA gesetzt"
+          fi
