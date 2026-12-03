@@ -873,6 +873,79 @@
       "mood": "On days with “{{word}}” {{with}} on average instead of {{without}}",
       "noDays": "This word is not in any note",
       "open": "Opens the page for this word"
+    },
+    "sleep": {
+      "stages": {
+        "title": "Sleep stages",
+        "light": "Light",
+        "deep": "Deep",
+        "rem": "REM",
+        "awake": "Awake",
+        "share": "{{share}}%",
+        "a11y": "{{stage}}: {{duration}} on average, {{share}} percent",
+        "before": "Before: deep {{deep}}, REM {{rem}}, awake {{awake}}",
+        "nights_one": "From {{count}} night with sleep stages.",
+        "nights_other": "From {{count}} nights with sleep stages.",
+        "names": {
+          "deep": "Deep sleep",
+          "rem": "REM sleep",
+          "awake": "Awake at night"
+        }
+      },
+      "times": {
+        "title": "Sleep times",
+        "bedtime": "Fell asleep",
+        "wake": "Woke up",
+        "all": "On average",
+        "workdays": "During the week",
+        "weekend": "At the weekend",
+        "row": "{{bedtime}} to {{wake}}",
+        "a11y": "{{label}}: fell asleep {{bedtime}}, woke up {{wake}}",
+        "spread": "Half of the nights began within {{duration}} of your middle bedtime.",
+        "before": "Before, on average {{bedtime}} to {{wake}}.",
+        "hint": "Counts the main sleep of at least 3 hours, no naps. Weekend means the nights to Saturday and Sunday."
+      },
+      "pulse": {
+        "title": "Raised resting pulse",
+        "before": "Before, on {{raised}} of {{days}} days.",
+        "latest": "Latest",
+        "day": "{{value}} instead of {{norm}} bpm",
+        "shortNight": "After a shorter night than usual: {{raised}} of {{raisedNights}} raised days, {{other}} of {{otherNights}} others.",
+        "hint": "Can have many reasons, such as an infection, stress, alcohol or little sleep. Not a diagnosis.",
+        "summary_one": "Your resting pulse was raised on {{raised}} of {{count}} day.",
+        "summary_other": "Your resting pulse was raised on {{raised}} of {{count}} days.",
+        "rule": "Raised means at least {{bpm}} bpm above your resting pulse of the four weeks before."
+      },
+      "mood": {
+        "title": "Mood by sleep time, sleep stages and resting pulse",
+        "bedtime": "Fell asleep the night before",
+        "deep": "Deep sleep the night before",
+        "rem": "REM sleep the night before",
+        "awake": "Awake the night before",
+        "pulse": "Resting pulse the same day",
+        "pulseNext": "Resting pulse the day before",
+        "bands": {
+          "earlier": "earlier",
+          "later": "later",
+          "less": "less",
+          "more": "more",
+          "raised": "raised",
+          "notRaised": "not raised",
+          "usual": "usual"
+        },
+        "hint": "Usual is the middle half of your nights in the last year. Shows no cause.",
+        "usual": "Usually {{low}} to {{high}}",
+        "pick": {
+          "bedtime": "Time",
+          "deep": "Deep",
+          "rem": "REM",
+          "awake": "Awake",
+          "pulse": "Pulse"
+        },
+        "hintPulse": "Raised means at least {{bpm}} bpm above the resting pulse of the four weeks before. Shows no cause."
+      },
+      "more": "Show more",
+      "less": "Show less"
     }
   },
   "outlook": {
@@ -1122,7 +1195,9 @@
       "steps": "Steps",
       "exercise": "Exercise",
       "restingHr": "Resting heart rate",
-      "bpm": "{{value}} bpm"
+      "bpm": "{{value}} bpm",
+      "sleepTimes": "{{start}} to {{end}}",
+      "sleepStages": "Deep {{deep}} · REM {{rem}} · awake {{awake}}"
     }
   },
   "achievements": {

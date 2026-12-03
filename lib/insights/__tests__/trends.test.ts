@@ -1,3 +1,4 @@
+import { NO_SLEEP_DETAILS } from '@/db/repositories/health';
 import type { HealthDay } from '@/db/schema';
 import { addDaysToDateString } from '@/lib/dates';
 
@@ -63,7 +64,7 @@ describe('buildTrends', () => {
     resting_hr: null,
     exercise_minutes: null,
     synced_at: '',
-    restored: false,
+    restored: false, ...NO_SLEEP_DETAILS,
   }));
 
   it('names mood and health values with a run, and a turning point near its start', () => {

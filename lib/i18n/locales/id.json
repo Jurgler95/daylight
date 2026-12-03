@@ -868,6 +868,79 @@
       "mood": "Pada hari dengan “{{word}}” rata-rata {{with}}, bukan {{without}}",
       "noDays": "Kata ini tidak ada di catatan mana pun",
       "open": "Membuka halaman kata ini"
+    },
+    "sleep": {
+      "stages": {
+        "title": "Fase tidur",
+        "light": "Ringan",
+        "deep": "Dalam",
+        "rem": "REM",
+        "awake": "Terjaga",
+        "share": "{{share}}%",
+        "a11y": "{{stage}}: rata-rata {{duration}}, {{share}} persen",
+        "before": "Sebelumnya: dalam {{deep}}, REM {{rem}}, terjaga {{awake}}",
+        "nights_one": "Dari {{count}} malam dengan fase tidur.",
+        "nights_other": "Dari {{count}} malam dengan fase tidur.",
+        "names": {
+          "deep": "Tidur dalam",
+          "rem": "Tidur REM",
+          "awake": "Terjaga di malam hari"
+        }
+      },
+      "times": {
+        "title": "Waktu tidur",
+        "bedtime": "Tertidur",
+        "wake": "Bangun",
+        "all": "Rata-rata",
+        "workdays": "Hari kerja",
+        "weekend": "Akhir pekan",
+        "row": "{{bedtime}} sampai {{wake}}",
+        "a11y": "{{label}}: tertidur pukul {{bedtime}}, bangun pukul {{wake}}",
+        "spread": "Separuh malam dimulai paling jauh {{duration}} sebelum atau sesudah waktu tidur tengahmu.",
+        "before": "Sebelumnya rata-rata {{bedtime}} sampai {{wake}}.",
+        "hint": "Yang dihitung adalah tidur utama minimal 3 jam, tanpa tidur siang. Akhir pekan adalah malam menuju Sabtu dan Minggu."
+      },
+      "pulse": {
+        "title": "Denyut jantung istirahat meningkat",
+        "before": "Sebelumnya pada {{raised}} dari {{days}} hari.",
+        "latest": "Terbaru",
+        "day": "{{value}} dari biasanya {{norm}} bpm",
+        "shortNight": "Setelah malam yang lebih singkat dari biasanya: {{raised}} dari {{raisedNights}} hari meningkat, {{other}} dari {{otherNights}} hari lainnya.",
+        "hint": "Bisa punya banyak sebab, misalnya infeksi, stres, alkohol, atau kurang tidur. Bukan diagnosis.",
+        "summary_one": "Denyut jantung istirahatmu meningkat pada {{raised}} dari {{count}} hari.",
+        "summary_other": "Denyut jantung istirahatmu meningkat pada {{raised}} dari {{count}} hari.",
+        "rule": "Meningkat berarti setidaknya {{bpm}} bpm di atas denyut jantung istirahatmu dalam empat minggu sebelumnya."
+      },
+      "mood": {
+        "title": "Suasana hati menurut waktu tidur, fase tidur, dan denyut jantung istirahat",
+        "bedtime": "Waktu tertidur malam sebelumnya",
+        "deep": "Tidur dalam malam sebelumnya",
+        "rem": "Tidur REM malam sebelumnya",
+        "awake": "Terjaga malam sebelumnya",
+        "pulse": "Denyut jantung istirahat pada hari yang sama",
+        "pulseNext": "Denyut jantung istirahat hari sebelumnya",
+        "bands": {
+          "earlier": "lebih awal",
+          "later": "lebih lambat",
+          "less": "lebih sedikit",
+          "more": "lebih banyak",
+          "raised": "meningkat",
+          "notRaised": "tidak meningkat",
+          "usual": "biasa"
+        },
+        "hint": "Rentang biasa adalah separuh tengah dari malam-malammu dalam setahun terakhir. Tidak menunjukkan sebab.",
+        "usual": "Biasanya {{low}} sampai {{high}}",
+        "pick": {
+          "bedtime": "Waktu",
+          "deep": "Dalam",
+          "rem": "REM",
+          "awake": "Terjaga",
+          "pulse": "Denyut"
+        },
+        "hintPulse": "Meningkat berarti setidaknya {{bpm}} bpm di atas denyut jantung istirahat empat minggu sebelumnya. Tidak menunjukkan sebab."
+      },
+      "more": "Tampilkan lebih banyak",
+      "less": "Tampilkan lebih sedikit"
     }
   },
   "outlook": {
@@ -1117,7 +1190,9 @@
       "steps": "Langkah",
       "exercise": "Olahraga",
       "restingHr": "Denyut jantung istirahat",
-      "bpm": "{{value}} bpm"
+      "bpm": "{{value}} bpm",
+      "sleepTimes": "{{start}} sampai {{end}}",
+      "sleepStages": "Dalam {{deep}} · REM {{rem}} · terjaga {{awake}}"
     }
   },
   "achievements": {

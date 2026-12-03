@@ -70,6 +70,19 @@ export {
 } from './links';
 export { healthMood, HR_USUAL_BPM, MIN_BAND_DAYS, type HealthBand, type HealthMood } from './health';
 export {
+  HR_RAISED_BPM,
+  sleepInsights,
+  type RaisedPulse,
+  type SleepDetail,
+  type SleepInsights,
+  type SleepMoodSection,
+  type SleepStages,
+  type SleepTiming,
+  type StageMeans,
+  type TimingMeans,
+  type UsualBand,
+} from './sleep';
+export {
   activityHealth,
   correlation,
   CUMULATIVE_METRICS,

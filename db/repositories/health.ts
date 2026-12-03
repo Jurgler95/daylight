@@ -6,7 +6,20 @@ import { healthDays, type HealthDay } from '../schema';
 import type { Database } from '../types';
 import { assertDate, now } from '../validate';
 
-export type HealthValues = Omit<HealthDay, 'date' | 'synced_at' | 'restored'>;
+/** Columns of the main sleep, see `sleepDetailsByDay`; optional on input, null when left out. */
+export type SleepDetailKey = 'deep_minutes' | 'rem_minutes' | 'light_minutes' | 'awake_minutes' | 'sleep_start' | 'sleep_end';
+
+/** Every sleep detail empty, for a row without a main sleep (and for test rows). */
+export const NO_SLEEP_DETAILS: Pick<HealthDay, SleepDetailKey> = {
+  deep_minutes: null,
+  rem_minutes: null,
+  light_minutes: null,
+  awake_minutes: null,
+  sleep_start: null,
+  sleep_end: null,
+};
+
+export type HealthValues = Omit<HealthDay, 'date' | 'synced_at' | 'restored' | SleepDetailKey> & Partial<Pick<HealthDay, SleepDetailKey>>;
 
 export interface HealthDayInput extends HealthValues {
   date: string;
@@ -63,7 +76,7 @@ export function clearHealthDays(db: Database): void {
  * Days from a backup, marked as restored. Only fills days this device has nothing for: what a sync
  * read here is at least as fresh as the backup. Returns how many days were added.
  */
-export function restoreHealthDays(db: Database, days: readonly Omit<HealthDay, 'restored'>[]): number {
+export function restoreHealthDays(db: Database, days: readonly (HealthValues & Pick<HealthDay, 'date' | 'synced_at'>)[]): number {
   const stored = new Set(db.select({ date: healthDays.date }).from(healthDays).all().map((row) => row.date));
   const rows = days.filter((day) => !stored.has(day.date)).map((day) => ({ ...day, date: assertDate(day.date, 'date'), restored: true }));
   for (let i = 0; i < rows.length; i += 100) db.insert(healthDays).values(rows.slice(i, i + 100)).run();

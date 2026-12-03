@@ -6,7 +6,7 @@ import type { HealthDayInput } from '@/db/repositories/health';
 import { addDaysToDateString, toLocalDate, type DateString } from '@/lib/dates';
 import { withLockSuspended } from '@/lib/lock/store';
 
-import { bucketValues, mergeReadings, sleepMinutesByDay, type DayBucket, type SleepSessionLike } from './days';
+import { bucketValues, mergeReadings, sleepDetailsByDay, sleepMinutesByDay, type DayBucket, type SleepSessionLike } from './days';
 
 /**
  * Health Connect, read only. The library is required lazily: it is a native module that Expo Go and
@@ -150,7 +150,13 @@ export async function readHealthDays(from: DateString, to: DateString, types: Re
         return seconds === null ? null : seconds / 60;
       })
     : none;
-  const sleepMinutes = types.has('SleepSession') ? sleepMinutesByDay(await sleepSessions(module, from, to)) : none;
+  const sessions = types.has('SleepSession') ? await sleepSessions(module, from, to) : [];
 
-  return mergeReadings(from, to, { steps, sleepMinutes, restingHr, exerciseMinutes });
+  return mergeReadings(from, to, {
+    steps,
+    sleepMinutes: sleepMinutesByDay(sessions),
+    restingHr,
+    exerciseMinutes,
+    sleepDetails: sleepDetailsByDay(sessions),
+  });
 }

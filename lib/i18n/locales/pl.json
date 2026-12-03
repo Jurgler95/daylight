@@ -959,6 +959,83 @@
       "mood": "W dni ze słowem „{{word}}” średnio {{with}} zamiast {{without}}",
       "noDays": "Tego słowa nie ma w żadnej notatce",
       "open": "Otwiera stronę tego słowa"
+    },
+    "sleep": {
+      "stages": {
+        "title": "Fazy snu",
+        "light": "Lekki",
+        "deep": "Głęboki",
+        "rem": "REM",
+        "awake": "Czuwanie",
+        "share": "{{share}}%",
+        "a11y": "{{stage}}: średnio {{duration}}, {{share}} procent",
+        "before": "Wcześniej: głęboki {{deep}}, REM {{rem}}, czuwanie {{awake}}",
+        "nights_one": "Z {{count}} nocy z fazami snu.",
+        "nights_few": "Z {{count}} nocy z fazami snu.",
+        "nights_many": "Z {{count}} nocy z fazami snu.",
+        "nights_other": "Z {{count}} nocy z fazami snu.",
+        "names": {
+          "deep": "Sen głęboki",
+          "rem": "Sen REM",
+          "awake": "Czuwanie w nocy"
+        }
+      },
+      "times": {
+        "title": "Pory snu",
+        "bedtime": "Zaśnięcie",
+        "wake": "Pobudka",
+        "all": "Średnio",
+        "workdays": "W tygodniu",
+        "weekend": "W weekend",
+        "row": "{{bedtime}} do {{wake}}",
+        "a11y": "{{label}}: zaśnięcie {{bedtime}}, pobudka {{wake}}",
+        "spread": "Połowa nocy zaczęła się najwyżej {{duration}} przed lub po medianie twojej pory zasypiania.",
+        "before": "Wcześniej średnio {{bedtime}} do {{wake}}.",
+        "hint": "Liczy się główny sen od 3 godzin, bez drzemek. Weekend to noce na sobotę i niedzielę."
+      },
+      "pulse": {
+        "title": "Podwyższone tętno spoczynkowe",
+        "before": "Wcześniej w {{raised}} z {{days}} dni.",
+        "latest": "Ostatnio",
+        "day": "{{value}} zamiast {{norm}} ud./min",
+        "shortNight": "Po krótszej niż zwykle nocy: {{raised}} z {{raisedNights}} dni z podwyższonym tętnem, {{other}} z {{otherNights}} pozostałych.",
+        "hint": "Może mieć wiele przyczyn, na przykład infekcję, stres, alkohol lub mało snu. To nie diagnoza.",
+        "summary_one": "Twoje tętno spoczynkowe było podwyższone w {{raised}} z {{count}} dnia.",
+        "summary_few": "Twoje tętno spoczynkowe było podwyższone w {{raised}} z {{count}} dni.",
+        "summary_many": "Twoje tętno spoczynkowe było podwyższone w {{raised}} z {{count}} dni.",
+        "summary_other": "Twoje tętno spoczynkowe było podwyższone w {{raised}} z {{count}} dnia.",
+        "rule": "Podwyższone oznacza co najmniej {{bpm}} ud./min powyżej twojego tętna spoczynkowego z czterech tygodni wcześniej."
+      },
+      "mood": {
+        "title": "Nastrój a pora snu, fazy snu i tętno spoczynkowe",
+        "bedtime": "Zaśnięcie poprzedniej nocy",
+        "deep": "Sen głęboki poprzedniej nocy",
+        "rem": "Sen REM poprzedniej nocy",
+        "awake": "Czuwanie poprzedniej nocy",
+        "pulse": "Tętno spoczynkowe tego samego dnia",
+        "pulseNext": "Tętno spoczynkowe poprzedniego dnia",
+        "bands": {
+          "earlier": "wcześniej",
+          "later": "później",
+          "less": "mniej",
+          "more": "więcej",
+          "raised": "podwyższone",
+          "notRaised": "niepodwyższone",
+          "usual": "w normie"
+        },
+        "hint": "Zwykły zakres to środkowa połowa twoich nocy z ostatniego roku. Nie pokazuje przyczyny.",
+        "usual": "Zwykle od {{low}} do {{high}}",
+        "pick": {
+          "bedtime": "Pora",
+          "deep": "Głęboki",
+          "rem": "REM",
+          "awake": "Czuwanie",
+          "pulse": "Tętno"
+        },
+        "hintPulse": "Podwyższone oznacza co najmniej {{bpm}} ud./min powyżej tętna spoczynkowego z czterech tygodni wcześniej. Nie pokazuje przyczyny."
+      },
+      "more": "Pokaż więcej",
+      "less": "Pokaż mniej"
     }
   },
   "outlook": {
@@ -1220,7 +1297,9 @@
       "steps": "Kroki",
       "exercise": "Ćwiczenia",
       "restingHr": "Tętno spoczynkowe",
-      "bpm": "{{value}} ud./min"
+      "bpm": "{{value}} ud./min",
+      "sleepTimes": "{{start}} do {{end}}",
+      "sleepStages": "Głęboki {{deep}} · REM {{rem}} · czuwanie {{awake}}"
     }
   },
   "achievements": {

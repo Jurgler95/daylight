@@ -1,6 +1,7 @@
+import { NO_SLEEP_DETAILS } from '@/db/repositories/health';
 import type { DateString } from '@/lib/dates';
 
-import { bucketValues, localDay, mergeReadings, planSync, sleepMinutesByDay, withinPause, type SyncPlanInput } from '../days';
+import { bucketValues, localDay, mergeReadings, minutesFromMidnight, planSync, sleepDetailsByDay, sleepMinutesByDay, withinPause, type SyncPlanInput } from '../days';
 
 const d = (value: string) => value as DateString;
 
@@ -56,6 +57,63 @@ describe('sleepMinutesByDay', () => {
   });
 });
 
+describe('sleepDetailsByDay', () => {
+  const offset = { totalSeconds: 2 * 3600 };
+
+  it('takes start, end and stages from the longest session of the day', () => {
+    const details = sleepDetailsByDay([
+      {
+        // 23:10 to 06:40 local time.
+        startTime: '2026-09-01T21:10:00Z',
+        endTime: '2026-09-02T04:40:00Z',
+        startZoneOffset: offset,
+        endZoneOffset: offset,
+        stages: [
+          { startTime: '2026-09-01T21:10:00Z', endTime: '2026-09-01T23:10:00Z', stage: 4 },
+          { startTime: '2026-09-01T23:10:00Z', endTime: '2026-09-02T00:40:00Z', stage: 5 },
+          { startTime: '2026-09-02T00:40:00Z', endTime: '2026-09-02T01:00:00Z', stage: 7 },
+          { startTime: '2026-09-02T01:00:00Z', endTime: '2026-09-02T02:30:00Z', stage: 6 },
+          { startTime: '2026-09-02T02:30:00Z', endTime: '2026-09-02T02:40:00Z', stage: 1 },
+          { startTime: '2026-09-02T02:40:00Z', endTime: '2026-09-02T04:40:00Z', stage: 4 },
+        ],
+      },
+      // A nap the same day neither moves the times nor adds stages.
+      { startTime: '2026-09-02T12:00:00Z', endTime: '2026-09-02T12:40:00Z', endZoneOffset: offset, stages: [{ startTime: '2026-09-02T12:00:00Z', endTime: '2026-09-02T12:40:00Z', stage: 5 }] },
+    ]);
+    expect([...details]).toEqual([['2026-09-02', { light: 240, deep: 90, rem: 90, awake: 30, start: -50, end: 400 }]]);
+  });
+
+  it('keeps the times but no stages for a session with only start and end, and skips short sleep', () => {
+    const details = sleepDetailsByDay([
+      { startTime: '2026-09-01T23:30:00Z', endTime: '2026-09-02T05:30:00Z', endZoneOffset: offset },
+      { startTime: '2026-09-03T01:00:00Z', endTime: '2026-09-03T03:00:00Z', endZoneOffset: offset },
+    ]);
+    expect([...details]).toEqual([['2026-09-02', { light: null, deep: null, rem: null, awake: null, start: 90, end: 450 }]]);
+  });
+
+  it('leaves awake in bed out of the minutes asleep', () => {
+    const minutes = sleepMinutesByDay([
+      {
+        startTime: '2026-09-01T22:00:00Z',
+        endTime: '2026-09-02T05:00:00Z',
+        endZoneOffset: offset,
+        stages: [
+          { startTime: '2026-09-01T22:00:00Z', endTime: '2026-09-01T23:00:00Z', stage: 7 },
+          { startTime: '2026-09-01T23:00:00Z', endTime: '2026-09-02T05:00:00Z', stage: 4 },
+        ],
+      },
+    ]);
+    expect([...minutes]).toEqual([['2026-09-02', 360]]);
+  });
+});
+
+describe('minutesFromMidnight', () => {
+  it('counts back into the evening before', () => {
+    expect(minutesFromMidnight('2026-09-01T21:30:00Z', '2026-09-02' as DateString, 7200)).toBe(-30);
+    expect(minutesFromMidnight('2026-09-02T04:45:00Z', '2026-09-02' as DateString, 7200)).toBe(405);
+  });
+});
+
 describe('mergeReadings', () => {
   it('writes one row per day with any value, null for what is missing', () => {
     const rows = mergeReadings(d('2026-09-01'), d('2026-09-03'), {
@@ -65,8 +123,8 @@ describe('mergeReadings', () => {
       exerciseMinutes: new Map(),
     });
     expect(rows).toEqual([
-      { date: '2026-09-01', steps: 4000, sleep_minutes: null, resting_hr: 58, exercise_minutes: null },
-      { date: '2026-09-03', steps: null, sleep_minutes: 420, resting_hr: null, exercise_minutes: null },
+      { date: '2026-09-01', steps: 4000, sleep_minutes: null, resting_hr: 58, exercise_minutes: null, ...NO_SLEEP_DETAILS },
+      { date: '2026-09-03', steps: null, sleep_minutes: 420, resting_hr: null, exercise_minutes: null, ...NO_SLEEP_DETAILS },
     ]);
   });
 });

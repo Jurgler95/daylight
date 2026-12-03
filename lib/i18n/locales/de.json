@@ -873,6 +873,79 @@
       "mood": "An Tagen mit „{{word}}“ im Schnitt {{with}} statt {{without}}",
       "noDays": "Dieses Wort steht in keiner Notiz",
       "open": "Öffnet die Seite zu diesem Wort"
+    },
+    "sleep": {
+      "stages": {
+        "title": "Schlafphasen",
+        "light": "Leicht",
+        "deep": "Tief",
+        "rem": "REM",
+        "awake": "Wach",
+        "share": "{{share}} %",
+        "a11y": "{{stage}}: im Schnitt {{duration}}, {{share}} Prozent",
+        "before": "Davor: Tief {{deep}}, REM {{rem}}, wach {{awake}}",
+        "nights_one": "Aus {{count}} Nacht mit Schlafphasen.",
+        "nights_other": "Aus {{count}} Nächten mit Schlafphasen.",
+        "names": {
+          "deep": "Tiefschlaf",
+          "rem": "REM-Schlaf",
+          "awake": "Wach in der Nacht"
+        }
+      },
+      "times": {
+        "title": "Schlafenszeiten",
+        "bedtime": "Eingeschlafen",
+        "wake": "Aufgewacht",
+        "all": "Im Schnitt",
+        "workdays": "Unter der Woche",
+        "weekend": "Am Wochenende",
+        "row": "{{bedtime}} bis {{wake}}",
+        "a11y": "{{label}}: eingeschlafen {{bedtime}}, aufgewacht {{wake}}",
+        "spread": "Die Hälfte der Nächte begann bis zu {{duration}} vor oder nach deiner mittleren Einschlafzeit.",
+        "before": "Davor im Schnitt {{bedtime}} bis {{wake}}.",
+        "hint": "Gezählt wird der Hauptschlaf ab 3 Stunden, ohne Nickerchen. Wochenende sind die Nächte auf Samstag und Sonntag."
+      },
+      "pulse": {
+        "title": "Erhöhter Ruhepuls",
+        "before": "Davor an {{raised}} von {{days}} Tagen.",
+        "latest": "Zuletzt",
+        "day": "{{value}} statt {{norm}} bpm",
+        "shortNight": "Nach einer kürzeren Nacht als üblich: {{raised}} von {{raisedNights}} erhöhten Tagen, {{other}} von {{otherNights}} übrigen.",
+        "hint": "Kann viele Gründe haben, etwa Infekt, Stress, Alkohol oder wenig Schlaf. Keine Diagnose.",
+        "summary_one": "An {{raised}} von {{count}} Tag war dein Ruhepuls erhöht.",
+        "summary_other": "An {{raised}} von {{count}} Tagen war dein Ruhepuls erhöht.",
+        "rule": "Erhöht heißt mindestens {{bpm}} bpm über deinem Ruhepuls der vier Wochen davor."
+      },
+      "mood": {
+        "title": "Stimmung nach Schlafzeit, Schlafphasen und Ruhepuls",
+        "bedtime": "Eingeschlafen in der Nacht davor",
+        "deep": "Tiefschlaf in der Nacht davor",
+        "rem": "REM-Schlaf in der Nacht davor",
+        "awake": "Wach in der Nacht davor",
+        "pulse": "Ruhepuls am selben Tag",
+        "pulseNext": "Ruhepuls am Tag davor",
+        "bands": {
+          "earlier": "früher",
+          "later": "später",
+          "less": "weniger",
+          "more": "mehr",
+          "raised": "erhöht",
+          "notRaised": "nicht erhöht",
+          "usual": "üblich"
+        },
+        "hint": "Üblich ist die mittlere Hälfte deiner Nächte im letzten Jahr. Zeigt keine Ursache.",
+        "usual": "Üblich {{low}} bis {{high}}",
+        "pick": {
+          "bedtime": "Zeit",
+          "deep": "Tief",
+          "rem": "REM",
+          "awake": "Wach",
+          "pulse": "Puls"
+        },
+        "hintPulse": "Erhöht heißt mindestens {{bpm}} bpm über dem Ruhepuls der vier Wochen davor. Zeigt keine Ursache."
+      },
+      "more": "Mehr zeigen",
+      "less": "Weniger zeigen"
     }
   },
   "outlook": {
@@ -1122,7 +1195,9 @@
       "steps": "Schritte",
       "exercise": "Training",
       "restingHr": "Ruhepuls",
-      "bpm": "{{value}} bpm"
+      "bpm": "{{value}} bpm",
+      "sleepTimes": "{{start}} bis {{end}}",
+      "sleepStages": "Tief {{deep}} · REM {{rem}} · wach {{awake}}"
     }
   },
   "achievements": {

@@ -916,6 +916,81 @@
       "mood": "Nos dias com “{{word}}”, em média {{with}} em vez de {{without}}",
       "noDays": "Esta palavra não aparece em nenhuma nota",
       "open": "Abre a página desta palavra"
+    },
+    "sleep": {
+      "stages": {
+        "title": "Fases do sono",
+        "light": "Leve",
+        "deep": "Profundo",
+        "rem": "REM",
+        "awake": "Acordado",
+        "share": "{{share}}%",
+        "a11y": "{{stage}}: {{duration}} em média, {{share}} por cento",
+        "before": "Antes: profundo {{deep}}, REM {{rem}}, acordado {{awake}}",
+        "nights_one": "De {{count}} noite com fases do sono.",
+        "nights_other": "De {{count}} noites com fases do sono.",
+        "nights_many": "De {{count}} noites com fases do sono.",
+        "names": {
+          "deep": "Sono profundo",
+          "rem": "Sono REM",
+          "awake": "Acordado à noite"
+        }
+      },
+      "times": {
+        "title": "Horários de sono",
+        "bedtime": "Adormeceu",
+        "wake": "Acordou",
+        "all": "Em média",
+        "workdays": "Durante a semana",
+        "weekend": "No fim de semana",
+        "row": "{{bedtime}} a {{wake}}",
+        "a11y": "{{label}}: adormeceu às {{bedtime}}, acordou às {{wake}}",
+        "spread": "Metade das noites começou no máximo {{duration}} antes ou depois do seu horário mediano de adormecer.",
+        "before": "Antes, em média {{bedtime}} a {{wake}}.",
+        "hint": "Conta o sono principal de pelo menos 3 horas, sem cochilos. Fim de semana são as noites para sábado e domingo."
+      },
+      "pulse": {
+        "title": "Pulso em repouso elevado",
+        "before": "Antes, em {{raised}} de {{days}} dias.",
+        "latest": "Mais recente",
+        "day": "{{value}} em vez de {{norm}} bpm",
+        "shortNight": "Após uma noite mais curta que o habitual: {{raised}} de {{raisedNights}} dias elevados, {{other}} de {{otherNights}} dos demais.",
+        "hint": "Pode ter muitas causas, como infecção, estresse, álcool ou pouco sono. Não é um diagnóstico.",
+        "summary_one": "Seu pulso em repouso esteve elevado em {{raised}} de {{count}} dia.",
+        "summary_other": "Seu pulso em repouso esteve elevado em {{raised}} de {{count}} dias.",
+        "summary_many": "Seu pulso em repouso esteve elevado em {{raised}} de {{count}} dias.",
+        "rule": "Elevado significa pelo menos {{bpm}} bpm acima do seu pulso em repouso das quatro semanas anteriores."
+      },
+      "mood": {
+        "title": "Humor por horário de sono, fases do sono e pulso em repouso",
+        "bedtime": "Adormeceu na noite anterior",
+        "deep": "Sono profundo na noite anterior",
+        "rem": "Sono REM na noite anterior",
+        "awake": "Acordado na noite anterior",
+        "pulse": "Pulso em repouso no mesmo dia",
+        "pulseNext": "Pulso em repouso no dia anterior",
+        "bands": {
+          "earlier": "mais cedo",
+          "later": "mais tarde",
+          "less": "menos",
+          "more": "mais",
+          "raised": "elevado",
+          "notRaised": "não elevado",
+          "usual": "habitual"
+        },
+        "hint": "O habitual é a metade central das suas noites no último ano. Não mostra causa.",
+        "usual": "Geralmente de {{low}} a {{high}}",
+        "pick": {
+          "bedtime": "Hora",
+          "deep": "Profundo",
+          "rem": "REM",
+          "awake": "Vigília",
+          "pulse": "Pulso"
+        },
+        "hintPulse": "Elevado significa pelo menos {{bpm}} bpm acima do pulso em repouso das quatro semanas anteriores. Não mostra causa."
+      },
+      "more": "Mostrar mais",
+      "less": "Mostrar menos"
     }
   },
   "outlook": {
@@ -1171,7 +1246,9 @@
       "steps": "Passos",
       "exercise": "Exercício",
       "restingHr": "Pulso em repouso",
-      "bpm": "{{value}} bpm"
+      "bpm": "{{value}} bpm",
+      "sleepTimes": "{{start}} a {{end}}",
+      "sleepStages": "Profundo {{deep}} · REM {{rem}} · acordado {{awake}}"
     }
   },
   "achievements": {

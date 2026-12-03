@@ -10,6 +10,7 @@ import { DistributionCard } from '@/components/insights/DistributionCard';
 import { FrequencyCard } from '@/components/insights/FrequencyCard';
 import { GroupCard } from '@/components/insights/GroupCard';
 import { HealthCard } from '@/components/insights/HealthCard';
+import { SleepMoodCard } from '@/components/insights/SleepMoodCard';
 import { ActivityHealthCard } from '@/components/insights/health/ActivityHealthCard';
 import { HealthGoalsCard } from '@/components/insights/health/HealthGoalsCard';
 import { HealthLinksCard } from '@/components/insights/health/HealthLinksCard';
@@ -18,6 +19,9 @@ import { HealthTiles } from '@/components/insights/health/HealthTiles';
 import { HealthTrendCard } from '@/components/insights/health/HealthTrendCard';
 import { HealthWeekdayCard } from '@/components/insights/health/HealthWeekdayCard';
 import { MoodSplitCard } from '@/components/insights/health/MoodSplitCard';
+import { RaisedPulseCard } from '@/components/insights/health/RaisedPulseCard';
+import { SleepStagesCard } from '@/components/insights/health/SleepStagesCard';
+import { SleepTimesCard } from '@/components/insights/health/SleepTimesCard';
 import { InsightCard } from '@/components/insights/InsightCard';
 import { LinksCard } from '@/components/insights/LinksCard';
 import { MonthCard } from '@/components/insights/MonthCard';
@@ -247,6 +251,9 @@ export default function InsightsScreen() {
           <>
             <HealthTiles stats={health.stats} />
             <HealthTrendCard stats={health.stats} window={insights.window} />
+            {health.sleep.timing ? <SleepTimesCard timing={health.sleep.timing} /> : null}
+            {health.sleep.stages ? <SleepStagesCard stages={health.sleep.stages} /> : null}
+            {health.sleep.pulse ? <RaisedPulseCard pulse={health.sleep.pulse} /> : null}
             <HealthGoalsCard stats={health.stats} />
             <HealthWeekdayCard stats={health.stats} names={weekdayNames} firstDay={firstDay} />
             <HealthRecordsCard records={health.stats.records} moodLabel={(level) => levelMood(catalog, level).label} onOpen={openDay} />
@@ -259,6 +266,7 @@ export default function InsightsScreen() {
           {health ? (
             <>
               <HealthCard mood={health.mood} />
+              <SleepMoodCard sleep={health.sleep} />
               <MoodSplitCard splits={health.stats.moodSplits} goodLabel={good} hardLabel={hard} />
               <HealthLinksCard links={health.stats.links} />
               <ActivityHealthCard stats={health.stats} names={names} />

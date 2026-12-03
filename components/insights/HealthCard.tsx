@@ -33,7 +33,7 @@ export function HealthCard({ mood }: Props) {
             {t(`insights.health.${section.key}`)}
           </AppText>
           {section.bands.map((band) => (
-            <BandRow key={band.key} band={band} bounds={mood.hrBounds} />
+            <MoodBandRow key={band.key} band={band} label={t(`insights.health.bands.${band.key}`, { low: mood.hrBounds?.[0], high: mood.hrBounds?.[1] })} />
           ))}
         </View>
       ))}
@@ -44,10 +44,10 @@ export function HealthCard({ mood }: Props) {
   );
 }
 
-function BandRow({ band, bounds }: { band: HealthBand; bounds: HealthMood['hrBounds'] }) {
+/** Mean mood of one band: the bar runs from 1 to 5 in the color of the rounded mean, too few days show only their count. */
+export function MoodBandRow({ band, label }: { band: HealthBand; label: string }) {
   const { t } = useTranslation();
   const { colors, mood: moodColors } = useTheme();
-  const label = t(`insights.health.bands.${band.key}`, { low: bounds?.[0], high: bounds?.[1] });
   const level = band.mean === null ? null : (Math.min(5, Math.max(1, Math.round(band.mean))) as MoodLevel);
   const spoken =
     band.mean === null

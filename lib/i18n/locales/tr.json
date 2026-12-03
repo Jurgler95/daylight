@@ -873,6 +873,79 @@
       "mood": "“{{word}}” geçen günlerde ortalama {{without}} yerine {{with}}",
       "noDays": "Bu kelime hiçbir notta geçmiyor",
       "open": "Bu kelimenin sayfasını açar"
+    },
+    "sleep": {
+      "stages": {
+        "title": "Uyku evreleri",
+        "light": "Hafif",
+        "deep": "Derin",
+        "rem": "REM",
+        "awake": "Uyanık",
+        "share": "%{{share}}",
+        "a11y": "{{stage}}: ortalama {{duration}}, yüzde {{share}}",
+        "before": "Öncesi: derin {{deep}}, REM {{rem}}, uyanık {{awake}}",
+        "nights_one": "Uyku evreleri olan {{count}} geceden.",
+        "nights_other": "Uyku evreleri olan {{count}} geceden.",
+        "names": {
+          "deep": "Derin uyku",
+          "rem": "REM uykusu",
+          "awake": "Gece uyanık"
+        }
+      },
+      "times": {
+        "title": "Uyku saatleri",
+        "bedtime": "Uykuya daldın",
+        "wake": "Uyandın",
+        "all": "Ortalama",
+        "workdays": "Hafta içi",
+        "weekend": "Hafta sonu",
+        "row": "{{bedtime}} ile {{wake}}",
+        "a11y": "{{label}}: uykuya dalış {{bedtime}}, uyanış {{wake}}",
+        "spread": "Gecelerin yarısı, ortanca uykuya dalış saatinden en fazla {{duration}} önce veya sonra başladı.",
+        "before": "Öncesinde ortalama {{bedtime}} ile {{wake}}.",
+        "hint": "En az 3 saatlik ana uyku sayılır, şekerlemeler sayılmaz. Hafta sonu, cumartesiye ve pazara geçen gecelerdir."
+      },
+      "pulse": {
+        "title": "Yüksek dinlenme nabzı",
+        "before": "Öncesinde {{days}} günün {{raised}} gününde.",
+        "latest": "Son",
+        "day": "{{norm}} yerine {{value}} bpm",
+        "shortNight": "Her zamankinden kısa bir geceden sonra: {{raisedNights}} yüksek günün {{raised}} gününde, diğer {{otherNights}} günün {{other}} gününde.",
+        "hint": "Birçok nedeni olabilir, örneğin enfeksiyon, stres, alkol veya az uyku. Teşhis değildir.",
+        "summary_one": "{{count}} günün {{raised}} gününde dinlenme nabzın yüksekti.",
+        "summary_other": "{{count}} günün {{raised}} gününde dinlenme nabzın yüksekti.",
+        "rule": "Yüksek, önceki dört haftadaki dinlenme nabzının en az {{bpm}} bpm üstü demektir."
+      },
+      "mood": {
+        "title": "Uyku saati, uyku evreleri ve dinlenme nabzına göre ruh hali",
+        "bedtime": "Önceki gece uykuya dalış",
+        "deep": "Önceki gece derin uyku",
+        "rem": "Önceki gece REM uykusu",
+        "awake": "Önceki gece uyanık",
+        "pulse": "Aynı gün dinlenme nabzı",
+        "pulseNext": "Önceki gün dinlenme nabzı",
+        "bands": {
+          "earlier": "daha erken",
+          "later": "daha geç",
+          "less": "daha az",
+          "more": "daha fazla",
+          "raised": "yüksek",
+          "notRaised": "yüksek değil",
+          "usual": "olağan"
+        },
+        "hint": "Olağan aralık, son bir yıldaki gecelerinin ortadaki yarısıdır. Neden göstermez.",
+        "usual": "Genelde {{low}} ile {{high}} arası",
+        "pick": {
+          "bedtime": "Saat",
+          "deep": "Derin",
+          "rem": "REM",
+          "awake": "Uyanık",
+          "pulse": "Nabız"
+        },
+        "hintPulse": "Yüksek, önceki dört haftadaki dinlenme nabzının en az {{bpm}} bpm üstü demektir. Neden göstermez."
+      },
+      "more": "Daha fazla göster",
+      "less": "Daha az göster"
     }
   },
   "outlook": {
@@ -1122,7 +1195,9 @@
       "steps": "Adımlar",
       "exercise": "Egzersiz",
       "restingHr": "Dinlenme nabzı",
-      "bpm": "{{value}} bpm"
+      "bpm": "{{value}} bpm",
+      "sleepTimes": "{{start}} ile {{end}}",
+      "sleepStages": "Derin {{deep}} · REM {{rem}} · uyanık {{awake}}"
     }
   },
   "achievements": {

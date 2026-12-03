@@ -65,6 +65,14 @@ function sampleHealth(db: Database) {
       sleep_minutes: i % 11 === 0 ? null : Math.round(420 + wave * 50),
       resting_hr: Math.round(60 + Math.sin(i * 0.9) * 3),
       exercise_minutes: i % 3 === 0 ? 30 + (i % 40) : null,
+      // Stages on most nights, start and end on every night with sleep.
+      ...(i % 11 === 0
+        ? {}
+        : {
+            sleep_start: Math.round(-45 + wave * 40),
+            sleep_end: Math.round(400 + wave * 30),
+            ...(i % 5 === 0 ? {} : { light_minutes: 230, deep_minutes: Math.round(70 + wave * 20), rem_minutes: Math.round(95 - wave * 15), awake_minutes: 20 + (i % 4) * 10 }),
+          }),
     });
   }
   replaceHealthDays(db, addDaysToDateString(today, -364), today, rows);
@@ -94,9 +102,10 @@ const SCALE_TABS: Record<string, (string | RegExp)[]> = {
 /** A scale's own page. */
 const SCALE_DETAIL = ['Energie im Verlauf', 'Stimmung je Energie', 'Aktivitäten und Energie', 'Energie nach Wochentag'];
 const HEALTH_TABS: Record<string, (string | RegExp)[]> = {
-  Gesundheit: [/ im Verlauf$/, 'Ziele und Serien', / nach Wochentag$/, 'Bestwerte'],
+  Gesundheit: [/ im Verlauf$/, 'Schlafenszeiten', 'Schlafphasen', 'Erhöhter Ruhepuls', 'Ziele und Serien', / nach Wochentag$/, 'Bestwerte'],
   Zusammenhänge: [
     'Stimmung nach Schlaf und Bewegung',
+    'Stimmung nach Schlafzeit, Schlafphasen und Ruhepuls',
     'Gute und schwierige Tage',
     'Stimmung und Körper',
     /^Aktivitäten und (Schlaf|Schritte|Puls|Training)$/,

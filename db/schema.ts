@@ -263,6 +263,23 @@ export const healthDays = sqliteTable('health_days', {
   /** Mean resting heart rate of the day, beats per minute, rounded. */
   resting_hr: integer('resting_hr'),
   exercise_minutes: integer('exercise_minutes'),
+  /**
+   * Stages of the main sleep (the longest session that ended on this day, at least
+   * `MAIN_SLEEP_MIN_MINUTES`), in minutes. Null when that session has no light, deep or REM stages
+   * (phones and some apps only record start and end).
+   */
+  deep_minutes: integer('deep_minutes'),
+  rem_minutes: integer('rem_minutes'),
+  light_minutes: integer('light_minutes'),
+  /** Awake (also awake in bed and out of bed) inside the main sleep; null like the stages. */
+  awake_minutes: integer('awake_minutes'),
+  /**
+   * Start of the main sleep in minutes from midnight of this day, in the offset the device recorded:
+   * 23:30 the evening before is -30, 00:40 is 40. Null without a main sleep.
+   */
+  sleep_start: integer('sleep_start'),
+  /** End of the main sleep in minutes from midnight of this day (06:45 is 405). */
+  sleep_end: integer('sleep_end'),
   synced_at: text('synced_at').notNull(),
   /** Came from a backup, not from a sync on this device. A sync with values for the day takes it over. */
   restored: integer('restored', { mode: 'boolean' }).notNull().default(false),

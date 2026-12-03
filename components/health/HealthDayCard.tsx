@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText, Card } from '@/components/ui';
 import type { HealthDay } from '@/db/schema';
-import { formatDuration, formatSteps } from '@/lib/health/format';
+import { formatClock, formatDuration, formatSteps } from '@/lib/health/format';
 import { upper } from '@/lib/i18n/language';
 import type { IconName } from '@/lib/icons';
 import { radius, spacing, useTheme } from '@/lib/theme';
@@ -32,6 +32,12 @@ export function HealthDayCard({ day }: Props) {
   }
   if (day.resting_hr !== null) tiles.push({ key: 'hr', icon: 'heart-pulse', value: t('health.day.bpm', { value: day.resting_hr }), label: t('health.day.restingHr') });
   if (tiles.length === 0) return null;
+  const sleepLines = [
+    day.sleep_start !== null && day.sleep_end !== null ? t('health.day.sleepTimes', { start: formatClock(day.sleep_start), end: formatClock(day.sleep_end) }) : null,
+    day.deep_minutes !== null
+      ? t('health.day.sleepStages', { deep: formatDuration(day.deep_minutes), rem: formatDuration(day.rem_minutes ?? 0), awake: formatDuration(day.awake_minutes ?? 0) })
+      : null,
+  ].filter((line): line is string => line !== null);
 
   return (
     <Card>
@@ -56,6 +62,14 @@ export function HealthDayCard({ day }: Props) {
           );
         })}
       </View>
+      {sleepLines.length > 0 ? (
+        <View style={styles.sleep} accessible accessibilityLabel={`${t('health.day.sleep')}: ${sleepLines.join(', ')}`}>
+          <MaterialCommunityIcons name="weather-night" size={16} color={colors.textMuted} />
+          <AppText variant="caption" muted style={styles.text}>
+            {sleepLines.join(' · ')}
+          </AppText>
+        </View>
+      ) : null}
     </Card>
   );
 }
@@ -65,4 +79,5 @@ const styles = StyleSheet.create({
   tile: { width: '50%', flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingRight: spacing.sm },
   icon: { width: 36, height: 36, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
   text: { flex: 1 },
+  sleep: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
 });

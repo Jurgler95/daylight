@@ -97,6 +97,13 @@ export const healthDaySchema = z.object({
   sleep_minutes: minutes,
   resting_hr: z.number().int().positive().nullable(),
   exercise_minutes: minutes,
+  // Since the sleep stages (backups before them have none of these fields).
+  deep_minutes: minutes.default(null),
+  rem_minutes: minutes.default(null),
+  light_minutes: minutes.default(null),
+  awake_minutes: minutes.default(null),
+  sleep_start: z.number().int().min(-24 * 60).max(24 * 60).nullable().default(null),
+  sleep_end: z.number().int().min(0).max(24 * 60).nullable().default(null),
   synced_at: isoTimestamp,
 });
 

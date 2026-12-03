@@ -1,3 +1,4 @@
+import { NO_SLEEP_DETAILS } from '@/db/repositories/health';
 import type { HealthDay } from '@/db/schema';
 import { addDaysToDateString, type DateString } from '@/lib/dates';
 
@@ -123,7 +124,7 @@ const input = (list: EntryFacts[], rest: Partial<LinksInput> = {}): LinksInput =
   today: '2026-12-31' as DateString,
   ...rest,
 });
-const health = (date: string, steps: number | null, sleep: number | null = null): HealthDay => ({ date, steps, sleep_minutes: sleep, resting_hr: null, exercise_minutes: null, synced_at: '', restored: false });
+const health = (date: string, steps: number | null, sleep: number | null = null): HealthDay => ({ date, steps, sleep_minutes: sleep, resting_hr: null, exercise_minutes: null, synced_at: '', restored: false, ...NO_SLEEP_DETAILS });
 
 describe('the diary as rows', () => {
   it('goes through buildDays: several entries a day give one row with their mean, all activities and summed minutes', () => {

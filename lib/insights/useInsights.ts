@@ -11,6 +11,7 @@ import { buildDays, dayTexts, type InsightDay } from './days';
 import { activityDetail, levelDetail, type ActivityDetail, type LevelDetail } from './detail';
 import { healthMood, type HealthMood } from './health';
 import { healthStats, type HealthStats } from './healthStats';
+import { sleepInsights, type SleepInsights } from './sleep';
 import { buildInsights, type Insights } from './overview';
 import type { InsightRange } from './range';
 import { compareScales, scaleHealthLinks, scalePairLinks, scaleStats, type ScaleComparison, type ScaleFacts, type ScaleHealthLink, type ScaleInsight, type ScalePairLink } from './scales';
@@ -98,6 +99,7 @@ export function useLevelScales(level: MoodLevel, scales: readonly ScaleFacts[]):
 export interface HealthInsights {
   mood: HealthMood;
   stats: HealthStats;
+  sleep: SleepInsights;
 }
 
 /** Health values, and how they line up with mood and activities, for the range; null while nothing came from Health Connect. */
@@ -108,6 +110,7 @@ export function useHealthInsights(insights: Insights, today: DateString): Health
     return {
       mood: healthMood(insights.days, rows, today),
       stats: healthStats({ health: rows, allDays: insights.allDays, window: insights.window, previous: insights.previous, today }),
+      sleep: sleepInsights({ health: rows, allDays: insights.allDays, window: insights.window, previous: insights.previous }),
     };
   }, [insights, today]);
 }

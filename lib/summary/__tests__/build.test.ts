@@ -1,3 +1,4 @@
+import { NO_SLEEP_DETAILS } from '@/db/repositories/health';
 import type { HealthDay } from '@/db/schema';
 import { addDaysToDateString, type DateString } from '@/lib/dates';
 import { buildDays } from '@/lib/insights/days';
@@ -182,7 +183,7 @@ describe('year', () => {
       resting_hr: null,
       exercise_minutes: null,
       synced_at: '2026-08-01T00:00:00Z',
-      restored: false,
+      restored: false, ...NO_SLEEP_DETAILS,
     }));
     expect(year(source(diary(), { today: d('2027-01-02') })).health).toBeNull();
     const summary = year(source(diary(), { today: d('2027-01-02'), health }));
@@ -331,7 +332,7 @@ describe('speed (E13)', () => {
       resting_hr: 60,
       exercise_minutes: 20,
       synced_at: '2026-12-31T00:00:00Z',
-      restored: false,
+      restored: false, ...NO_SLEEP_DETAILS,
     }));
     const s = source(entries, {
       today: d('2026-12-30'),

@@ -873,6 +873,79 @@
       "mood": "Op dagen met ‘{{word}}’ gemiddeld {{with}} in plaats van {{without}}",
       "noDays": "Dit woord staat in geen enkele notitie",
       "open": "Opent de pagina van dit woord"
+    },
+    "sleep": {
+      "stages": {
+        "title": "Slaapfasen",
+        "light": "Licht",
+        "deep": "Diep",
+        "rem": "REM",
+        "awake": "Wakker",
+        "share": "{{share}}%",
+        "a11y": "{{stage}}: gemiddeld {{duration}}, {{share}} procent",
+        "before": "Ervoor: diep {{deep}}, REM {{rem}}, wakker {{awake}}",
+        "nights_one": "Uit {{count}} nacht met slaapfasen.",
+        "nights_other": "Uit {{count}} nachten met slaapfasen.",
+        "names": {
+          "deep": "Diepe slaap",
+          "rem": "REM-slaap",
+          "awake": "Wakker in de nacht"
+        }
+      },
+      "times": {
+        "title": "Slaaptijden",
+        "bedtime": "In slaap gevallen",
+        "wake": "Wakker geworden",
+        "all": "Gemiddeld",
+        "workdays": "Doordeweeks",
+        "weekend": "In het weekend",
+        "row": "{{bedtime}} tot {{wake}}",
+        "a11y": "{{label}}: in slaap gevallen {{bedtime}}, wakker geworden {{wake}}",
+        "spread": "De helft van de nachten begon hooguit {{duration}} voor of na je middelste inslaaptijd.",
+        "before": "Ervoor gemiddeld {{bedtime}} tot {{wake}}.",
+        "hint": "Telt de hoofdslaap vanaf 3 uur, zonder dutjes. Weekend zijn de nachten naar zaterdag en zondag."
+      },
+      "pulse": {
+        "title": "Verhoogde hartslag in rust",
+        "before": "Ervoor op {{raised}} van {{days}} dagen.",
+        "latest": "Laatste",
+        "day": "{{value}} in plaats van {{norm}} spm",
+        "shortNight": "Na een kortere nacht dan gebruikelijk: {{raised}} van {{raisedNights}} verhoogde dagen, {{other}} van {{otherNights}} overige.",
+        "hint": "Kan veel oorzaken hebben, zoals een infectie, stress, alcohol of weinig slaap. Geen diagnose.",
+        "summary_one": "Je hartslag in rust was verhoogd op {{raised}} van {{count}} dag.",
+        "summary_other": "Je hartslag in rust was verhoogd op {{raised}} van {{count}} dagen.",
+        "rule": "Verhoogd betekent minstens {{bpm}} spm boven je hartslag in rust van de vier weken ervoor."
+      },
+      "mood": {
+        "title": "Stemming naar slaaptijd, slaapfasen en hartslag in rust",
+        "bedtime": "In slaap gevallen de nacht ervoor",
+        "deep": "Diepe slaap de nacht ervoor",
+        "rem": "REM-slaap de nacht ervoor",
+        "awake": "Wakker de nacht ervoor",
+        "pulse": "Hartslag in rust op dezelfde dag",
+        "pulseNext": "Hartslag in rust de dag ervoor",
+        "bands": {
+          "earlier": "eerder",
+          "later": "later",
+          "less": "minder",
+          "more": "meer",
+          "raised": "verhoogd",
+          "notRaised": "niet verhoogd",
+          "usual": "gebruikelijk"
+        },
+        "hint": "Gebruikelijk is de middelste helft van je nachten in het afgelopen jaar. Toont geen oorzaak.",
+        "usual": "Meestal {{low}} tot {{high}}",
+        "pick": {
+          "bedtime": "Tijd",
+          "deep": "Diep",
+          "rem": "REM",
+          "awake": "Wakker",
+          "pulse": "Pols"
+        },
+        "hintPulse": "Verhoogd betekent minstens {{bpm}} spm boven de hartslag in rust van de vier weken ervoor. Toont geen oorzaak."
+      },
+      "more": "Meer tonen",
+      "less": "Minder tonen"
     }
   },
   "outlook": {
@@ -1122,7 +1195,9 @@
       "steps": "Stappen",
       "exercise": "Beweging",
       "restingHr": "Hartslag in rust",
-      "bpm": "{{value}} spm"
+      "bpm": "{{value}} spm",
+      "sleepTimes": "{{start}} tot {{end}}",
+      "sleepStages": "Diep {{deep}} · REM {{rem}} · wakker {{awake}}"
     }
   },
   "achievements": {

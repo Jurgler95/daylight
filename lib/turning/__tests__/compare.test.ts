@@ -1,3 +1,4 @@
+import { NO_SLEEP_DETAILS } from '@/db/repositories/health';
 import type { HealthDay } from '@/db/schema';
 import { addDaysToDateString, type DateString } from '@/lib/dates';
 import { buildDays, type EntryFacts } from '@/lib/insights';
@@ -69,7 +70,7 @@ describe('compareTurningPoint', () => {
       resting_hr: null,
       exercise_minutes: null,
       synced_at: 'X',
-      restored: false,
+      restored: false, ...NO_SLEEP_DETAILS,
     }));
     const result = compareTurningPoint({ days, health, date: turn, span: '30', today: d('2026-09-01') });
     expect(result.health.find((row) => row.metric === 'steps')).toMatchObject({ metric: 'steps', before: 4000, after: 8000 });
@@ -85,7 +86,7 @@ describe('compareTurningPoint', () => {
       resting_hr: null,
       exercise_minutes: null,
       synced_at: 'X',
-      restored: false,
+      restored: false, ...NO_SLEEP_DETAILS,
     }));
     const result = compareTurningPoint({ days, health, date: turn, span: '30', today });
     expect(result.health.find((row) => row.metric === 'steps')).toEqual({ metric: 'steps', before: 8000, after: 8000, verdict: null });

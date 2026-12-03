@@ -137,6 +137,8 @@ function shape(data: SampleData, today: DateString, plan: Plan): SampleData {
 
 function health(entries: SampleData['entries'], today: DateString, plan: Plan) {
   const random = createRandom(11);
+  // Eigener Zufall für Schlafzeiten und -phasen, damit Schritte, Schlaf und Puls gleich bleiben
+  const details = createRandom(23);
   const expEnd = addDaysToDateString(plan.expStart, plan.expDays - 1);
   const levels = new Map<string, { level: number; sleep: string; nature: boolean }>();
   for (const entry of entries) {
@@ -151,10 +153,23 @@ function health(entries: SampleData['entries'], today: DateString, plan: Plan) {
     if (!day || random.chance(0.05)) continue;
     const during = date >= plan.expStart && date <= expEnd;
     const sleepMean = (day.sleep === 'Gut' ? 455 : day.sleep === 'Schlecht' ? 365 : 415) + (day.level - 3.7) * 24;
+    const sleepMinutes = Math.round(random.normal(sleepMean, 26, 250, 560));
+    const weekday = new Date(`${date}T12:00:00Z`).getUTCDay();
+    const weekend = weekday === 0 || weekday === 6;
+    const awake = Math.round(details.normal(day.sleep === 'Schlecht' ? 42 : 22, 9, 4, 90));
+    const deep = Math.round(sleepMinutes * details.normal(0.12 + (day.level - 3) * 0.025, 0.025, 0.05, 0.25));
+    const rem = Math.round(sleepMinutes * details.normal(0.21 + (day.level - 3) * 0.015, 0.03, 0.1, 0.3));
+    const start = Math.round(details.normal((weekend ? -20 : -65) + (day.sleep === 'Schlecht' ? 35 : 0) - (day.level - 3.7) * 12, 22, -180, 120));
     days.push({
       date,
       steps: Math.round(random.normal(5600 + (day.level - 3.7) * 2600 + (day.nature ? 3500 : 0) + (during ? 2500 : 0), 2300, 900, 21000)),
-      sleep_minutes: Math.round(random.normal(sleepMean, 26, 250, 560)),
+      sleep_minutes: sleepMinutes,
+      deep_minutes: deep,
+      rem_minutes: rem,
+      light_minutes: sleepMinutes - deep - rem,
+      awake_minutes: awake,
+      sleep_start: start,
+      sleep_end: start + sleepMinutes + awake,
       resting_hr: Math.round(random.normal(day.sleep === 'Schlecht' ? 65 : 60, 2, 52, 74)),
       exercise_minutes: random.chance(during ? 0.8 : 0.08 + 0.06 * day.level) ? Math.round(random.normal(38, 10, 15, 90)) : 0,
       synced_at: `${date}T21:00:00.000Z`,

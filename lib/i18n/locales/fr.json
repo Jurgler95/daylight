@@ -916,6 +916,81 @@
       "mood": "Les jours avec « {{word}} », {{with}} en moyenne au lieu de {{without}}",
       "noDays": "Ce mot ne figure dans aucune note",
       "open": "Ouvre la page de ce mot"
+    },
+    "sleep": {
+      "stages": {
+        "title": "Phases du sommeil",
+        "light": "Léger",
+        "deep": "Profond",
+        "rem": "REM",
+        "awake": "Éveillé",
+        "share": "{{share}} %",
+        "a11y": "{{stage}} : {{duration}} en moyenne, {{share}} pour cent",
+        "before": "Avant : profond {{deep}}, REM {{rem}}, éveillé {{awake}}",
+        "nights_one": "Sur {{count}} nuit avec phases du sommeil.",
+        "nights_other": "Sur {{count}} nuits avec phases du sommeil.",
+        "nights_many": "Sur {{count}} nuits avec phases du sommeil.",
+        "names": {
+          "deep": "Sommeil profond",
+          "rem": "Sommeil REM",
+          "awake": "Éveillé la nuit"
+        }
+      },
+      "times": {
+        "title": "Heures de sommeil",
+        "bedtime": "Endormi",
+        "wake": "Réveillé",
+        "all": "En moyenne",
+        "workdays": "En semaine",
+        "weekend": "Le week-end",
+        "row": "{{bedtime}} à {{wake}}",
+        "a11y": "{{label}} : endormi à {{bedtime}}, réveillé à {{wake}}",
+        "spread": "La moitié des nuits a commencé au plus {{duration}} avant ou après ton heure d’endormissement médiane.",
+        "before": "Avant, en moyenne {{bedtime}} à {{wake}}.",
+        "hint": "Seul le sommeil principal à partir de 3 heures compte, sans les siestes. Le week-end, ce sont les nuits vers le samedi et le dimanche."
+      },
+      "pulse": {
+        "title": "Pouls au repos élevé",
+        "before": "Avant : {{raised}} jours sur {{days}}.",
+        "latest": "Dernier",
+        "day": "{{value}} au lieu de {{norm}} bpm",
+        "shortNight": "Après une nuit plus courte que d’habitude : {{raised}} sur {{raisedNights}} jours élevés, {{other}} sur {{otherNights}} autres.",
+        "hint": "Peut avoir de nombreuses causes, comme une infection, le stress, l’alcool ou peu de sommeil. Pas un diagnostic.",
+        "summary_one": "Ton pouls au repos était élevé {{raised}} jour sur {{count}}.",
+        "summary_other": "Ton pouls au repos était élevé pendant {{raised}} des {{count}} jours.",
+        "summary_many": "Ton pouls au repos était élevé pendant {{raised}} des {{count}} jours.",
+        "rule": "Élevé signifie au moins {{bpm}} bpm au-dessus de ton pouls au repos des quatre semaines précédentes."
+      },
+      "mood": {
+        "title": "Humeur selon l’heure du coucher, les phases du sommeil et le pouls au repos",
+        "bedtime": "Endormi la nuit précédente",
+        "deep": "Sommeil profond la nuit précédente",
+        "rem": "Sommeil REM la nuit précédente",
+        "awake": "Éveillé la nuit précédente",
+        "pulse": "Pouls au repos le même jour",
+        "pulseNext": "Pouls au repos la veille",
+        "bands": {
+          "earlier": "plus tôt",
+          "later": "plus tard",
+          "less": "moins",
+          "more": "plus",
+          "raised": "élevé",
+          "notRaised": "non élevé",
+          "usual": "habituel"
+        },
+        "hint": "L’habituel correspond à la moitié centrale de tes nuits de la dernière année. Ne montre pas de cause.",
+        "usual": "Habituellement de {{low}} à {{high}}",
+        "pick": {
+          "bedtime": "Heure",
+          "deep": "Profond",
+          "rem": "REM",
+          "awake": "Éveil",
+          "pulse": "Pouls"
+        },
+        "hintPulse": "Élevé signifie au moins {{bpm}} bpm au-dessus du pouls au repos des quatre semaines précédentes. Ne montre pas de cause."
+      },
+      "more": "Afficher plus",
+      "less": "Afficher moins"
     }
   },
   "outlook": {
@@ -1171,7 +1246,9 @@
       "steps": "Pas",
       "exercise": "Exercice",
       "restingHr": "Pouls au repos",
-      "bpm": "{{value}} bpm"
+      "bpm": "{{value}} bpm",
+      "sleepTimes": "{{start}} à {{end}}",
+      "sleepStages": "Profond {{deep}} · REM {{rem}} · éveillé {{awake}}"
     }
   },
   "achievements": {

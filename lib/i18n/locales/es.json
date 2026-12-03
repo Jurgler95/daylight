@@ -916,6 +916,81 @@
       "mood": "Los días con «{{word}}», de media {{with}} en vez de {{without}}",
       "noDays": "Esta palabra no aparece en ninguna nota",
       "open": "Abre la página de esta palabra"
+    },
+    "sleep": {
+      "stages": {
+        "title": "Fases del sueño",
+        "light": "Ligero",
+        "deep": "Profundo",
+        "rem": "REM",
+        "awake": "Despierto",
+        "share": "{{share}} %",
+        "a11y": "{{stage}}: {{duration}} de promedio, {{share}} por ciento",
+        "before": "Antes: profundo {{deep}}, REM {{rem}}, despierto {{awake}}",
+        "nights_one": "De {{count}} noche con fases del sueño.",
+        "nights_other": "De {{count}} noches con fases del sueño.",
+        "nights_many": "De {{count}} noches con fases del sueño.",
+        "names": {
+          "deep": "Sueño profundo",
+          "rem": "Sueño REM",
+          "awake": "Despierto por la noche"
+        }
+      },
+      "times": {
+        "title": "Horas de sueño",
+        "bedtime": "Te dormiste",
+        "wake": "Te despertaste",
+        "all": "De promedio",
+        "workdays": "Entre semana",
+        "weekend": "En fin de semana",
+        "row": "{{bedtime}} a {{wake}}",
+        "a11y": "{{label}}: dormido a las {{bedtime}}, despierto a las {{wake}}",
+        "spread": "La mitad de las noches empezó como mucho {{duration}} antes o después de tu hora mediana de dormirte.",
+        "before": "Antes, de promedio {{bedtime}} a {{wake}}.",
+        "hint": "Cuenta el sueño principal de al menos 3 horas, sin siestas. El fin de semana son las noches hacia el sábado y el domingo."
+      },
+      "pulse": {
+        "title": "Pulso en reposo elevado",
+        "before": "Antes, en {{raised}} de {{days}} días.",
+        "latest": "Último",
+        "day": "{{value}} en lugar de {{norm}} lpm",
+        "shortNight": "Tras una noche más corta de lo habitual: {{raised}} de {{raisedNights}} días elevados, {{other}} de {{otherNights}} del resto.",
+        "hint": "Puede tener muchas causas, como una infección, estrés, alcohol o poco sueño. No es un diagnóstico.",
+        "summary_one": "Tu pulso en reposo estuvo elevado en {{raised}} de {{count}} día.",
+        "summary_other": "Tu pulso en reposo estuvo elevado en {{raised}} de {{count}} días.",
+        "summary_many": "Tu pulso en reposo estuvo elevado en {{raised}} de {{count}} días.",
+        "rule": "Elevado significa al menos {{bpm}} lpm por encima de tu pulso en reposo de las cuatro semanas anteriores."
+      },
+      "mood": {
+        "title": "Ánimo según hora de dormir, fases del sueño y pulso en reposo",
+        "bedtime": "Hora de dormir la noche anterior",
+        "deep": "Sueño profundo la noche anterior",
+        "rem": "Sueño REM la noche anterior",
+        "awake": "Despierto la noche anterior",
+        "pulse": "Pulso en reposo el mismo día",
+        "pulseNext": "Pulso en reposo el día anterior",
+        "bands": {
+          "earlier": "antes",
+          "later": "después",
+          "less": "menos",
+          "more": "más",
+          "raised": "elevado",
+          "notRaised": "no elevado",
+          "usual": "habitual"
+        },
+        "hint": "Lo habitual es la mitad central de tus noches del último año. No muestra causas.",
+        "usual": "Habitualmente de {{low}} a {{high}}",
+        "pick": {
+          "bedtime": "Hora",
+          "deep": "Profundo",
+          "rem": "REM",
+          "awake": "Vigilia",
+          "pulse": "Pulso"
+        },
+        "hintPulse": "Elevado significa al menos {{bpm}} lpm por encima del pulso en reposo de las cuatro semanas anteriores. No muestra causas."
+      },
+      "more": "Mostrar más",
+      "less": "Mostrar menos"
     }
   },
   "outlook": {
@@ -1171,7 +1246,9 @@
       "steps": "Pasos",
       "exercise": "Ejercicio",
       "restingHr": "Pulso en reposo",
-      "bpm": "{{value}} lpm"
+      "bpm": "{{value}} lpm",
+      "sleepTimes": "{{start}} a {{end}}",
+      "sleepStages": "Profundo {{deep}} · REM {{rem}} · despierto {{awake}}"
     }
   },
   "achievements": {

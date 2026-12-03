@@ -23,6 +23,12 @@ export function formatDurationShort(minutes: number): string {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')} h`;
 }
 
+/** "23:10" for -50, "06:45" for 405: minutes from midnight as a clock time, any day. */
+export function formatClock(minutes: number): string {
+  const total = ((Math.round(minutes) % 1440) + 1440) % 1440;
+  return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+}
+
 /** "72 bpm". */
 export function formatBpm(bpm: number): string {
   return `${Math.round(bpm)} bpm`;

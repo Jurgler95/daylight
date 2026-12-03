@@ -1,3 +1,4 @@
+import { NO_SLEEP_DETAILS } from '@/db/repositories/health';
 import type { HealthDay } from '@/db/schema';
 import { addDaysToDateString, type DateString } from '@/lib/dates';
 import { buildDays, type EntryFacts } from '@/lib/insights';
@@ -118,7 +119,7 @@ describe('compareExperiment', () => {
     const health: HealthDay[] = Array.from({ length: 560 }, (_, i) => {
       const date = addDaysToDateString(d('2025-01-01'), i);
       const inside = date >= experiment.start_date && date <= experiment.end_date;
-      return { date, steps: inside ? 12000 : 6000 + (i % 7) * 100, sleep_minutes: null, resting_hr: null, exercise_minutes: null, synced_at: 'x', restored: false };
+      return { date, steps: inside ? 12000 : 6000 + (i % 7) * 100, sleep_minutes: null, resting_hr: null, exercise_minutes: null, synced_at: 'x', restored: false, ...NO_SLEEP_DETAILS };
     });
     const result = compareExperiment({ ...input, health, today: d('2026-09-01') });
     expect(result.health.map((row) => row.metric)).toEqual(['steps', 'exercise']);
@@ -175,7 +176,7 @@ describe('afterwards (A-B-A)', () => {
     const health: HealthDay[] = Array.from({ length: 600 }, (_, i) => {
       const date = addDaysToDateString(d('2025-01-01'), i);
       const inside = date >= experiment.start_date && date <= experiment.end_date;
-      return { date, steps: inside ? 12000 : 6000, sleep_minutes: null, resting_hr: null, exercise_minutes: null, synced_at: 'x', restored: false };
+      return { date, steps: inside ? 12000 : 6000, sleep_minutes: null, resting_hr: null, exercise_minutes: null, synced_at: 'x', restored: false, ...NO_SLEEP_DETAILS };
     });
     const result = compareExperiment({ ...input, health, today: d('2026-09-01') });
     expect(result.afterwards).toMatchObject({ kind: 'ready', health: expect.arrayContaining([{ metric: 'steps', value: 6000 }]) });

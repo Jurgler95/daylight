@@ -916,6 +916,81 @@
       "mood": "Nei giorni con «{{word}}» in media {{with}} invece di {{without}}",
       "noDays": "Questa parola non compare in nessuna nota",
       "open": "Apre la pagina di questa parola"
+    },
+    "sleep": {
+      "stages": {
+        "title": "Fasi del sonno",
+        "light": "Leggero",
+        "deep": "Profondo",
+        "rem": "REM",
+        "awake": "Sveglio",
+        "share": "{{share}} %",
+        "a11y": "{{stage}}: in media {{duration}}, {{share}} percento",
+        "before": "Prima: profondo {{deep}}, REM {{rem}}, sveglio {{awake}}",
+        "nights_one": "Da {{count}} notte con fasi del sonno.",
+        "nights_other": "Da {{count}} notti con fasi del sonno.",
+        "nights_many": "Da {{count}} notti con fasi del sonno.",
+        "names": {
+          "deep": "Sonno profondo",
+          "rem": "Sonno REM",
+          "awake": "Sveglio di notte"
+        }
+      },
+      "times": {
+        "title": "Orari del sonno",
+        "bedtime": "Addormentato",
+        "wake": "Svegliato",
+        "all": "In media",
+        "workdays": "Durante la settimana",
+        "weekend": "Nel fine settimana",
+        "row": "{{bedtime}} a {{wake}}",
+        "a11y": "{{label}}: addormentato alle {{bedtime}}, svegliato alle {{wake}}",
+        "spread": "Metà delle notti è iniziata al massimo {{duration}} prima o dopo il tuo orario mediano di addormentamento.",
+        "before": "Prima, in media {{bedtime}} a {{wake}}.",
+        "hint": "Conta il sonno principale di almeno 3 ore, senza pisolini. Il fine settimana sono le notti verso sabato e domenica."
+      },
+      "pulse": {
+        "title": "Battito a riposo elevato",
+        "before": "Prima, in {{raised}} su {{days}} giorni.",
+        "latest": "Ultimo",
+        "day": "{{value}} invece di {{norm}} bpm",
+        "shortNight": "Dopo una notte più breve del solito: {{raised}} su {{raisedNights}} giorni elevati, {{other}} su {{otherNights}} degli altri.",
+        "hint": "Può avere molte cause, come un’infezione, stress, alcol o poco sonno. Non è una diagnosi.",
+        "summary_one": "Il tuo battito a riposo era elevato in {{raised}} su {{count}} giorno.",
+        "summary_other": "Il tuo battito a riposo era elevato in {{raised}} su {{count}} giorni.",
+        "summary_many": "Il tuo battito a riposo era elevato in {{raised}} su {{count}} giorni.",
+        "rule": "Elevato significa almeno {{bpm}} bpm sopra il tuo battito a riposo delle quattro settimane precedenti."
+      },
+      "mood": {
+        "title": "Umore secondo orario del sonno, fasi del sonno e battito a riposo",
+        "bedtime": "Addormentato la notte prima",
+        "deep": "Sonno profondo la notte prima",
+        "rem": "Sonno REM la notte prima",
+        "awake": "Sveglio la notte prima",
+        "pulse": "Battito a riposo lo stesso giorno",
+        "pulseNext": "Battito a riposo il giorno prima",
+        "bands": {
+          "earlier": "prima",
+          "later": "dopo",
+          "less": "meno",
+          "more": "più",
+          "raised": "elevato",
+          "notRaised": "non elevato",
+          "usual": "abituale"
+        },
+        "hint": "Il solito è la metà centrale delle tue notti dell’ultimo anno. Non mostra una causa.",
+        "usual": "Di solito da {{low}} a {{high}}",
+        "pick": {
+          "bedtime": "Ora",
+          "deep": "Profondo",
+          "rem": "REM",
+          "awake": "Veglia",
+          "pulse": "Battito"
+        },
+        "hintPulse": "Elevato significa almeno {{bpm}} bpm sopra il battito a riposo delle quattro settimane precedenti. Non mostra una causa."
+      },
+      "more": "Mostra di più",
+      "less": "Mostra di meno"
     }
   },
   "outlook": {
@@ -1171,7 +1246,9 @@
       "steps": "Passi",
       "exercise": "Allenamento",
       "restingHr": "Battito a riposo",
-      "bpm": "{{value}} bpm"
+      "bpm": "{{value}} bpm",
+      "sleepTimes": "{{start}} a {{end}}",
+      "sleepStages": "Profondo {{deep}} · REM {{rem}} · sveglio {{awake}}"
     }
   },
   "achievements": {

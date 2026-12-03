@@ -1,3 +1,4 @@
+import { NO_SLEEP_DETAILS } from '@/db/repositories/health';
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
@@ -90,7 +91,7 @@ export function diaryEntries(diary: Diary): EntryFacts[] {
 export function diaryHealth(diary: Diary): HealthDay[] {
   return diary.days.flatMap((day) =>
     day.health && Object.keys(day.health).length
-      ? [{ date: day.date, steps: day.health.steps ?? null, sleep_minutes: day.health.sleep_minutes ?? null, resting_hr: null, exercise_minutes: null, synced_at: '', restored: false }]
+      ? [{ date: day.date, steps: day.health.steps ?? null, sleep_minutes: day.health.sleep_minutes ?? null, resting_hr: null, exercise_minutes: null, synced_at: '', restored: false, ...NO_SLEEP_DETAILS }]
       : [],
   );
 }
