@@ -1,0 +1,4 @@
+• Analisi > Salute mostra orari e fasi del sonno da Health Connect
+• Novità: i giorni con battito a riposo elevato e, in Relazioni, l’umore secondo l’ora di addormentamento, le fasi del sonno e il battito
+• I riepiloghi sommano le scale di durata del mese e dell’anno
+• Sveglio a letto non conta più come sonno

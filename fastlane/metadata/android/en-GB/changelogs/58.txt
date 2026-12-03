@@ -1,0 +1,4 @@
+• Insights > Health shows bedtimes and sleep stages from Health Connect
+• New: days with a raised resting pulse, and under Connections your mood by bedtime, sleep stages and resting pulse
+• Summaries add up duration scales over the month and year
+• Awake in bed no longer counts as sleep

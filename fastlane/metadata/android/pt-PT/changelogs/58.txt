@@ -1,0 +1,4 @@
+• Análises > Saúde mostra horários de sono e fases do sono do Health Connect
+• Novo: dias com pulso em repouso elevado e, em Relações, seu humor por horário de dormir, fases do sono e pulso
+• Os resumos somam as escalas de duração do mês e do ano
+• Acordado na cama não conta mais como sono

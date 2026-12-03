@@ -1,0 +1,4 @@
+• Wgląd > Zdrowie pokazuje pory snu i fazy snu z Health Connect
+• Nowość: dni z podwyższonym tętnem spoczynkowym, a w Powiązaniach nastrój według pory zasypiania, faz snu i tętna
+• Podsumowania sumują skale czasu trwania za miesiąc i rok
+• Czuwanie w łóżku nie liczy się już jako sen

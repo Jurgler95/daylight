@@ -41,6 +41,72 @@ export function changesIn(release: Release, language: Language): string[] {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.3.1',
+    date: '2026-12-03',
+    changes: {
+      de: [
+        'Einblicke > Gesundheit zeigt Schlafenszeiten und Schlafphasen aus Health Connect',
+        'Neu: Tage mit erhöhtem Ruhepuls und unter Zusammenhänge die Stimmung nach Schlafzeit, Schlafphasen und Ruhepuls',
+        'Zusammenfassungen zählen Dauer-Skalen über Monat und Jahr zusammen',
+        'Wach im Bett zählt nicht mehr als Schlaf',
+      ],
+      en: [
+        'Insights > Health shows bedtimes and sleep stages from Health Connect',
+        'New: days with a raised resting pulse, and under Connections your mood by bedtime, sleep stages and resting pulse',
+        'Summaries add up duration scales over the month and year',
+        'Awake in bed no longer counts as sleep',
+      ],
+      es: [
+        'Análisis > Salud muestra horarios de sueño y fases del sueño de Health Connect',
+        'Nuevo: días con el pulso en reposo elevado y, en Relaciones, tu estado de ánimo según la hora de dormir, las fases del sueño y el pulso',
+        'Los resúmenes suman las escalas de duración del mes y del año',
+        'Estar despierto en la cama ya no cuenta como sueño',
+      ],
+      pt: [
+        'Análises > Saúde mostra horários de sono e fases do sono do Health Connect',
+        'Novo: dias com pulso em repouso elevado e, em Relações, seu humor por horário de dormir, fases do sono e pulso',
+        'Os resumos somam as escalas de duração do mês e do ano',
+        'Acordado na cama não conta mais como sono',
+      ],
+      fr: [
+        'Aperçus > Santé affiche les horaires et les phases de sommeil de Health Connect',
+        'Nouveau : les jours avec un pouls au repos élevé et, dans Liens, ton humeur selon l’heure du coucher, les phases de sommeil et le pouls',
+        'Les résumés additionnent les échelles de durée sur le mois et l’année',
+        'Être éveillé au lit ne compte plus comme du sommeil',
+      ],
+      it: [
+        'Analisi > Salute mostra orari e fasi del sonno da Health Connect',
+        'Novità: i giorni con battito a riposo elevato e, in Relazioni, l’umore secondo l’ora di addormentamento, le fasi del sonno e il battito',
+        'I riepiloghi sommano le scale di durata del mese e dell’anno',
+        'Sveglio a letto non conta più come sonno',
+      ],
+      nl: [
+        'Inzichten > Gezondheid toont slaaptijden en slaapfasen uit Health Connect',
+        'Nieuw: dagen met een verhoogde rusthartslag en onder Verbanden je stemming per bedtijd, slaapfasen en rusthartslag',
+        'Samenvattingen tellen duurschalen over de maand en het jaar op',
+        'Wakker in bed telt niet meer als slaap',
+      ],
+      pl: [
+        'Wgląd > Zdrowie pokazuje pory snu i fazy snu z Health Connect',
+        'Nowość: dni z podwyższonym tętnem spoczynkowym, a w Powiązaniach nastrój według pory zasypiania, faz snu i tętna',
+        'Podsumowania sumują skale czasu trwania za miesiąc i rok',
+        'Czuwanie w łóżku nie liczy się już jako sen',
+      ],
+      tr: [
+        'İçgörüler > Sağlık, Health Connect’ten uyku saatlerini ve uyku evrelerini gösterir',
+        'Yeni: dinlenme nabzının yüksek olduğu günler ve Bağlantılar’da uyku saatine, uyku evrelerine ve nabza göre ruh halin',
+        'Özetler süre ölçeklerini ay ve yıl boyunca toplar',
+        'Yatakta uyanık geçen süre artık uyku sayılmaz',
+      ],
+      id: [
+        'Wawasan > Kesehatan menampilkan jam tidur dan fase tidur dari Health Connect',
+        'Baru: hari dengan denyut istirahat tinggi, dan di Hubungan suasana hatimu menurut jam tidur, fase tidur, dan denyut',
+        'Ringkasan menjumlahkan skala durasi selama sebulan dan setahun',
+        'Terjaga di tempat tidur tidak lagi dihitung sebagai tidur',
+      ],
+    },
+  },
+  {
     version: '1.3.0',
     store: true,
     date: '2026-12-02',

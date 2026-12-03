@@ -1,0 +1,4 @@
+• Inzichten > Gezondheid toont slaaptijden en slaapfasen uit Health Connect
+• Nieuw: dagen met een verhoogde rusthartslag en onder Verbanden je stemming per bedtijd, slaapfasen en rusthartslag
+• Samenvattingen tellen duurschalen over de maand en het jaar op
+• Wakker in bed telt niet meer als slaap

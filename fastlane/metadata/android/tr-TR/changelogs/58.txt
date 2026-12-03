@@ -1,0 +1,4 @@
+• İçgörüler > Sağlık, Health Connect’ten uyku saatlerini ve uyku evrelerini gösterir
+• Yeni: dinlenme nabzının yüksek olduğu günler ve Bağlantılar’da uyku saatine, uyku evrelerine ve nabza göre ruh halin
+• Özetler süre ölçeklerini ay ve yıl boyunca toplar
+• Yatakta uyanık geçen süre artık uyku sayılmaz

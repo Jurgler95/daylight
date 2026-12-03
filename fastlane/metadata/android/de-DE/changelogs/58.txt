@@ -1,0 +1,4 @@
+• Einblicke > Gesundheit zeigt Schlafenszeiten und Schlafphasen aus Health Connect
+• Neu: Tage mit erhöhtem Ruhepuls und unter Zusammenhänge die Stimmung nach Schlafzeit, Schlafphasen und Ruhepuls
+• Zusammenfassungen zählen Dauer-Skalen über Monat und Jahr zusammen
+• Wach im Bett zählt nicht mehr als Schlaf

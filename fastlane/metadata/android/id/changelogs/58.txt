@@ -1,0 +1,4 @@
+• Wawasan > Kesehatan menampilkan jam tidur dan fase tidur dari Health Connect
+• Baru: hari dengan denyut istirahat tinggi, dan di Hubungan suasana hatimu menurut jam tidur, fase tidur, dan denyut
+• Ringkasan menjumlahkan skala durasi selama sebulan dan setahun
+• Terjaga di tempat tidur tidak lagi dihitung sebagai tidur
