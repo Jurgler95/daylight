@@ -1211,15 +1211,24 @@
   },
   "reminderPrompt": {
     "title": "Krótkie przypomnienie wieczorem?",
-    "body": "Wieczorne przypomnienie pomaga utrzymać serię. Dyskretne, a wszystko zostaje na tym urządzeniu.",
+    "body": "Żeby jutro znów o tym pamiętać. Dyskretne, a wszystko zostaje na tym urządzeniu.",
     "time": "Godzina wieczorem",
     "morning": "Jeśli zabraknie dnia, przypomnę Ci o nim następnego ranka.",
     "remind": "Przypominaj mi",
     "remindHint": "Prosi o zgodę na powiadomienia",
     "later": "Później",
-    "laterHint": "Więcej nie zapytam. Przypomnienie włączysz w Więcej › Przypomnienie",
+    "laterHint": "Zamyka okno. Przypomnienie włączysz w każdej chwili w Więcej › Przypomnienie",
     "denied": "Możesz je włączyć w każdej chwili w Więcej › Przypomnienie.",
     "ok": "OK"
+  },
+  "reminderCard": {
+    "title_one": "{{count}} dzień z wpisem. Przypominać wieczorem?",
+    "title_few": "{{count}} dni z wpisem. Przypominać wieczorem?",
+    "title_many": "{{count}} dni z wpisem. Przypominać wieczorem?",
+    "title_other": "{{count}} dnia z wpisem. Przypominać wieczorem?",
+    "body": "Jedno powiadomienie o {{time}}, jeśli dzień nie ma jeszcze wpisu. Godzinę zmienisz później.",
+    "later": "Nie teraz",
+    "laterHint": "Więcej nie zapytam. Przypomnienie włączysz w Więcej › Przypomnienie"
   },
   "lock": {
     "title": "Blokada aplikacji",

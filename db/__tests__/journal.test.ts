@@ -1,5 +1,6 @@
 import {
   addPhotos,
+  countEntryDays,
   countRows,
   createActivity,
   createEntry,
@@ -176,6 +177,7 @@ describe('entries', () => {
     expect(details[2]).toMatchObject({ level: 4, note: null, activity_ids: [tired.id, calm.id], scales: [{ scale_id: energy.id, value: 3 }] });
     expect(details[0]).toMatchObject({ note_title: 'Titel', note: 'Text', source: 'app', activity_ids: [] });
     expect(firstEntryDate(db)).toBe('2026-03-01');
+    expect(countEntryDays(db)).toBe(2);
     expect([hasEntryOn(db, '2026-03-01'), hasEntryOn(db, '2026-03-02'), hasEntryOn(db, '2026-03-03')]).toEqual([true, true, false]);
   });
 

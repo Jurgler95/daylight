@@ -9,8 +9,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TimeRow } from '@/components/settings/TimeRow';
 import { AppText, Button } from '@/components/ui';
 import { haptics } from '@/lib/haptics';
+import { getDb } from '@/db';
+import { countEntryDays } from '@/db/repositories/entries';
 import { notificationsAvailable, requestPermission, shouldOfferReminder } from '@/lib/notifications';
 import { PROMPT_DEFAULT_TIME } from '@/lib/notifications/prompt';
+import { useQuery } from '@/lib/store/dataVersion';
 import { useOverlaySlot } from '@/lib/store/overlays';
 import { useSettingsStore } from '@/lib/store/settingsStore';
 import { radius, spacing, useTheme, withAlpha } from '@/lib/theme';
@@ -21,13 +24,38 @@ export const PROMPT_DELAY_MS = 600;
 export const DENIED_HINT_MS = 5000;
 
 /**
- * Offers the evening reminder once: on the first start, or once after the update for whoever has it
- * off. Only on "Heute" and never over the lock screen (the root layout mounts it only unlocked);
+ * Switches the reminder on at `time` once the permission is granted, with the morning reminder for
+ * a missing day, and counts as the answer to both offers. A list of several times (from a restored
+ * backup) stays: only its latest, the one shown, is set. Resolves whether it worked.
+ */
+export function useTurnOnReminder(): (time: string) => Promise<boolean> {
+  const { t } = useTranslation();
+  const update = useSettingsStore((s) => s.update);
+  return (time) =>
+    requestPermission(t('notify.channel'))
+      .catch(() => false)
+      .then((granted) => {
+        if (!granted) {
+          update({ reminder_prompt_done: true, reminder_card_done: true });
+          return false;
+        }
+        haptics.on();
+        const others = (useSettingsStore.getState().settings?.reminder_times ?? []).slice(0, -1);
+        const when = others.length > 0 ? { reminder_times: [...others, time] } : { reminder_time: time };
+        update({ reminder_enabled: true, ...when, reminder_yesterday_enabled: true, reminder_prompt_done: true, reminder_card_done: true });
+        return true;
+      });
+}
+
+/**
+ * Offers the evening reminder once: right after the first entry, or once after the update for
+ * whoever has it off and already writes. Only on "Heute" and never over the lock screen (the root layout mounts it only unlocked);
  * it goes before the streak celebration and the star message, which wait until it is closed.
  */
 export function ReminderPrompt() {
   const settings = useSettingsStore((s) => s.settings);
   const pathname = usePathname();
+  const entryDays = useQuery(() => countEntryDays(getDb()), []);
   const offer =
     settings !== null &&
     shouldOfferReminder({
@@ -35,6 +63,7 @@ export function ReminderPrompt() {
       reminderEnabled: settings.reminder_enabled,
       promptDone: settings.reminder_prompt_done,
       pathname,
+      entryDays,
     });
   // Once up, the sheet keeps its place until it closes itself, also while it shows the hint after
   // a refusal (by then the answer is stored and `offer` is false).
@@ -56,35 +85,29 @@ function Sheet({ initialTime, close }: { initialTime: string; close: () => void 
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
   const update = useSettingsStore((s) => s.update);
+  const turnOn = useTurnOnReminder();
   const [time, setTime] = useState(initialTime);
   const [asking, setAsking] = useState(false);
   const [denied, setDenied] = useState(false);
 
-  /** Never asks again, whatever the answer. */
+  /** The sheet never comes again; after a few more days with an entry "Heute" offers it once more as a card. */
   const later = () => {
     update({ reminder_prompt_done: true });
     close();
   };
 
+  /** A refusal of the permission puts both offers away: asking again would only bring the same dialog. */
   const remind = () => {
     if (asking) return;
     setAsking(true);
-    void requestPermission(t('notify.channel'))
-      .catch(() => false)
-      .then((granted) => {
-        if (granted) {
-          haptics.on();
-          // A list of several times (from a restored backup) stays: the sheet only sets its latest, the one it showed.
-          const others = (useSettingsStore.getState().settings?.reminder_times ?? []).slice(0, -1);
-          const when = others.length > 0 ? { reminder_times: [...others, time] } : { reminder_time: time };
-          update({ reminder_enabled: true, ...when, reminder_yesterday_enabled: true, reminder_prompt_done: true });
-          close();
-          return;
-        }
-        update({ reminder_prompt_done: true });
-        setAsking(false);
-        setDenied(true);
-      });
+    void turnOn(time).then((granted) => {
+      if (granted) {
+        close();
+        return;
+      }
+      setAsking(false);
+      setDenied(true);
+    });
   };
 
   // The Android back button answers like "Später"; on the hint after a refusal it just closes.

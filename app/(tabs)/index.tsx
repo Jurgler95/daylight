@@ -14,9 +14,11 @@ import { OutlookDayCard } from '@/components/outlook/OutlookDayCard';
 import { PlanCards } from '@/components/outlook/PlanCards';
 import { BackupCard } from '@/components/today/BackupCard';
 import { DayStrip, type DayStripHandle } from '@/components/today/DayStrip';
+import { FirstWeekCard } from '@/components/today/FirstWeekCard';
 import { ImportOfferCard } from '@/components/today/ImportOfferCard';
 import { LookbackCard } from '@/components/today/LookbackCard';
 import { LowMoodCard } from '@/components/today/LowMoodCard';
+import { ReminderCard } from '@/components/today/ReminderCard';
 import { ReviewCard } from '@/components/today/ReviewCard';
 import { StreakChip } from '@/components/today/StreakChip';
 import { StreakRescueCard } from '@/components/today/StreakRescueCard';
@@ -25,13 +27,14 @@ import { SummaryCard } from '@/components/today/SummaryCard';
 import { TurningDayCard } from '@/components/turning/TurningDayCard';
 import { AppText, Button, Card, CardMotion, EmptyState, Screen } from '@/components/ui';
 import { getDb } from '@/db';
-import { listEntryDetails } from '@/db/repositories/entries';
+import { countEntryDays, listEntryDetails } from '@/db/repositories/entries';
 import { useCatalog } from '@/lib/catalog/useCatalog';
 import { useDayLabel } from '@/lib/calendar/useDayLabel';
 import { useCalendarMarkers } from '@/lib/calendar/useDayMarkers';
 import { addDaysToDateString, daysBetween, formatLong, type DateString } from '@/lib/dates';
 import { useToday } from '@/lib/dates/useToday';
 import { useHealthDay } from '@/lib/health/useHealthDays';
+import { INSIGHT_MINIMUMS } from '@/lib/insights/readiness';
 import { upper } from '@/lib/i18n/language';
 import { useHintOnToday } from '@/lib/outlook/useGoodTomorrow';
 import { useOutlook } from '@/lib/outlook/useOutlook';
@@ -60,6 +63,9 @@ export default function TodayScreen() {
   // The newest entry of the day on top.
   const entries = useQuery(() => listEntryDetails(getDb(), date, date).reverse(), [date]);
   const health = useHealthDay(date);
+  // In the first week "Heute" offers no turning point and no self-experiment, only what the next days bring.
+  const entryDays = useQuery(() => countEntryDays(getDb()), []);
+  const firstWeek = entryDays < INSIGHT_MINIMUMS.diaryDays;
   const streak = useStreak(now);
   const streaksOn = useStreaksEnabled();
   const review = useReviewPrompt();
@@ -185,10 +191,14 @@ export default function TodayScreen() {
             {entries.length > 0 ? <Button label={t('today.another')} variant="secondary" onPress={() => newEntry()} /> : null}
             {health ? <HealthDayCard day={health} /> : null}
             {offset === 0 && review.show ? <ReviewCard onRate={review.rate} onDismiss={review.dismiss} /> : null}
+            {offset === 0 ? <ReminderCard /> : null}
             {offset === 0 ? <ExperimentTodayCard today={now} /> : null}
             {offset === 0 ? <ExperimentDoneCard today={now} /> : null}
             {offset === 0 && hint && !morning ? <GoodTomorrowCard hint={hint} catalog={catalog} /> : null}
-            {entries.length > 0 ? <TurningDayCard date={date} extra={offset === 0 && offerExperiment ? <ExperimentStartRow /> : null} /> : null}
+            {entries.length > 0 ? (
+              <TurningDayCard date={date} offerMark={!firstWeek} extra={offset === 0 && offerExperiment && !firstWeek ? <ExperimentStartRow /> : null} />
+            ) : null}
+            {offset === 0 && entries.length > 0 && firstWeek ? <FirstWeekCard days={entryDays} /> : null}
             {offset === 0 ? <LookbackCard date={date} catalog={catalog} onOpenDay={setDate} /> : null}
             {offset === 0 ? <SummaryCard today={now} /> : null}
             {offset === 0 && lowMood.show ? <LowMoodCard onDismiss={lowMood.dismiss} /> : null}

@@ -1162,15 +1162,23 @@
   },
   "reminderPrompt": {
     "title": "Un breve promemoria la sera?",
-    "body": "Un promemoria serale ti aiuta a mantenere la serie. Discreto, e tutto resta su questo dispositivo.",
+    "body": "Così domani te ne ricordi di nuovo. Discreto, e tutto resta su questo dispositivo.",
     "time": "Ora serale",
     "morning": "Se manca un giorno, te lo ricordo la mattina dopo.",
     "remind": "Ricordamelo",
     "remindHint": "Chiede l'autorizzazione per le notifiche",
     "later": "Più tardi",
-    "laterHint": "Non lo chiederà più. Puoi attivare il promemoria in Altro › Promemoria",
+    "laterHint": "Chiude la finestra. Puoi attivare il promemoria quando vuoi in Altro › Promemoria",
     "denied": "Puoi attivarlo quando vuoi in Altro › Promemoria.",
     "ok": "OK"
+  },
+  "reminderCard": {
+    "title_one": "{{count}} giorno registrato. Un promemoria la sera?",
+    "title_many": "{{count}} giorni registrati. Un promemoria la sera?",
+    "title_other": "{{count}} giorni registrati. Un promemoria la sera?",
+    "body": "Una notifica alle {{time}} se la giornata non ha ancora una voce. Puoi cambiare l'orario più tardi.",
+    "later": "Non ora",
+    "laterHint": "Non lo chiederà più. Puoi attivare il promemoria in Altro › Promemoria"
   },
   "lock": {
     "title": "Blocco app",

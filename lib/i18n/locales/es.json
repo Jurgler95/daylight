@@ -1162,15 +1162,23 @@
   },
   "reminderPrompt": {
     "title": "¿Un breve recordatorio por la noche?",
-    "body": "Un recordatorio por la noche te ayuda a mantener tu racha. Discreto, y todo se queda en este dispositivo.",
+    "body": "Para que mañana te vuelvas a acordar. Discreto, y todo se queda en este dispositivo.",
     "time": "Hora por la noche",
     "morning": "Si falta un día, te lo recuerdo a la mañana siguiente.",
     "remind": "Recordarme",
     "remindHint": "Pide permiso para mostrar notificaciones",
     "later": "Más tarde",
-    "laterHint": "No volverá a preguntar. Puedes activar el recordatorio en Más › Recordatorio",
+    "laterHint": "Cierra la ventana. Puedes activar el recordatorio cuando quieras en Más › Recordatorio",
     "denied": "Puedes activarlo cuando quieras en Más › Recordatorio.",
     "ok": "OK"
+  },
+  "reminderCard": {
+    "title_one": "{{count}} día registrado. ¿Un recordatorio por la noche?",
+    "title_many": "{{count}} días registrados. ¿Un recordatorio por la noche?",
+    "title_other": "{{count}} días registrados. ¿Un recordatorio por la noche?",
+    "body": "Un aviso a las {{time}} si el día aún no tiene entrada. Puedes cambiar la hora más tarde.",
+    "later": "Ahora no",
+    "laterHint": "No volverá a preguntar. Puedes activar el recordatorio en Más › Recordatorio"
   },
   "lock": {
     "title": "Bloqueo de la app",

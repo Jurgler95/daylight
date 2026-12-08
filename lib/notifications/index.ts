@@ -19,5 +19,5 @@ export {
   type ReminderKind,
   type ReminderWording,
 } from './plan';
-export { shouldOfferReminder } from './prompt';
+export { REMINDER_CARD_DAYS, shouldOfferReminder, shouldOfferReminderCard } from './prompt';
 export { useReminderSync } from './useReminderSync';

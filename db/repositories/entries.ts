@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, inArray, lt, lte, min, ne } from 'drizzle-orm';
+import { and, asc, countDistinct, desc, eq, gte, inArray, lt, lte, min, ne } from 'drizzle-orm';
 
 import type { DateString } from '@/lib/dates';
 
@@ -277,6 +277,11 @@ export function listEntryMoods(db: Database): { date: DateString; time: string; 
 export function firstEntryDate(db: Database): DateString | null {
   const row = db.select({ value: min(entries.date) }).from(entries).get();
   return (row?.value as DateString | null | undefined) ?? null;
+}
+
+/** Days with at least one entry in the whole diary: several entries on one day count once. */
+export function countEntryDays(db: Database): number {
+  return db.select({ value: countDistinct(entries.date) }).from(entries).get()?.value ?? 0;
 }
 
 /** Whether the day has at least one entry, for the reminder that stays away once there is one. */

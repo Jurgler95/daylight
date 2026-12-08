@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import '@/lib/i18n';
 import type { Database } from '@/db';
+import { createEntry, listMoods } from '@/db/repositories';
 import { createTestDb } from '@/db/testDb';
 import { useDataVersion } from '@/lib/store/dataVersion';
 import { useOverlayStore } from '@/lib/store/overlays';
@@ -43,6 +44,11 @@ jest.mock('@react-native-community/datetimepicker', () => ({
 }));
 
 const TITLE = 'Abends kurz erinnern?';
+/** The sheet comes only once the diary has an entry. */
+const addEntry = (date = '2026-12-01') => {
+  createEntry(mockDb!, { date, time: '20:00', mood_id: listMoods(mockDb!)[0]!.id });
+  useDataVersion.getState().bump();
+};
 const wait = (ms: number) => act(async () => jest.advanceTimersByTime(ms));
 const settings = () => useSettingsStore.getState().settings!;
 
@@ -54,7 +60,7 @@ describe('reminder start sheet', () => {
     jest.useFakeTimers();
     useOverlayStore.setState({ waiting: [], celebration: null, chipPulse: null });
     mockDb = createTestDb();
-    useDataVersion.getState().bump();
+    addEntry();
     useSettingsStore.getState().load();
   });
   afterEach(() => jest.useRealTimers());
@@ -74,7 +80,7 @@ describe('reminder start sheet', () => {
     await wait(PROMPT_DELAY_MS);
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Später' })));
     expect(screen.queryByText(TITLE)).toBeNull();
-    expect(settings()).toMatchObject({ reminder_prompt_done: true, reminder_enabled: false });
+    expect(settings()).toMatchObject({ reminder_prompt_done: true, reminder_enabled: false, reminder_card_done: false });
     expect(useOverlayStore.getState().waiting).not.toContain('reminderPrompt');
   });
 
@@ -126,10 +132,23 @@ describe('reminder start sheet', () => {
     await wait(PROMPT_DELAY_MS);
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Erinnern' })));
     expect(screen.getByText('Du kannst sie jederzeit unter Mehr › Erinnerung einschalten.')).toBeTruthy();
-    expect(settings()).toMatchObject({ reminder_enabled: false, reminder_prompt_done: true });
+    expect(settings()).toMatchObject({ reminder_enabled: false, reminder_prompt_done: true, reminder_card_done: true });
     await wait(DENIED_HINT_MS);
     expect(screen.queryByText(TITLE)).toBeNull();
     expect(useOverlayStore.getState().waiting).not.toContain('reminderPrompt');
+  });
+
+  it('waits for the first entry, then comes up when "Heute" is back', async () => {
+    mockDb = createTestDb();
+    useDataVersion.getState().bump();
+    useSettingsStore.getState().load();
+    await render(<ReminderPrompt />);
+    await wait(PROMPT_DELAY_MS);
+    expect(screen.queryByText(TITLE)).toBeNull();
+    expect(useOverlayStore.getState().waiting).toEqual([]);
+    await act(async () => addEntry());
+    await wait(PROMPT_DELAY_MS);
+    expect(screen.getByText(TITLE)).toBeTruthy();
   });
 
   it('waits while another screen is open, e.g. an import', async () => {

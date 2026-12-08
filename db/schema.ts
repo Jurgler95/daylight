@@ -202,6 +202,8 @@ export const settings = sqliteTable('settings', {
   reminder_always: integer('reminder_always', { mode: 'boolean' }).notNull().default(false),
   /** The start sheet offering the reminder was answered, or never needed (reminder already on). Device-local, never exported. */
   reminder_prompt_done: integer('reminder_prompt_done', { mode: 'boolean' }).notNull().default(false),
+  /** The second offer of the reminder, a card on "Heute", was answered. Device-local, never exported. */
+  reminder_card_done: integer('reminder_card_done', { mode: 'boolean' }).notNull().default(false),
   /** Highest streak length celebrated, as JSON `{ start, days }` (`lib/streak/celebration.ts`). Device-local, never exported. */
   streak_celebrated: text('streak_celebrated'),
   /** Day the rescue card for a broken streak was last put away ("YYYY-MM-DD"). Device-local, never exported. */

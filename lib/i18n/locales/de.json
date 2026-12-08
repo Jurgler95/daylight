@@ -1113,15 +1113,22 @@
   },
   "reminderPrompt": {
     "title": "Abends kurz erinnern?",
-    "body": "Eine Erinnerung am Abend hilft, deine Serie zu halten. Diskret, und alles bleibt auf diesem Gerät.",
+    "body": "Damit du morgen wieder daran denkst. Diskret, und alles bleibt auf diesem Gerät.",
     "time": "Uhrzeit am Abend",
     "morning": "Fehlt ein Tag, erinnere ich dich am nächsten Morgen.",
     "remind": "Erinnern",
     "remindHint": "Fragt nach der Berechtigung für Benachrichtigungen",
     "later": "Später",
-    "laterHint": "Fragt nicht noch einmal. Die Erinnerung lässt sich unter Mehr › Erinnerung einschalten",
+    "laterHint": "Schließt das Fenster. Die Erinnerung lässt sich jederzeit unter Mehr › Erinnerung einschalten",
     "denied": "Du kannst sie jederzeit unter Mehr › Erinnerung einschalten.",
     "ok": "OK"
+  },
+  "reminderCard": {
+    "title_one": "{{count}} Tag dabei. Abends kurz erinnern?",
+    "title_other": "{{count}} Tage dabei. Abends kurz erinnern?",
+    "body": "Eine Nachricht um {{time}}, wenn der Tag noch keinen Eintrag hat. Die Uhrzeit lässt sich später ändern.",
+    "later": "Nicht jetzt",
+    "laterHint": "Fragt nicht noch einmal. Die Erinnerung lässt sich unter Mehr › Erinnerung einschalten"
   },
   "lock": {
     "title": "App-Sperre",
