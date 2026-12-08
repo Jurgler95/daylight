@@ -1,7 +1,7 @@
-import { Directory, File, Paths } from 'expo-file-system';
+import { Directory, File } from 'expo-file-system';
 
 import type { BackupFolder } from './auto';
-import { AUTO_BACKUP_CACHE, cacheFileFrom, pickDirectory } from './files';
+import { pickDirectory, writeBackupZip } from './files';
 
 /**
  * The automatic backup's folder through Android's storage access. The picker takes a lasting
@@ -21,18 +21,11 @@ export function storageFolder(uri: string): BackupFolder {
     },
     list: () => files().map((file) => file.name),
     size: (name) => files().find((file) => file.name === name)?.size || null,
-    write: async (name, _mimeType, fill) => {
-      // Built in its own cache folder, emptied first: a run Android ended halfway leaves its part
-      // there, and the next run removes it. Then copied into the picked folder on a native thread
-      // (see `saveBinaryToPickedDirectory`), taking name and type from the cache file.
-      const work = new Directory(Paths.cache, AUTO_BACKUP_CACHE);
-      if (work.exists) work.delete();
-      try {
-        const built = await cacheFileFrom(name, fill, work);
-        await built.copy(directory);
-      } finally {
-        if (work.exists) work.delete();
-      }
+    write: async (name, mimeType, content) => {
+      const file = directory.createFile(name, mimeType);
+      // The ZIP natively off the JavaScript thread; the JSON alone is small.
+      if (content.kind === 'zip') await writeBackupZip(file.uri, content.json, content.photos);
+      else file.write(content.text);
     },
     remove: (name) => {
       files()

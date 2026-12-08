@@ -36,10 +36,8 @@ jest.mock('@/lib/export/autoFolder', () => ({
     exists: () => !mockGone,
     list: () => [...mockFiles.keys()],
     size: (name) => mockFiles.get(name)?.length ?? null,
-    write: async (name, _mime, fill) => {
-      const chunks: Uint8Array[] = [];
-      await fill((chunk) => chunks.push(chunk));
-      mockFiles.set(name, Uint8Array.from(chunks.flatMap((chunk) => [...chunk])));
+    write: async (name, _mime, content) => {
+      mockFiles.set(name, new TextEncoder().encode(content.kind === 'json' ? content.text : content.json));
     },
     remove: (name) => void mockFiles.delete(name),
   }),

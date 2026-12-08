@@ -32,15 +32,11 @@ export function readBackupArchive(files: ReadonlyMap<string, Uint8Array>): { pay
   return { payload: parseImport(strFromU8(json)), photos };
 }
 
-/** Photos go into the ZIP in parts of this size, so one step of the CRC stays short on a phone. */
-const PHOTO_PART = 128 * 1024;
-
 /**
- * The archive as steps: it yields after the JSON and after each part of a photo, so the automatic
- * backup can pause between them and the app keeps answering taps. One photo in memory at a time.
- * Photos are stored as they are (JPEG does not shrink further), the JSON is compressed.
+ * Streams the archive to `write` in chunks, one photo in memory at a time. Photos are stored as they
+ * are (JPEG does not shrink further), the JSON is compressed.
  */
-export function* backupArchiveSteps(payload: ExportPayload, store: PhotoStore, write: (chunk: Uint8Array) => void): Generator<void, void> {
+export function writeBackupArchive(payload: ExportPayload, store: PhotoStore, write: (chunk: Uint8Array) => void): void {
   let failure: Error | null = null;
   const zip = new Zip((error, chunk) => {
     if (error) failure = error;
@@ -49,38 +45,14 @@ export function* backupArchiveSteps(payload: ExportPayload, store: PhotoStore, w
   const json = new ZipDeflate(ARCHIVE_JSON, { level: 6 });
   zip.add(json);
   json.push(strToU8(JSON.stringify(payload, null, 2)), true);
-  if (failure) throw failure;
-  yield;
   for (const photo of payload.entry_photos) {
-    // Looked up right before reading: a pause may lie between two photos.
     if (!store.has(photo.file_name)) continue;
-    const bytes = store.read(photo.file_name);
     const file = new ZipPassThrough(ARCHIVE_PHOTOS + photo.file_name);
     zip.add(file);
-    if (bytes.length === 0) file.push(bytes, true);
-    for (let offset = 0; offset < bytes.length; offset += PHOTO_PART) {
-      const end = Math.min(offset + PHOTO_PART, bytes.length);
-      file.push(bytes.subarray(offset, end), end === bytes.length);
-      if (failure) throw failure;
-      yield;
-    }
+    file.push(store.read(photo.file_name), true);
   }
   zip.end();
   if (failure) throw failure;
-}
-
-/** Streams the archive to `write` in chunks, all at once; the tests build their archives with it. */
-export function writeBackupArchive(payload: ExportPayload, store: PhotoStore, write: (chunk: Uint8Array) => void): void {
-  const steps = backupArchiveSteps(payload, store, write);
-  while (!steps.next().done);
-}
-
-/** The archive as a fill for a file written in chunks, with `tick` between the steps (`slices.ts`). */
-export function fillArchive(payload: ExportPayload, store: PhotoStore, tick: () => Promise<void>): (write: (chunk: Uint8Array) => void) => Promise<void> {
-  return async (write) => {
-    const steps = backupArchiveSteps(payload, store, write);
-    while (!steps.next().done) await tick();
-  };
 }
 
 export function archiveFileName(date: string): string {

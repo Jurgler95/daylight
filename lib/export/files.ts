@@ -3,8 +3,8 @@ import { Directory, File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 
 import { withLockSuspended } from '@/lib/lock/store';
-
-import type { FillChunks } from './auto';
+import { photoUri } from '@/lib/photos/fileStore';
+import DaylightBackup from '@/modules/daylight-backup';
 
 /** Native side of export/import. Everything stays on the device unless the user shares. */
 
@@ -122,80 +122,44 @@ export async function saveBase64ToPickedDirectory(name: string, mimeType: string
   return true;
 }
 
-/** Bytes gathered before one append to the file. */
-const WRITE_PART = 4 * 1024 * 1024;
-
 /**
- * Writes a file in chunks into the cache, or into `folder` there, gathering them so the disk sees
- * few large appends instead of thousands of small ones. The file is never in memory as a whole.
+ * Writes a backup ZIP into `target` (a `content://` document or a `file://` path) natively, off the
+ * JavaScript thread (`modules/daylight-backup`): `json` as `daylight.json`, the named photos under
+ * `photos/`. A year of photos used to hold the app up for many seconds in JavaScript.
  */
-export async function cacheFileFrom(name: string, fill: FillChunks, folder: Directory = Paths.cache): Promise<File> {
-  if (!folder.exists) folder.create({ intermediates: true });
-  const file = new File(folder, name);
-  if (file.exists) file.delete();
-  let pending: Uint8Array[] = [];
-  let size = 0;
-  let started = false;
-  const flush = () => {
-    if (size === 0) return;
-    const joined = new Uint8Array(size);
-    let offset = 0;
-    for (const chunk of pending) {
-      joined.set(chunk, offset);
-      offset += chunk.length;
-    }
-    file.write(joined, { append: started });
-    started = true;
-    pending = [];
-    size = 0;
-  };
-  await fill((chunk) => {
-    pending.push(chunk);
-    size += chunk.length;
-    if (size >= WRITE_PART) flush();
-  });
-  flush();
-  if (!started) file.write(new Uint8Array(0));
-  return file;
+export async function writeBackupZip(target: string, json: string, photos: readonly string[]): Promise<void> {
+  if (!DaylightBackup) throw new Error('Backup module not available');
+  await DaylightBackup.writeZip(target, json, photos.map(photoUri));
 }
 
-/**
- * `name`, or `name (2)`, `name (3)` … when the folder already has a file of that name, as Android's
- * own file creation does: a second backup on the same day never replaces the first.
- */
-export function freeName(directory: Directory, name: string): string {
-  const taken = new Set(directory.list().map((item) => item.name));
-  if (!taken.has(name)) return name;
-  const dot = name.lastIndexOf('.');
-  const [stem, extension] = dot > 0 ? [name.slice(0, dot), name.slice(dot)] : [name, ''];
-  for (let n = 2; ; n++) {
-    const candidate = `${stem} (${n})${extension}`;
-    if (!taken.has(candidate)) return candidate;
-  }
-}
-
-export async function shareBinary(name: string, mimeType: string, fill: FillChunks): Promise<void> {
-  const file = await cacheFileFrom(name, fill);
+/** Shares a backup ZIP, built natively in the cache. */
+export async function shareBackupZip(name: string, json: string, photos: readonly string[]): Promise<void> {
+  const file = cacheFile(name);
+  file.create();
+  await writeBackupZip(file.uri, json, photos);
   if (!(await Sharing.isAvailableAsync())) throw new ShareUnavailableError();
-  await withLockSuspended(() => Sharing.shareAsync(file.uri, { mimeType, dialogTitle: name }));
+  await withLockSuspended(() => Sharing.shareAsync(file.uri, { mimeType: 'application/zip', dialogTitle: name }));
 }
 
-/** Like `saveToPickedDirectory`, for a file built in chunks (the backup ZIP). */
-export async function saveBinaryToPickedDirectory(name: string, _mimeType: string, fill: FillChunks): Promise<boolean> {
+/**
+ * Like `saveToPickedDirectory`, for a backup ZIP, written natively straight into the picked folder.
+ * Android numbers a second file of the same name itself. A file that breaks off is removed again.
+ */
+export async function saveBackupZipToPickedDirectory(name: string, json: string, photos: readonly string[]): Promise<boolean> {
   const directory = await pickDirectory();
   if (!directory) return false;
-  let built: File | null = null;
+  let file: File | null = null;
   try {
-    built = await cacheFileFrom(freeName(directory, name), fill);
-    // Copied on a native thread, so a large backup does not hold the app up. Writing the folder's
-    // file in parts fails (expo-file-system loses its descriptor), so it is built in the cache first.
-    // The copy takes the name, and with it the type, from the cache file.
-    await built.copy(directory);
+    file = directory.createFile(name, 'application/zip');
+    await writeBackupZip(file.uri, json, photos);
   } catch (error) {
     console.warn('Writing to the picked folder failed', error);
+    try {
+      if (file?.exists) file.delete();
+    } catch {
+      // Half a file the folder will not give back; the error below says the save failed.
+    }
     throw new FolderWriteError(error);
-  } finally {
-    if (built?.exists) built.delete();
   }
   return true;
 }
@@ -251,14 +215,8 @@ export function discardFile(uri: string): void {
   }
 }
 
-/** Cache folder where the automatic backup builds its file; emptied at the start of every run. */
-export const AUTO_BACKUP_CACHE = 'AutoBackup';
-
-/**
- * Cache folders where the pickers, the image manipulator and the PDF printer leave copies of what
- * passed through, and the automatic backup's own.
- */
-const COPY_FOLDERS = ['ImagePicker', 'ImageManipulator', 'DocumentPicker', 'Print', AUTO_BACKUP_CACHE];
+/** Cache folders where the pickers, the image manipulator and the PDF printer leave copies of what passed through. */
+const COPY_FOLDERS = ['ImagePicker', 'ImageManipulator', 'DocumentPicker', 'Print'];
 
 /**
  * "Alle Daten löschen": the exports shared from the cache (`daylight-…`) and the copies the pickers

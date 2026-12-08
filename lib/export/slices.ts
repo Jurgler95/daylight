@@ -1,8 +1,8 @@
 import { AppState } from 'react-native';
 
 /**
- * Long work in slices: a backup with a year of photos used to hold the JavaScript thread for many
- * seconds on a phone, in which no tap got through. Shared by the automatic and the manual backup.
+ * Work on the JavaScript thread in slices, so taps get through in between: the automatic backup
+ * checks the fingerprint of the JSON this way. The ZIP with the photos is written natively.
  */
 
 /** Longest stretch a run may hold the JavaScript thread before it pauses. */

@@ -1,11 +1,8 @@
-import { strToU8 } from 'fflate';
-
 import { getSettings, updateSettings } from '@/db/repositories/settings';
 import type { Database } from '@/db/types';
 import { toDateString } from '@/lib/dates';
 import type { PhotoStore } from '@/lib/photos/store';
 
-import { fillArchive } from './archive';
 import type { ExportPayload } from './schema';
 import { buildExport } from './serialize';
 import { Cancelled, nextTurn, slicer, SLICE_MS } from './slices';
@@ -59,8 +56,11 @@ function dayOfName(name: string): string {
   return name.slice('daylight-auto-'.length, 'daylight-auto-'.length + 10);
 }
 
-/** Hands the file's bytes over in chunks, pausing in between; done when the promise settles. */
-export type FillChunks = (write: (chunk: Uint8Array) => void) => Promise<void>;
+/**
+ * What one backup file holds: without photos the JSON, with photos the JSON and the names of the
+ * photo files for a ZIP (`daylight.json` plus `photos/`), which the folder writes natively.
+ */
+export type BackupContent = { kind: 'json'; text: string } | { kind: 'zip'; json: string; photos: string[] };
 
 /** The picked folder, as far as the backup needs it. The app uses Android's storage access (`autoFolder.ts`), tests a map. */
 export interface BackupFolder {
@@ -70,7 +70,7 @@ export interface BackupFolder {
   list(): string[];
   /** Size in bytes, or null when unknown. */
   size(name: string): number | null;
-  write(name: string, mimeType: string, fill: FillChunks): Promise<void>;
+  write(name: string, mimeType: string, content: BackupContent): Promise<void>;
   remove(name: string): void;
 }
 
@@ -172,10 +172,11 @@ export function pruneAutoBackups(folder: BackupFolder, written: string | null = 
   return old;
 }
 
-/** Without photos the JSON, with photos the ZIP, handed over in chunks with pauses in between. */
-function contentOf(payload: ExportPayload, store: PhotoStore, tick: () => Promise<void>): { fill: FillChunks; zip: boolean } {
-  if (payload.entry_photos.length === 0) return { fill: async (write) => write(strToU8(JSON.stringify(payload, null, 2))), zip: false };
-  return { fill: fillArchive(payload, store, tick), zip: true };
+/** Without photos the JSON, with photos a ZIP of the JSON and the photo files still there. */
+export function backupContent(payload: ExportPayload, store: PhotoStore): BackupContent {
+  const json = JSON.stringify(payload, null, 2);
+  if (payload.entry_photos.length === 0) return { kind: 'json', text: json };
+  return { kind: 'zip', json, photos: payload.entry_photos.map((photo) => photo.file_name).filter((name) => store.has(name)) };
 }
 
 /** `cancelled`: given up halfway (`stillWanted`), with nothing left behind in the folder. */
@@ -200,8 +201,8 @@ export interface AutoBackupOptions {
 /**
  * One run. Never throws: a failure is stored in the settings for "Automatische Sicherung" to show,
  * and the app carries on. The new file is complete before old ones, today's earlier one among them,
- * are deleted. Works in slices of `AUTO_BACKUP_SLICE_MS` with pauses in between, so the app stays
- * usable while a large backup with photos is written.
+ * are deleted. The ZIP with the photos is written natively off the JavaScript thread (`autoFolder.ts`),
+ * and the fingerprint of the JSON in slices of `AUTO_BACKUP_SLICE_MS`, so the app stays usable.
  */
 export async function runAutoBackup({
   db,
@@ -235,12 +236,13 @@ export async function runAutoBackup({
     await tick();
     const hash = await fingerprint(payload, tick);
     if (!force && hash === settings.auto_backup_hash && !state.error) return 'unchanged';
-    const { fill, zip } = contentOf(payload, store, tick);
+    const content = backupContent(payload, store);
+    const zip = content.kind === 'zip';
     const fileName = autoBackupFileName(now, zip);
     // A run within the same minute ("Jetzt sichern" twice) replaces its own file instead of getting " (1)".
     if (folder.list().includes(fileName)) folder.remove(fileName);
     name = fileName;
-    await folder.write(fileName, zip ? 'application/zip' : 'application/json', fill);
+    await folder.write(fileName, zip ? 'application/zip' : 'application/json', content);
     // The copy into the folder takes a while: "Alle Daten löschen" meanwhile leaves no backup of the
     // journal just deleted, and the closed database is not asked to store anything.
     if (!stillWanted()) throw new Cancelled();

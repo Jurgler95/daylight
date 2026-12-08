@@ -1,11 +1,11 @@
-import { unzipSync } from 'fflate';
+import { strToU8, unzipSync, zipSync } from 'fflate';
 
 import { createEntry } from '@/db/repositories/entries';
 import { setPhotos } from '@/db/repositories/photos';
 import * as settingsRepository from '@/db/repositories/settings';
 import { getSettings, updateSettings } from '@/db/repositories/settings';
 import { createTestDb } from '@/db/testDb';
-import { memoryPhotoStore } from '@/lib/photos/store';
+import { memoryPhotoStore, type PhotoStore } from '@/lib/photos/store';
 
 import {
   AUTO_BACKUP_CHANGE_DELAY_MS,
@@ -22,16 +22,23 @@ import {
   isAutoBackupName,
   pruneAutoBackups,
   runAutoBackup,
+  type BackupContent,
   type BackupFolder,
 } from '../auto';
 import { readImportBytes } from '../pending';
 
 const DIR = 'content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FDaylight';
 
-function memoryFolder(initial: Record<string, Uint8Array> = {}) {
+/**
+ * A folder in memory. It builds the ZIP with fflate from `store`, where the app's folder hands JSON
+ * and photo names to the native module (`modules/daylight-backup`); `contents` keeps what it got.
+ */
+function memoryFolder(initial: Record<string, Uint8Array> = {}, store: PhotoStore = memoryPhotoStore()) {
   const files = new Map(Object.entries(initial));
-  const folder: BackupFolder & { files: Map<string, Uint8Array>; gone: boolean; full: boolean } = {
+  const contents = new Map<string, BackupContent>();
+  const folder: BackupFolder & { files: Map<string, Uint8Array>; contents: Map<string, BackupContent>; gone: boolean; full: boolean } = {
     files,
+    contents,
     gone: false,
     full: false,
     exists: () => !folder.gone,
@@ -40,11 +47,12 @@ function memoryFolder(initial: Record<string, Uint8Array> = {}) {
       return [...files.keys()];
     },
     size: (name) => files.get(name)?.length ?? null,
-    write: async (name, _mime, fill) => {
-      const chunks: Uint8Array[] = [];
-      await fill((chunk) => chunks.push(chunk));
-      const bytes = new Uint8Array(chunks.reduce((sum, chunk) => sum + chunk.length, 0));
-      chunks.reduce((offset, chunk) => (bytes.set(chunk, offset), offset + chunk.length), 0);
+    write: async (name, _mime, content) => {
+      contents.set(name, content);
+      const bytes =
+        content.kind === 'json'
+          ? strToU8(content.text)
+          : zipSync({ 'daylight.json': strToU8(content.json), ...Object.fromEntries(content.photos.map((photo) => [`photos/${photo}`, store.read(photo)])) }, { level: 0 });
       // Like a full disk: the file is created, then the write breaks off.
       files.set(name, bytes.slice(0, 10));
       if (folder.full) throw new Error('ENOSPC (No space left on device)');
@@ -134,8 +142,9 @@ describe('runAutoBackup', () => {
     const entry = createEntry(db, { date: '2026-09-02', time: '20:30', mood_id: 3 });
     setPhotos(db, entry.id, ['photo-a.jpg']);
     const photo = new Uint8Array([0xff, 0xd8, 0xff, 1, 2, 3]);
-    const folder = memoryFolder();
-    await runAutoBackup({ db, folder, store: memoryPhotoStore({ 'photo-a.jpg': photo }), appVersion: '1.0.0', now: at('2026-09-15T18:00:00') });
+    const store = memoryPhotoStore({ 'photo-a.jpg': photo });
+    const folder = memoryFolder({}, store);
+    await runAutoBackup({ db, folder, store, appVersion: '1.0.0', now: at('2026-09-15T18:00:00') });
     const [name] = [...folder.files.keys()];
     expect(name).toMatch(/\.zip$/);
     const files = unzipSync(folder.files.get(name!)!);
@@ -145,37 +154,35 @@ describe('runAutoBackup', () => {
     expect(pending.kind === 'json' && pending.photos?.get('photo-a.jpg')).toEqual(photo);
   });
 
-  it('pauses between the parts of the photos and still writes a complete ZIP', async () => {
+  it('hands the folder the photos still there, and the same JSON as the manual backup', async () => {
     const db = setup();
     const entry = createEntry(db, { date: '2026-09-02', time: '20:30', mood_id: 3 });
-    const names = ['photo-a.jpg', 'photo-b.jpg', 'photo-c.jpg'];
-    setPhotos(db, entry.id, names);
-    // About the size of a photo the app keeps: three parts each.
-    const photos = Object.fromEntries(names.map((name, i) => [name, new Uint8Array(300_000).fill(i + 1)]));
-    const folder = memoryFolder();
-    let pauses = 0;
-    const pause = async () => void (pauses += 1);
-    expect(await runAutoBackup({ db, folder, store: memoryPhotoStore(photos), appVersion: '1.0.0', now: at('2026-09-15T18:00:00'), pause, sliceMs: 0 })).toBe('written');
-    expect(pauses).toBeGreaterThanOrEqual(names.length * 3);
-    const files = unzipSync(folder.files.get('daylight-auto-2026-09-15-1800.zip')!);
-    for (const name of names) expect(files[`photos/${name}`]).toEqual(photos[name]);
+    // photo-b was deleted with its file meanwhile; the row may still be there for a moment.
+    setPhotos(db, entry.id, ['photo-a.jpg', 'photo-b.jpg']);
+    const store = memoryPhotoStore({ 'photo-a.jpg': new Uint8Array([1]) });
+    const folder = memoryFolder({}, store);
+    expect(await runAutoBackup({ db, folder, store, appVersion: '1.0.0', now: at('2026-09-15T18:00:00') })).toBe('written');
+    const content = folder.contents.get('daylight-auto-2026-09-15-1800.zip');
+    expect(content?.kind === 'zip' && content.photos).toEqual(['photo-a.jpg']);
+    expect(content?.kind === 'zip' && JSON.parse(content.json).entries.length).toBe(2);
   });
 
   it('gives up halfway when it is no longer wanted, leaving neither a file nor an error', async () => {
     const db = setup();
     const entry = createEntry(db, { date: '2026-09-02', time: '20:30', mood_id: 3 });
     setPhotos(db, entry.id, ['photo-a.jpg']);
-    const folder = memoryFolder({ 'daylight-auto-2026-09-14-1800.json': new Uint8Array([1]) });
+    const store = memoryPhotoStore({ 'photo-a.jpg': new Uint8Array(500_000) });
+    const folder = memoryFolder({ 'daylight-auto-2026-09-14-1800.json': new Uint8Array([1]) }, store);
     let pauses = 0;
     const result = await runAutoBackup({
       db,
       folder,
-      store: memoryPhotoStore({ 'photo-a.jpg': new Uint8Array(500_000) }),
+      store,
       appVersion: '1.0.0',
       now: at('2026-09-15T18:00:00'),
       pause: async () => void (pauses += 1),
-      // "Alle Daten löschen" in the middle of the photos.
-      stillWanted: () => pauses < 4,
+      // "Alle Daten löschen" while the JSON is still being checked.
+      stillWanted: () => pauses < 2,
       sliceMs: 0,
     });
     expect(result).toBe('cancelled');

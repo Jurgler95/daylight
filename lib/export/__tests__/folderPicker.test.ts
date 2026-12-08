@@ -5,7 +5,7 @@ import {
   FolderWriteError,
   pickDirectory,
   saveBase64ToPickedDirectory,
-  saveBinaryToPickedDirectory,
+  saveBackupZipToPickedDirectory,
   saveToPickedDirectory,
   ShareUnavailableError,
 } from '../files';
@@ -15,9 +15,6 @@ const mockPick = jest.fn();
 const mockWrites: string[] = [];
 const mockCreateFile = jest.fn();
 const mockDeleted: string[] = [];
-/** Copies of a built file into the picked folder, by the name the copy takes. */
-const mockCopy = jest.fn();
-let mockFolderFiles: string[] = [];
 
 jest.mock('expo-file-system', () => {
   class File {
@@ -25,21 +22,14 @@ jest.mock('expo-file-system', () => {
     constructor(...parts: unknown[]) {
       this.uri = parts.map((part) => (typeof part === 'string' ? part : (part as { uri: string }).uri)).join('/');
     }
-    written = false;
-    get name() {
-      return this.uri.split('/').pop();
-    }
     get exists() {
-      return this.written;
+      return false;
     }
-    write() {
-      this.written = true;
-    }
-    async copy() {
-      mockCopy(this.name);
+    write() {}
+    bytesSync() {
+      return new Uint8Array([1, 2, 3]);
     }
     delete() {
-      this.written = false;
       mockDeleted.push(this.uri);
     }
   }
@@ -49,16 +39,17 @@ jest.mock('expo-file-system', () => {
       this.uri = uri;
     }
     static pickDirectoryAsync = () => mockPick();
-    list() {
-      return mockFolderFiles.map((name) => ({ name }));
-    }
     createFile(name: string, mimeType: string) {
       return mockCreateFile(name, mimeType);
     }
   }
-  return { File, Directory, Paths: { cache: { uri: 'file:///cache', exists: true } } };
+  return { File, Directory, Paths: { cache: { uri: 'file:///cache' } } };
 });
 jest.mock('expo-sharing', () => ({}));
+/** The native ZIP writer: what it was asked to write, or a failure. */
+const mockWriteZip = jest.fn();
+jest.mock('@/modules/daylight-backup', () => ({ __esModule: true, default: { writeZip: (...args: unknown[]) => mockWriteZip(...args) } }));
+jest.mock('@/lib/photos/fileStore', () => ({ photoUri: (name: string) => `file:///photos/${name}` }));
 jest.mock('expo-document-picker', () => ({}));
 
 const FOLDER = 'content://com.android.externalstorage.documents/tree/primary%3ADownload';
@@ -73,10 +64,14 @@ const unregistered = () =>
 beforeEach(() => {
   mockPick.mockReset();
   mockCreateFile.mockReset();
-  mockCreateFile.mockImplementation((name: string) => ({ write: () => mockWrites.push(name) }));
-  mockCopy.mockReset();
-  mockCopy.mockImplementation((name: string) => mockWrites.push(name));
-  mockFolderFiles = [];
+  mockCreateFile.mockImplementation((name: string) => ({
+    uri: `content://folder/${name}`,
+    exists: true,
+    write: () => mockWrites.push(name),
+    delete: () => mockDeleted.push(name),
+  }));
+  mockWriteZip.mockReset();
+  mockWriteZip.mockImplementation(async (target: string) => mockWrites.push(target.split('/').pop()!));
   mockWrites.length = 0;
   mockDeleted.length = 0;
   jest.spyOn(console, 'warn').mockImplementation(() => {});
@@ -120,7 +115,7 @@ describe('saving into a picked folder', () => {
   const savers = [
     ['text', () => saveToPickedDirectory('daylight-export.json', 'application/json', '{}')],
     ['base64', () => saveBase64ToPickedDirectory('daylight-bericht.pdf', 'application/pdf', 'JVBERi0x')],
-    ['binary', () => saveBinaryToPickedDirectory('daylight-backup.zip', 'application/zip', async (write) => write(new Uint8Array([1])))],
+    ['zip', () => saveBackupZipToPickedDirectory('daylight-backup.zip', '{}', ['photo-a.jpg'])],
   ] as const;
 
   it.each(savers)('%s: writes the file and returns true', async (_, save) => {
@@ -143,29 +138,24 @@ describe('saving into a picked folder', () => {
 
   it.each(savers)('%s: throws FolderWriteError when the folder refuses the file', async (_, save) => {
     mockPick.mockResolvedValue(folder());
-    const refuse = () => {
+    mockCreateFile.mockImplementation(() => {
       throw new Error('Permission denied');
-    };
-    mockCreateFile.mockImplementation(refuse);
-    mockCopy.mockImplementation(refuse);
+    });
     await expect(save()).rejects.toBeInstanceOf(FolderWriteError);
   });
 
-  it('binary: removes the cache copy even when writing fails', async () => {
+  it('zip: hands the JSON and the photo files to the native writer, straight into the picked folder', async () => {
     mockPick.mockResolvedValue(folder());
-    mockCopy.mockImplementation(() => {
-      throw new Error('Permission denied');
-    });
-    await expect(savers[2][1]()).rejects.toBeInstanceOf(FolderWriteError);
-    expect(mockDeleted).toEqual(['file:///cache/daylight-backup.zip']);
+    await expect(savers[2][1]()).resolves.toBe(true);
+    expect(mockCreateFile).toHaveBeenCalledWith('daylight-backup.zip', 'application/zip');
+    expect(mockWriteZip).toHaveBeenCalledWith('content://folder/daylight-backup.zip', '{}', ['file:///photos/photo-a.jpg']);
   });
 
-  it('binary: a second backup of the day gets a number instead of replacing the first', async () => {
+  it('zip: removes the half written file when the native writer fails', async () => {
     mockPick.mockResolvedValue(folder());
-    mockFolderFiles = ['daylight-backup.zip', 'daylight-backup (2).zip', 'notes.txt'];
-    await expect(savers[2][1]()).resolves.toBe(true);
-    expect(mockWrites).toEqual(['daylight-backup (3).zip']);
-    expect(mockDeleted).toEqual(['file:///cache/daylight-backup (3).zip']);
+    mockWriteZip.mockRejectedValue(new Error('ENOSPC (No space left on device)'));
+    await expect(savers[2][1]()).rejects.toBeInstanceOf(FolderWriteError);
+    expect(mockDeleted).toEqual(['daylight-backup.zip']);
   });
 });
 
