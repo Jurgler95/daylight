@@ -38,11 +38,20 @@ export const AUTO_BACKUP_SHRINK_FACTOR = 2;
 /** Stored as the error when the folder is gone or the app lost its permission for it. */
 export const FOLDER_MISSING = 'folder-missing';
 
-/** `daylight-auto-YYYY-MM-DD-HHmm.zip` or `.json`. Only names like this are ever deleted. */
+/** `daylight-auto-YYYY-MM-DD-HHmm.zip` or `.json`. Only names like this (and their `.part`) are ever deleted. */
 const OWN_NAME = /^daylight-auto-\d{4}-\d{2}-\d{2}-\d{4}\.(zip|json)$/;
 
 export function isAutoBackupName(name: string): boolean {
   return OWN_NAME.test(name);
+}
+
+/**
+ * A run writes under `<name>.part` and renames the file once it is complete, so a run cut off
+ * halfway (the app swiped away) never leaves a file that looks like a backup. What such a run
+ * leaves behind goes at the start of the next one.
+ */
+export function isPartialAutoBackupName(name: string): boolean {
+  return name.startsWith('daylight-auto-') && name.endsWith('.part');
 }
 
 /** Local date and time in the name, so the files sort by age and read well in any file manager. */
@@ -70,7 +79,10 @@ export interface BackupFolder {
   list(): string[];
   /** Size in bytes, or null when unknown. */
   size(name: string): number | null;
-  write(name: string, mimeType: string, content: BackupContent): Promise<void>;
+  /** Creates the file `name` and writes `content` into it; the type follows from the extension. */
+  write(name: string, content: BackupContent): Promise<void>;
+  /** Renames a file; throws when the folder cannot (some providers do not support it) or the name is taken. */
+  rename(from: string, to: string): Promise<void>;
   remove(name: string): void;
 }
 
@@ -82,9 +94,6 @@ export function hasAutoBackups(folder: BackupFolder): boolean {
     return false;
   }
 }
-
-/** Longest stretch a run may hold the JavaScript thread before it pauses (`slices.ts`). */
-export const AUTO_BACKUP_SLICE_MS = SLICE_MS;
 
 /** Characters of the JSON hashed between two checks of the slice. */
 const HASH_PART = 32 * 1024;
@@ -179,6 +188,25 @@ export function backupContent(payload: ExportPayload, store: PhotoStore): Backup
   return { kind: 'zip', json, photos: payload.entry_photos.map((photo) => photo.file_name).filter((name) => store.has(name)) };
 }
 
+function removeQuietly(folder: BackupFolder, name: string): void {
+  try {
+    if (folder.list().includes(name)) folder.remove(name);
+  } catch {
+    // The folder itself is the problem; nothing more to tidy.
+  }
+}
+
+/** What runs cut off halfway left behind (`isPartialAutoBackupName`); one that will not go stays until the next run. */
+function removePartials(folder: BackupFolder): void {
+  for (const name of folder.list().filter(isPartialAutoBackupName)) {
+    try {
+      folder.remove(name);
+    } catch {
+      // Not a backup by its name, so it does no harm meanwhile.
+    }
+  }
+}
+
 /** `cancelled`: given up halfway (`stillWanted`), with nothing left behind in the folder. */
 export type AutoBackupResult = 'off' | 'throttled' | 'unchanged' | 'written' | 'failed' | 'cancelled';
 
@@ -202,7 +230,8 @@ export interface AutoBackupOptions {
  * One run. Never throws: a failure is stored in the settings for "Automatische Sicherung" to show,
  * and the app carries on. The new file is complete before old ones, today's earlier one among them,
  * are deleted. The ZIP with the photos is written natively off the JavaScript thread (`autoFolder.ts`),
- * and the fingerprint of the JSON in slices of `AUTO_BACKUP_SLICE_MS`, so the app stays usable.
+ * and the fingerprint of the JSON in slices of `SLICE_MS` (`slices.ts`), so the app stays usable.
+ * The file is written as `….part` and renamed once complete.
  */
 export async function runAutoBackup({
   db,
@@ -213,7 +242,7 @@ export async function runAutoBackup({
   force = false,
   pause = nextTurn,
   stillWanted = () => true,
-  sliceMs = AUTO_BACKUP_SLICE_MS,
+  sliceMs = SLICE_MS,
 }: AutoBackupOptions): Promise<AutoBackupResult> {
   const settings = getSettings(db);
   const state: AutoBackupState = {
@@ -231,34 +260,38 @@ export async function runAutoBackup({
   let written: string | null = null;
   try {
     if (!folder.exists()) throw new Error(FOLDER_MISSING);
+    removePartials(folder);
     const tick = slicer(pause, stillWanted, sliceMs);
     const payload = buildExport(db, appVersion, at);
     await tick();
     const hash = await fingerprint(payload, tick);
     if (!force && hash === settings.auto_backup_hash && !state.error) return 'unchanged';
     const content = backupContent(payload, store);
-    const zip = content.kind === 'zip';
-    const fileName = autoBackupFileName(now, zip);
-    // A run within the same minute ("Jetzt sichern" twice) replaces its own file instead of getting " (1)".
-    if (folder.list().includes(fileName)) folder.remove(fileName);
-    name = fileName;
-    await folder.write(fileName, zip ? 'application/zip' : 'application/json', content);
+    const fileName = autoBackupFileName(now, content.kind === 'zip');
+    const part = `${fileName}.part`;
+    name = part;
+    await folder.write(part, content);
     // The copy into the folder takes a while: "Alle Daten löschen" meanwhile leaves no backup of the
     // journal just deleted, and the closed database is not asked to store anything.
     if (!stillWanted()) throw new Cancelled();
+    // A run within the same minute ("Jetzt sichern" twice) replaces its own file instead of getting
+    // " (1)". Only this one goes before the rename: the same day's older ones are tidied afterwards.
+    if (folder.list().includes(fileName)) folder.remove(fileName);
+    try {
+      await folder.rename(part, fileName);
+    } catch {
+      // A provider that cannot rename: written straight under its name, as before the `.part`.
+      name = fileName;
+      removeQuietly(folder, part);
+      await folder.write(fileName, content);
+    }
     // Complete now: from here on no failure may delete it.
     name = null;
     written = fileName;
     updateSettings(db, { auto_backup_at: at, auto_backup_tried_at: at, auto_backup_error: null, auto_backup_hash: hash });
   } catch (error) {
     // Half a file is worse than none: it would look like a backup and fail on restore.
-    if (name) {
-      try {
-        if (folder.list().includes(name)) folder.remove(name);
-      } catch {
-        // The folder itself is the problem; nothing more to tidy.
-      }
-    }
+    if (name) removeQuietly(folder, name);
     // Given up on purpose: the database may be gone already, and there is no failure to show.
     if (error instanceof Cancelled) return 'cancelled';
     const message = error instanceof Error ? error.message : String(error);

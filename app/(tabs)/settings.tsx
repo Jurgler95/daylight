@@ -10,7 +10,7 @@ import { loadSampleData } from '@/lib/dev/sample';
 import { deviceLanguage, isLanguage, LANGUAGE_NAMES, LANGUAGES, upper } from '@/lib/i18n/language';
 import { exportErrorMessage } from '@/lib/export/files';
 import { useBackupStatus } from '@/lib/export/useBackupStatus';
-import { useDataTransfer } from '@/lib/export/useDataTransfer';
+import { useDataTransfer, useManualBackup } from '@/lib/export/useDataTransfer';
 import { keptPhotoNames } from '@/lib/export/undoFile';
 import { undoDay, useImportUndo } from '@/lib/export/useImportUndo';
 import { filePhotoStore } from '@/lib/photos/fileStore';
@@ -23,6 +23,8 @@ import { useSummariesEnabled } from '@/lib/summary/enabled';
 export default function MoreScreen() {
   const { t } = useTranslation();
   const transfer = useDataTransfer();
+  // Sharing or saving a backup: the row says so, and neither takes a second tap meanwhile.
+  const manualBackup = useManualBackup((s) => s.running);
   const importUndo = useImportUndo();
   const guard = (action: () => Promise<void>) => () => {
     action().catch((error: unknown) => Alert.alert(t('common.error'), exportErrorMessage(error, t)));
@@ -85,8 +87,18 @@ export default function MoreScreen() {
           <ListRow icon="arrow-undo-outline" label={t('importUndo.row')} value={undoDay(importUndo.info)} onPress={importUndo.undo} />
         ) : null}
         <ListRow icon="sync-outline" label={t('autoBackup.title')} value={autoBackupValue} onPress={go('/more/backup')} />
-        <ListRow icon="share-outline" label={t('settings.exportJson')} value={backupValue} onPress={guard(transfer.exportJson)} />
-        <ListRow icon="folder-outline" label={t('settings.saveJson')} onPress={guard(transfer.saveJson)} />
+        <ListRow
+          icon="share-outline"
+          label={t('settings.exportJson')}
+          value={manualBackup === 'share' ? t('autoBackup.running') : backupValue}
+          onPress={manualBackup ? undefined : guard(transfer.exportJson)}
+        />
+        <ListRow
+          icon="folder-outline"
+          label={t('settings.saveJson')}
+          value={manualBackup === 'save' ? t('autoBackup.running') : undefined}
+          onPress={manualBackup ? undefined : guard(transfer.saveJson)}
+        />
         <ListRow icon="grid-outline" label={t('settings.exportCsv')} onPress={guard(transfer.exportCsv)} />
         <ListRow icon="document-text-outline" label={t('settings.report')} onPress={go('/more/report')} />
         <ListRow icon="trash-outline" label={t('settings.deleteAll')} destructive onPress={go('/more/delete')} />

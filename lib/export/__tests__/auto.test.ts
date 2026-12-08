@@ -32,22 +32,24 @@ const DIR = 'content://com.android.externalstorage.documents/tree/primary%3ADocu
 /**
  * A folder in memory. It builds the ZIP with fflate from `store`, where the app's folder hands JSON
  * and photo names to the native module (`modules/daylight-backup`); `contents` keeps what it got.
+ * `noRename` stands for a provider that cannot rename.
  */
 function memoryFolder(initial: Record<string, Uint8Array> = {}, store: PhotoStore = memoryPhotoStore()) {
   const files = new Map(Object.entries(initial));
   const contents = new Map<string, BackupContent>();
-  const folder: BackupFolder & { files: Map<string, Uint8Array>; contents: Map<string, BackupContent>; gone: boolean; full: boolean } = {
+  const folder: BackupFolder & { files: Map<string, Uint8Array>; contents: Map<string, BackupContent>; gone: boolean; full: boolean; noRename: boolean } = {
     files,
     contents,
     gone: false,
     full: false,
+    noRename: false,
     exists: () => !folder.gone,
     list: () => {
       if (folder.gone) throw new Error('does not exist');
       return [...files.keys()];
     },
     size: (name) => files.get(name)?.length ?? null,
-    write: async (name, _mime, content) => {
+    write: async (name, content) => {
       contents.set(name, content);
       const bytes =
         content.kind === 'json'
@@ -57,6 +59,16 @@ function memoryFolder(initial: Record<string, Uint8Array> = {}, store: PhotoStor
       files.set(name, bytes.slice(0, 10));
       if (folder.full) throw new Error('ENOSPC (No space left on device)');
       files.set(name, bytes);
+    },
+    rename: async (from, to) => {
+      const bytes = files.get(from);
+      if (!bytes) throw new Error(`${from} does not exist`);
+      if (folder.noRename) throw new Error('Unsupported operation');
+      if (files.has(to)) throw new Error(`Renamed to ${to} (1)`);
+      files.delete(from);
+      files.set(to, bytes);
+      const content = contents.get(from);
+      if (content) contents.set(to, content);
     },
     remove: (name) => void files.delete(name),
   };
@@ -313,6 +325,75 @@ describe('runAutoBackup', () => {
     await runAutoBackup({ db, folder, store: memoryPhotoStore(), appVersion: '1.0.0', now, force: true });
     await runAutoBackup({ db, folder, store: memoryPhotoStore(), appVersion: '1.0.0', now, force: true });
     expect([...folder.files.keys()]).toEqual(['daylight-auto-2026-09-15-1800.json']);
+  });
+
+  it('writes under a name that is no backup and renames the file only once it is complete', async () => {
+    const db = setup();
+    const folder = memoryFolder();
+    const seen: string[][] = [];
+    const write = folder.write;
+    folder.write = async (...args) => {
+      await write(...args);
+      seen.push([...folder.files.keys()]);
+    };
+    expect(await runAutoBackup({ db, folder, store: memoryPhotoStore(), appVersion: '1.0.0', now: at('2026-09-15T18:00:00') })).toBe('written');
+    expect(seen).toEqual([['daylight-auto-2026-09-15-1800.json.part']]);
+    expect(isAutoBackupName('daylight-auto-2026-09-15-1800.json.part')).toBe(false);
+    expect([...folder.files.keys()]).toEqual(['daylight-auto-2026-09-15-1800.json']);
+  });
+
+  it('a run cut off halfway (the app swiped away) leaves no backup, and the next run removes what it left', async () => {
+    const db = setup();
+    // What the folder held after the app was killed while writing; the older backup is fine.
+    const folder = memoryFolder({
+      'daylight-auto-2026-09-14-1800.json': strToU8('{}'),
+      'daylight-auto-2026-09-15-0800.zip.part': new Uint8Array([0x50, 0x4b]),
+      'daylight-auto-2026-09-15-0800.zip (1).part': new Uint8Array([0x50, 0x4b]),
+      'notes.part': new Uint8Array([1]),
+    });
+    expect(hasAutoBackups(memoryFolder({ 'daylight-auto-2026-09-15-0800.zip.part': new Uint8Array(1) }))).toBe(false);
+    expect(pruneAutoBackups(folder)).toEqual([]);
+    expect(await runAutoBackup({ db, folder, store: memoryPhotoStore(), appVersion: '1.0.0', now: at('2026-09-16T18:00:00') })).toBe('written');
+    expect([...folder.files.keys()].sort()).toEqual(['daylight-auto-2026-09-14-1800.json', 'daylight-auto-2026-09-16-1800.json', 'notes.part']);
+  });
+
+  it('removes what a cut off run left even when nothing changed since', async () => {
+    const db = setup();
+    const folder = memoryFolder();
+    await runAutoBackup({ db, folder, store: memoryPhotoStore(), appVersion: '1.0.0', now: at('2026-09-15T18:00:00') });
+    folder.files.set('daylight-auto-2026-09-15-1900.json.part', new Uint8Array([1]));
+    expect(await runAutoBackup({ db, folder, store: memoryPhotoStore(), appVersion: '1.0.0', now: at('2026-09-15T20:00:00') })).toBe('unchanged');
+    expect([...folder.files.keys()]).toEqual(['daylight-auto-2026-09-15-1800.json']);
+  });
+
+  it('writes straight under the name where the folder cannot rename, with photos too', async () => {
+    const db = setup();
+    const entry = createEntry(db, { date: '2026-09-02', time: '20:30', mood_id: 3 });
+    setPhotos(db, entry.id, ['photo-a.jpg']);
+    const store = memoryPhotoStore({ 'photo-a.jpg': new Uint8Array([1, 2]) });
+    const folder = memoryFolder({}, store);
+    folder.noRename = true;
+    expect(await runAutoBackup({ db, folder, store, appVersion: '1.0.0', now: at('2026-09-15T18:00:00') })).toBe('written');
+    expect([...folder.files.keys()]).toEqual(['daylight-auto-2026-09-15-1800.zip']);
+    const pending = readImportBytes('x.zip', folder.files.get('daylight-auto-2026-09-15-1800.zip')!);
+    expect(pending.kind === 'json' && pending.photos?.size).toBe(1);
+  });
+
+  it('keeps the older backups when neither renaming nor writing straight works', async () => {
+    const db = setup();
+    const folder = memoryFolder();
+    const store = memoryPhotoStore();
+    await runAutoBackup({ db, folder, store, appVersion: '1.0.0', now: at('2026-09-14T18:00:00') });
+    createEntry(db, { date: '2026-09-15', time: '20:30', mood_id: 1 });
+    folder.noRename = true;
+    const write = folder.write;
+    folder.write = async (name, content) => {
+      if (!name.endsWith('.part')) folder.full = true;
+      await write(name, content);
+    };
+    expect(await runAutoBackup({ db, folder, store, appVersion: '1.0.0', now: at('2026-09-15T21:00:00') })).toBe('failed');
+    expect([...folder.files.keys()]).toEqual(['daylight-auto-2026-09-14-1800.json']);
+    expect(readImportBytes('x.json', folder.files.get('daylight-auto-2026-09-14-1800.json')!).kind).toBe('json');
   });
 });
 

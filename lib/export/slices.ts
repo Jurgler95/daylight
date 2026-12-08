@@ -17,11 +17,22 @@ export class Cancelled extends Error {
  * Lets taps and frames come first. In the foreground that is the next turn of the event loop. In the
  * background there is nothing on screen to keep responsive, and React Native holds every timer
  * while the app is not in front, so a pause there would stop the run until the app is opened again:
- * the run carries straight on, as it did before it worked in slices.
+ * the run carries straight on, as it did before it worked in slices. A pause that has begun ends as
+ * soon as the app leaves the front, too, since its timer would no longer fire.
  */
 export function nextTurn(): Promise<void> {
   if (AppState.currentState !== 'active') return Promise.resolve();
-  return new Promise((resolve) => setTimeout(resolve, 0));
+  return new Promise((resolve) => {
+    const done = () => {
+      clearTimeout(timer);
+      subscription.remove();
+      resolve();
+    };
+    const timer = setTimeout(done, 0);
+    const subscription = AppState.addEventListener('change', (next) => {
+      if (next !== 'active') done();
+    });
+  });
 }
 
 /**

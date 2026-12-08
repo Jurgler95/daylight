@@ -36,11 +36,22 @@ jest.mock('@/lib/export/autoFolder', () => ({
     exists: () => !mockGone,
     list: () => [...mockFiles.keys()],
     size: (name) => mockFiles.get(name)?.length ?? null,
-    write: async (name, _mime, content) => {
+    write: async (name, content) => {
       mockFiles.set(name, new TextEncoder().encode(content.kind === 'json' ? content.text : content.json));
+    },
+    rename: async (from, to) => {
+      mockFiles.set(to, mockFiles.get(from)!);
+      mockFiles.delete(from);
     },
     remove: (name) => void mockFiles.delete(name),
   }),
+}));
+
+let mockFinishSave: ((saved: boolean) => void) | null = null;
+const mockSaveToPickedDirectory = jest.fn(() => new Promise<boolean>((resolve) => (mockFinishSave = resolve)));
+jest.mock('@/lib/export/files', () => ({
+  ...jest.requireActual('@/lib/export/files'),
+  saveToPickedDirectory: () => mockSaveToPickedDirectory(),
 }));
 
 describe('automatic backup settings', () => {
@@ -100,6 +111,23 @@ describe('automatic backup settings', () => {
     await act(async () => fireEvent.press(screen.getByRole('button', { name: 'Ordner wählen' })));
     expect(Alert.alert).toHaveBeenCalledWith('Etwas ist schiefgelaufen', expect.stringContaining('Ordnerwähler ließ sich nicht öffnen'));
     expect(useSettingsStore.getState().settings?.auto_backup_dir).toBeNull();
+  });
+
+  it('saves once by hand while the row says so, and a second tap meanwhile does nothing', async () => {
+    await render(<AutoBackupScreen />);
+    const row = () => screen.getByRole('button', { name: /^Sicherung in Ordner speichern/ });
+    await act(async () => fireEvent.press(row()));
+    await act(async () => fireEvent.press(row()));
+    await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+    expect(mockSaveToPickedDirectory).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Sicherung in Ordner speichern, Sichert …' })).toBeTruthy();
+    await act(async () => mockFinishSave?.(true));
+    expect(Alert.alert).toHaveBeenCalledWith('Gespeichert');
+    expect(screen.getByRole('button', { name: 'Sicherung in Ordner speichern' })).toBeTruthy();
+    await act(async () => fireEvent.press(row()));
+    await act(() => new Promise((resolve) => setTimeout(resolve, 10)));
+    expect(mockSaveToPickedDirectory).toHaveBeenCalledTimes(2);
+    await act(async () => mockFinishSave?.(false));
   });
 
   it('stays quiet when the folder pick is cancelled', async () => {

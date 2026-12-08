@@ -24,6 +24,32 @@ describe('nextTurn', () => {
     expect(done).toBe(true);
   });
 
+  it('ends a pause that has begun once the app leaves the front, and stops listening', async () => {
+    state('active');
+    const listeners: ((next: string) => void)[] = [];
+    const remove = jest.fn();
+    const spy = jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, listener) => {
+      listeners.push(listener as (next: string) => void);
+      return { remove } as unknown as ReturnType<typeof AppState.addEventListener>;
+    });
+    try {
+      let done = false;
+      void nextTurn().then(() => (done = true));
+      // The timer is held from here on; the change of state alone must end the pause.
+      listeners.forEach((listener) => listener('inactive'));
+      await Promise.resolve();
+      expect(done).toBe(true);
+      expect(remove).toHaveBeenCalledTimes(1);
+      expect(jest.getTimerCount()).toBe(0);
+      // The timer of a pause ended normally removes the listener as well.
+      void nextTurn();
+      jest.advanceTimersByTime(0);
+      expect(remove).toHaveBeenCalledTimes(2);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
   it.each(['background', 'inactive'])('carries straight on while the app is %s, without any timer', async (value) => {
     state(value);
     let done = false;

@@ -3,8 +3,10 @@ import { Directory, File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 
 import { withLockSuspended } from '@/lib/lock/store';
-import { photoUri } from '@/lib/photos/fileStore';
+import { filePhotoStore, photoUri } from '@/lib/photos/fileStore';
 import DaylightBackup from '@/modules/daylight-backup';
+
+import { writeArchiveParts } from './archive';
 
 /** Native side of export/import. Everything stays on the device unless the user shares. */
 
@@ -125,11 +127,34 @@ export async function saveBase64ToPickedDirectory(name: string, mimeType: string
 /**
  * Writes a backup ZIP into `target` (a `content://` document or a `file://` path) natively, off the
  * JavaScript thread (`modules/daylight-backup`): `json` as `daylight.json`, the named photos under
- * `photos/`. A year of photos used to hold the app up for many seconds in JavaScript.
+ * `photos/`. A year of photos used to hold the app up for many seconds in JavaScript. Where the module
+ * is missing (Expo Go, iOS, a desktop build) the same ZIP is built in JavaScript and written at once.
  */
 export async function writeBackupZip(target: string, json: string, photos: readonly string[]): Promise<void> {
-  if (!DaylightBackup) throw new Error('Backup module not available');
-  await DaylightBackup.writeZip(target, json, photos.map(photoUri));
+  if (DaylightBackup) {
+    await DaylightBackup.writeZip(target, json, photos.map(photoUri));
+    return;
+  }
+  const chunks: Uint8Array[] = [];
+  writeArchiveParts(json, photos, filePhotoStore, (chunk) => chunks.push(chunk));
+  const bytes = new Uint8Array(chunks.reduce((sum, chunk) => sum + chunk.length, 0));
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.length;
+  }
+  // A folder picked through Android's storage access can only be written as a whole.
+  new File(target).write(bytes);
+}
+
+/**
+ * Renames a file in its folder and resolves with the name it has afterwards (a provider may add
+ * " (1)"). Natively for a folder picked through Android's storage access; elsewhere only `file://`.
+ */
+export async function renameFile(file: File, name: string): Promise<string> {
+  if (DaylightBackup) return DaylightBackup.rename(file.uri, name);
+  file.rename(name);
+  return file.name;
 }
 
 /** Shares a backup ZIP, built natively in the cache. */

@@ -34,22 +34,29 @@ export function readBackupArchive(files: ReadonlyMap<string, Uint8Array>): { pay
 
 /**
  * Streams the archive to `write` in chunks, one photo in memory at a time. Photos are stored as they
- * are (JPEG does not shrink further), the JSON is compressed.
+ * are (JPEG does not shrink further), the JSON is compressed. On Android the app writes the same
+ * layout natively (`modules/daylight-backup`); this is the way where that module is missing.
  */
 export function writeBackupArchive(payload: ExportPayload, store: PhotoStore, write: (chunk: Uint8Array) => void): void {
+  const photos = payload.entry_photos.map((photo) => photo.file_name).filter((name) => store.has(name));
+  writeArchiveParts(JSON.stringify(payload, null, 2), photos, store, write);
+}
+
+/** Like `writeBackupArchive`, from the JSON already written and the names of the photos to take along. */
+export function writeArchiveParts(json: string, photos: readonly string[], store: PhotoStore, write: (chunk: Uint8Array) => void): void {
   let failure: Error | null = null;
   const zip = new Zip((error, chunk) => {
     if (error) failure = error;
     else write(chunk);
   });
-  const json = new ZipDeflate(ARCHIVE_JSON, { level: 6 });
-  zip.add(json);
-  json.push(strToU8(JSON.stringify(payload, null, 2)), true);
-  for (const photo of payload.entry_photos) {
-    if (!store.has(photo.file_name)) continue;
-    const file = new ZipPassThrough(ARCHIVE_PHOTOS + photo.file_name);
+  const entry = new ZipDeflate(ARCHIVE_JSON, { level: 6 });
+  zip.add(entry);
+  entry.push(strToU8(json), true);
+  for (const name of photos) {
+    if (!store.has(name)) continue;
+    const file = new ZipPassThrough(ARCHIVE_PHOTOS + name);
     zip.add(file);
-    file.push(store.read(photo.file_name), true);
+    file.push(store.read(name), true);
   }
   zip.end();
   if (failure) throw failure;

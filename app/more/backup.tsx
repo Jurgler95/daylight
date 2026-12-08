@@ -8,7 +8,7 @@ import { AUTO_BACKUP_KEEP, classifyAutoBackupError, folderLabel, hasAutoBackups 
 import { pickBackupFolder, storageFolder } from '@/lib/export/autoFolder';
 import { exportErrorMessage } from '@/lib/export/files';
 import { autoBackupNow } from '@/lib/export/useAutoBackup';
-import { useDataTransfer } from '@/lib/export/useDataTransfer';
+import { useDataTransfer, useManualBackup } from '@/lib/export/useDataTransfer';
 import { useSettingsStore } from '@/lib/store/settingsStore';
 import { useTheme } from '@/lib/theme';
 
@@ -22,6 +22,7 @@ export default function AutoBackupScreen() {
   const settings = useSettingsStore((s) => s.settings);
   const update = useSettingsStore((s) => s.update);
   const { saveJson } = useDataTransfer();
+  const manualBackup = useManualBackup((s) => s.running);
   // A large backup with photos takes a while now that it runs in slices; the row says so meanwhile.
   const [running, setRunning] = useState(false);
   if (!settings) return null;
@@ -121,7 +122,12 @@ export default function AutoBackupScreen() {
       </AppText>
       {!dir ? (
         <Card>
-          <ListRow icon="save-outline" label={t('settings.saveJson')} onPress={saveOnce} />
+          <ListRow
+            icon="save-outline"
+            label={t('settings.saveJson')}
+            value={manualBackup === 'save' ? t('autoBackup.running') : undefined}
+            onPress={manualBackup ? undefined : saveOnce}
+          />
         </Card>
       ) : null}
     </Screen>
