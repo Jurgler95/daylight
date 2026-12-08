@@ -43,6 +43,7 @@ export function settingsForExport(row: ReturnType<typeof getSettings>): ExportSe
     app_opens: _ao,
     health_in_backup: _hb,
     reminder_prompt_done: _rp,
+    reminder_card_done: _rcd,
     streak_celebrated: _sc,
     streak_rescue_dismissed: _sr,
     review_prompt_done: _rv,

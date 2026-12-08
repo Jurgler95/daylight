@@ -1162,15 +1162,23 @@
   },
   "reminderPrompt": {
     "title": "Um lembrete rápido à noite?",
-    "body": "Um lembrete à noite ajuda você a manter sua sequência. Discreto, e tudo fica neste aparelho.",
+    "body": "Para você lembrar de novo amanhã. Discreto, e tudo fica neste aparelho.",
     "time": "Horário à noite",
     "morning": "Se faltar um dia, eu te lembro na manhã seguinte.",
     "remind": "Lembrar",
     "remindHint": "Pede permissão para mostrar notificações",
     "later": "Depois",
-    "laterHint": "Não pergunta de novo. Você pode ativar o lembrete em Mais › Lembrete",
+    "laterHint": "Fecha a janela. Você pode ativar o lembrete quando quiser em Mais › Lembrete",
     "denied": "Você pode ativar a qualquer momento em Mais › Lembrete.",
     "ok": "OK"
+  },
+  "reminderCard": {
+    "title_one": "{{count}} dia registrado. Um lembrete à noite?",
+    "title_many": "{{count}} dias registrados. Um lembrete à noite?",
+    "title_other": "{{count}} dias registrados. Um lembrete à noite?",
+    "body": "Uma notificação às {{time}} se o dia ainda não tiver registro. Você pode mudar o horário depois.",
+    "later": "Agora não",
+    "laterHint": "Não pergunta de novo. Você pode ativar o lembrete em Mais › Lembrete"
   },
   "lock": {
     "title": "Bloqueio do app",

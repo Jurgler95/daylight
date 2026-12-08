@@ -1108,15 +1108,21 @@
   },
   "reminderPrompt": {
     "title": "Pengingat singkat di malam hari?",
-    "body": "Pengingat malam membantumu menjaga hari beruntun. Teksnya tidak membocorkan apa pun, semuanya tetap di perangkat ini.",
+    "body": "Supaya besok kamu ingat lagi. Teksnya tidak membocorkan apa pun, semuanya tetap di perangkat ini.",
     "time": "Waktu malam",
     "morning": "Jika ada hari yang terlewat, aku akan mengingatkanmu keesokan paginya.",
     "remind": "Ingatkan aku",
     "remindHint": "Meminta izin untuk menampilkan notifikasi",
     "later": "Nanti",
-    "laterHint": "Tidak akan bertanya lagi. Kamu bisa menyalakan pengingat di Lainnya › Pengingat",
+    "laterHint": "Menutup jendela. Kamu bisa menyalakan pengingat kapan saja di Lainnya › Pengingat",
     "denied": "Kamu bisa menyalakannya kapan saja di Lainnya › Pengingat.",
     "ok": "OK"
+  },
+  "reminderCard": {
+    "title_other": "Sudah {{count}} hari. Mau diingatkan tiap malam?",
+    "body": "Satu notifikasi pukul {{time}} jika hari itu belum ada entri. Jamnya bisa diubah nanti.",
+    "later": "Nanti saja",
+    "laterHint": "Tidak akan bertanya lagi. Kamu bisa menyalakan pengingat di Lainnya › Pengingat"
   },
   "lock": {
     "title": "Kunci aplikasi",

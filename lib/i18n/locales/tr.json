@@ -1113,15 +1113,22 @@
   },
   "reminderPrompt": {
     "title": "Akşamları kısa bir hatırlatıcı?",
-    "body": "Akşam hatırlatıcısı serini sürdürmene yardımcı olur. Hiçbir şey ele vermez ve her şey bu cihazda kalır.",
+    "body": "Yarın da aklına gelsin diye. Hiçbir şey ele vermez ve her şey bu cihazda kalır.",
     "time": "Akşam saati",
     "morning": "Bir gün eksikse ertesi sabah sana hatırlatırım.",
     "remind": "Hatırlat",
     "remindHint": "Bildirim gösterme izni ister",
     "later": "Sonra",
-    "laterHint": "Bir daha sormaz. Hatırlatıcıyı Diğer › Hatırlatıcı altından açabilirsin",
+    "laterHint": "Pencereyi kapatır. Hatırlatıcıyı istediğin zaman Diğer › Hatırlatıcı altından açabilirsin",
     "denied": "İstediğin zaman Diğer › Hatırlatıcı altından açabilirsin.",
     "ok": "Tamam"
+  },
+  "reminderCard": {
+    "title_one": "{{count}} gündür buradasın. Akşam kısa bir hatırlatma?",
+    "title_other": "{{count}} gündür buradasın. Akşam kısa bir hatırlatma?",
+    "body": "Günün henüz kaydı yoksa her akşam bir bildirim (saat {{time}}). Saati sonra değiştirebilirsin.",
+    "later": "Şimdi değil",
+    "laterHint": "Bir daha sormaz. Hatırlatıcıyı Diğer › Hatırlatıcı altından açabilirsin"
   },
   "lock": {
     "title": "Uygulama kilidi",

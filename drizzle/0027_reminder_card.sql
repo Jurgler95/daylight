@@ -1,0 +1,1 @@
+ALTER TABLE `settings` ADD `reminder_card_done` integer DEFAULT false NOT NULL;

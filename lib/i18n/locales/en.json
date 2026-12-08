@@ -1113,15 +1113,22 @@
   },
   "reminderPrompt": {
     "title": "A short reminder in the evening?",
-    "body": "An evening reminder helps you keep your streak. Discreet, and everything stays on this device.",
+    "body": "So you remember again tomorrow. Discreet, and everything stays on this device.",
     "time": "Evening time",
     "morning": "If a day is missing, I'll remind you the next morning.",
     "remind": "Remind me",
     "remindHint": "Asks for permission to show notifications",
     "later": "Later",
-    "laterHint": "Won't ask again. You can turn the reminder on under More › Reminder",
+    "laterHint": "Closes the sheet. You can turn the reminder on any time under More › Reminder",
     "denied": "You can turn it on any time under More › Reminder.",
     "ok": "OK"
+  },
+  "reminderCard": {
+    "title_one": "{{count}} day in. A short reminder in the evening?",
+    "title_other": "{{count}} days in. A short reminder in the evening?",
+    "body": "One notification at {{time}} when the day has no entry yet. You can change the time later.",
+    "later": "Not now",
+    "laterHint": "Won't ask again. You can turn the reminder on under More › Reminder"
   },
   "lock": {
     "title": "App lock",

@@ -19,9 +19,10 @@ import { DAWN } from './dawn';
  * Under the entries of a day: the turning point set on it, which opens the comparison, or a quiet
  * way to set one. Nothing once the year holds all it may. `extra` is a further quiet row (on "Heute":
  * "Selbstversuch starten"), set in the same muted card under "Wendepunkt setzen", or in a muted card
- * of its own when there is no such row.
+ * of its own when there is no such row. Without `offerMark` (a diary younger than a week) only a
+ * turning point already set shows, never the offer to set one.
  */
-export function TurningDayCard({ date, extra }: { date: DateString; extra?: ReactNode }) {
+export function TurningDayCard({ date, extra, offerMark = true }: { date: DateString; extra?: ReactNode; offerMark?: boolean }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const point = useTurningPointOn(date);
@@ -64,6 +65,7 @@ export function TurningDayCard({ date, extra }: { date: DateString; extra?: Reac
   }
 
   if (
+    !offerMark ||
     roomInYear(
       all.map((p) => p.date),
       date,

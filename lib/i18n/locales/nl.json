@@ -1113,15 +1113,22 @@
   },
   "reminderPrompt": {
     "title": "'s Avonds een korte herinnering?",
-    "body": "Een herinnering 's avonds helpt je je reeks vol te houden. Discreet, en alles blijft op dit toestel.",
+    "body": "Zodat je er morgen weer aan denkt. Discreet, en alles blijft op dit toestel.",
     "time": "Tijd 's avonds",
     "morning": "Ontbreekt er een dag, dan herinner ik je de volgende ochtend.",
     "remind": "Herinner me",
     "remindHint": "Vraagt toestemming om meldingen te tonen",
     "later": "Later",
-    "laterHint": "Vraagt het niet opnieuw. Je kunt de herinnering aanzetten onder Meer › Herinnering",
+    "laterHint": "Sluit het venster. Je kunt de herinnering altijd aanzetten onder Meer › Herinnering",
     "denied": "Je kunt het altijd aanzetten onder Meer › Herinnering.",
     "ok": "OK"
+  },
+  "reminderCard": {
+    "title_one": "{{count}} dag bijgehouden. 's Avonds even herinneren?",
+    "title_other": "{{count}} dagen bijgehouden. 's Avonds even herinneren?",
+    "body": "Eén melding om {{time}} als de dag nog geen notitie heeft. Je kunt de tijd later wijzigen.",
+    "later": "Niet nu",
+    "laterHint": "Vraagt het niet opnieuw. Je kunt de herinnering aanzetten onder Meer › Herinnering"
   },
   "lock": {
     "title": "App-vergrendeling",

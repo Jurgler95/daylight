@@ -1162,15 +1162,23 @@
   },
   "reminderPrompt": {
     "title": "Un petit rappel le soir ?",
-    "body": "Un rappel le soir t'aide à garder ta série. Discret, et tout reste sur cet appareil.",
+    "body": "Pour que tu y penses encore demain. Discret, et tout reste sur cet appareil.",
     "time": "Heure du soir",
     "morning": "S'il manque un jour, je te le rappelle le lendemain matin.",
     "remind": "Me rappeler",
     "remindHint": "Demande l'autorisation d'afficher des notifications",
     "later": "Plus tard",
-    "laterHint": "Ne redemande pas. Tu peux activer le rappel dans Plus › Rappel",
+    "laterHint": "Ferme la fenêtre. Tu peux activer le rappel à tout moment dans Plus › Rappel",
     "denied": "Tu peux l'activer à tout moment dans Plus › Rappel.",
     "ok": "OK"
+  },
+  "reminderCard": {
+    "title_one": "{{count}} jour noté. Un petit rappel le soir ?",
+    "title_many": "{{count}} jours notés. Un petit rappel le soir ?",
+    "title_other": "{{count}} jours notés. Un petit rappel le soir ?",
+    "body": "Une notification à {{time}} si la journée n'a pas encore d'entrée. Tu pourras changer l'heure plus tard.",
+    "later": "Pas maintenant",
+    "laterHint": "Ne redemande pas. Tu peux activer le rappel dans Plus › Rappel"
   },
   "lock": {
     "title": "Verrouillage",
