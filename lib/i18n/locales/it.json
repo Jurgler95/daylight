@@ -1115,6 +1115,7 @@
     "errorFolder": "Ultimo tentativo non riuscito: la cartella non è più raggiungibile. Sceglila di nuovo o scegline un'altra.",
     "errorSpace": "Ultimo tentativo non riuscito: lo spazio libero non basta.",
     "errorOther": "Ultimo tentativo non riuscito: {{message}}",
+    "running": "Backup in corso …",
     "done": "Backup fatto",
     "failed": "Backup non riuscito",
     "howItWorks": "Daylight salva qui un backup all'apertura e dopo le modifiche, un file al giorno, e tiene gli ultimi {{keep}}. Gli altri file non vengono toccati. Se la cartella è di un'app di sincronizzazione, il backup prosegue da lì.",

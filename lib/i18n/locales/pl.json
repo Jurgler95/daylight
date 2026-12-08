@@ -1163,6 +1163,7 @@
     "errorFolder": "Ostatnia próba nie powiodła się: folder jest niedostępny. Wybierz go ponownie lub inny.",
     "errorSpace": "Ostatnia próba nie powiodła się: brakuje wolnego miejsca.",
     "errorOther": "Ostatnia próba nie powiodła się: {{message}}",
+    "running": "Tworzenie kopii …",
     "done": "Kopia zapisana",
     "failed": "Kopia nie powiodła się",
     "howItWorks": "Daylight zapisuje tu kopię przy otwarciu i po zmianach, jeden plik dziennie, i zachowuje {{keep}} najnowszych. Innych plików nie rusza. Jeśli folder należy do aplikacji synchronizującej, kopia trafia stamtąd dalej.",

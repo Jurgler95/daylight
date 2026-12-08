@@ -14,7 +14,7 @@ let mockDb: Database | null = null;
 jest.mock('@/db/client', () => ({ getDb: () => mockDb, DATABASE_NAME: 'test.db' }));
 jest.mock('@/lib/photos/fileStore', () => ({ filePhotoStore: {} }));
 jest.mock('../autoFolder', () => ({ storageFolder: () => ({}) }));
-jest.mock('../auto', () => ({ ...jest.requireActual('../auto'), runAutoBackup: jest.fn(() => 'unchanged') }));
+jest.mock('../auto', () => ({ ...jest.requireActual('../auto'), runAutoBackup: jest.fn(async () => 'unchanged') }));
 
 const DIR = 'content://com.android.externalstorage.documents/tree/primary%3ADocuments%2FDaylight';
 const run = runAutoBackup as jest.Mock;
@@ -36,7 +36,7 @@ describe('useAutoBackup', () => {
     useSettingsStore.getState().load();
     useSettingsStore.getState().update({ auto_backup_dir: DIR });
     run.mockClear();
-    run.mockReturnValue('unchanged');
+    run.mockResolvedValue('unchanged');
     jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, listener) => {
       appStateListener = listener as (state: AppStateStatus) => void;
       return { remove: () => (appStateListener = null) };
@@ -58,7 +58,7 @@ describe('useAutoBackup', () => {
     expect(run).not.toHaveBeenCalled();
   });
 
-  it('runs 5 seconds after the start', async () => {
+  it('runs 20 seconds after the start', async () => {
     await mount();
     await wait(START_DELAY_MS - 1);
     expect(run).not.toHaveBeenCalled();
@@ -120,24 +120,48 @@ describe('autoBackupNow', () => {
     useDataVersion.getState().bump();
   });
 
-  it('does not build the export again for a data version it already found saved', () => {
-    run.mockReturnValue('unchanged');
-    expect(autoBackupNow()).toBe('unchanged');
-    expect(autoBackupNow()).toBe('unchanged');
+  it('does not build the export again for a data version it already found saved', async () => {
+    run.mockResolvedValue('unchanged');
+    expect(await autoBackupNow()).toBe('unchanged');
+    expect(await autoBackupNow()).toBe('unchanged');
     expect(run).toHaveBeenCalledTimes(1);
     useDataVersion.getState().bump();
-    autoBackupNow();
+    await autoBackupNow();
     expect(run).toHaveBeenCalledTimes(2);
     // "Jetzt sichern" always runs.
-    run.mockReturnValue('written');
-    expect(autoBackupNow(true)).toBe('written');
+    run.mockResolvedValue('written');
+    expect(await autoBackupNow(true)).toBe('written');
     expect(run).toHaveBeenCalledTimes(3);
   });
 
-  it('tries again after a failure, on the same data version', () => {
-    run.mockReturnValue('failed');
-    autoBackupNow();
-    autoBackupNow();
+  it('tries again after a failure, on the same data version', async () => {
+    run.mockResolvedValue('failed');
+    await autoBackupNow();
+    await autoBackupNow();
     expect(run).toHaveBeenCalledTimes(2);
+  });
+
+  it('lets a second run wait until the first has finished, so two never write the folder at once', async () => {
+    let finish: (result: string) => void = () => undefined;
+    run.mockImplementationOnce(() => new Promise((resolve) => (finish = resolve)));
+    run.mockResolvedValueOnce('written');
+    const first = autoBackupNow(true);
+    const second = autoBackupNow(true);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(run).toHaveBeenCalledTimes(1);
+    finish('written');
+    expect(await first).toBe('written');
+    expect(await second).toBe('written');
+    expect(run).toHaveBeenCalledTimes(2);
+  });
+
+  it('gives a run up when "Alle Daten löschen" replaces the database or the folder changes', async () => {
+    run.mockResolvedValue('unchanged');
+    await autoBackupNow(true);
+    const { stillWanted } = run.mock.calls[0]![0] as { stillWanted: () => boolean };
+    expect(stillWanted()).toBe(true);
+    useSettingsStore.getState().update({ auto_backup_dir: `${DIR}%2FNeu` });
+    expect(stillWanted()).toBe(false);
   });
 });

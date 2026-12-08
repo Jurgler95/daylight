@@ -1115,6 +1115,7 @@
     "errorFolder": "El último intento falló: ya no se puede acceder a la carpeta. Vuelve a elegirla o elige otra.",
     "errorSpace": "El último intento falló: no hay suficiente espacio libre.",
     "errorOther": "El último intento falló: {{message}}",
+    "running": "Guardando …",
     "done": "Copia guardada",
     "failed": "La copia falló",
     "howItWorks": "Daylight guarda aquí una copia al abrirla y tras cambios, un archivo por día, y conserva las {{keep}} más recientes. Los demás archivos no se tocan. Si la carpeta está en una app de sincronización, la copia viaja desde allí.",

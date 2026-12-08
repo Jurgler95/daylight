@@ -1115,6 +1115,7 @@
     "errorFolder": "A última tentativa falhou: a pasta não está mais acessível. Escolha-a de novo ou outra pasta.",
     "errorSpace": "A última tentativa falhou: não há espaço livre suficiente.",
     "errorOther": "A última tentativa falhou: {{message}}",
+    "running": "A guardar cópia …",
     "done": "Backup feito",
     "failed": "O backup falhou",
     "howItWorks": "O Daylight salva aqui um backup ao abrir e após alterações, um arquivo por dia, e mantém os {{keep}} mais recentes. Outros arquivos não são tocados. Se a pasta estiver em um app de sincronização, o backup segue de lá.",

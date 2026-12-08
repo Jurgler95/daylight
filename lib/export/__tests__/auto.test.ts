@@ -40,9 +40,9 @@ function memoryFolder(initial: Record<string, Uint8Array> = {}) {
       return [...files.keys()];
     },
     size: (name) => files.get(name)?.length ?? null,
-    write: (name, _mime, fill) => {
+    write: async (name, _mime, fill) => {
       const chunks: Uint8Array[] = [];
-      fill((chunk) => chunks.push(chunk));
+      await fill((chunk) => chunks.push(chunk));
       const bytes = new Uint8Array(chunks.reduce((sum, chunk) => sum + chunk.length, 0));
       chunks.reduce((offset, chunk) => (bytes.set(chunk, offset), offset + chunk.length), 0);
       // Like a full disk: the file is created, then the write breaks off.
@@ -109,18 +109,18 @@ describe('autoBackupDelay', () => {
 });
 
 describe('runAutoBackup', () => {
-  it('does nothing while it is off', () => {
+  it('does nothing while it is off', async () => {
     const db = createTestDb();
     const folder = memoryFolder();
-    expect(runAutoBackup({ db, folder, store: memoryPhotoStore(), appVersion: '1.0.0' })).toBe('off');
+    expect(await runAutoBackup({ db, folder, store: memoryPhotoStore(), appVersion: '1.0.0' })).toBe('off');
     expect(folder.files.size).toBe(0);
   });
 
-  it('writes the same JSON backup as the manual one, readable by the import', () => {
+  it('writes the same JSON backup as the manual one, readable by the import', async () => {
     const db = setup();
     const folder = memoryFolder();
     const now = at('2026-09-15T18:00:00');
-    expect(runAutoBackup({ db, folder, store: memoryPhotoStore(), appVersion: '1.0.0', now })).toBe('written');
+    expect(await runAutoBackup({ db, folder, store: memoryPhotoStore(), appVersion: '1.0.0', now })).toBe('written');
     const [name] = [...folder.files.keys()];
     expect(name).toBe('daylight-auto-2026-09-15-1800.json');
     const pending = readImportBytes(name!, folder.files.get(name!)!);
@@ -129,13 +129,13 @@ describe('runAutoBackup', () => {
     expect(getSettings(db).auto_backup_hash).toBeTruthy();
   });
 
-  it('writes a ZIP with the photos as real files once there are photos', () => {
+  it('writes a ZIP with the photos as real files once there are photos', async () => {
     const db = setup();
     const entry = createEntry(db, { date: '2026-09-02', time: '20:30', mood_id: 3 });
     setPhotos(db, entry.id, ['photo-a.jpg']);
     const photo = new Uint8Array([0xff, 0xd8, 0xff, 1, 2, 3]);
     const folder = memoryFolder();
-    runAutoBackup({ db, folder, store: memoryPhotoStore({ 'photo-a.jpg': photo }), appVersion: '1.0.0', now: at('2026-09-15T18:00:00') });
+    await runAutoBackup({ db, folder, store: memoryPhotoStore({ 'photo-a.jpg': photo }), appVersion: '1.0.0', now: at('2026-09-15T18:00:00') });
     const [name] = [...folder.files.keys()];
     expect(name).toMatch(/\.zip$/);
     const files = unzipSync(folder.files.get(name!)!);
@@ -145,30 +145,68 @@ describe('runAutoBackup', () => {
     expect(pending.kind === 'json' && pending.photos?.get('photo-a.jpg')).toEqual(photo);
   });
 
-  it('back up, change, next day: the evening entry replaces the day\'s file and nothing lags behind', () => {
+  it('pauses between the parts of the photos and still writes a complete ZIP', async () => {
+    const db = setup();
+    const entry = createEntry(db, { date: '2026-09-02', time: '20:30', mood_id: 3 });
+    const names = ['photo-a.jpg', 'photo-b.jpg', 'photo-c.jpg'];
+    setPhotos(db, entry.id, names);
+    // About the size of a photo the app keeps: three parts each.
+    const photos = Object.fromEntries(names.map((name, i) => [name, new Uint8Array(300_000).fill(i + 1)]));
+    const folder = memoryFolder();
+    let pauses = 0;
+    const pause = async () => void (pauses += 1);
+    expect(await runAutoBackup({ db, folder, store: memoryPhotoStore(photos), appVersion: '1.0.0', now: at('2026-09-15T18:00:00'), pause, sliceMs: 0 })).toBe('written');
+    expect(pauses).toBeGreaterThanOrEqual(names.length * 3);
+    const files = unzipSync(folder.files.get('daylight-auto-2026-09-15-1800.zip')!);
+    for (const name of names) expect(files[`photos/${name}`]).toEqual(photos[name]);
+  });
+
+  it('gives up halfway when it is no longer wanted, leaving neither a file nor an error', async () => {
+    const db = setup();
+    const entry = createEntry(db, { date: '2026-09-02', time: '20:30', mood_id: 3 });
+    setPhotos(db, entry.id, ['photo-a.jpg']);
+    const folder = memoryFolder({ 'daylight-auto-2026-09-14-1800.json': new Uint8Array([1]) });
+    let pauses = 0;
+    const result = await runAutoBackup({
+      db,
+      folder,
+      store: memoryPhotoStore({ 'photo-a.jpg': new Uint8Array(500_000) }),
+      appVersion: '1.0.0',
+      now: at('2026-09-15T18:00:00'),
+      pause: async () => void (pauses += 1),
+      // "Alle Daten löschen" in the middle of the photos.
+      stillWanted: () => pauses < 4,
+      sliceMs: 0,
+    });
+    expect(result).toBe('cancelled');
+    expect([...folder.files.keys()]).toEqual(['daylight-auto-2026-09-14-1800.json']);
+    expect(getSettings(db)).toMatchObject({ auto_backup_error: null, auto_backup_hash: null, auto_backup_at: null });
+  });
+
+  it('back up, change, next day: the evening entry replaces the day\'s file and nothing lags behind', async () => {
     const db = setup();
     const folder = memoryFolder();
     const store = memoryPhotoStore();
-    expect(runAutoBackup({ db, folder, store, appVersion: '1.0.0', now: at('2026-09-15T08:00:00') })).toBe('written');
+    expect(await runAutoBackup({ db, folder, store, appVersion: '1.0.0', now: at('2026-09-15T08:00:00') })).toBe('written');
     createEntry(db, { date: '2026-09-15', time: '20:30', mood_id: 1, note: 'Abend' });
-    expect(runAutoBackup({ db, folder, store, appVersion: '1.0.0', now: at('2026-09-15T20:31:00') })).toBe('written');
+    expect(await runAutoBackup({ db, folder, store, appVersion: '1.0.0', now: at('2026-09-15T20:31:00') })).toBe('written');
     expect([...folder.files.keys()]).toEqual(['daylight-auto-2026-09-15-2031.json']);
     const pending = readImportBytes('x.json', folder.files.get('daylight-auto-2026-09-15-2031.json')!);
     expect(pending.kind === 'json' && pending.payload.entries.map((entry) => entry.note)).toContain('Abend');
     // Opening the app the next morning finds nothing new to save.
-    expect(runAutoBackup({ db, folder, store, appVersion: '1.0.0', now: at('2026-09-16T08:00:00') })).toBe('unchanged');
-    expect(runAutoBackup({ db, folder, store, appVersion: '1.0.0', now: at('2026-09-16T08:05:00'), force: true })).toBe('written');
+    expect(await runAutoBackup({ db, folder, store, appVersion: '1.0.0', now: at('2026-09-16T08:00:00') })).toBe('unchanged');
+    expect(await runAutoBackup({ db, folder, store, appVersion: '1.0.0', now: at('2026-09-16T08:05:00'), force: true })).toBe('written');
     expect([...folder.files.keys()].sort()).toEqual(['daylight-auto-2026-09-15-2031.json', 'daylight-auto-2026-09-16-0805.json']);
   });
 
-  it('keeps a finished backup when storing its success fails', () => {
+  it('keeps a finished backup when storing its success fails', async () => {
     const db = setup();
     const folder = memoryFolder();
     const spy = jest.spyOn(settingsRepository, 'updateSettings').mockImplementationOnce(() => {
       throw new Error('database is locked');
     });
     try {
-      expect(runAutoBackup({ db, folder, store: memoryPhotoStore(), appVersion: '1.0.0', now: at('2026-09-15T18:00:00') })).toBe('failed');
+      expect(await runAutoBackup({ db, folder, store: memoryPhotoStore(), appVersion: '1.0.0', now: at('2026-09-15T18:00:00') })).toBe('failed');
     } finally {
       spy.mockRestore();
     }
@@ -177,39 +215,39 @@ describe('runAutoBackup', () => {
     expect(getSettings(db).auto_backup_error).toBe('database is locked');
   });
 
-  it('a nearly empty journal on a new phone does not push the real backups out of an old folder', () => {
+  it('a nearly empty journal on a new phone does not push the real backups out of an old folder', async () => {
     const db = setup();
     const big = new Uint8Array(50_000);
     const real = Array.from({ length: AUTO_BACKUP_KEEP }, (_, i) => `daylight-auto-2026-08-0${i + 1}-2100.json`);
     const folder = memoryFolder(Object.fromEntries(real.map((name) => [name, big])));
     const store = memoryPhotoStore();
-    expect(runAutoBackup({ db, folder, store, appVersion: '1.0.0', now: at('2026-09-15T18:00:00') })).toBe('written');
+    expect(await runAutoBackup({ db, folder, store, appVersion: '1.0.0', now: at('2026-09-15T18:00:00') })).toBe('written');
     expect(real.every((name) => folder.files.has(name))).toBe(true);
     // Day after day one real backup, the newest of them, stays on top of the latest seven.
     for (let day = 16; day <= 25; day++) {
       createEntry(db, { date: `2026-09-${day}`, time: '20:30', mood_id: 2 });
-      runAutoBackup({ db, folder, store, appVersion: '1.0.0', now: at(`2026-09-${day}T21:00:00`) });
+      await runAutoBackup({ db, folder, store, appVersion: '1.0.0', now: at(`2026-09-${day}T21:00:00`) });
     }
     const own = [...folder.files.keys()].filter(isAutoBackupName).sort();
     expect(own).toHaveLength(AUTO_BACKUP_KEEP + 1);
     expect(own[0]).toBe(real.at(-1));
   });
 
-  it('does not replace a far larger backup of the same day, from the old phone', () => {
+  it('does not replace a far larger backup of the same day, from the old phone', async () => {
     const db = setup();
     const folder = memoryFolder({ 'daylight-auto-2026-09-15-0700.zip': new Uint8Array(50_000) });
-    runAutoBackup({ db, folder, store: memoryPhotoStore(), appVersion: '1.0.0', now: at('2026-09-15T18:00:00') });
+    await runAutoBackup({ db, folder, store: memoryPhotoStore(), appVersion: '1.0.0', now: at('2026-09-15T18:00:00') });
     expect([...folder.files.keys()].sort()).toEqual(['daylight-auto-2026-09-15-0700.zip', 'daylight-auto-2026-09-15-1800.json']);
   });
 
-  it(`keeps the newest ${AUTO_BACKUP_KEEP} of its own and never touches other files`, () => {
+  it(`keeps the newest ${AUTO_BACKUP_KEEP} of its own and never touches other files`, async () => {
     const db = setup();
     const foreign = { 'urlaub.jpg': new Uint8Array([1]), 'daylight-export-2026-01-01.json': new Uint8Array([2]), 'daylight-auto-2026-01-01-0800 (1).zip': new Uint8Array([3]) };
     const folder = memoryFolder(foreign);
     const store = memoryPhotoStore();
     for (let day = 1; day <= AUTO_BACKUP_KEEP + 3; day++) {
       createEntry(db, { date: `2026-10-${String(day).padStart(2, '0')}`, time: '20:30', mood_id: 2 });
-      expect(runAutoBackup({ db, folder, store, appVersion: '1.0.0', now: new Date(2026, 9, day, 21, 0) })).toBe('written');
+      expect(await runAutoBackup({ db, folder, store, appVersion: '1.0.0', now: new Date(2026, 9, day, 21, 0) })).toBe('written');
     }
     const own = [...folder.files.keys()].filter(isAutoBackupName).sort();
     expect(own).toHaveLength(AUTO_BACKUP_KEEP);
@@ -218,39 +256,39 @@ describe('runAutoBackup', () => {
     for (const name of Object.keys(foreign)) expect(folder.files.has(name)).toBe(true);
   });
 
-  it('records a missing folder and leaves the app alone', () => {
+  it('records a missing folder and leaves the app alone', async () => {
     const db = setup();
     const folder = memoryFolder();
     folder.gone = true;
     const now = at('2026-09-15T18:00:00');
-    expect(runAutoBackup({ db, folder, store: memoryPhotoStore(), appVersion: '1.0.0', now })).toBe('failed');
+    expect(await runAutoBackup({ db, folder, store: memoryPhotoStore(), appVersion: '1.0.0', now })).toBe('failed');
     expect(getSettings(db)).toMatchObject({ auto_backup_error: FOLDER_MISSING, auto_backup_tried_at: now.toISOString(), auto_backup_at: null });
     expect(classifyAutoBackupError(getSettings(db).auto_backup_error!)).toBe('folder');
     // Within the hour the next save does not try again; after it, a working folder clears the error.
-    expect(runAutoBackup({ db, folder, store: memoryPhotoStore(), appVersion: '1.0.0', now: at('2026-09-15T18:30:00') })).toBe('throttled');
+    expect(await runAutoBackup({ db, folder, store: memoryPhotoStore(), appVersion: '1.0.0', now: at('2026-09-15T18:30:00') })).toBe('throttled');
     folder.gone = false;
-    expect(runAutoBackup({ db, folder, store: memoryPhotoStore(), appVersion: '1.0.0', now: at('2026-09-15T19:30:00') })).toBe('written');
+    expect(await runAutoBackup({ db, folder, store: memoryPhotoStore(), appVersion: '1.0.0', now: at('2026-09-15T19:30:00') })).toBe('written');
     expect(getSettings(db).auto_backup_error).toBeNull();
   });
 
-  it('removes a half written file when the disk is full and keeps the older backups', () => {
+  it('removes a half written file when the disk is full and keeps the older backups', async () => {
     const db = setup();
     const folder = memoryFolder();
     const store = memoryPhotoStore();
-    runAutoBackup({ db, folder, store, appVersion: '1.0.0', now: at('2026-09-14T18:00:00') });
+    await runAutoBackup({ db, folder, store, appVersion: '1.0.0', now: at('2026-09-14T18:00:00') });
     createEntry(db, { date: '2026-09-15', time: '20:30', mood_id: 1 });
     folder.full = true;
-    expect(runAutoBackup({ db, folder, store, appVersion: '1.0.0', now: at('2026-09-15T21:00:00') })).toBe('failed');
+    expect(await runAutoBackup({ db, folder, store, appVersion: '1.0.0', now: at('2026-09-15T21:00:00') })).toBe('failed');
     expect([...folder.files.keys()]).toEqual(['daylight-auto-2026-09-14-1800.json']);
     expect(classifyAutoBackupError(getSettings(db).auto_backup_error!)).toBe('space');
   });
 
-  it('a second run within the same minute replaces its own file instead of adding a copy', () => {
+  it('a second run within the same minute replaces its own file instead of adding a copy', async () => {
     const db = setup();
     const folder = memoryFolder();
     const now = at('2026-09-15T18:00:00');
-    runAutoBackup({ db, folder, store: memoryPhotoStore(), appVersion: '1.0.0', now, force: true });
-    runAutoBackup({ db, folder, store: memoryPhotoStore(), appVersion: '1.0.0', now, force: true });
+    await runAutoBackup({ db, folder, store: memoryPhotoStore(), appVersion: '1.0.0', now, force: true });
+    await runAutoBackup({ db, folder, store: memoryPhotoStore(), appVersion: '1.0.0', now, force: true });
     expect([...folder.files.keys()]).toEqual(['daylight-auto-2026-09-15-1800.json']);
   });
 });

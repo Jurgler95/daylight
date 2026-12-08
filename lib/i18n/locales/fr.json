@@ -1115,6 +1115,7 @@
     "errorFolder": "Dernière tentative échouée : le dossier n'est plus accessible. Choisis-le à nouveau ou un autre.",
     "errorSpace": "Dernière tentative échouée : l'espace libre est insuffisant.",
     "errorOther": "Dernière tentative échouée : {{message}}",
+    "running": "Sauvegarde …",
     "done": "Sauvegardé",
     "failed": "Échec de la sauvegarde",
     "howItWorks": "Daylight sauvegarde ici à l'ouverture et après des modifications, un fichier par jour, et garde les {{keep}} plus récentes. Les autres fichiers ne sont pas touchés. Si le dossier appartient à une app de synchronisation, la sauvegarde part de là.",

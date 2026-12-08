@@ -10,33 +10,35 @@ import { useSettingsStore } from '@/lib/store/settingsStore';
 import { autoBackupDelay, runAutoBackup, type AutoBackupResult } from './auto';
 import { storageFolder } from './autoFolder';
 
-/** After the start the first screen comes first; the backup follows a moment later. */
-export const START_DELAY_MS = 5000;
+/**
+ * After the start the first screens and their calculations come first; the backup follows later.
+ * It runs in slices anyway, but a start is busy enough without it.
+ */
+export const START_DELAY_MS = 20_000;
 
-let running = false;
+/** The run in progress; a new one waits for it, so two never write the same folder at once. */
+let queue: Promise<unknown> = Promise.resolve();
 /**
  * The data version the last run found saved ('written' or 'unchanged'), in memory only. Without a
  * write since, a run would build the whole export just to find the same fingerprint again.
  */
 let checkedVersion: number | null = null;
 
-/**
- * Runs one automatic backup with the folder from the settings and refreshes the settings, so
- * "Automatische Sicherung" shows the result. Never throws.
- */
-export function autoBackupNow(force = false): AutoBackupResult {
+async function runOnce(force: boolean): Promise<AutoBackupResult> {
   const dir = useSettingsStore.getState().settings?.auto_backup_dir;
-  if (!dir || running) return 'off';
+  if (!dir) return 'off';
   const version = useDataVersion.getState().version;
   if (!force && checkedVersion === version) return 'unchanged';
-  running = true;
+  const db = getDb();
   try {
-    const result = runAutoBackup({
-      db: getDb(),
+    const result = await runAutoBackup({
+      db,
       folder: storageFolder(dir),
       store: filePhotoStore,
       appVersion: Constants.expoConfig?.version ?? '0.0.0',
       force,
+      // "Alle Daten löschen" closes this connection, and a new folder or none means a new start.
+      stillWanted: () => getDb() === db && useSettingsStore.getState().settings?.auto_backup_dir === dir,
     });
     checkedVersion = result === 'written' || result === 'unchanged' ? version : null;
     if (result === 'written' || result === 'failed') useSettingsStore.getState().load();
@@ -44,9 +46,17 @@ export function autoBackupNow(force = false): AutoBackupResult {
   } catch {
     checkedVersion = null;
     return 'failed';
-  } finally {
-    running = false;
   }
+}
+
+/**
+ * Runs one automatic backup with the folder from the settings and refreshes the settings, so
+ * "Automatische Sicherung" shows the result. Waits for a run still in progress. Never throws.
+ */
+export function autoBackupNow(force = false): Promise<AutoBackupResult> {
+  const next = queue.then(() => runOnce(force));
+  queue = next.catch(() => undefined);
+  return next;
 }
 
 /**
@@ -62,7 +72,7 @@ export function useAutoBackup(): void {
     if (!dir) return;
     const run = () => {
       timer = null;
-      autoBackupNow();
+      void autoBackupNow();
     };
     let timer: ReturnType<typeof setTimeout> | null = setTimeout(run, START_DELAY_MS);
     const unsubscribe = useDataVersion.subscribe((state, previous) => {

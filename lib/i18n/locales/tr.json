@@ -1067,6 +1067,7 @@
     "errorFolder": "Son deneme başarısız: klasöre artık erişilemiyor. Yeniden ya da başka bir klasör seç.",
     "errorSpace": "Son deneme başarısız: yeterli boş alan yok.",
     "errorOther": "Son deneme başarısız: {{message}}",
+    "running": "Yedekleniyor …",
     "done": "Yedeklendi",
     "failed": "Yedekleme başarısız",
     "howItWorks": "Daylight açılışta ve değişikliklerden sonra buraya yedek alır, günde bir dosya, ve en yeni {{keep}} yedeği tutar. Diğer dosyalara dokunulmaz. Klasör bir eşitleme uygulamasına aitse yedek oradan devam eder.",

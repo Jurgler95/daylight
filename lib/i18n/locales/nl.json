@@ -1067,6 +1067,7 @@
     "errorFolder": "Laatste poging mislukt: de map is niet meer bereikbaar. Kies hem opnieuw of kies een andere.",
     "errorSpace": "Laatste poging mislukt: er is niet genoeg vrije opslag.",
     "errorOther": "Laatste poging mislukt: {{message}}",
+    "running": "Back-up loopt …",
     "done": "Back-up gemaakt",
     "failed": "Back-up mislukt",
     "howItWorks": "Daylight maakt hier bij het openen en na wijzigingen een back-up, één bestand per dag, en houdt de laatste {{keep}}. Andere bestanden blijven onaangeroerd. Hoort de map bij een sync-app, dan gaat de back-up vandaar verder.",

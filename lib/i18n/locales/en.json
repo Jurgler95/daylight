@@ -1067,6 +1067,7 @@
     "errorFolder": "Last attempt failed: the folder can no longer be reached. Choose it again or pick another one.",
     "errorSpace": "Last attempt failed: there is not enough free storage.",
     "errorOther": "Last attempt failed: {{message}}",
+    "running": "Backing up …",
     "done": "Backed up",
     "failed": "Backup failed",
     "howItWorks": "Daylight backs up here when opened and after changes, one file per day, and keeps the latest {{keep}}. Other files are left alone. If the folder belongs to a sync app, the backup travels on.",

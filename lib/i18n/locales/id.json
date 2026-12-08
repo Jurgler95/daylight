@@ -1062,6 +1062,7 @@
     "errorFolder": "Percobaan terakhir gagal: folder tidak bisa dijangkau lagi. Pilih lagi atau pilih folder lain.",
     "errorSpace": "Percobaan terakhir gagal: ruang penyimpanan tidak cukup.",
     "errorOther": "Percobaan terakhir gagal: {{message}}",
+    "running": "Mencadangkan …",
     "done": "Dicadangkan",
     "failed": "Pencadangan gagal",
     "howItWorks": "Daylight mencadangkan ke sini saat dibuka dan setelah ada perubahan, satu file per hari, dan menyimpan {{keep}} terbaru. File lain tidak disentuh. Jika folder ini milik aplikasi sinkronisasi, cadangan berlanjut dari sana.",

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert } from 'react-native';
 
@@ -21,6 +22,8 @@ export default function AutoBackupScreen() {
   const settings = useSettingsStore((s) => s.settings);
   const update = useSettingsStore((s) => s.update);
   const { saveJson } = useDataTransfer();
+  // A large backup with photos takes a while now that it runs in slices; the row says so meanwhile.
+  const [running, setRunning] = useState(false);
   if (!settings) return null;
 
   const dir = settings.auto_backup_dir;
@@ -35,7 +38,9 @@ export default function AutoBackupScreen() {
   };
   const error = settings.auto_backup_error;
 
-  const report = (result: ReturnType<typeof autoBackupNow>) => {
+  const report = async (run: ReturnType<typeof autoBackupNow>) => {
+    setRunning(true);
+    const result = await run.finally(() => setRunning(false));
     if (result === 'written') Alert.alert(t('autoBackup.done'));
     // The run has just refreshed the settings, so the store holds its error.
     else if (result === 'failed') Alert.alert(t('autoBackup.failed'), describe(useSettingsStore.getState().settings?.auto_backup_error ?? ''));
@@ -44,7 +49,7 @@ export default function AutoBackupScreen() {
   const use = (uri: string) => {
     // A new folder starts fresh: the first backup goes there right away, whatever was written today.
     update({ auto_backup_dir: uri, auto_backup_error: null, auto_backup_hash: null, auto_backup_tried_at: null });
-    report(autoBackupNow(true));
+    void report(autoBackupNow(true));
   };
 
   const choose = async () => {
@@ -98,7 +103,12 @@ export default function AutoBackupScreen() {
         <ListRow icon="folder-open-outline" label={dir ? t('autoBackup.change') : t('autoBackup.choose')} onPress={() => void choose()} />
         {dir ? (
           <>
-            <ListRow icon="refresh-outline" label={t('backup.now')} onPress={() => report(autoBackupNow(true))} />
+            <ListRow
+              icon="refresh-outline"
+              label={t('backup.now')}
+              value={running ? t('autoBackup.running') : undefined}
+              onPress={running ? undefined : () => void report(autoBackupNow(true))}
+            />
             <ListRow icon="close-circle-outline" label={t('autoBackup.off')} destructive onPress={turnOff} />
           </>
         ) : null}

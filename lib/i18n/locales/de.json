@@ -1067,6 +1067,7 @@
     "errorFolder": "Letzter Versuch fehlgeschlagen: Der Ordner ist nicht mehr erreichbar. Wähle ihn neu oder einen anderen.",
     "errorSpace": "Letzter Versuch fehlgeschlagen: Es ist nicht genug Speicherplatz frei.",
     "errorOther": "Letzter Versuch fehlgeschlagen: {{message}}",
+    "running": "Sichert …",
     "done": "Gesichert",
     "failed": "Sicherung fehlgeschlagen",
     "howItWorks": "Daylight sichert beim Öffnen und nach Änderungen hierher, eine Datei pro Tag, und behält die letzten {{keep}}. Andere Dateien bleiben unberührt. Liegt der Ordner in einer Sync-App, wandert die Sicherung weiter.",
