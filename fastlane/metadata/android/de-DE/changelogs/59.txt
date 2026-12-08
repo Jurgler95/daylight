@@ -1,0 +1,5 @@
+• Die App bleibt beim Sichern mit vielen Fotos bedienbar und hängt nicht mehr
+• Einblicke > Gesundheit zeigt Schlafenszeiten und Schlafphasen aus Health Connect
+• Neu: Tage mit erhöhtem Ruhepuls und unter Zusammenhänge die Stimmung nach Schlafzeit, Schlafphasen und Ruhepuls
+• Zusammenfassungen zählen Dauer-Skalen über Monat und Jahr zusammen
+• Die automatische Sicherung wird auch fertig, wenn du die App gleich danach verlässt

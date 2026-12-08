@@ -1,0 +1,5 @@
+• L’app reste réactive pendant la sauvegarde de nombreuses photos et ne se fige plus
+• Aperçus > Santé affiche les horaires et les phases de sommeil de Health Connect
+• Nouveau : les jours avec un pouls au repos élevé et, dans Liens, ton humeur selon l’heure du coucher, les phases de sommeil et le pouls
+• Les résumés additionnent les échelles de durée sur le mois et l’année
+• La sauvegarde automatique se termine même si tu quittes l’app juste après une entrée

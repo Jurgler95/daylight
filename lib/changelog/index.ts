@@ -41,6 +41,83 @@ export function changesIn(release: Release, language: Language): string[] {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.4.0',
+    store: true,
+    date: '2026-12-08',
+    changes: {
+      de: [
+        'Die App bleibt beim Sichern mit vielen Fotos bedienbar und hängt nicht mehr',
+        'Einblicke > Gesundheit zeigt Schlafenszeiten und Schlafphasen aus Health Connect',
+        'Neu: Tage mit erhöhtem Ruhepuls und unter Zusammenhänge die Stimmung nach Schlafzeit, Schlafphasen und Ruhepuls',
+        'Zusammenfassungen zählen Dauer-Skalen über Monat und Jahr zusammen',
+        'Die automatische Sicherung wird auch fertig, wenn du die App gleich danach verlässt',
+      ],
+      en: [
+        'The app stays responsive while backing up many photos and no longer freezes',
+        'Insights > Health shows bedtimes and sleep stages from Health Connect',
+        'New: days with a raised resting pulse, and under Connections your mood by bedtime, sleep stages and resting pulse',
+        'Summaries add up duration scales over the month and year',
+        'Automatic backup now finishes even when you leave the app right after an entry',
+      ],
+      es: [
+        'La app sigue respondiendo al hacer copias con muchas fotos y ya no se congela',
+        'Análisis > Salud muestra horarios de sueño y fases del sueño de Health Connect',
+        'Nuevo: días con el pulso en reposo elevado y, en Relaciones, tu estado de ánimo según la hora de dormir, las fases del sueño y el pulso',
+        'Los resúmenes suman las escalas de duración del mes y del año',
+        'La copia automática termina aunque salgas de la app justo después de una entrada',
+      ],
+      pt: [
+        'O app continua respondendo ao fazer backup com muitas fotos e não trava mais',
+        'Análises > Saúde mostra horários de sono e fases do sono do Health Connect',
+        'Novo: dias com pulso em repouso elevado e, em Relações, seu humor por horário de dormir, fases do sono e pulso',
+        'Os resumos somam as escalas de duração do mês e do ano',
+        'O backup automático termina mesmo se você sair do app logo após um registro',
+      ],
+      fr: [
+        'L’app reste réactive pendant la sauvegarde de nombreuses photos et ne se fige plus',
+        'Aperçus > Santé affiche les horaires et les phases de sommeil de Health Connect',
+        'Nouveau : les jours avec un pouls au repos élevé et, dans Liens, ton humeur selon l’heure du coucher, les phases de sommeil et le pouls',
+        'Les résumés additionnent les échelles de durée sur le mois et l’année',
+        'La sauvegarde automatique se termine même si tu quittes l’app juste après une entrée',
+      ],
+      it: [
+        'L’app resta reattiva durante il backup di molte foto e non si blocca più',
+        'Analisi > Salute mostra orari e fasi del sonno da Health Connect',
+        'Novità: i giorni con battito a riposo elevato e, in Relazioni, l’umore secondo l’ora di addormentamento, le fasi del sonno e il battito',
+        'I riepiloghi sommano le scale di durata del mese e dell’anno',
+        'Il backup automatico si completa anche se esci dall’app subito dopo una voce',
+      ],
+      nl: [
+        'De app blijft bruikbaar tijdens een back-up met veel foto’s en loopt niet meer vast',
+        'Inzichten > Gezondheid toont slaaptijden en slaapfasen uit Health Connect',
+        'Nieuw: dagen met een verhoogde rusthartslag en onder Verbanden je stemming per bedtijd, slaapfasen en rusthartslag',
+        'Samenvattingen tellen duurschalen over de maand en het jaar op',
+        'De automatische back-up wordt ook afgemaakt als je de app direct na een invoer verlaat',
+      ],
+      pl: [
+        'Aplikacja działa płynnie podczas tworzenia kopii z wieloma zdjęciami i już się nie zawiesza',
+        'Wgląd > Zdrowie pokazuje pory snu i fazy snu z Health Connect',
+        'Nowość: dni z podwyższonym tętnem spoczynkowym, a w Powiązaniach nastrój według pory zasypiania, faz snu i tętna',
+        'Podsumowania sumują skale czasu trwania za miesiąc i rok',
+        'Automatyczna kopia kończy się, nawet gdy zamkniesz aplikację zaraz po wpisie',
+      ],
+      tr: [
+        'Uygulama çok sayıda fotoğrafı yedeklerken de akıcı kalır ve artık donmaz',
+        'İçgörüler > Sağlık, Health Connect’ten uyku saatlerini ve uyku evrelerini gösterir',
+        'Yeni: dinlenme nabzının yüksek olduğu günler ve Bağlantılar’da uyku saatine, uyku evrelerine ve nabza göre ruh halin',
+        'Özetler süre ölçeklerini ay ve yıl boyunca toplar',
+        'Otomatik yedekleme, bir kayıttan hemen sonra uygulamadan çıksan da tamamlanır',
+      ],
+      id: [
+        'Aplikasi tetap responsif saat mencadangkan banyak foto dan tidak macet lagi',
+        'Wawasan > Kesehatan menampilkan jam tidur dan fase tidur dari Health Connect',
+        'Baru: hari dengan denyut istirahat tinggi, dan di Hubungan suasana hatimu menurut jam tidur, fase tidur, dan denyut',
+        'Ringkasan menjumlahkan skala durasi selama sebulan dan setahun',
+        'Pencadangan otomatis tetap selesai walau kamu langsung keluar dari aplikasi setelah membuat catatan',
+      ],
+    },
+  },
+  {
     version: '1.3.1',
     date: '2026-12-03',
     changes: {

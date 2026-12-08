@@ -1,0 +1,5 @@
+• The app stays responsive while backing up many photos and no longer freezes
+• Insights > Health shows bedtimes and sleep stages from Health Connect
+• New: days with a raised resting pulse, and under Connections your mood by bedtime, sleep stages and resting pulse
+• Summaries add up duration scales over the month and year
+• Automatic backup now finishes even when you leave the app right after an entry

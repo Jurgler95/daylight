@@ -1,0 +1,5 @@
+• Aplikasi tetap responsif saat mencadangkan banyak foto dan tidak macet lagi
+• Wawasan > Kesehatan menampilkan jam tidur dan fase tidur dari Health Connect
+• Baru: hari dengan denyut istirahat tinggi, dan di Hubungan suasana hatimu menurut jam tidur, fase tidur, dan denyut
+• Ringkasan menjumlahkan skala durasi selama sebulan dan setahun
+• Pencadangan otomatis tetap selesai walau kamu langsung keluar dari aplikasi setelah membuat catatan

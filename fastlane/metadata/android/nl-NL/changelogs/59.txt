@@ -1,0 +1,5 @@
+• De app blijft bruikbaar tijdens een back-up met veel foto’s en loopt niet meer vast
+• Inzichten > Gezondheid toont slaaptijden en slaapfasen uit Health Connect
+• Nieuw: dagen met een verhoogde rusthartslag en onder Verbanden je stemming per bedtijd, slaapfasen en rusthartslag
+• Samenvattingen tellen duurschalen over de maand en het jaar op
+• De automatische back-up wordt ook afgemaakt als je de app direct na een invoer verlaat

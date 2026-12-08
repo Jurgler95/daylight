@@ -1,0 +1,5 @@
+• La app sigue respondiendo al hacer copias con muchas fotos y ya no se congela
+• Análisis > Salud muestra horarios de sueño y fases del sueño de Health Connect
+• Nuevo: días con el pulso en reposo elevado y, en Relaciones, tu estado de ánimo según la hora de dormir, las fases del sueño y el pulso
+• Los resúmenes suman las escalas de duración del mes y del año
+• La copia automática termina aunque salgas de la app justo después de una entrada
