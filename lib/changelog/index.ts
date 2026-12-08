@@ -41,7 +41,7 @@ export function changesIn(release: Release, language: Language): string[] {
 
 export const RELEASES: Release[] = [
   {
-    version: '1.4.0',
+    version: '1.4.1',
     store: true,
     date: '2026-12-08',
     changes: {

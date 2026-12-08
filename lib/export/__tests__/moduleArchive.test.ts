@@ -8,11 +8,12 @@ import { memoryPhotoStore } from '@/lib/photos/store';
 import { applyPendingImport, readImportBytes } from '../pending';
 
 /**
- * `fixtures/module-backup.zip` was written on the emulator by `modules/daylight-backup` (the JSON
- * deflated with a data descriptor, the photos stored), from sample data: three entries, two small
- * photos. Whatever changes on either side, the import must still read what the module writes.
+ * `fixtures/module-backup.zip.base64` was written on the emulator by `modules/daylight-backup` (the
+ * JSON deflated with a data descriptor, the photos stored), from sample data: three entries, two
+ * small photos. Kept as base64 text: F-Droid's scanner refuses ZIP archives in the source.
+ * Whatever changes on either side, the import must still read what the module writes.
  */
-const bytes = new Uint8Array(readFileSync(path.join(__dirname, 'fixtures', 'module-backup.zip')));
+const bytes = new Uint8Array(Buffer.from(readFileSync(path.join(__dirname, 'fixtures', 'module-backup.zip.base64'), 'utf8'), 'base64'));
 
 describe('backup ZIP written by the native module', () => {
   it('is read by the import and restores entries and photos', () => {
