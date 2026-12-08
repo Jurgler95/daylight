@@ -3,11 +3,12 @@ import { AppState, type AppStateStatus } from 'react-native';
 
 import type { Database } from '@/db';
 import { createTestDb } from '@/db/testDb';
+import { useHealthSyncStore } from '@/lib/health/store';
 import { useDataVersion } from '@/lib/store/dataVersion';
 import { useSettingsStore } from '@/lib/store/settingsStore';
 
 import { AUTO_BACKUP_CHANGE_DELAY_MS, AUTO_BACKUP_REPLACE_DELAY_MS, runAutoBackup } from '../auto';
-import { autoBackupNow, START_DELAY_MS, useAutoBackup } from '../useAutoBackup';
+import { autoBackupNow, HEALTH_SYNC_WAIT_MS, START_DELAY_MS, useAutoBackup } from '../useAutoBackup';
 
 /** When the automatic backup runs: after the start, after changes, and at once when the app leaves. */
 let mockDb: Database | null = null;
@@ -68,6 +69,8 @@ describe('useAutoBackup', () => {
 
   it('runs 3 seconds after the last of several changes, when the day has no backup yet', async () => {
     await mount();
+    await wait(START_DELAY_MS);
+    run.mockClear();
     await change();
     await wait(2000);
     await change();
@@ -75,6 +78,43 @@ describe('useAutoBackup', () => {
     expect(run).not.toHaveBeenCalled();
     await wait(1);
     expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not bring the first run forward when the data changes right after the start', async () => {
+    // The sync of Health Connect saves its first days a moment after the app opens.
+    await mount();
+    await wait(1000);
+    await change();
+    await wait(AUTO_BACKUP_CHANGE_DELAY_MS);
+    expect(run).not.toHaveBeenCalled();
+    await wait(START_DELAY_MS - 1000 - AUTO_BACKUP_CHANGE_DELAY_MS);
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  it('waits while Health Connect is still being read, then runs once', async () => {
+    useHealthSyncStore.setState({ running: true });
+    try {
+      await mount();
+      await wait(START_DELAY_MS + 3 * HEALTH_SYNC_WAIT_MS);
+      expect(run).not.toHaveBeenCalled();
+      useHealthSyncStore.setState({ running: false });
+      await wait(HEALTH_SYNC_WAIT_MS);
+      expect(run).toHaveBeenCalledTimes(1);
+    } finally {
+      useHealthSyncStore.setState({ running: false });
+    }
+  });
+
+  it('runs at once in the background even while Health Connect is being read', async () => {
+    useHealthSyncStore.setState({ running: true });
+    try {
+      await mount();
+      await change();
+      await now(() => appStateListener?.('background'));
+      expect(run).toHaveBeenCalledTimes(1);
+    } finally {
+      useHealthSyncStore.setState({ running: false });
+    }
   });
 
   it('waits a minute before replacing the day\'s file, and runs at once when the app goes to the background', async () => {

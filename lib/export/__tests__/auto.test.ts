@@ -183,6 +183,22 @@ describe('runAutoBackup', () => {
     expect(getSettings(db)).toMatchObject({ auto_backup_error: null, auto_backup_hash: null, auto_backup_at: null });
   });
 
+  it('leaves no backup behind when "Alle Daten löschen" comes while the file is copied into the folder', async () => {
+    const db = setup();
+    const folder = memoryFolder();
+    let deleted = false;
+    const write = folder.write;
+    folder.write = async (...args) => {
+      await write(...args);
+      // The copy into the folder has finished just as the journal is deleted.
+      deleted = true;
+    };
+    const result = await runAutoBackup({ db, folder, store: memoryPhotoStore(), appVersion: '1.0.0', now: at('2026-09-15T18:00:00'), stillWanted: () => !deleted });
+    expect(result).toBe('cancelled');
+    expect([...folder.files.keys()]).toEqual([]);
+    expect(getSettings(db)).toMatchObject({ auto_backup_error: null, auto_backup_hash: null });
+  });
+
   it('back up, change, next day: the evening entry replaces the day\'s file and nothing lags behind', async () => {
     const db = setup();
     const folder = memoryFolder();

@@ -15,6 +15,9 @@ const mockPick = jest.fn();
 const mockWrites: string[] = [];
 const mockCreateFile = jest.fn();
 const mockDeleted: string[] = [];
+/** Copies of a built file into the picked folder, by the name the copy takes. */
+const mockCopy = jest.fn();
+let mockFolderFiles: string[] = [];
 
 jest.mock('expo-file-system', () => {
   class File {
@@ -22,14 +25,21 @@ jest.mock('expo-file-system', () => {
     constructor(...parts: unknown[]) {
       this.uri = parts.map((part) => (typeof part === 'string' ? part : (part as { uri: string }).uri)).join('/');
     }
-    get exists() {
-      return false;
+    written = false;
+    get name() {
+      return this.uri.split('/').pop();
     }
-    write() {}
-    bytesSync() {
-      return new Uint8Array([1, 2, 3]);
+    get exists() {
+      return this.written;
+    }
+    write() {
+      this.written = true;
+    }
+    async copy() {
+      mockCopy(this.name);
     }
     delete() {
+      this.written = false;
       mockDeleted.push(this.uri);
     }
   }
@@ -39,11 +49,14 @@ jest.mock('expo-file-system', () => {
       this.uri = uri;
     }
     static pickDirectoryAsync = () => mockPick();
+    list() {
+      return mockFolderFiles.map((name) => ({ name }));
+    }
     createFile(name: string, mimeType: string) {
       return mockCreateFile(name, mimeType);
     }
   }
-  return { File, Directory, Paths: { cache: { uri: 'file:///cache' } } };
+  return { File, Directory, Paths: { cache: { uri: 'file:///cache', exists: true } } };
 });
 jest.mock('expo-sharing', () => ({}));
 jest.mock('expo-document-picker', () => ({}));
@@ -61,6 +74,9 @@ beforeEach(() => {
   mockPick.mockReset();
   mockCreateFile.mockReset();
   mockCreateFile.mockImplementation((name: string) => ({ write: () => mockWrites.push(name) }));
+  mockCopy.mockReset();
+  mockCopy.mockImplementation((name: string) => mockWrites.push(name));
+  mockFolderFiles = [];
   mockWrites.length = 0;
   mockDeleted.length = 0;
   jest.spyOn(console, 'warn').mockImplementation(() => {});
@@ -104,7 +120,7 @@ describe('saving into a picked folder', () => {
   const savers = [
     ['text', () => saveToPickedDirectory('daylight-export.json', 'application/json', '{}')],
     ['base64', () => saveBase64ToPickedDirectory('daylight-bericht.pdf', 'application/pdf', 'JVBERi0x')],
-    ['binary', () => saveBinaryToPickedDirectory('daylight-backup.zip', 'application/zip', (write) => write(new Uint8Array([1])))],
+    ['binary', () => saveBinaryToPickedDirectory('daylight-backup.zip', 'application/zip', async (write) => write(new Uint8Array([1])))],
   ] as const;
 
   it.each(savers)('%s: writes the file and returns true', async (_, save) => {
@@ -127,19 +143,29 @@ describe('saving into a picked folder', () => {
 
   it.each(savers)('%s: throws FolderWriteError when the folder refuses the file', async (_, save) => {
     mockPick.mockResolvedValue(folder());
-    mockCreateFile.mockImplementation(() => {
+    const refuse = () => {
       throw new Error('Permission denied');
-    });
+    };
+    mockCreateFile.mockImplementation(refuse);
+    mockCopy.mockImplementation(refuse);
     await expect(save()).rejects.toBeInstanceOf(FolderWriteError);
   });
 
   it('binary: removes the cache copy even when writing fails', async () => {
     mockPick.mockResolvedValue(folder());
-    mockCreateFile.mockImplementation(() => {
+    mockCopy.mockImplementation(() => {
       throw new Error('Permission denied');
     });
     await expect(savers[2][1]()).rejects.toBeInstanceOf(FolderWriteError);
     expect(mockDeleted).toEqual(['file:///cache/daylight-backup.zip']);
+  });
+
+  it('binary: a second backup of the day gets a number instead of replacing the first', async () => {
+    mockPick.mockResolvedValue(folder());
+    mockFolderFiles = ['daylight-backup.zip', 'daylight-backup (2).zip', 'notes.txt'];
+    await expect(savers[2][1]()).resolves.toBe(true);
+    expect(mockWrites).toEqual(['daylight-backup (3).zip']);
+    expect(mockDeleted).toEqual(['file:///cache/daylight-backup (3).zip']);
   });
 });
 

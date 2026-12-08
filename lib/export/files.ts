@@ -4,6 +4,8 @@ import * as Sharing from 'expo-sharing';
 
 import { withLockSuspended } from '@/lib/lock/store';
 
+import type { FillChunks } from './auto';
+
 /** Native side of export/import. Everything stays on the device unless the user shares. */
 
 /** No app on the device takes a share; screens show `common.shareUnavailable` for it. */
@@ -120,13 +122,17 @@ export async function saveBase64ToPickedDirectory(name: string, mimeType: string
   return true;
 }
 
+/** Bytes gathered before one append to the file. */
+const WRITE_PART = 4 * 1024 * 1024;
+
 /**
- * Writes a file in chunks into the cache, gathering them so the disk sees few large appends
- * instead of thousands of small ones. `fill` gets the write function and runs synchronously.
+ * Writes a file in chunks into the cache, or into `folder` there, gathering them so the disk sees
+ * few large appends instead of thousands of small ones. The file is never in memory as a whole.
  */
-export function cacheFileFrom(name: string, fill: (write: (chunk: Uint8Array) => void) => void): File {
-  const file = cacheFile(name);
-  const LIMIT = 4 * 1024 * 1024;
+export async function cacheFileFrom(name: string, fill: FillChunks, folder: Directory = Paths.cache): Promise<File> {
+  if (!folder.exists) folder.create({ intermediates: true });
+  const file = new File(folder, name);
+  if (file.exists) file.delete();
   let pending: Uint8Array[] = [];
   let size = 0;
   let started = false;
@@ -143,31 +149,53 @@ export function cacheFileFrom(name: string, fill: (write: (chunk: Uint8Array) =>
     pending = [];
     size = 0;
   };
-  fill((chunk) => {
+  await fill((chunk) => {
     pending.push(chunk);
     size += chunk.length;
-    if (size >= LIMIT) flush();
+    if (size >= WRITE_PART) flush();
   });
   flush();
+  if (!started) file.write(new Uint8Array(0));
   return file;
 }
 
-export async function shareBinary(name: string, mimeType: string, fill: (write: (chunk: Uint8Array) => void) => void): Promise<void> {
-  const file = cacheFileFrom(name, fill);
+/**
+ * `name`, or `name (2)`, `name (3)` … when the folder already has a file of that name, as Android's
+ * own file creation does: a second backup on the same day never replaces the first.
+ */
+export function freeName(directory: Directory, name: string): string {
+  const taken = new Set(directory.list().map((item) => item.name));
+  if (!taken.has(name)) return name;
+  const dot = name.lastIndexOf('.');
+  const [stem, extension] = dot > 0 ? [name.slice(0, dot), name.slice(dot)] : [name, ''];
+  for (let n = 2; ; n++) {
+    const candidate = `${stem} (${n})${extension}`;
+    if (!taken.has(candidate)) return candidate;
+  }
+}
+
+export async function shareBinary(name: string, mimeType: string, fill: FillChunks): Promise<void> {
+  const file = await cacheFileFrom(name, fill);
   if (!(await Sharing.isAvailableAsync())) throw new ShareUnavailableError();
   await withLockSuspended(() => Sharing.shareAsync(file.uri, { mimeType, dialogTitle: name }));
 }
 
 /** Like `saveToPickedDirectory`, for a file built in chunks (the backup ZIP). */
-export async function saveBinaryToPickedDirectory(name: string, mimeType: string, fill: (write: (chunk: Uint8Array) => void) => void): Promise<boolean> {
+export async function saveBinaryToPickedDirectory(name: string, _mimeType: string, fill: FillChunks): Promise<boolean> {
   const directory = await pickDirectory();
   if (!directory) return false;
-  const built = cacheFileFrom(name, fill);
+  let built: File | null = null;
   try {
-    // A folder picked through Android's storage access can only be written as a whole.
-    writeToFolder(() => directory.createFile(name, mimeType).write(built.bytesSync()));
+    built = await cacheFileFrom(freeName(directory, name), fill);
+    // Copied on a native thread, so a large backup does not hold the app up. Writing the folder's
+    // file in parts fails (expo-file-system loses its descriptor), so it is built in the cache first.
+    // The copy takes the name, and with it the type, from the cache file.
+    await built.copy(directory);
+  } catch (error) {
+    console.warn('Writing to the picked folder failed', error);
+    throw new FolderWriteError(error);
   } finally {
-    built.delete();
+    if (built?.exists) built.delete();
   }
   return true;
 }
@@ -223,8 +251,14 @@ export function discardFile(uri: string): void {
   }
 }
 
-/** Cache folders where the pickers, the image manipulator and the PDF printer leave copies of what passed through. */
-const COPY_FOLDERS = ['ImagePicker', 'ImageManipulator', 'DocumentPicker', 'Print'];
+/** Cache folder where the automatic backup builds its file; emptied at the start of every run. */
+export const AUTO_BACKUP_CACHE = 'AutoBackup';
+
+/**
+ * Cache folders where the pickers, the image manipulator and the PDF printer leave copies of what
+ * passed through, and the automatic backup's own.
+ */
+const COPY_FOLDERS = ['ImagePicker', 'ImageManipulator', 'DocumentPicker', 'Print', AUTO_BACKUP_CACHE];
 
 /**
  * "Alle Daten löschen": the exports shared from the cache (`daylight-…`) and the copies the pickers

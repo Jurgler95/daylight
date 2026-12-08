@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
 import { getDb } from '@/db';
+import { useHealthSyncStore } from '@/lib/health/store';
 import { filePhotoStore } from '@/lib/photos/fileStore';
 import { useDataVersion } from '@/lib/store/dataVersion';
 import { useSettingsStore } from '@/lib/store/settingsStore';
@@ -29,8 +30,8 @@ async function runOnce(force: boolean): Promise<AutoBackupResult> {
   if (!dir) return 'off';
   const version = useDataVersion.getState().version;
   if (!force && checkedVersion === version) return 'unchanged';
-  const db = getDb();
   try {
+    const db = getDb();
     const result = await runAutoBackup({
       db,
       folder: storageFolder(dir),
@@ -59,31 +60,48 @@ export function autoBackupNow(force = false): Promise<AutoBackupResult> {
   return next;
 }
 
+/** While Health Connect is being read, a waiting run looks again after this long. */
+export const HEALTH_SYNC_WAIT_MS = 5000;
+
 /**
- * Mounted once in the root layout: a run shortly after the start and after each change to the
- * data, a few seconds later for the day's first backup and a minute later when it replaces the
- * day's file (`autoBackupDelay`). A run still waiting goes at once when the app goes to the
- * background, so the last entry of the evening is not left for the next start.
+ * Mounted once in the root layout: a run `START_DELAY_MS` after the start and after each change to
+ * the data, a few seconds later for the day's first backup and a minute later when it replaces the
+ * day's file (`autoBackupDelay`). Changes never bring the first run forward (the sync of Health
+ * Connect saves right after the start), and while a sync is still reading no run starts: it would
+ * save half its data and be followed by another. A run still waiting goes at once when the app
+ * goes to the background, so the last entry of the evening is not left for the next start.
  */
 export function useAutoBackup(): void {
   const dir = useSettingsStore((s) => s.settings?.auto_backup_dir ?? null);
 
   useEffect(() => {
     if (!dir) return;
+    const startAt = Date.now() + START_DELAY_MS;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const schedule = (ms: number) => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(run, ms);
+    };
     const run = () => {
       timer = null;
+      if (useHealthSyncStore.getState().running) {
+        schedule(HEALTH_SYNC_WAIT_MS);
+        return;
+      }
       void autoBackupNow();
     };
-    let timer: ReturnType<typeof setTimeout> | null = setTimeout(run, START_DELAY_MS);
+    schedule(START_DELAY_MS);
     const unsubscribe = useDataVersion.subscribe((state, previous) => {
       if (state.version === previous.version) return;
-      if (timer) clearTimeout(timer);
-      timer = setTimeout(run, autoBackupDelay(useSettingsStore.getState().settings?.auto_backup_at ?? null, new Date()));
+      const delay = autoBackupDelay(useSettingsStore.getState().settings?.auto_backup_at ?? null, new Date());
+      schedule(Math.max(delay, startAt - Date.now()));
     });
     const appState = AppState.addEventListener('change', (next) => {
       if (next !== 'background' || !timer) return;
       clearTimeout(timer);
-      run();
+      timer = null;
+      // In the background timers stand still, so there is nothing to wait for a sync with.
+      void autoBackupNow();
     });
     return () => {
       unsubscribe();

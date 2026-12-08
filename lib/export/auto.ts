@@ -5,9 +5,10 @@ import type { Database } from '@/db/types';
 import { toDateString } from '@/lib/dates';
 import type { PhotoStore } from '@/lib/photos/store';
 
-import { backupArchiveSteps } from './archive';
+import { fillArchive } from './archive';
 import type { ExportPayload } from './schema';
 import { buildExport } from './serialize';
+import { Cancelled, nextTurn, slicer, SLICE_MS } from './slices';
 
 /**
  * The automatic backup: the same file as "Sicherung in Ordner speichern", written by the app itself
@@ -82,28 +83,8 @@ export function hasAutoBackups(folder: BackupFolder): boolean {
   }
 }
 
-/**
- * Longest stretch a run may hold the JavaScript thread before it pauses. A year of diary with
- * photos used to be one block of ten seconds and more on a phone, in which no tap got through.
- */
-export const AUTO_BACKUP_SLICE_MS = 12;
-
-/** The run was given up: "Alle Daten löschen", the backup turned off or moved to another folder. */
-class Cancelled extends Error {}
-
-/** Waits for the next turn of the event loop, so taps and frames come first. */
-const nextTurn = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
-
-/** Pauses once the current slice is used up, and gives up when the run is no longer wanted. */
-function slicer(pause: () => Promise<void>, wanted: () => boolean, sliceMs: number): () => Promise<void> {
-  let started = Date.now();
-  return async () => {
-    if (sliceMs > 0 && Date.now() - started < sliceMs) return;
-    await pause();
-    if (!wanted()) throw new Cancelled();
-    started = Date.now();
-  };
-}
+/** Longest stretch a run may hold the JavaScript thread before it pauses (`slices.ts`). */
+export const AUTO_BACKUP_SLICE_MS = SLICE_MS;
 
 /** Characters of the JSON hashed between two checks of the slice. */
 const HASH_PART = 32 * 1024;
@@ -194,13 +175,7 @@ export function pruneAutoBackups(folder: BackupFolder, written: string | null = 
 /** Without photos the JSON, with photos the ZIP, handed over in chunks with pauses in between. */
 function contentOf(payload: ExportPayload, store: PhotoStore, tick: () => Promise<void>): { fill: FillChunks; zip: boolean } {
   if (payload.entry_photos.length === 0) return { fill: async (write) => write(strToU8(JSON.stringify(payload, null, 2))), zip: false };
-  return {
-    fill: async (write) => {
-      const steps = backupArchiveSteps(payload, store, write);
-      while (!steps.next().done) await tick();
-    },
-    zip: true,
-  };
+  return { fill: fillArchive(payload, store, tick), zip: true };
 }
 
 /** `cancelled`: given up halfway (`stillWanted`), with nothing left behind in the folder. */
@@ -214,7 +189,7 @@ export interface AutoBackupOptions {
   now?: Date;
   /** "Jetzt sichern": skips the wait after a failure and the unchanged check. */
   force?: boolean;
-  /** How a run pauses between slices; the next turn of the event loop unless a test says otherwise. */
+  /** How a run pauses between slices; `nextTurn` (none in the background) unless a test says otherwise. */
   pause?: () => Promise<void>;
   /** Checked after every pause: false gives the run up (the database or the folder changed meanwhile). */
   stillWanted?: () => boolean;
@@ -266,6 +241,9 @@ export async function runAutoBackup({
     if (folder.list().includes(fileName)) folder.remove(fileName);
     name = fileName;
     await folder.write(fileName, zip ? 'application/zip' : 'application/json', fill);
+    // The copy into the folder takes a while: "Alle Daten löschen" meanwhile leaves no backup of the
+    // journal just deleted, and the closed database is not asked to store anything.
+    if (!stillWanted()) throw new Cancelled();
     // Complete now: from here on no failure may delete it.
     name = null;
     written = fileName;

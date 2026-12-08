@@ -69,10 +69,18 @@ export function* backupArchiveSteps(payload: ExportPayload, store: PhotoStore, w
   if (failure) throw failure;
 }
 
-/** Streams the archive to `write` in chunks, all at once (the manual backup). */
+/** Streams the archive to `write` in chunks, all at once; the tests build their archives with it. */
 export function writeBackupArchive(payload: ExportPayload, store: PhotoStore, write: (chunk: Uint8Array) => void): void {
   const steps = backupArchiveSteps(payload, store, write);
   while (!steps.next().done);
+}
+
+/** The archive as a fill for a file written in chunks, with `tick` between the steps (`slices.ts`). */
+export function fillArchive(payload: ExportPayload, store: PhotoStore, tick: () => Promise<void>): (write: (chunk: Uint8Array) => void) => Promise<void> {
+  return async (write) => {
+    const steps = backupArchiveSteps(payload, store, write);
+    while (!steps.next().done) await tick();
+  };
 }
 
 export function archiveFileName(date: string): string {
