@@ -41,6 +41,63 @@ export function changesIn(release: Release, language: Language): string[] {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.5.0',
+    store: true,
+    date: '2026-12-08',
+    changes: {
+      de: [
+        'Die Frage nach der Abend-Erinnerung kommt erst nach deinem ersten Eintrag',
+        'Wer „Später“ wählt, bekommt nach drei Tagen mit Eintrag einmal eine ruhige Karte auf Heute',
+        'In der ersten Woche zeigt Heute, wie viele Tage bis zu den ersten Mustern fehlen',
+      ],
+      en: [
+        'The evening reminder question now comes after your first entry',
+        'If you pick “Later”, Today offers it once more as a quiet card after three days with an entry',
+        'In the first week, Today shows how many days are left until the first patterns appear',
+      ],
+      es: [
+        'La pregunta por el recordatorio nocturno llega después de tu primera entrada',
+        'Si eliges “Más tarde”, Hoy te lo ofrece una vez más en una tarjeta discreta tras tres días con entrada',
+        'En la primera semana, Hoy muestra cuántos días faltan para los primeros patrones',
+      ],
+      pt: [
+        'A pergunta sobre o lembrete à noite agora vem depois do seu primeiro registro',
+        'Se você escolher “Depois”, Hoje oferece de novo uma vez, num cartão discreto, após três dias com registro',
+        'Na primeira semana, Hoje mostra quantos dias faltam para os primeiros padrões',
+      ],
+      fr: [
+        'La question du rappel du soir arrive après ta première entrée',
+        'Si tu choisis « Plus tard », Aujourd’hui le propose encore une fois dans une carte discrète après trois jours notés',
+        'La première semaine, Aujourd’hui indique combien de jours manquent avant les premières tendances',
+      ],
+      it: [
+        'La domanda sul promemoria serale arriva dopo la tua prima voce',
+        'Se scegli “Più tardi”, Oggi te lo propone ancora una volta in una scheda discreta dopo tre giorni registrati',
+        'Nella prima settimana, Oggi mostra quanti giorni mancano ai primi andamenti',
+      ],
+      nl: [
+        'De vraag over de avondherinnering komt nu na je eerste notitie',
+        'Kies je “Later”, dan biedt Vandaag het na drie dagen met een notitie nog één keer aan als rustige kaart',
+        'In de eerste week laat Vandaag zien hoeveel dagen er nog nodig zijn voor de eerste patronen',
+      ],
+      pl: [
+        'Pytanie o wieczorne przypomnienie pojawia się dopiero po pierwszym wpisie',
+        'Jeśli wybierzesz „Później”, po trzech dniach z wpisem Dziś zaproponuje je jeszcze raz w spokojnej karcie',
+        'W pierwszym tygodniu Dziś pokazuje, ile dni brakuje do pierwszych wzorców',
+      ],
+      tr: [
+        'Akşam hatırlatıcısı sorusu artık ilk kaydından sonra geliyor',
+        '“Sonra” dersen, kaydı olan üç günün ardından Bugün bunu bir kez daha sakin bir kartla sunar',
+        'İlk hafta Bugün, ilk örüntülere kaç gün kaldığını gösterir',
+      ],
+      id: [
+        'Pertanyaan pengingat malam kini muncul setelah entri pertamamu',
+        'Jika kamu memilih “Nanti”, Hari ini menawarkannya sekali lagi lewat kartu tenang setelah tiga hari dengan entri',
+        'Di minggu pertama, Hari ini menunjukkan berapa hari lagi sampai pola pertama muncul',
+      ],
+    },
+  },
+  {
     version: '1.4.1',
     store: true,
     date: '2026-12-08',

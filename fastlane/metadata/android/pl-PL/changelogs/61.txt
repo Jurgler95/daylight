@@ -1,0 +1,3 @@
+• Pytanie o wieczorne przypomnienie pojawia się dopiero po pierwszym wpisie
+• Jeśli wybierzesz „Później”, po trzech dniach z wpisem Dziś zaproponuje je jeszcze raz w spokojnej karcie
+• W pierwszym tygodniu Dziś pokazuje, ile dni brakuje do pierwszych wzorców

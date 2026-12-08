@@ -1,0 +1,3 @@
+• The evening reminder question now comes after your first entry
+• If you pick “Later”, Today offers it once more as a quiet card after three days with an entry
+• In the first week, Today shows how many days are left until the first patterns appear
