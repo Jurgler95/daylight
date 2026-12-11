@@ -35,9 +35,13 @@ The app is available in English, German, Spanish, Portuguese (Brazil), French, I
 
 ## Install
 
-The easiest way is [Google Play](https://play.google.com/store/apps/details?id=de.behla.daylight).
+The easiest way is [Google Play](https://play.google.com/store/apps/details?id=de.behla.daylight) or, without a Google account, [F-Droid](https://f-droid.org/packages/de.behla.daylight/):
 
-Without a Google account, use the APK attached to every [release](https://github.com/Jurgler95/daylight/releases/latest). Download it on your phone and open it; Android asks once whether your browser may install apps. The Play version and the APK are signed with the same key, so you can install one over the other.
+[<img src="docs/badges/fdroid.png" alt="Get it on F-Droid" height="72">](https://f-droid.org/packages/de.behla.daylight/)
+
+F-Droid builds Daylight from this source code itself. The build is reproducible: it matches the release APK byte for byte, so F-Droid ships the APK signed with my key. New versions reach F-Droid a few days after Google Play.
+
+You can also use the APK attached to every [release](https://github.com/Jurgler95/daylight/releases/latest). Download it on your phone and open it; Android asks once whether your browser may install apps. The Play version, the F-Droid version and the APK are signed with the same key, so you can install one over the other.
 
 To keep the APK up to date automatically, get it straight from the releases with [Obtainium](https://github.com/ImranR98/Obtainium):
 
