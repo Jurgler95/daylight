@@ -1,0 +1,1 @@
+• Las tarjetas de Hoy y de la entrada ya no se superponen cuando las animaciones del sistema están desactivadas

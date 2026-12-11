@@ -1,0 +1,1 @@
+• Les cartes d'Aujourd'hui et de la saisie ne se chevauchent plus quand les animations du système sont désactivées

@@ -1,0 +1,1 @@
+• Le schede di Oggi e dell'annotazione non si sovrappongono più quando le animazioni di sistema sono disattivate

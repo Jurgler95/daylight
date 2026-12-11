@@ -1,0 +1,1 @@
+• Karten auf Heute und im Eintrag überlappen nicht mehr, wenn die Systemanimationen ausgeschaltet sind

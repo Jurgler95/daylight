@@ -1,0 +1,1 @@
+• Cards on Today and in the entry no longer overlap when system animations are turned off

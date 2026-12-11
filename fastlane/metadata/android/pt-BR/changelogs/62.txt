@@ -1,0 +1,1 @@
+• Os cartões em Hoje e na entrada não se sobrepõem mais quando as animações do sistema estão desativadas

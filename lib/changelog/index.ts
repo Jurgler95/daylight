@@ -41,6 +41,22 @@ export function changesIn(release: Release, language: Language): string[] {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.5.1',
+    date: '2026-12-11',
+    changes: {
+      de: ['Karten auf Heute und im Eintrag überlappen nicht mehr, wenn die Systemanimationen ausgeschaltet sind'],
+      en: ['Cards on Today and in the entry no longer overlap when system animations are turned off'],
+      es: ['Las tarjetas de Hoy y de la entrada ya no se superponen cuando las animaciones del sistema están desactivadas'],
+      pt: ['Os cartões em Hoje e na entrada não se sobrepõem mais quando as animações do sistema estão desativadas'],
+      fr: ["Les cartes d'Aujourd'hui et de la saisie ne se chevauchent plus quand les animations du système sont désactivées"],
+      it: ["Le schede di Oggi e dell'annotazione non si sovrappongono più quando le animazioni di sistema sono disattivate"],
+      nl: ['Kaarten op Vandaag en in de invoer overlappen niet meer als systeemanimaties uitstaan'],
+      pl: ['Karty na ekranie Dziś i we wpisie nie nachodzą już na siebie, gdy animacje systemowe są wyłączone'],
+      tr: ['Sistem animasyonları kapalıyken Bugün ekranındaki ve kayıttaki kartlar artık üst üste binmiyor'],
+      id: ['Kartu di Hari ini dan di catatan tidak lagi saling tumpang tindih saat animasi sistem dimatikan'],
+    },
+  },
+  {
     version: '1.5.0',
     store: true,
     date: '2026-12-08',
