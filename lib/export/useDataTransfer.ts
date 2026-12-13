@@ -15,7 +15,7 @@ import { useSettingsStore } from '@/lib/store/settingsStore';
 import { archiveFileName } from './archive';
 import { backupContent } from './auto';
 import { pickImportFile, saveBackupZipToPickedDirectory, saveToPickedDirectory, shareBackupZip, shareText } from './files';
-import { importErrorKey, readImportBytes, usePendingImport } from './pending';
+import { importErrorKey, readImportSource, usePendingImport } from './pending';
 import { buildExport, exportFileName } from './serialize';
 import { nextTurn } from './slices';
 
@@ -86,8 +86,9 @@ export function useDataTransfer() {
     const picked = await pickImportFile();
     if (!picked) return;
     try {
-      setPending(readImportBytes(picked.name, picked.bytes));
+      setPending({ ...readImportSource(picked.name, picked.source), dispose: picked.dispose });
     } catch (error) {
+      picked.dispose();
       Alert.alert(t('settings.invalidFile'), t(importErrorKey(error)));
       return;
     }

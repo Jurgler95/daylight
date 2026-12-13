@@ -156,3 +156,48 @@ export function draftToInput(draft: EntryDraft): EntryInput | null {
     photos: draft.photos,
   };
 }
+
+/** What "Werte übernehmen" reads from an earlier entry of the day. */
+export interface ValueSource {
+  time: string;
+  activity_ids: readonly number[];
+  scales: readonly { scale_id: number; value: number }[];
+}
+
+/**
+ * "Werte von heute 14:30 übernehmen": the activities and scale values of an earlier entry of the
+ * same day join the draft. Only what the editor can show (`activities`, `scales`: active ones),
+ * and never a duration scale, whose values add up over the day and would count twice. It only
+ * adds: activities already picked stay, and a scale the draft has a value for keeps it. Mood,
+ * note and photos belong to the moment and stay as they are.
+ */
+export function takeOverValues(
+  draft: EntryDraft,
+  source: ValueSource,
+  allowed: { activities: ReadonlySet<number>; scales: ReadonlySet<number> },
+): EntryDraft {
+  const activity_ids = [...draft.activity_ids];
+  for (const id of source.activity_ids) if (allowed.activities.has(id) && !activity_ids.includes(id)) activity_ids.push(id);
+  const scales = { ...draft.scales };
+  for (const { scale_id, value } of source.scales) if (allowed.scales.has(scale_id) && scales[scale_id] === undefined) scales[scale_id] = value;
+  return { ...draft, activity_ids, scales };
+}
+
+/**
+ * The entry to take over from: the latest of the day (`entries` latest first) that brings any
+ * value. A mood tapped in from a reminder at noon has none, so the full entry of the morning counts.
+ */
+export function pickValueSource<T extends ValueSource>(
+  entries: readonly T[],
+  allowed: { activities: ReadonlySet<number>; scales: ReadonlySet<number> },
+): T | undefined {
+  return entries.find(
+    (entry) => entry.activity_ids.some((id) => allowed.activities.has(id)) || entry.scales.some(({ scale_id }) => allowed.scales.has(scale_id)),
+  );
+}
+
+/** Whether taking over would change the draft; the button only shows while it would. */
+export function canTakeOver(draft: EntryDraft, source: ValueSource, allowed: { activities: ReadonlySet<number>; scales: ReadonlySet<number> }): boolean {
+  const next = takeOverValues(draft, source, allowed);
+  return !sameSet(next.activity_ids, draft.activity_ids) || !sameScales(next.scales, draft.scales);
+}

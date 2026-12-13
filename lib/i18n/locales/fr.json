@@ -165,6 +165,13 @@
     "done_other": "{{count}} entrées importées",
     "done_many": "{{count}} entrées importées",
     "failed": "Échec de l'import",
+    "noSpace": "Espace de stockage insuffisant. L'import nécessite environ deux fois la taille du fichier en espace libre.",
+    "progress": {
+      "photos_one": "Photos copiées : {{done}} sur {{count}}",
+      "photos_many": "Photos copiées : {{done}} sur {{count}}",
+      "photos_other": "Photos copiées : {{done}} sur {{count}}",
+      "saving": "Enregistrement des entrées …"
+    },
     "dayError": {
       "date": "Jour {{line}} : date « {{value}} » invalide",
       "mood": "Jour {{line}} : humeur « {{value}} » invalide",
@@ -192,6 +199,7 @@
   },
   "calendar": {
     "today": "Aujourd'hui",
+    "fillIn": "Compléter un jour passé",
     "entries_one": "{{count}} entrée",
     "entries_other": "{{count}} entrées",
     "entries_many": "{{count}} entrées",
@@ -203,6 +211,8 @@
   },
   "entry": {
     "newTitle": "Nouvelle entrée",
+    "takeOverToday": "Reprendre les valeurs d’aujourd’hui {{time}}",
+    "takeOverDay": "Reprendre les valeurs de {{time}}",
     "editTitle": "Entrée",
     "save": "Enregistrer",
     "delete": "Supprimer l'entrée",
@@ -1539,7 +1549,8 @@
       "28": "4 semaines",
       "90": "3 mois",
       "182": "6 mois",
-      "365": "1 an"
+      "365": "1 an",
+      "all": "Tout"
     },
     "nameLabel": "Nom (facultatif)",
     "talkingPointsLabel": "Ce que je veux aborder (facultatif)",
@@ -1574,6 +1585,7 @@
     "measured": "mesuré",
     "scaleRange": "{{min}} à {{max}}",
     "chartNote": "Point = humeur du jour, trait = entrée la plus basse à la plus haute, cercle numéroté = tournant, vide = pas de donnée.",
+    "chartNoteWeeks": "Point = moyenne de la semaine, trait = entrée la plus basse à la plus haute de la semaine, barre = au moins un jour de la semaine, cercle numéroté = tournant, vide = pas de donnée.",
     "distribution": "Répartition des humeurs",
     "months": "Par mois",
     "month": "Mois",

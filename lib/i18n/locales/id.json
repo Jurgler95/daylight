@@ -152,6 +152,12 @@
     "done_one": "{{count}} entri diimpor",
     "done_other": "{{count}} entri diimpor",
     "failed": "Impor gagal",
+    "noSpace": "Ruang penyimpanan tidak cukup. Impor membutuhkan ruang kosong sekitar dua kali ukuran file.",
+    "progress": {
+      "photos_one": "{{done}} dari {{count}} foto disalin",
+      "photos_other": "{{done}} dari {{count}} foto disalin",
+      "saving": "Menyimpan entri …"
+    },
     "dayError": {
       "date": "Hari {{line}}: tanggal “{{value}}” tidak valid",
       "mood": "Hari {{line}}: suasana hati “{{value}}” tidak valid",
@@ -179,6 +185,7 @@
   },
   "calendar": {
     "today": "Hari ini",
+    "fillIn": "Isi hari sebelumnya",
     "entries_one": "{{count}} entri",
     "entries_other": "{{count}} entri",
     "noEntry": "tidak ada entri",
@@ -189,6 +196,8 @@
   },
   "entry": {
     "newTitle": "Entri baru",
+    "takeOverToday": "Pakai nilai hari ini {{time}}",
+    "takeOverDay": "Pakai nilai pukul {{time}}",
     "editTitle": "Entri",
     "save": "Simpan",
     "delete": "Hapus entri",
@@ -1455,7 +1464,8 @@
       "28": "4 minggu",
       "90": "3 bulan",
       "182": "6 bulan",
-      "365": "1 tahun"
+      "365": "1 tahun",
+      "all": "Semua"
     },
     "nameLabel": "Nama (opsional)",
     "talkingPointsLabel": "Yang ingin saya bicarakan (opsional)",
@@ -1490,6 +1500,7 @@
     "measured": "terukur",
     "scaleRange": "{{min}} sampai {{max}}",
     "chartNote": "Titik = suasana hati harian, garis = catatan terendah sampai tertinggi, lingkaran berangka = titik balik, kosong = tidak ada data.",
+    "chartNoteWeeks": "Titik = rata-rata mingguan, garis = catatan terendah sampai tertinggi dalam seminggu, batang = setidaknya satu hari dalam seminggu, lingkaran berangka = titik balik, kosong = tidak ada data.",
     "distribution": "Sebaran suasana hati",
     "months": "Per bulan",
     "month": "Bulan",

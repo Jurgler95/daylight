@@ -152,6 +152,12 @@
     "done_one": "{{count}} Eintrag importiert",
     "done_other": "{{count}} Einträge importiert",
     "failed": "Import fehlgeschlagen",
+    "noSpace": "Nicht genug Speicherplatz. Für den Import muss etwa doppelt so viel frei sein, wie die Datei groß ist.",
+    "progress": {
+      "photos_one": "{{done}} von {{count}} Foto übernommen",
+      "photos_other": "{{done}} von {{count}} Fotos übernommen",
+      "saving": "Einträge werden gespeichert …"
+    },
     "dayError": {
       "date": "Tag {{line}}: Datum „{{value}}“ ungültig",
       "mood": "Tag {{line}}: Stimmung „{{value}}“ ungültig",
@@ -179,6 +185,7 @@
   },
   "calendar": {
     "today": "Heute",
+    "fillIn": "Früheren Tag nachtragen",
     "entries_one": "{{count}} Eintrag",
     "entries_other": "{{count}} Einträge",
     "noEntry": "kein Eintrag",
@@ -189,6 +196,8 @@
   },
   "entry": {
     "newTitle": "Neuer Eintrag",
+    "takeOverToday": "Werte von heute {{time}} übernehmen",
+    "takeOverDay": "Werte von {{time}} übernehmen",
     "editTitle": "Eintrag",
     "save": "Speichern",
     "delete": "Eintrag löschen",
@@ -1461,7 +1470,8 @@
       "28": "4 Wochen",
       "90": "3 Monate",
       "182": "6 Monate",
-      "365": "1 Jahr"
+      "365": "1 Jahr",
+      "all": "Alles"
     },
     "nameLabel": "Name (optional)",
     "talkingPointsLabel": "Was ich ansprechen möchte (optional)",
@@ -1496,6 +1506,7 @@
     "measured": "gemessen",
     "scaleRange": "{{min}} bis {{max}}",
     "chartNote": "Punkt = Tagesstimmung, Linie = tiefster bis höchster Eintrag, Kreis mit Zahl = Wendepunkt, leer = keine Angabe.",
+    "chartNoteWeeks": "Punkt = Wochenschnitt, Linie = tiefster bis höchster Eintrag der Woche, Leiste = an mindestens einem Tag der Woche, Kreis mit Zahl = Wendepunkt, leer = keine Angabe.",
     "distribution": "Verteilung der Stimmungen",
     "months": "Nach Monaten",
     "month": "Monat",

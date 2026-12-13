@@ -42,7 +42,7 @@ jest.mock('expo-router', () => ({
   router: { push: jest.fn(), navigate: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true },
   useLocalSearchParams: () => mockParams,
   usePathname: () => '/',
-  useNavigation: () => ({ isFocused: () => true, dispatch: jest.fn() }),
+  useNavigation: () => ({ isFocused: () => true, dispatch: jest.fn(), addListener: () => () => undefined }),
 }));
 jest.mock('expo-router/react-navigation', () => ({ usePreventRemove: () => undefined }));
 let mockDb: Database | null = null;

@@ -3,6 +3,7 @@ import { strFromU8, strToU8, Zip, ZipDeflate, ZipPassThrough } from 'fflate';
 import type { PhotoStore } from '@/lib/photos/store';
 
 import { parseImport } from './import';
+import { selectFiles } from './zipReader';
 import type { ExportPayload } from './schema';
 
 /**
@@ -22,13 +23,11 @@ export function isBackupArchive(files: ReadonlyMap<string, Uint8Array>): boolean
 }
 
 /** The JSON validated as always, plus the photo bytes by file name. */
-export function readBackupArchive(files: ReadonlyMap<string, Uint8Array>): { payload: ExportPayload; photos: Map<string, Uint8Array> } {
+export function readBackupArchive(files: ReadonlyMap<string, Uint8Array>): { payload: ExportPayload; photos: ReadonlyMap<string, Uint8Array> } {
   const json = files.get(ARCHIVE_JSON);
   if (!json) throw new BackupArchiveError(`${ARCHIVE_JSON} fehlt`);
-  const photos = new Map<string, Uint8Array>();
-  for (const [name, bytes] of files) {
-    if (name.startsWith(ARCHIVE_PHOTOS) && name.length > ARCHIVE_PHOTOS.length) photos.set(name.slice(ARCHIVE_PHOTOS.length), bytes);
-  }
+  // Read lazily when the archive is: each photo only once the import writes it.
+  const photos = selectFiles(files, (name) => (name.startsWith(ARCHIVE_PHOTOS) && name.length > ARCHIVE_PHOTOS.length ? name.slice(ARCHIVE_PHOTOS.length) : null));
   return { payload: parseImport(strFromU8(json)), photos };
 }
 

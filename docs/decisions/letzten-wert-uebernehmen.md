@@ -24,3 +24,13 @@ Eine Einstellung pro Skala, „Letzten Wert übernehmen“, standardmäßig aus.
 - Wird morgens ein Wert übernommen und später am Tag in einem weiteren Eintrag doch gemessen, ist der Tageswert das Mittel aus beiden. Den Morgenwert löscht der Nutzer selbst.
 - Ein geleerter Wert kommt zurück, wenn man das Datum erst auf einen Tag mit Wert und dann auf einen ohne stellt. Bewusst so gelassen.
 - Ein Tippfehler (794 statt 79,4) wird in die folgenden Einträge übernommen, bis man ihn korrigiert. Tippfehler lassen sich nicht vermeiden, bewusst so gelassen.
+
+## Werte von heute übernehmen (Knopf im Editor, 2026-12-13)
+
+Aus einer Play-Rezension: Wer mehrmals am Tag einträgt, will Aktivitäten und Skalen nicht jedes Mal neu wählen. Ein neuer Eintrag bietet deshalb über den Aktivitäten den Knopf „Werte von heute 14:30 übernehmen“ an (beim Nachtragen „Werte von 14:30 übernehmen“). Anders als die Einstellung oben schreibt er bewusst Werte in einen Tag, der schon welche hat: Der Nutzer tippt selbst, und es ist derselbe Tag.
+
+- **Quelle:** der späteste Eintrag desselben Tages, der übernehmbare Werte hat. Ein reiner Stimmungseintrag (aus Benachrichtigung oder Widget) wird übersprungen, sonst fehlte der Knopf nach jeder Erinnerung am Mittag. Beim Nachtragen kann das auch ein späterer Eintrag des Tages sein; die Uhrzeit steht im Knopf.
+- **Nur ergänzen:** Gewählte Aktivitäten bleiben, ein Skalenwert, den der Entwurf schon hat, auch. Stimmung, Notiz und Fotos gehören zum Moment und werden nie übernommen. Nur aktive Aktivitäten und Skalen, keine Dauer (wird pro Tag summiert und zählte sonst doppelt).
+- **Einmal angeboten:** Der Knopf verschwindet nach dem Tippen oder sobald man Aktivitäten oder Skalen von Hand ändert, und kommt nicht wieder. Ein Knopf, der beim Tippen kommt und geht, schöbe die Aktivitäten unter dem Finger weg.
+- **Auswertungen:** unverändert richtig. Aktivitäten zählen je Tag als Vereinigung, Zahl und Bewertung werden je Tag gemittelt; ein übernommener Wert ändert den Tageswert also nicht.
+

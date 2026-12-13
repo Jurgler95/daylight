@@ -1,0 +1,4 @@
+• Backups muito grandes com muitas fotos agora podem ser importados, com barra de progresso
+• Um novo registro pode usar com um toque as atividades e valores do último registro de hoje
+• O calendário volta um ano inteiro, e com “Preencher um dia anterior” você escolhe qualquer dia
+• O relatório de humor agora pode abranger todo o diário (período “Tudo”)

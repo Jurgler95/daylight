@@ -11,7 +11,7 @@ import { setCurrentLanguage, LANGUAGES } from '@/lib/i18n/language';
 import { buildDays } from '@/lib/insights/days';
 import { usualRanges } from '@/lib/insights/usual';
 
-import { renderReportHtml, type Translate } from '../html';
+import { CHART_WEEKS_FROM, chartColumns, renderReportHtml, type Translate } from '../html';
 import { buildReport, defaultReportOptions, reportWindow, type ReportEntry, type ReportOptions, type ReportSource } from '../model';
 
 const today = '2026-11-26' as DateString;
@@ -72,6 +72,11 @@ describe('reportWindow', () => {
   it('ends today and starts no earlier than the first entry', () => {
     expect(reportWindow('28', today, null)).toEqual({ from: '2026-10-30', to: today });
     expect(reportWindow('90', today, '2026-11-17' as DateString)).toEqual({ from: '2026-11-17', to: today });
+  });
+
+  it('reaches back to the first entry for the whole diary', () => {
+    expect(reportWindow('all', today, '2021-03-04' as DateString)).toEqual({ from: '2021-03-04', to: today });
+    expect(reportWindow('all', today, null)).toEqual({ from: today, to: today });
   });
 });
 
@@ -161,6 +166,38 @@ describe('renderReportHtml', () => {
   it('has no script, no external resource and no NaN', () => {
     const html = renderReportHtml(buildReport(source(), options({ notes: true })), de, name, 'de');
     expect(html).not.toMatch(/<script|https?:\/\/(?!www\.w3\.org\/2000\/svg)|NaN|undefined|Infinity|\{\{/);
+  });
+});
+
+describe('the chart over the whole diary', () => {
+  /** Five years, an entry every day: good, with a hard day every tenth day and work on weekdays. */
+  function fiveYears(): ReportSource {
+    const entries: ReportEntry[] = [];
+    for (let i = 0; i < 5 * 365; i++) {
+      const date = addDaysToDateString('2021-11-27' as DateString, i);
+      entries.push(entry(date, '20:00', i % 10 === 0 ? 1 : 4, i % 7 < 5 ? [20] : []));
+    }
+    return { ...source(), entries, health: [], turningPoints: [{ date: '2024-03-05', title: 'Umzug' }] };
+  }
+
+  it('shows weeks with the hard day as the lower end of the line, and stays daily below the threshold', () => {
+    const report = buildReport(fiveYears(), { ...options(), period: 'all' });
+    const columns = chartColumns(report.days);
+    expect(columns).toHaveLength(Math.ceil(report.days.length / 7));
+    expect(columns[0]).toMatchObject({ date: '2021-11-27', end: '2021-12-03', levels: [1, 4, 4, 4, 4, 4, 4], activities: [20] });
+    expect(columns[0]!.mean).toBeCloseTo(25 / 7);
+    expect(columns[0]!.level).toBe(4);
+    expect(chartColumns(report.days.slice(0, CHART_WEEKS_FROM - 1))).toHaveLength(CHART_WEEKS_FROM - 1);
+  });
+
+  it('labels years instead of months, finds the turning point in its week and says what a dot means', () => {
+    const html = renderReportHtml(buildReport(fiveYears(), { ...options(), period: 'all' }), de, () => '', 'de');
+    const axis = [...html.matchAll(/font-size="8" fill="#[0-9a-f]+">([^<]+)<\/text>/g)].map((match) => match[1]);
+    expect(axis).toEqual(expect.arrayContaining(['2022', '2023', '2024', '2025', '2026']));
+    expect(axis).not.toContain('Jan');
+    expect(html).toContain('Wochenschnitt');
+    expect(html).toContain('>1</text>');
+    expect(html).not.toMatch(/NaN|undefined|Infinity/);
   });
 });
 

@@ -7,7 +7,7 @@ import { roundToDecimals } from '@/lib/scales/number';
 import { numberChartRange } from '@/lib/scales/range';
 import { moodColors } from '@/lib/theme/tokens';
 
-import { FEW_DAYS, MIN_MONTH_VALUES, type Report, type ReportScale } from './model';
+import { FEW_DAYS, MIN_MONTH_VALUES, type Report, type ReportDay, type ReportScale } from './model';
 
 /**
  * The report as a self-contained HTML page for the print WebView: A4, no script, no external
@@ -55,9 +55,52 @@ function sleepValue(minutes: number): string {
 
 const n = (value: number) => Math.round(value * 10) / 10;
 
+/**
+ * From this many days on the chart shows weeks: a dot per day would be thinner than the dot (five
+ * years leave a quarter point per day) and month names would run into each other.
+ */
+export const CHART_WEEKS_FROM = 400;
+
+/** One column of the chart: a day, or from `CHART_WEEKS_FROM` on a week from `date` to `end`. */
+interface ChartColumn extends Pick<ReportDay, 'date' | 'levels' | 'mean' | 'level' | 'sleep' | 'scales' | 'activities'> {
+  end: string;
+}
+
+const average = (values: readonly number[]) => (values.length === 0 ? null : values.reduce((sum, value) => sum + value, 0) / values.length);
+
+/**
+ * Days as they are, or weeks: the mean of the days, the line from the lowest to the highest entry
+ * of the week (so a hard day still shows), sleep and scales as the mean of the days with a value,
+ * an activity when it was there on any day.
+ */
+export function chartColumns(days: readonly ReportDay[]): ChartColumn[] {
+  if (days.length < CHART_WEEKS_FROM) return days.map((day) => ({ ...day, end: day.date }));
+  const columns: ChartColumn[] = [];
+  for (let start = 0; start < days.length; start += 7) {
+    const week = days.slice(start, start + 7);
+    const mean = average(week.flatMap((day) => (day.mean === null ? [] : [day.mean])));
+    const scales = new Map<number, number>();
+    for (const id of new Set(week.flatMap((day) => [...day.scales.keys()]))) {
+      scales.set(id, average(week.flatMap((day) => day.scales.get(id) ?? []))!);
+    }
+    columns.push({
+      date: week[0]!.date,
+      end: week[week.length - 1]!.date,
+      levels: week.flatMap((day) => day.levels),
+      mean,
+      level: mean === null ? null : (Math.floor(mean + 0.5) as MoodLevel),
+      sleep: average(week.flatMap((day) => (day.sleep === null ? [] : [day.sleep]))),
+      scales,
+      activities: [...new Set(week.flatMap((day) => day.activities))],
+    });
+  }
+  return columns;
+}
+
 /** Mood dots, measured sleep, each chosen scale and the activity strips on one time axis. */
 function chart(report: Report, t: Translate): string {
-  const days = report.days;
+  const days = chartColumns(report.days);
+  const weeks = days.length < report.days.length;
   const count = days.length;
   const left = 84;
   const width = CHART_WIDTH;
@@ -139,16 +182,20 @@ function chart(report: Report, t: Translate): string {
     row += 11;
   }
   const bottom = row;
+  // Weeks are marked by year (the week a year starts in), days by month.
+  const year = (date: string) => date.slice(0, 4);
+  const starts = (index: number) => (weeks ? index > 0 && year(days[index]!.date) !== year(days[index - 1]!.date) : days[index]!.date.endsWith('-01'));
   days.forEach((day, index) => {
-    if (index !== 0 && !day.date.endsWith('-01')) return;
+    if (index !== 0 && !starts(index)) return;
     const xx = left + step * index;
     if (index !== 0) parts.push(`<line x1="${n(xx)}" x2="${n(xx)}" y1="${top - 4}" y2="${n(bottom - 2)}" stroke="#c9ced8" stroke-width="0.6" stroke-dasharray="2 2"/>`);
-    // A first month that starts late gets no label of its own when the next one follows within a few days.
-    if (index === 0 && !day.date.endsWith('-01') && days.slice(1, 8).some((d) => d.date.endsWith('-01')) && count > 60) return;
-    parts.push(`<text x="${n(xx + 2)}" y="${n(bottom + 8)}" font-size="8" fill="${MUTED}">${escapeHtml(formatMonthShort(day.date))}</text>`);
+    // A first month (or year) that starts late gets no label of its own when the next one follows closely.
+    if (index === 0 && !starts(0) && (weeks ? days.slice(1, 9).some((_, next) => starts(next + 1)) : days.slice(1, 8).some((d) => d.date.endsWith('-01')) && count > 60)) return;
+    const text = weeks ? (index === 0 ? year(day.end) : year(day.date)) : formatMonthShort(day.date);
+    parts.push(`<text x="${n(xx + 2)}" y="${n(bottom + 8)}" font-size="8" fill="${MUTED}">${escapeHtml(text)}</text>`);
   });
   report.turningPoints.forEach((point, number) => {
-    const index = days.findIndex((day) => day.date === point.date);
+    const index = days.findIndex((day) => day.date <= point.date && point.date <= day.end);
     if (index < 0) return;
     const xx = x(index);
     parts.push(`<line x1="${n(xx)}" x2="${n(xx)}" y1="${top - 6}" y2="${n(top + moodHeight + 4)}" stroke="${INK}" stroke-width="0.8"/>`);
@@ -242,7 +289,7 @@ function firstPage(report: Report, t: Translate): string {
 ${talking}
 <h2>${escapeHtml(t('report.overview'))}</h2><div class="kpis k${kpis.length}">${kpis.join('')}</div>
 <h2>${escapeHtml(t('report.course'))}</h2>${chart(report, t)}
-<div class="note">${escapeHtml(t('report.chartNote'))}</div>
+<div class="note">${escapeHtml(t(report.days.length < CHART_WEEKS_FROM ? 'report.chartNote' : 'report.chartNoteWeeks'))}</div>
 <div class="${stacked ? 'two stacked' : 'two'}"><div><h2>${escapeHtml(t('report.distribution'))}</h2>${distribution}</div>
 <div><h2>${escapeHtml(t('report.months'))}</h2><table${monthHead.length > MONTH_COLUMNS_FULL ? ' class="dense"' : ''}><thead><tr>${monthHead.map((head, index) => `<th${index ? ' class="num"' : ''}>${escapeHtml(head)}</th>`).join('')}</tr></thead><tbody>${monthRows}</tbody></table>
 ${monthsNote ? `<div class="note">${escapeHtml(monthsNote)}</div>` : ''}${turning}</div></div>

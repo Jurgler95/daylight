@@ -1,0 +1,4 @@
+• Çok sayıda fotoğraf içeren çok büyük yedekler de artık ilerleme çubuğuyla içe aktarılabiliyor
+• Yeni bir kayıt, bugünün son kaydındaki etkinlikleri ve değerleri tek dokunuşla alabiliyor
+• Takvim bir yıl geriye gidiyor ve “Önceki bir günü doldur” ile istediğin günü seçebiliyorsun
+• Ruh hali raporu artık tüm günlüğü kapsayabiliyor (“Tümü” dönemi)

@@ -1,4 +1,4 @@
-import { strFromU8, unzipSync } from 'fflate';
+import { strFromU8 } from 'fflate';
 import { z } from 'zod';
 
 import type { MoodLevel } from '@/db/schema';
@@ -6,6 +6,7 @@ import { isDateString, type DateString } from '@/lib/dates';
 import { daylioPhotoName } from '@/lib/photos/store';
 import { DURATION_MAX_MINUTES } from '@/lib/scales/duration';
 import { fold } from '@/lib/search/fold';
+import { memorySource, openZip, selectFiles, type ByteSource, type LazyFiles } from '@/lib/export/zipReader';
 
 import { defaultMoods } from './known';
 import { decodeNote, type ParsedDaylio, type RawEntry, type RawScale } from './parse';
@@ -125,15 +126,21 @@ export function isZip(bytes: Uint8Array): boolean {
   return bytes.length > 4 && bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04;
 }
 
-/** ZIP entries by name, a leading "/" dropped (Daylio writes absolute names). */
-export function unzip(bytes: Uint8Array): Map<string, Uint8Array> {
-  let files: Record<string, Uint8Array>;
+/**
+ * ZIP entries by name, a leading "/" dropped (Daylio writes absolute names). The bytes are read
+ * only when asked for, so photos stay packed until the import writes them one by one.
+ */
+export function unzip(bytes: Uint8Array): LazyFiles {
+  return openZipFiles(memorySource(bytes));
+}
+
+/** `unzip` for any source, such as a picked file read piece by piece. */
+export function openZipFiles(source: ByteSource): LazyFiles {
   try {
-    files = unzipSync(bytes);
+    return openZip(source);
   } catch {
     throw new DaylioBackupError('ZIP-Datei nicht lesbar');
   }
-  return new Map(Object.entries(files).map(([name, data]) => [name.replace(/^\/+/, ''), data]));
 }
 
 function decodeBase64(text: string): string {
@@ -185,11 +192,10 @@ export function parseDaylioBackupFiles(files: ReadonlyMap<string, Uint8Array>): 
     return tag ? (groupOrder.get(tag.id_tag_group ?? -1) ?? 0) * 1e6 + tag.order : Number.MAX_SAFE_INTEGER;
   };
 
-  const photoFiles = new Map<string, Uint8Array>();
-  for (const [name, data] of files) {
+  const photoFiles = selectFiles(files, (name) => {
     const match = /^assets\/photos\/(?:.*\/)?([0-9a-f]+)$/i.exec(name);
-    if (match) photoFiles.set(daylioPhotoName(match[1] as string), data);
-  }
+    return match ? daylioPhotoName(match[1] as string) : null;
+  });
   const photoNames = new Map(backup.assets.filter((asset) => asset.type === PHOTO).map((asset) => [asset.id, daylioPhotoName(asset.checksum)]));
 
   const result: ParsedDaylio = { entries: [], errors: [], warnings: [], photoFiles };

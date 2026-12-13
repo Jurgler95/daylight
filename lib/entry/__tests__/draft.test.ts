@@ -1,7 +1,7 @@
 import type { EntryDetails } from '@/db/repositories/entries';
 import type { DateString } from '@/lib/dates';
 
-import { checkInAnswer, defaultTime, draftFromEntry, draftToInput, newDraft, recarry, sameDraft, setScale, tapCheckIn, toggleId } from '../draft';
+import { canTakeOver, checkInAnswer, pickValueSource, defaultTime, draftFromEntry, draftToInput, newDraft, recarry, sameDraft, setScale, takeOverValues, tapCheckIn, toggleId } from '../draft';
 
 const d = (s: string) => s as DateString;
 
@@ -100,5 +100,34 @@ describe('recarry', () => {
     const scales = { 1: 80, 2: 50, 4: 7 };
     expect(recarry(scales, before, { 1: 82, 2: 45, 3: 4, 5: 1 })).toEqual({ 1: 82, 2: 50, 4: 7, 5: 1 });
     expect(recarry(scales, before, {})).toEqual({ 2: 50, 4: 7 });
+  });
+});
+
+describe('takeOverValues', () => {
+  const allowed = { activities: new Set([1, 2, 3]), scales: new Set([10, 11]) };
+  const source = { time: '14:30', activity_ids: [2, 3, 9], scales: [{ scale_id: 10, value: 4 }, { scale_id: 12, value: 90 }] };
+
+  it('adds the activities and scale values the editor can show, keeps mood, note, photos and own picks', () => {
+    const draft = { ...newDraft('2026-12-13' as DateString, '18:00', 5), activity_ids: [1], scales: { 11: 3 }, note: 'Abend', photos: ['photo-a.jpg'] };
+    expect(takeOverValues(draft, source, allowed)).toEqual({ ...draft, activity_ids: [1, 2, 3], scales: { 10: 4, 11: 3 } });
+  });
+
+  it('never overwrites a scale value set by hand: stress 1 in the evening stays 1', () => {
+    const draft = { ...newDraft('2026-12-13' as DateString, '18:00'), scales: { 10: 1 } };
+    expect(takeOverValues(draft, source, allowed).scales).toEqual({ 10: 1 });
+  });
+
+  it('takes the latest entry that brings a value, past one with only a mood', () => {
+    const moodOnly = { time: '12:00', activity_ids: [], scales: [] };
+    const archivedOnly = { time: '10:00', activity_ids: [9], scales: [{ scale_id: 12, value: 30 }] };
+    expect(pickValueSource([moodOnly, archivedOnly, source], allowed)).toBe(source);
+    expect(pickValueSource([moodOnly], allowed)).toBeUndefined();
+  });
+
+  it('is offered only while it would change something', () => {
+    const draft = newDraft('2026-12-13' as DateString, '18:00');
+    expect(canTakeOver(draft, source, allowed)).toBe(true);
+    expect(canTakeOver(takeOverValues(draft, source, allowed), source, allowed)).toBe(false);
+    expect(canTakeOver(draft, { time: '08:00', activity_ids: [9], scales: [{ scale_id: 12, value: 30 }] }, allowed)).toBe(false);
   });
 });

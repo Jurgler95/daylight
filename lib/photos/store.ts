@@ -56,8 +56,10 @@ export function sweepPhotos(db: Database, store: PhotoStore, keep: ReadonlySet<s
 /** Writes the files an import brings along, skipping any already there. */
 export function writePhotos(store: PhotoStore, files: ReadonlyMap<string, Uint8Array>, names: Iterable<string>): void {
   for (const name of names) {
+    // Asked first: reading a photo out of a large backup costs, and the import writes most ahead.
+    if (store.has(name)) continue;
     const bytes = files.get(name);
-    if (bytes && !store.has(name)) store.write(assertPhotoName(name), bytes);
+    if (bytes) store.write(assertPhotoName(name), bytes);
   }
 }
 

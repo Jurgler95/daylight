@@ -165,6 +165,13 @@
     "done_other": "{{count}} voci importate",
     "done_many": "{{count}} voci importate",
     "failed": "Importazione non riuscita",
+    "noSpace": "Spazio di archiviazione insufficiente. L'importazione richiede circa il doppio delle dimensioni del file.",
+    "progress": {
+      "photos_one": "{{done}} di {{count}} foto copiata",
+      "photos_many": "{{done}} di {{count}} foto copiate",
+      "photos_other": "{{done}} di {{count}} foto copiate",
+      "saving": "Salvataggio delle voci …"
+    },
     "dayError": {
       "date": "Giorno {{line}}: data “{{value}}” non valida",
       "mood": "Giorno {{line}}: umore “{{value}}” non valido",
@@ -192,6 +199,7 @@
   },
   "calendar": {
     "today": "Oggi",
+    "fillIn": "Compila un giorno passato",
     "entries_one": "{{count}} voce",
     "entries_other": "{{count}} voci",
     "entries_many": "{{count}} voci",
@@ -203,6 +211,8 @@
   },
   "entry": {
     "newTitle": "Nuova voce",
+    "takeOverToday": "Usa i valori di oggi {{time}}",
+    "takeOverDay": "Usa i valori delle {{time}}",
     "editTitle": "Voce",
     "save": "Salva",
     "delete": "Elimina voce",
@@ -1539,7 +1549,8 @@
       "28": "4 settimane",
       "90": "3 mesi",
       "182": "6 mesi",
-      "365": "1 anno"
+      "365": "1 anno",
+      "all": "Tutto"
     },
     "nameLabel": "Nome (facoltativo)",
     "talkingPointsLabel": "Cosa voglio discutere (facoltativo)",
@@ -1574,6 +1585,7 @@
     "measured": "misurato",
     "scaleRange": "da {{min}} a {{max}}",
     "chartNote": "Punto = umore del giorno, linea = voce più bassa e più alta, cerchio con numero = svolta, vuoto = nessun dato.",
+    "chartNoteWeeks": "Punto = media settimanale, linea = voce più bassa e più alta della settimana, barra = almeno un giorno della settimana, cerchio con numero = svolta, vuoto = nessun dato.",
     "distribution": "Distribuzione dell’umore",
     "months": "Per mese",
     "month": "Mese",

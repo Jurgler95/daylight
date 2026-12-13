@@ -1,8 +1,8 @@
 import Constants from 'expo-constants';
-import { router } from 'expo-router';
-import { useState } from 'react';
+import { router, useNavigation } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 
 import { IssueList } from '@/components/import/IssueList';
 import { ActivityMapping, MoodMapping } from '@/components/import/Mapping';
@@ -10,7 +10,7 @@ import { AppText, Button, Card, EmptyState, Screen, Segmented, ToggleRow } from 
 import { getDb } from '@/db';
 import type { ImportMode } from '@/lib/daylio/apply';
 import type { ImportChoices } from '@/lib/daylio/plan';
-import { usePendingImport } from '@/lib/export/pending';
+import { usePendingImport, writePendingPhotos } from '@/lib/export/pending';
 import { importWithUndo } from '@/lib/export/importWithUndo';
 import { UNDO_MAX_AGE_DAYS } from '@/lib/export/undo';
 import { fileUndoStorage, keptPhotoNames } from '@/lib/export/undoFile';
@@ -19,9 +19,10 @@ import { createdText, summaryText } from '@/lib/export/summary';
 import { useImportPreview } from '@/lib/export/useImportPreview';
 import { haptics } from '@/lib/haptics';
 import { filePhotoStore } from '@/lib/photos/fileStore';
+import { sweepPhotos } from '@/lib/photos/store';
 import { mutate } from '@/lib/store/dataVersion';
 import { useSettingsStore } from '@/lib/store/settingsStore';
-import { useTheme } from '@/lib/theme';
+import { radius, spacing, useTheme } from '@/lib/theme';
 
 /** Preview, mapping and confirmation. Nothing is written before "Importieren". */
 export default function ImportScreen() {
@@ -34,8 +35,22 @@ export default function ImportScreen() {
   const [choices, setChoices] = useState<ImportChoices>({});
   const [skipErrors, setSkipErrors] = useState(false);
   const [busy, setBusy] = useState(false);
+  /** While importing: photos written so far, then the entries being saved. */
+  const [progress, setProgress] = useState<{ phase: 'photos' | 'saving'; done: number; total: number } | null>(null);
+  const cancelled = useRef(false);
   const preview = useImportPreview(file, choices, mode);
   const { undoNow } = useImportUndo();
+  const navigation = useNavigation();
+  // Leaving without importing lets go of the file: it is closed and the picker's copy deleted.
+  // A running import stops at the next photo; what it wrote by then is swept below.
+  useEffect(
+    () =>
+      navigation.addListener('beforeRemove', () => {
+        cancelled.current = true;
+        usePendingImport.getState().set(null);
+      }),
+    [navigation],
+  );
 
   if (!file || !preview) {
     return (
@@ -52,9 +67,28 @@ export default function ImportScreen() {
   // A JSON merge has no mapping step, so the card says what it adds besides entries (CSV: the mapping below does).
   const created = file.kind === 'json' && mode === 'merge' ? createdText(t, preview.summary.created) : null;
   const lost = preview.summary.experimentsLost > 0 ? t('experiments.import.lost', { count: preview.summary.experimentsLost }) : null;
-  const run = () => {
+  const run = async () => {
     setBusy(true);
+    cancelled.current = false;
     try {
+      // Photos first, one at a time with the screen still drawing: a large backup holds thousands.
+      // The import below finds them in place and writes only the entries, in one transaction.
+      const complete = await writePendingPhotos(file, filePhotoStore, {
+        onProgress: (done, total) => setProgress({ phase: 'photos', done, total }),
+        cancelled: () => cancelled.current,
+      });
+      if (!complete) {
+        sweepPhotos(getDb(), filePhotoStore, keptPhotoNames());
+        return;
+      }
+      setProgress({ phase: 'saving', done: 0, total: 0 });
+      // Long enough for the line above to be drawn before the transaction holds the thread.
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      // Left in that pause: the file is closed already, and the photos written ahead belong to no entry.
+      if (cancelled.current) {
+        sweepPhotos(getDb(), filePhotoStore, keptPhotoNames());
+        return;
+      }
       const { added, undoable } = mutate(() =>
         importWithUndo(
           getDb(),
@@ -78,9 +112,14 @@ export default function ImportScreen() {
           : undefined,
       );
     } catch (error) {
-      Alert.alert(t('import.failed'), error instanceof Error ? error.message.slice(0, 300) : String(error));
+      // Photos written before a failure belong to no entry.
+      sweepPhotos(getDb(), filePhotoStore, keptPhotoNames());
+      const message = error instanceof Error ? error.message : String(error);
+      // A full phone shows up as the raw Java text; the photos of a large backup need room.
+      Alert.alert(t('import.failed'), /no space left|ENOSPC/i.test(message) ? t('import.noSpace') : message.slice(0, 300));
     } finally {
       setBusy(false);
+      setProgress(null);
     }
   };
   const confirm = () => {
@@ -141,7 +180,33 @@ export default function ImportScreen() {
           </AppText>
         ) : null}
         <Button label={t('import.run')} disabled={blocked || busy || preview.summary.entries === 0} onPress={confirm} />
+        {progress ? <ImportProgress {...progress} /> : null}
       </Card>
     </Screen>
   );
 }
+
+/** A thin bar with "12 von 340 Fotos" while the photos are written, then a line while the entries are saved. */
+function ImportProgress({ phase, done, total }: { phase: 'photos' | 'saving'; done: number; total: number }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  if (phase === 'saving') return <AppText muted>{t('import.progress.saving')}</AppText>;
+  if (total === 0) return null;
+  const label = t('import.progress.photos', { done, count: total });
+  return (
+    <View accessible accessibilityRole="progressbar" accessibilityLabel={label} accessibilityValue={{ min: 0, max: total, now: done }} style={styles.progress}>
+      <View style={[styles.track, { backgroundColor: colors.surface }]}>
+        <View style={[styles.fill, { backgroundColor: colors.accent, width: `${Math.round((done / total) * 100)}%` }]} />
+      </View>
+      <AppText variant="caption" muted>
+        {label}
+      </AppText>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  progress: { gap: spacing.xs },
+  track: { height: 8, borderRadius: radius.sm, overflow: 'hidden' },
+  fill: { height: '100%', borderRadius: radius.sm },
+});

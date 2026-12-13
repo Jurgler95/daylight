@@ -53,6 +53,8 @@ export default function ReportScreen() {
     [source.catalog, counts],
   );
   const hasEntries = useMemo(() => {
+    // The whole diary has entries as soon as there is one; a window from no first entry would be today alone.
+    if (options.period === 'all') return source.entries.length > 0;
     const { from, to } = reportWindow(options.period, today, null);
     return source.entries.some((entry) => entry.date >= from && entry.date <= to);
   }, [source.entries, options.period, today]);

@@ -152,6 +152,12 @@
     "done_one": "{{count}} registratie geïmporteerd",
     "done_other": "{{count}} registraties geïmporteerd",
     "failed": "Importeren mislukt",
+    "noSpace": "Niet genoeg opslagruimte. Voor het importeren moet ongeveer twee keer de grootte van het bestand vrij zijn.",
+    "progress": {
+      "photos_one": "{{done}} van {{count}} foto overgenomen",
+      "photos_other": "{{done}} van {{count}} foto’s overgenomen",
+      "saving": "Registraties worden opgeslagen …"
+    },
     "dayError": {
       "date": "Dag {{line}}: datum “{{value}}” ongeldig",
       "mood": "Dag {{line}}: stemming “{{value}}” ongeldig",
@@ -179,6 +185,7 @@
   },
   "calendar": {
     "today": "Vandaag",
+    "fillIn": "Eerdere dag invullen",
     "entries_one": "{{count}} registratie",
     "entries_other": "{{count}} registraties",
     "noEntry": "geen registratie",
@@ -189,6 +196,8 @@
   },
   "entry": {
     "newTitle": "Nieuwe registratie",
+    "takeOverToday": "Waarden van vandaag {{time}} overnemen",
+    "takeOverDay": "Waarden van {{time}} overnemen",
     "editTitle": "Registratie",
     "save": "Opslaan",
     "delete": "Registratie wissen",
@@ -1461,7 +1470,8 @@
       "28": "4 weken",
       "90": "3 maanden",
       "182": "6 maanden",
-      "365": "1 jaar"
+      "365": "1 jaar",
+      "all": "Alles"
     },
     "nameLabel": "Naam (optioneel)",
     "talkingPointsLabel": "Wat ik wil bespreken (optioneel)",
@@ -1496,6 +1506,7 @@
     "measured": "gemeten",
     "scaleRange": "{{min}} tot {{max}}",
     "chartNote": "Punt = dagstemming, lijn = laagste tot hoogste invoer, cirkel met getal = keerpunt, leeg = geen gegevens.",
+    "chartNoteWeeks": "Punt = weekgemiddelde, lijn = laagste tot hoogste invoer van de week, balk = op minstens één dag van de week, cirkel met getal = keerpunt, leeg = geen gegevens.",
     "distribution": "Verdeling van de stemming",
     "months": "Per maand",
     "month": "Maand",

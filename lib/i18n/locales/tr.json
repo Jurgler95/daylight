@@ -152,6 +152,12 @@
     "done_one": "{{count}} kayıt içe aktarıldı",
     "done_other": "{{count}} kayıt içe aktarıldı",
     "failed": "İçe aktarma başarısız",
+    "noSpace": "Yeterli depolama alanı yok. İçe aktarma için dosya boyutunun yaklaşık iki katı boş alan gerekir.",
+    "progress": {
+      "photos_one": "{{count}} fotoğraftan {{done}} tanesi aktarıldı",
+      "photos_other": "{{count}} fotoğraftan {{done}} tanesi aktarıldı",
+      "saving": "Kayıtlar kaydediliyor …"
+    },
     "dayError": {
       "date": "Gün {{line}}: tarih geçersiz: “{{value}}”",
       "mood": "Gün {{line}}: ruh hali geçersiz: “{{value}}”",
@@ -179,6 +185,7 @@
   },
   "calendar": {
     "today": "Bugün",
+    "fillIn": "Önceki bir günü doldur",
     "entries_one": "{{count}} kayıt",
     "entries_other": "{{count}} kayıt",
     "noEntry": "kayıt yok",
@@ -189,6 +196,8 @@
   },
   "entry": {
     "newTitle": "Yeni kayıt",
+    "takeOverToday": "Bugün {{time}} değerlerini kullan",
+    "takeOverDay": "{{time}} değerlerini kullan",
     "editTitle": "Kayıt",
     "save": "Kaydet",
     "delete": "Kaydı sil",
@@ -1461,7 +1470,8 @@
       "28": "4 hafta",
       "90": "3 ay",
       "182": "6 ay",
-      "365": "1 yıl"
+      "365": "1 yıl",
+      "all": "Tümü"
     },
     "nameLabel": "Ad (isteğe bağlı)",
     "talkingPointsLabel": "Konuşmak istediklerim (isteğe bağlı)",
@@ -1496,6 +1506,7 @@
     "measured": "ölçülen",
     "scaleRange": "{{min}} ile {{max}} arası",
     "chartNote": "Nokta = günün ruh hali, çizgi = en düşük ve en yüksek kayıt, numaralı daire = dönüm noktası, boş = veri yok.",
+    "chartNoteWeeks": "Nokta = haftalık ortalama, çizgi = haftanın en düşük ve en yüksek kaydı, şerit = haftada en az bir gün, numaralı daire = dönüm noktası, boş = veri yok.",
     "distribution": "Ruh hali dağılımı",
     "months": "Aylara göre",
     "month": "Ay",

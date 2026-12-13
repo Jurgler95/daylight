@@ -165,6 +165,13 @@
     "done_other": "{{count}} entradas importadas",
     "done_many": "{{count}} entradas importadas",
     "failed": "La importación falló",
+    "noSpace": "No hay suficiente espacio. La importación necesita libre aproximadamente el doble del tamaño del archivo.",
+    "progress": {
+      "photos_one": "{{done}} de {{count}} foto copiada",
+      "photos_many": "{{done}} de {{count}} fotos copiadas",
+      "photos_other": "{{done}} de {{count}} fotos copiadas",
+      "saving": "Guardando entradas …"
+    },
     "dayError": {
       "date": "Día {{line}}: fecha “{{value}}” no válida",
       "mood": "Día {{line}}: estado de ánimo “{{value}}” no válido",
@@ -192,6 +199,7 @@
   },
   "calendar": {
     "today": "Hoy",
+    "fillIn": "Completar un día anterior",
     "entries_one": "{{count}} entrada",
     "entries_other": "{{count}} entradas",
     "entries_many": "{{count}} entradas",
@@ -203,6 +211,8 @@
   },
   "entry": {
     "newTitle": "Nueva entrada",
+    "takeOverToday": "Usar valores de hoy {{time}}",
+    "takeOverDay": "Usar valores de las {{time}}",
     "editTitle": "Entrada",
     "save": "Guardar",
     "delete": "Borrar entrada",
@@ -1539,7 +1549,8 @@
       "28": "4 semanas",
       "90": "3 meses",
       "182": "6 meses",
-      "365": "1 año"
+      "365": "1 año",
+      "all": "Todo"
     },
     "nameLabel": "Nombre (opcional)",
     "talkingPointsLabel": "Lo que quiero comentar (opcional)",
@@ -1574,6 +1585,7 @@
     "measured": "medido",
     "scaleRange": "{{min}} a {{max}}",
     "chartNote": "Punto = ánimo del día, línea = entrada más baja a más alta, círculo con número = punto de inflexión, en blanco = sin datos.",
+    "chartNoteWeeks": "Punto = media semanal, línea = entrada más baja a más alta de la semana, barra = al menos un día de la semana, círculo con número = punto de inflexión, en blanco = sin datos.",
     "distribution": "Distribución del ánimo",
     "months": "Por meses",
     "month": "Mes",

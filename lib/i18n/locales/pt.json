@@ -165,6 +165,13 @@
     "done_other": "{{count}} registros importados",
     "done_many": "{{count}} registros importados",
     "failed": "Falha na importação",
+    "noSpace": "Espaço de armazenamento insuficiente. A importação precisa de cerca do dobro do tamanho do arquivo livre.",
+    "progress": {
+      "photos_one": "{{done}} de {{count}} foto copiada",
+      "photos_many": "{{done}} de {{count}} fotos copiadas",
+      "photos_other": "{{done}} de {{count}} fotos copiadas",
+      "saving": "Salvando registros …"
+    },
     "dayError": {
       "date": "Dia {{line}}: data “{{value}}” inválida",
       "mood": "Dia {{line}}: humor “{{value}}” inválido",
@@ -192,6 +199,7 @@
   },
   "calendar": {
     "today": "Hoje",
+    "fillIn": "Preencher um dia anterior",
     "entries_one": "{{count}} registro",
     "entries_other": "{{count}} registros",
     "entries_many": "{{count}} registros",
@@ -203,6 +211,8 @@
   },
   "entry": {
     "newTitle": "Novo registro",
+    "takeOverToday": "Usar valores de hoje {{time}}",
+    "takeOverDay": "Usar valores das {{time}}",
     "editTitle": "Registro",
     "save": "Salvar",
     "delete": "Apagar registro",
@@ -1539,7 +1549,8 @@
       "28": "4 semanas",
       "90": "3 meses",
       "182": "6 meses",
-      "365": "1 ano"
+      "365": "1 ano",
+      "all": "Tudo"
     },
     "nameLabel": "Nome (opcional)",
     "talkingPointsLabel": "O que quero conversar (opcional)",
@@ -1574,6 +1585,7 @@
     "measured": "medido",
     "scaleRange": "{{min}} a {{max}}",
     "chartNote": "Ponto = humor do dia, linha = registro mais baixo ao mais alto, círculo com número = marco, em branco = sem dados.",
+    "chartNoteWeeks": "Ponto = média semanal, linha = registro mais baixo ao mais alto da semana, barra = em pelo menos um dia da semana, círculo com número = marco, em branco = sem dados.",
     "distribution": "Distribuição do humor",
     "months": "Por mês",
     "month": "Mês",

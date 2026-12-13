@@ -1,0 +1,4 @@
+• Même les très grandes sauvegardes avec beaucoup de photos s’importent, avec une barre de progression
+• Une nouvelle saisie peut reprendre d’un geste les activités et valeurs de la dernière saisie du jour
+• Le calendrier remonte une année entière, et « Compléter un jour passé » permet de choisir n’importe quel jour
+• Le rapport d’humeur peut désormais couvrir tout le journal (période « Tout »)

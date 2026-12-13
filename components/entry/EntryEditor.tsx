@@ -13,15 +13,17 @@ import { TurningDayCard } from '@/components/turning/TurningDayCard';
 import { AppText, Button, Card, CardMotion, EmptyState, ListRow, LogoBackdrop, TextField } from '@/components/ui';
 import { getDb } from '@/db';
 import { createActivity, updateActivity } from '@/db/repositories/activities';
+import { entryDetailsOnDateLatestFirst } from '@/db/repositories/entries';
 import type { Activity } from '@/db/schema';
 import { editorGroups } from '@/lib/catalog/catalog';
 import { useCatalog } from '@/lib/catalog/useCatalog';
 import { useToday } from '@/lib/dates/useToday';
 import { useCollapsedGroups } from '@/lib/entry/collapsedGroups';
-import { setScale, toggleId } from '@/lib/entry/draft';
+import { canTakeOver, pickValueSource, setScale, takeOverValues, toggleId } from '@/lib/entry/draft';
 import { useEntryEditor, type EditorTarget } from '@/lib/entry/useEntryEditor';
 import { useLockStore } from '@/lib/lock/store';
 import { useManageWrite } from '@/lib/manage/useManageWrite';
+import { useQuery } from '@/lib/store/dataVersion';
 import { TOUCH_TARGET, spacing, useTheme } from '@/lib/theme';
 
 import { ActivityGroupCard } from './ActivityGroupCard';
@@ -47,6 +49,12 @@ export function EntryEditor({ target }: { target: EditorTarget }) {
   const write = useManageWrite();
   const collapsed = useCollapsedGroups((s) => s.collapsed);
   const toggleCollapsed = useCollapsedGroups((s) => s.toggle);
+  // "Werte von heute 14:30 übernehmen": a new entry offers the values of the day's last entry
+  // that has any. Offered until used or until activities or scales are picked by hand, then gone
+  // for good: a button coming and going above the chips would move them under the finger.
+  const sourceDate = editor.isNew ? (editor.draft?.date ?? null) : null;
+  const dayEntries = useQuery(() => (sourceDate ? entryDetailsOnDateLatestFirst(getDb(), sourceDate) : []), [sourceDate]);
+  const [takeOverClosed, setTakeOverClosed] = useState(false);
   // Set right before a deliberate exit (saved or deleted), so the guard below lets it through.
   const leaving = useRef(false);
   // Not over the lock screen: the question waits until the app is unlocked.
@@ -179,13 +187,24 @@ export function EntryEditor({ target }: { target: EditorTarget }) {
   }
 
   const groups = editorGroups(catalog, draft.activity_ids);
+  const takeOverAllowed = {
+    activities: new Set(catalog.activities.filter((activity) => !activity.archived).map((activity) => activity.id)),
+    scales: new Set(catalog.scales.filter((scale) => !scale.archived && scale.kind !== 'duration').map((scale) => scale.id)),
+  };
+  const valueSource = takeOverClosed ? undefined : pickValueSource(dayEntries ?? [], takeOverAllowed);
+  const takeOver = valueSource && canTakeOver(draft, valueSource, takeOverAllowed) ? valueSource : null;
+  /** A change of activities or scales by hand: the offer to take over is gone from then on. */
+  const updateValues = (patch: Pick<Partial<typeof draft>, 'activity_ids' | 'scales'>) => {
+    setTakeOverClosed(true);
+    editor.update(patch);
+  };
   // Created right away (it belongs to the catalog, not to this entry) and picked for this entry.
   // A name the group already has picks that activity instead of making a second one.
   const addActivity = (groupId: number, name: string) => {
     let created: Activity | undefined;
     if (!write(() => (created = createActivity(getDb(), { group_id: groupId, name })))) return false;
     const id = created?.id;
-    if (id !== undefined && !draft.activity_ids.includes(id)) editor.update({ activity_ids: [...draft.activity_ids, id] });
+    if (id !== undefined && !draft.activity_ids.includes(id)) updateValues({ activity_ids: [...draft.activity_ids, id] });
     return true;
   };
 
@@ -221,6 +240,17 @@ export function EntryEditor({ target }: { target: EditorTarget }) {
 
           <CheckInCard rows={editor.checkIns} date={draft.date} onTap={editor.tapCheckIn} />
 
+          {takeOver ? (
+            <Button
+              variant="secondary"
+              label={t(draft.date === today ? 'entry.takeOverToday' : 'entry.takeOverDay', { time: takeOver.time })}
+              onPress={() => {
+                const next = takeOverValues(draft, takeOver, takeOverAllowed);
+                updateValues({ activity_ids: next.activity_ids, scales: next.scales });
+              }}
+            />
+          ) : null}
+
           {groups.length > 0 ? (
             groups.map((item) => (
               <ActivityGroupCard
@@ -230,7 +260,7 @@ export function EntryEditor({ target }: { target: EditorTarget }) {
                 collapsed={collapsed.includes(item.group.id)}
                 selectedLabel={(count) => t('entry.selected', { count })}
                 onToggleCollapsed={() => toggleCollapsed(item.group.id)}
-                onToggle={(id) => editor.update({ activity_ids: toggleId(draft.activity_ids, id) })}
+                onToggle={(id) => updateValues({ activity_ids: toggleId(draft.activity_ids, id) })}
                 addLabel={t('entry.addActivity', { group: item.group.name })}
                 onAdd={(name) => addActivity(item.group.id, name)}
                 onArchive={archiveActivity}
@@ -256,7 +286,7 @@ export function EntryEditor({ target }: { target: EditorTarget }) {
                     label={scale.name}
                     value={draft.scales[scale.id] ?? null}
                     emptyLabel={t('entry.scaleEmpty')}
-                    onChange={(value) => editor.update({ scales: setScale(draft.scales, scale.id, value) })}
+                    onChange={(value) => updateValues({ scales: setScale(draft.scales, scale.id, value) })}
                   />
                 ) : scale.kind === 'number' ? (
                   <NumberInput
@@ -267,7 +297,7 @@ export function EntryEditor({ target }: { target: EditorTarget }) {
                     decimals={scale.decimals}
                     invalidLabel={t('entry.numberInvalid')}
                     tooPreciseLabel={scale.decimals === 0 ? t('entry.numberWhole') : t('entry.numberDecimals', { count: scale.decimals })}
-                    onChange={(value) => editor.update({ scales: setScale(draft.scales, scale.id, value) })}
+                    onChange={(value) => updateValues({ scales: setScale(draft.scales, scale.id, value) })}
                   />
                 ) : (
                   <ScaleInput
@@ -278,7 +308,7 @@ export function EntryEditor({ target }: { target: EditorTarget }) {
                     value={draft.scales[scale.id] ?? null}
                     valueLabel={(value) => t('entry.scaleValue', { value, max: scale.max })}
                     emptyLabel={t('entry.scaleEmpty')}
-                    onChange={(value) => editor.update({ scales: setScale(draft.scales, scale.id, value) })}
+                    onChange={(value) => updateValues({ scales: setScale(draft.scales, scale.id, value) })}
                   />
                 ),
               )}

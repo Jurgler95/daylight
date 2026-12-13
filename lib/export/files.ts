@@ -1,5 +1,5 @@
 import * as DocumentPicker from 'expo-document-picker';
-import { Directory, File, Paths } from 'expo-file-system';
+import { Directory, File, FileMode, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 
 import { withLockSuspended } from '@/lib/lock/store';
@@ -7,6 +7,7 @@ import { filePhotoStore, photoUri } from '@/lib/photos/fileStore';
 import DaylightBackup from '@/modules/daylight-backup';
 
 import { writeArchiveParts } from './archive';
+import type { ByteSource } from './zipReader';
 
 /** Native side of export/import. Everything stays on the device unless the user shares. */
 
@@ -208,8 +209,19 @@ export const IMPORT_MIME_TYPES = [
   'application/octet-stream',
 ];
 
-/** Lets the user pick a file to import and returns its name and bytes, or null when cancelled. */
-export async function pickImportFile(): Promise<{ name: string; bytes: Uint8Array } | null> {
+/**
+ * A picked file, read piece by piece: a backup with years of photos can be hundreds of MB, more
+ * than fits into memory at once. `dispose` closes it and deletes the picker's copy, which holds a
+ * whole journal; the pending import calls it once it is done with the file.
+ */
+export interface PickedFile {
+  name: string;
+  source: ByteSource;
+  dispose(): void;
+}
+
+/** Lets the user pick a file to import, or null when cancelled. */
+export async function pickImportFile(): Promise<PickedFile | null> {
   const result = await withLockSuspended(() =>
     DocumentPicker.getDocumentAsync({
       type: IMPORT_MIME_TYPES,
@@ -221,10 +233,33 @@ export async function pickImportFile(): Promise<{ name: string; bytes: Uint8Arra
   const asset = result.assets[0];
   if (!asset) return null;
   const file = new File(asset.uri);
-  const bytes = await file.bytes();
-  // The picker's cache copy holds a whole journal; it is read now and not needed again.
-  if (file.exists) file.delete();
-  return { name: asset.name, bytes };
+  const dispose = () => discardFile(asset.uri);
+  try {
+    const handle = file.open(FileMode.ReadOnly);
+    const size = handle.size ?? file.size;
+    const source: ByteSource = {
+      size,
+      read: (offset, length) => {
+        handle.offset = offset;
+        return handle.readBytes(length);
+      },
+    };
+    return {
+      name: asset.name,
+      source,
+      dispose: () => {
+        try {
+          handle.close();
+        } catch {
+          // Closed already.
+        }
+        dispose();
+      },
+    };
+  } catch (error) {
+    dispose();
+    throw error;
+  }
 }
 
 /**
@@ -237,6 +272,20 @@ export function discardFile(uri: string): void {
     if (file.exists) file.delete();
   } catch {
     // Gone already, or not ours to delete; "Alle Daten löschen" clears the folder.
+  }
+}
+
+/**
+ * At start no import is open, so a copy the document picker left belongs to none: the app ended
+ * over an import preview (the copy stays until import or leaving, it is read from as needed). A
+ * whole backup can be hundreds of MB.
+ */
+export function deletePickedCopies(): void {
+  try {
+    const folder = new Directory(Paths.cache, 'DocumentPicker');
+    if (folder.exists) folder.delete();
+  } catch {
+    // Android clears the cache on its own sooner or later.
   }
 }
 

@@ -1,8 +1,9 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { router } from 'expo-router';
 import { useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { MonthList, type MonthListHandle } from '@/components/calendar/MonthList';
 import { AppText, Button, Screen } from '@/components/ui';
@@ -15,7 +16,7 @@ import { useDayLabel } from '@/lib/calendar/useDayLabel';
 import { useCalendarMarkers } from '@/lib/calendar/useDayMarkers';
 import { levelMood } from '@/lib/catalog/catalog';
 import { useCatalog } from '@/lib/catalog/useCatalog';
-import type { DateString } from '@/lib/dates';
+import { toDateString, toLocalDate, type DateString } from '@/lib/dates';
 import { useToday } from '@/lib/dates/useToday';
 import { useQuery } from '@/lib/store/dataVersion';
 import { useSelectedDayStore } from '@/lib/store/selectedDay';
@@ -24,8 +25,12 @@ import { radius, spacing, useTheme } from '@/lib/theme';
 
 /** Enough to plan the coming weeks; the outlook itself reaches seven days. */
 const MONTHS_AHEAD = 3;
-/** Even an empty database gets something to scroll through. */
-const MIN_MONTHS_BACK = 3;
+/**
+ * Even an empty database gets a year to scroll through: someone new who wants to fill in earlier
+ * days finds them here (until 1.5.1 it was three months, and older days were reachable only
+ * through the date in the editor).
+ */
+const MIN_MONTHS_BACK = 12;
 
 export default function CalendarScreen() {
   const { t } = useTranslation();
@@ -55,12 +60,26 @@ export default function CalendarScreen() {
     router.navigate('/');
   };
 
+  // Any earlier day, however far back: the date dialog, then straight into a new entry for that day.
+  const fillIn = () =>
+    DateTimePickerAndroid.open({
+      value: toLocalDate(now, '12:00'),
+      mode: 'date',
+      maximumDate: toLocalDate(now, '23:59'),
+      onChange: (event, picked) => {
+        if (event.type === 'set' && picked) router.push({ pathname: '/entry/new', params: { date: toDateString(picked) } });
+      },
+    });
+
   const pinned = (
-    <View style={styles.head}>
-      <AppText variant="title" accessibilityRole="header" style={styles.title}>
-        {t('tabs.calendar')}
-      </AppText>
-      <Button label={t('calendar.today')} variant="secondary" onPress={() => list.current?.scrollToMonth(thisMonth)} />
+    <View style={styles.pinned}>
+      <View style={styles.head}>
+        <AppText variant="title" accessibilityRole="header" style={styles.title}>
+          {t('tabs.calendar')}
+        </AppText>
+        <Button label={t('calendar.today')} variant="secondary" onPress={() => list.current?.scrollToMonth(thisMonth)} />
+      </View>
+      {Platform.OS === 'android' ? <Button label={t('calendar.fillIn')} variant="ghost" onPress={fillIn} /> : null}
     </View>
   );
 
@@ -117,6 +136,7 @@ export default function CalendarScreen() {
 }
 
 const styles = StyleSheet.create({
+  pinned: { gap: spacing.xs },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   title: { flex: 1 },
   list: { flex: 1, borderRadius: radius.lg, borderWidth: 1.5, paddingHorizontal: spacing.sm, overflow: 'hidden' },

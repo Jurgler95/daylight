@@ -152,6 +152,12 @@
     "done_one": "{{count}} entry imported",
     "done_other": "{{count}} entries imported",
     "failed": "Import failed",
+    "noSpace": "Not enough storage. The import needs about twice the size of the file free.",
+    "progress": {
+      "photos_one": "{{done}} of {{count}} photo copied",
+      "photos_other": "{{done}} of {{count}} photos copied",
+      "saving": "Saving entries …"
+    },
     "dayError": {
       "date": "Day {{line}}: date “{{value}}” invalid",
       "mood": "Day {{line}}: mood “{{value}}” invalid",
@@ -179,6 +185,7 @@
   },
   "calendar": {
     "today": "Today",
+    "fillIn": "Fill in an earlier day",
     "entries_one": "{{count}} entry",
     "entries_other": "{{count}} entries",
     "noEntry": "no entry",
@@ -189,6 +196,8 @@
   },
   "entry": {
     "newTitle": "New entry",
+    "takeOverToday": "Use values from today {{time}}",
+    "takeOverDay": "Use values from {{time}}",
     "editTitle": "Entry",
     "save": "Save",
     "delete": "Delete entry",
@@ -1461,7 +1470,8 @@
       "28": "4 weeks",
       "90": "3 months",
       "182": "6 months",
-      "365": "1 year"
+      "365": "1 year",
+      "all": "All"
     },
     "nameLabel": "Name (optional)",
     "talkingPointsLabel": "What I want to bring up (optional)",
@@ -1496,6 +1506,7 @@
     "measured": "measured",
     "scaleRange": "{{min}} to {{max}}",
     "chartNote": "Dot = daily mood, line = lowest to highest entry, circle with number = turning point, blank = no data.",
+    "chartNoteWeeks": "Dot = weekly mean, line = lowest to highest entry of the week, bar = on at least one day of the week, circle with number = turning point, blank = no data.",
     "distribution": "Mood distribution",
     "months": "By month",
     "month": "Month",

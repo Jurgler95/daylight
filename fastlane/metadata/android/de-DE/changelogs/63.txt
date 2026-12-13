@@ -1,0 +1,4 @@
+• Auch sehr große Sicherungen mit vielen Fotos lassen sich importieren, mit Fortschrittsanzeige
+• Ein neuer Eintrag kann mit einem Tipp die Aktivitäten und Werte des letzten Eintrags von heute übernehmen
+• Im Kalender kannst du ein ganzes Jahr zurückblättern und mit „Früheren Tag nachtragen“ jeden Tag wählen
+• Der Stimmungsbericht kann jetzt das ganze Tagebuch umfassen (Zeitraum „Alles“)

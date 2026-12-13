@@ -4,6 +4,7 @@ import * as Font from 'expo-font';
 import { useEffect, useState } from 'react';
 
 import { getDb, runMigrations } from '@/db';
+import { deletePickedCopies } from '@/lib/export/files';
 import { tidyImportUndo } from '@/lib/export/undo';
 import { fileUndoStorage, keptPhotoNames } from '@/lib/export/undoFile';
 import { initialiseLock } from '@/lib/lock';
@@ -44,6 +45,7 @@ export function useAppBootstrap(): Status & { retry: () => void } {
         try {
           tidyImportUndo(fileUndoStorage);
           sweepPhotos(getDb(), filePhotoStore, keptPhotoNames());
+          deletePickedCopies();
         } catch {
           // Tidying up must never keep the app from starting.
         }

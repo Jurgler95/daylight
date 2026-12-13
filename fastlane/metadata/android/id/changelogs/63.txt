@@ -1,0 +1,4 @@
+• Cadangan yang sangat besar dengan banyak foto kini bisa diimpor, dengan bilah kemajuan
+• Catatan baru bisa memakai aktivitas dan nilai dari catatan terakhir hari ini dengan sekali ketuk
+• Kalender mundur hingga setahun penuh, dan dengan “Isi hari sebelumnya” kamu bisa memilih hari mana pun
+• Laporan suasana hati kini bisa mencakup seluruh jurnal (periode “Semua”)

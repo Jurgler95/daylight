@@ -178,6 +178,14 @@
     "done_many": "Zaimportowano {{count}} wpisów",
     "done_other": "Zaimportowano {{count}} wpisu",
     "failed": "Import nie powiódł się",
+    "noSpace": "Za mało miejsca. Import wymaga około dwa razy więcej wolnego miejsca, niż zajmuje plik.",
+    "progress": {
+      "photos_one": "Skopiowano {{done}} z {{count}} zdjęcia",
+      "photos_few": "Skopiowano {{done}} z {{count}} zdjęć",
+      "photos_many": "Skopiowano {{done}} z {{count}} zdjęć",
+      "photos_other": "Skopiowano {{done}} z {{count}} zdjęcia",
+      "saving": "Zapisywanie wpisów …"
+    },
     "dayError": {
       "date": "Dzień {{line}}: nieprawidłowa data „{{value}}”",
       "mood": "Dzień {{line}}: nieprawidłowy nastrój „{{value}}”",
@@ -205,6 +213,7 @@
   },
   "calendar": {
     "today": "Dziś",
+    "fillIn": "Uzupełnij wcześniejszy dzień",
     "entries_one": "{{count}} wpis",
     "entries_few": "{{count}} wpisy",
     "entries_many": "{{count}} wpisów",
@@ -217,6 +226,8 @@
   },
   "entry": {
     "newTitle": "Nowy wpis",
+    "takeOverToday": "Użyj wartości z dzisiaj {{time}}",
+    "takeOverDay": "Użyj wartości z {{time}}",
     "editTitle": "Wpis",
     "save": "Zapisz",
     "delete": "Usuń wpis",
@@ -1617,7 +1628,8 @@
       "28": "4 tygodnie",
       "90": "3 miesiące",
       "182": "6 miesięcy",
-      "365": "1 rok"
+      "365": "1 rok",
+      "all": "Wszystko"
     },
     "nameLabel": "Imię i nazwisko (opcjonalnie)",
     "talkingPointsLabel": "O czym chcę porozmawiać (opcjonalnie)",
@@ -1652,6 +1664,7 @@
     "measured": "zmierzony",
     "scaleRange": "{{min}} do {{max}}",
     "chartNote": "Punkt = nastrój dnia, linia = najniższy do najwyższego wpisu, kółko z numerem = punkt zwrotny, puste = brak danych.",
+    "chartNoteWeeks": "Punkt = średnia tygodnia, linia = najniższy do najwyższego wpisu w tygodniu, pasek = co najmniej jeden dzień w tygodniu, kółko z numerem = punkt zwrotny, puste = brak danych.",
     "distribution": "Rozkład nastrojów",
     "months": "Według miesięcy",
     "month": "Miesiąc",

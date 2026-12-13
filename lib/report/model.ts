@@ -12,8 +12,8 @@ import { usualCounts, usualRanges, type UsualRange } from '@/lib/insights/usual'
  * insights it counts in days: a day is the mean of its entries and the union of their activities.
  */
 
-/** Days counted back from today, today included. */
-export const REPORT_PERIODS = ['28', '90', '182', '365'] as const;
+/** Days counted back from today (today included), or the whole diary (`all`: the diary as a PDF to keep). */
+export const REPORT_PERIODS = ['28', '90', '182', '365', 'all'] as const;
 export type ReportPeriod = (typeof REPORT_PERIODS)[number];
 export const DEFAULT_PERIOD: ReportPeriod = '90';
 
@@ -170,6 +170,7 @@ const LEVELS: readonly MoodLevel[] = [5, 4, 3, 2, 1];
 
 /** First and last day of a period: it ends today and starts no earlier than the diary. */
 export function reportWindow(period: ReportPeriod, today: DateString, firstEntry: DateString | null): { from: DateString; to: DateString } {
+  if (period === 'all') return { from: firstEntry && firstEntry < today ? firstEntry : today, to: today };
   const start = addDaysToDateString(today, -(Number(period) - 1));
   return { from: firstEntry && firstEntry > start ? firstEntry : start, to: today };
 }

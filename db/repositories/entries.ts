@@ -173,6 +173,12 @@ export function lastMoodOnDate(db: Database, date: string): number | null {
   );
 }
 
+/** The entries of a day with their links, latest time first (then newest), for "Werte übernehmen" in the editor. */
+export function entryDetailsOnDateLatestFirst(db: Database, date: string): EntryDetails[] {
+  const rows = db.select({ id: entries.id }).from(entries).where(eq(entries.date, date)).orderBy(desc(entries.time), desc(entries.id)).all();
+  return rows.map((row) => getEntryDetails(db, row.id)).filter((entry): entry is EntryDetails => entry !== undefined);
+}
+
 export function getEntry(db: Database, id: number): Entry | undefined {
   return db.select().from(entries).where(eq(entries.id, id)).get();
 }
