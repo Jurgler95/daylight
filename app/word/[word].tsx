@@ -2,11 +2,12 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { ActivityLine } from '@/components/insights/ActivityLine';
+import { confirmHideWord } from '@/components/insights/confirmHideWord';
 import { DayList } from '@/components/insights/DayList';
 import { InsightCard } from '@/components/insights/InsightCard';
 import { LevelBar } from '@/components/insights/LevelBar';
 import { ScaleCompareCard } from '@/components/insights/scales/ScaleCompareCard';
-import { AppText, Card, EmptyState, Screen } from '@/components/ui';
+import { AppText, Button, Card, EmptyState, Screen } from '@/components/ui';
 import { activityLabel, levelMood } from '@/lib/catalog/catalog';
 import { useCatalog } from '@/lib/catalog/useCatalog';
 import type { DateString } from '@/lib/dates';
@@ -17,7 +18,8 @@ import { useSelectedDayStore } from '@/lib/store/selectedDay';
 
 /**
  * One word from the notes over the whole diary, like the page of an activity: the mood, the scales
- * and the activities on days whose note contains it, against the other days with a note.
+ * and the activities on days whose note contains it, against the other days with a note. At the
+ * bottom, "Wort ausblenden" takes it out of every word list and goes back.
  */
 export default function WordInsightScreen() {
   const { t } = useTranslation();
@@ -78,6 +80,12 @@ export default function WordInsightScreen() {
       <InsightCard title={t('insights.activity.allDays')}>
         <DayList days={detail.days} moodFor={moodFor} onOpen={open} />
       </InsightCard>
+      <Button
+        label={t('insights.word.hide')}
+        variant="ghost"
+        accessibilityHint={t('insights.word.hideHint')}
+        onPress={() => confirmHideWord(t, detail.word, () => router.back())}
+      />
     </Screen>
   );
 }

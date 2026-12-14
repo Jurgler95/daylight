@@ -31,7 +31,8 @@
     "relFuture_other": "In {{count}} Tagen",
     "editHint": "Öffnet den Eintrag",
     "planned": "Geplant",
-    "plannedHint": "Aktivitäten für diesen Tag"
+    "plannedHint": "Aktivitäten für diesen Tag",
+    "markedDay": "Markierter Tag"
   },
   "settings": {
     "title": "Mehr",
@@ -56,7 +57,7 @@
     },
     "invalidFile": "Datei nicht lesbar",
     "deleteWord": "LÖSCHEN",
-    "deleteBody": "Alle Einträge, Fotos, Stimmungen, Aktivitäten, Pläne, Wendepunkte, Selbstversuche, Gesundheitsdaten und Einstellungen werden von diesem Gerät gelöscht.",
+    "deleteBody": "Alle Einträge, Fotos, Stimmungen, Aktivitäten, Pläne, Wendepunkte, markierten Tage, Selbstversuche, ausgeblendeten Wörter, Gesundheitsdaten und Einstellungen werden von diesem Gerät gelöscht.",
     "deleteBackupHint": "Wer die Daten behalten will, teilt vorher eine Sicherung.",
     "deleteConfirm": "Zum Bestätigen {{word}} eintippen",
     "deleted": "Alle Daten gelöscht",
@@ -192,7 +193,17 @@
     "legendSeveral": "mehrere Einträge",
     "outlook": "Ausblick {{mood}}",
     "planned": "geplant: {{names}}",
-    "legendOutlook": "Ausblick"
+    "marked": "markiert",
+    "legendOutlook": "Ausblick",
+    "legendMarked": "Markiert"
+  },
+  "hiddenWords": {
+    "title": "Ausgeblendete Wörter",
+    "hint": "Diese Wörter zeigen Einblicke und Zusammenfassungen nicht. Füllwörter wie „und“ oder „the“ lässt Daylight von selbst weg.",
+    "empty": "Noch keine Wörter ausgeblendet. Halte ein Wort unter Einblicke gedrückt oder öffne es, um es auszublenden.",
+    "show": "Wieder zeigen",
+    "showLabel": "{{word}} wieder zeigen",
+    "shown": "„{{word}}“ wird wieder gezeigt"
   },
   "entry": {
     "newTitle": "Neuer Eintrag",
@@ -216,6 +227,8 @@
     "note": "Notiz",
     "date": "Tag",
     "time": "Uhrzeit",
+    "markDay": "Tag markieren",
+    "markDayHint": "Gilt für den ganzen Tag. Den Grund kannst du in die Notiz schreiben.",
     "scaleValue": "{{value}} von {{max}}",
     "scaleLine": "{{name}} {{value}} von {{max}}",
     "scaleEmpty": "Keine Angabe",
@@ -410,7 +423,8 @@
       "expand": "Vergrößern",
       "save": "Als PNG speichern",
       "share": "Teilen",
-      "footer": "privates Stimmungstagebuch, offline"
+      "footer": "privates Stimmungstagebuch, offline",
+      "footerStores": "kostenlos bei Google Play und F-Droid"
     },
     "weekdays": {
       "title": "Wochentage",
@@ -881,7 +895,13 @@
       "basis": "Verglichen wird mit den übrigen Tagen mit Notiz.",
       "mood": "An Tagen mit „{{word}}“ im Schnitt {{with}} statt {{without}}",
       "noDays": "Dieses Wort steht in keiner Notiz",
-      "open": "Öffnet die Seite zu diesem Wort"
+      "open": "Öffnet die Seite zu diesem Wort",
+      "hide": "Wort ausblenden",
+      "hideHint": "Blendet das Wort in allen Wortlisten und Zusammenfassungen aus",
+      "hideTitle": "„{{word}}“ ausblenden?",
+      "hideBody": "Das Wort erscheint in keiner Wortliste und keiner Zusammenfassung mehr. Deine Notizen bleiben, wie sie sind. Unter {{more}} › {{list}} holst du es zurück.",
+      "hideConfirm": "Ausblenden",
+      "hidden": "„{{word}}“ ausgeblendet"
     },
     "sleep": {
       "stages": {
@@ -1156,7 +1176,7 @@
   "privacy": {
     "title": "Datenschutz",
     "intro": "Daylight speichert alles ausschließlich auf diesem Gerät.",
-    "stored": "Gespeichert werden: Einträge mit Stimmung, Aktivitäten, Skalen, Notizen und Fotos, deine Stimmungen, Aktivitäten, Gruppen und Skalen, geplante Aktivitäten, Wendepunkte und deine Einstellungen.",
+    "stored": "Gespeichert werden: Einträge mit Stimmung, Aktivitäten, Skalen, Notizen und Fotos, deine Stimmungen, Aktivitäten, Gruppen und Skalen, geplante Aktivitäten, Wendepunkte, markierte Tage, ausgeblendete Wörter und deine Einstellungen.",
     "network": "Keine Konten, keine Server, keine Analyse, keine Werbung. Die App fordert keine Internet-Berechtigung an und kann nichts senden.",
     "leave": "Daten verlassen das Gerät nur, wenn du selbst eine Sicherung oder einen CSV-Export teilst oder speicherst.",
     "noCloudBackup": "Die App ist von der automatischen Android-Sicherung und vom Umzug auf ein neues Handy ausgenommen. Deine Einträge landen also weder in deinem Google-Konto noch werden sie beim Einrichten eines neuen Geräts mitkopiert. Der Preis dafür: Bei Deinstallation oder Gerätewechsel sind sie weg, wenn du keine eigene Sicherung hast. Nach 60 Tagen ohne Sicherung erinnert Heute daran.",

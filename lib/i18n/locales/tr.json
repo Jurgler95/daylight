@@ -31,7 +31,8 @@
     "relFuture_other": "{{count}} gün sonra",
     "editHint": "Kaydı açar",
     "planned": "Planlanan",
-    "plannedHint": "Bu günün aktiviteleri"
+    "plannedHint": "Bu günün aktiviteleri",
+    "markedDay": "İşaretli gün"
   },
   "settings": {
     "title": "Diğer",
@@ -56,7 +57,7 @@
     },
     "invalidFile": "Dosya okunamıyor",
     "deleteWord": "SIFIRLA",
-    "deleteBody": "Tüm kayıtlar, fotoğraflar, ruh halleri, aktiviteler, planlar, dönüm noktaları, kişisel deneyler, sağlık verileri ve ayarlar bu cihazdan silinir.",
+    "deleteBody": "Tüm kayıtlar, fotoğraflar, ruh halleri, aktiviteler, planlar, dönüm noktaları, işaretli günler, kişisel deneyler, gizlenen kelimeler, sağlık verileri ve ayarlar bu cihazdan silinir.",
     "deleteBackupHint": "Verilerini saklamak için önce bir yedek paylaş.",
     "deleteConfirm": "Onaylamak için {{word}} yaz",
     "deleted": "Tüm veriler silindi",
@@ -192,7 +193,17 @@
     "legendSeveral": "birden fazla kayıt",
     "outlook": "Öngörü {{mood}}",
     "planned": "planlanan: {{names}}",
-    "legendOutlook": "Öngörü"
+    "marked": "işaretli",
+    "legendOutlook": "Öngörü",
+    "legendMarked": "İşaretli"
+  },
+  "hiddenWords": {
+    "title": "Gizlenen kelimeler",
+    "hint": "İçgörüler ve özetler bu kelimeleri göstermez. “ve” ya da “the” gibi dolgu kelimelerini Daylight zaten kendiliğinden dışarıda bırakır.",
+    "empty": "Henüz gizlenen kelime yok. Gizlemek için İçgörüler sekmesinde bir kelimeye basılı tut ya da kelimeyi aç.",
+    "show": "Yeniden göster",
+    "showLabel": "{{word}} kelimesini yeniden göster",
+    "shown": "“{{word}}” yeniden gösteriliyor"
   },
   "entry": {
     "newTitle": "Yeni kayıt",
@@ -216,6 +227,8 @@
     "note": "Not",
     "date": "Gün",
     "time": "Saat",
+    "markDay": "Günü işaretle",
+    "markDayHint": "Bütün gün için geçerlidir. Nedenini nota yazabilirsin.",
     "scaleValue": "{{value}} / {{max}}",
     "scaleLine": "{{name}} {{value}} / {{max}}",
     "scaleEmpty": "Belirtilmedi",
@@ -410,7 +423,8 @@
       "expand": "Büyüt",
       "save": "PNG olarak kaydet",
       "share": "Paylaş",
-      "footer": "özel ruh hali günlüğü, çevrimdışı"
+      "footer": "özel ruh hali günlüğü, çevrimdışı",
+      "footerStores": "Google Play ve F-Droid'de ücretsiz"
     },
     "weekdays": {
       "title": "Haftanın günleri",
@@ -881,7 +895,13 @@
       "basis": "Notu olan diğer günlerle karşılaştırılır.",
       "mood": "“{{word}}” geçen günlerde ortalama {{without}} yerine {{with}}",
       "noDays": "Bu kelime hiçbir notta geçmiyor",
-      "open": "Bu kelimenin sayfasını açar"
+      "open": "Bu kelimenin sayfasını açar",
+      "hide": "Kelimeyi gizle",
+      "hideHint": "Kelimeyi tüm kelime listelerinde ve özetlerde gizler",
+      "hideTitle": "“{{word}}” gizlensin mi?",
+      "hideBody": "Kelime artık hiçbir kelime listesinde ve hiçbir özette görünmez. Notların olduğu gibi kalır. {{more}} › {{list}} bölümünden geri getirebilirsin.",
+      "hideConfirm": "Gizle",
+      "hidden": "“{{word}}” gizlendi"
     },
     "sleep": {
       "stages": {
@@ -1156,7 +1176,7 @@
   "privacy": {
     "title": "Gizlilik",
     "intro": "Daylight her şeyi yalnızca bu cihazda saklar.",
-    "stored": "Saklananlar: ruh hali, aktiviteler, ölçekler, notlar ve fotoğraflarla kayıtlar; ruh hallerin, aktivitelerin, grupların ve ölçeklerin; planlanan aktiviteler, dönüm noktaları ve ayarların.",
+    "stored": "Saklananlar: ruh hali, aktiviteler, ölçekler, notlar ve fotoğraflarla kayıtlar; ruh hallerin, aktivitelerin, grupların ve ölçeklerin; planlanan aktiviteler, dönüm noktaları, işaretli günler, gizlenen kelimeler ve ayarların.",
     "network": "Hesap yok, sunucu yok, analiz yok, reklam yok. Uygulama internet izni istemez ve hiçbir şey gönderemez.",
     "leave": "Veriler yalnızca bir yedeği ya da CSV dışa aktarımını kendin paylaştığında veya kaydettiğinde cihazdan çıkar.",
     "noCloudBackup": "Uygulama, otomatik Android yedeğinin ve yeni telefona aktarımın dışında tutulur. Böylece kayıtların ne Google hesabına gider ne de yeni bir cihaz kurarken kopyalanır. Bunun bedeli: uygulamayı kaldırırsan ya da cihaz değiştirirsen, kendi yedeğin yoksa kayıtlar kaybolur. 60 gün yedeksiz geçince “Bugün” ekranı sana hatırlatır.",

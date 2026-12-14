@@ -41,6 +41,63 @@ export function changesIn(release: Release, language: Language): string[] {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.7.0',
+    store: true,
+    date: '2026-12-14',
+    changes: {
+      de: [
+        'Neu: „Tag markieren“ im Eintrag, markierte Tage zeigt der Kalender mit einem Lesezeichen',
+        'Füllwörter wie „and“ oder „le“ fehlen jetzt in allen Sprachen bei den Wörtern, und eigene Wörter blendest du mit langem Drücken aus',
+        'Geteilte Bilder sagen jetzt, wo es Daylight gibt',
+      ],
+      en: [
+        'New: “Mark day” in an entry, and the calendar shows marked days with a bookmark',
+        'Filler words like “and” or “the” are now left out of your words in every language, and you can hide any word with a long press',
+        'Shared pictures now say where to get Daylight',
+      ],
+      es: [
+        'Nuevo: “Marcar día” en la entrada, y el calendario muestra los días marcados con un marcador',
+        'Las palabras de relleno como “y” o “el” ya no aparecen en tus palabras en ningún idioma, y puedes ocultar cualquier palabra manteniéndola pulsada',
+        'Las imágenes compartidas indican dónde conseguir Daylight',
+      ],
+      pt: [
+        'Novo: “Marcar dia” no registro, e o calendário mostra os dias marcados com um marcador',
+        'Palavras de preenchimento como “e” ou “o” não aparecem mais nas suas palavras em nenhum idioma, e você pode ocultar qualquer palavra tocando e segurando',
+        'As imagens compartilhadas agora dizem onde baixar o Daylight',
+      ],
+      fr: [
+        'Nouveau : « Marquer le jour » dans une entrée, et le calendrier affiche les jours marqués avec un signet',
+        'Les mots vides comme « et » ou « le » n’apparaissent plus dans vos mots, quelle que soit la langue, et un appui long masque n’importe quel mot',
+        'Les images partagées indiquent où trouver Daylight',
+      ],
+      it: [
+        'Novità: “Segna il giorno” nella voce, e il calendario mostra i giorni segnati con un segnalibro',
+        'Le parole vuote come “e” o “il” non compaiono più tra le tue parole in nessuna lingua, e puoi nascondere qualsiasi parola tenendola premuta',
+        'Le immagini condivise indicano dove trovare Daylight',
+      ],
+      nl: [
+        'Nieuw: “Dag markeren” in een registratie, en de kalender toont gemarkeerde dagen met een bladwijzer',
+        'Stopwoorden zoals “en” of “de” staan niet meer tussen je woorden, in elke taal, en met lang indrukken verberg je elk woord',
+        'Gedeelde afbeeldingen vertellen nu waar je Daylight krijgt',
+      ],
+      pl: [
+        'Nowość: „Oznacz dzień” we wpisie, a kalendarz pokazuje oznaczone dni zakładką',
+        'Słowa wypełniacze jak „i” czy „to” nie pojawiają się już w twoich słowach w żadnym języku, a każde słowo ukryjesz długim naciśnięciem',
+        'Udostępniane obrazy mówią teraz, gdzie pobrać Daylight',
+      ],
+      tr: [
+        'Yeni: Kayıtta “Günü işaretle”, takvim işaretli günleri bir yer imiyle gösterir',
+        '“ve” ya da “bir” gibi dolgu kelimeleri artık hiçbir dilde kelimelerin arasında çıkmaz, istediğin kelimeyi uzun basarak gizleyebilirsin',
+        'Paylaşılan görseller artık Daylight’ın nereden indirileceğini söylüyor',
+      ],
+      id: [
+        'Baru: “Tandai hari” di entri, dan kalender menampilkan hari yang ditandai dengan penanda',
+        'Kata pengisi seperti “dan” atau “yang” tidak lagi muncul di kata-katamu dalam bahasa apa pun, dan kamu bisa menyembunyikan kata apa saja dengan menekannya lama',
+        'Gambar yang dibagikan kini memberi tahu di mana mendapatkan Daylight',
+      ],
+    },
+  },
+  {
     version: '1.6.1',
     store: true,
     date: '2026-12-14',

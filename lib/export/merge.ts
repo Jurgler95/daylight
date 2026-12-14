@@ -8,6 +8,8 @@ import {
   entryScales,
   experimentDays,
   experiments,
+  hiddenWords,
+  markedDays,
   moods,
   plannedActivities,
   scales,
@@ -254,6 +256,8 @@ export function mergeImport(tx: Database, payload: ExportPayload, today: DateStr
   mergeTurningPoints(tx, payload);
   mergeExperiments(tx, payload, today);
   mergeSummaryHiddenDays(tx, payload);
+  mergeHiddenWords(tx, payload);
+  mergeMarkedDays(tx, payload);
 
   return { added: matches.newEntries.length, duplicates: matches.duplicates };
 }
@@ -316,4 +320,20 @@ function mergeExperiments(tx: Database, payload: ExportPayload, today: DateStrin
 /** Days hidden here or in the backup stay hidden: both lists together. */
 function mergeSummaryHiddenDays(tx: Database, payload: ExportPayload): void {
   for (const chunk of chunked(payload.summary_hidden_days ?? [])) tx.insert(summaryHiddenDays).values(chunk).onConflictDoNothing().run();
+}
+
+/** Words hidden here or in the backup stay hidden; a word hidden on both keeps the spelling it has here. */
+function mergeHiddenWords(tx: Database, payload: ExportPayload): void {
+  for (const chunk of chunked(payload.hidden_words ?? [])) tx.insert(hiddenWords).values(chunk).onConflictDoNothing().run();
+}
+
+/**
+ * Days marked here or in the backup stay marked. Only days that have an entry after the merge: a
+ * mark of the backup on a day whose entries were all left out as duplicates still lands, since the
+ * day has the entries here.
+ */
+function mergeMarkedDays(tx: Database, payload: ExportPayload): void {
+  const days = new Set(tx.select({ date: entries.date }).from(entries).all().map((row) => row.date));
+  const marks = (payload.marked_days ?? []).filter((day) => days.has(day.date));
+  for (const chunk of chunked(marks)) tx.insert(markedDays).values(chunk).onConflictDoNothing().run();
 }

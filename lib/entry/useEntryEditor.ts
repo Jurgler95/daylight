@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
 import { getDb } from '@/db';
-import { carriedScaleValues, deleteEntry, getEntryDetails, saveEntry, turningPointLostBy } from '@/db/repositories/entries';
+import { carriedScaleValues, deleteEntry, entryIdOnDate, getEntryDetails, saveEntry, turningPointLostBy } from '@/db/repositories/entries';
 import { setExperimentDays } from '@/db/repositories/experiments';
+import { isDayMarked, setDayMarked } from '@/db/repositories/markedDays';
 import type { Experiment, TurningPoint } from '@/db/schema';
 import { useCatalog } from '@/lib/catalog/useCatalog';
 import { nowTime, today, type DateString } from '@/lib/dates';
@@ -37,6 +38,8 @@ export type EditorTarget = { kind: 'new'; date: DateString; moodId: number | nul
 export interface EntryEditor {
   /** Null when the entry to edit no longer exists. */
   draft: EntryDraft | null;
+  /** "Tag markieren" as shown: set by hand, or else the draft's day as stored. */
+  marked: boolean;
   isNew: boolean;
   /** Day of the entry as saved, null for a new one. */
   savedDate: DateString | null;
@@ -134,6 +137,13 @@ export function useEntryEditor(target: EditorTarget): EntryEditor {
   const stored = useExperimentAnswers(date ?? now);
   const asking = date ? askingOn(experiments, date, now) : [];
   const dirty = draft !== null && initial !== null && !sameDraft(draft, initial);
+  // "Tag markieren" untouched: the day as stored. An entry that leaves its saved day as the last one
+  // takes that day's mark along, so moving it does not lose the mark. Always measured from the day
+  // it was saved on, however often the date changes before "Speichern".
+  const dayMark = (day: DateString): boolean =>
+    isDayMarked(getDb(), day) ||
+    (id !== null && initial !== null && day !== initial.date && isDayMarked(getDb(), initial.date) && entryIdOnDate(getDb(), initial.date, id) === undefined);
+  const untouchedMark = useQuery(() => (date !== null ? dayMark(date) : false), [date, id, initial?.date]);
 
   // Kept on the device a moment after the last change; written at once when the app leaves the front.
   const latest = useRef(draft);
@@ -178,6 +188,7 @@ export function useEntryEditor(target: EditorTarget): EntryEditor {
 
   return {
     draft,
+    marked: draft?.marked ?? untouchedMark,
     isNew: id === null,
     savedDate: id === null ? null : (initial?.date ?? null),
     dirty,
@@ -190,13 +201,20 @@ export function useEntryEditor(target: EditorTarget): EntryEditor {
     // Another day drops the changed answers: they were given for the day before. A new entry also
     // swaps the carried-over values of the day it leaves for those of the new day, so a day with a
     // value gets none twice. Both are read for the draft's own day, also a resumed draft's.
+    // "Tag markieren" set by hand stays through a change of day; set back to what the day is anyway,
+    // it counts as untouched again, so it neither makes the draft dirty nor gets written.
     update: (patch) =>
       setDraft((current) => {
         if (!current) return current;
-        if (patch.date === undefined || patch.date === current.date) return { ...current, ...patch };
-        const scales = patch.scales ?? current.scales;
-        const carried = target.kind === 'new' ? recarry(scales, carriedScaleValues(getDb(), current.date), carriedScaleValues(getDb(), patch.date)) : scales;
-        return { ...current, ...patch, check_ins: {}, scales: carried };
+        const next =
+          patch.date === undefined || patch.date === current.date
+            ? { ...current, ...patch }
+            : (() => {
+                const scales = patch.scales ?? current.scales;
+                const carried = target.kind === 'new' ? recarry(scales, carriedScaleValues(getDb(), current.date), carriedScaleValues(getDb(), patch.date)) : scales;
+                return { ...current, ...patch, check_ins: {}, scales: carried };
+              })();
+        return next.marked !== null && next.marked === dayMark(next.date) ? { ...next, marked: null } : next;
       }),
     savedDraft: offer !== null,
     resumeSaved: () => {
@@ -211,6 +229,8 @@ export function useEntryEditor(target: EditorTarget): EntryEditor {
     save: () => {
       if (done.current || !input || !draft) return false;
       // Only for experiments that still ask on this day; a "no" ends its experiment here.
+      // Read before the entry is written: moving the last entry of a day takes that day's mark off.
+      const mark = draft.marked ?? dayMark(draft.date);
       const answers = Object.fromEntries(asking.filter((experiment) => experiment.id in draft.check_ins).map((experiment) => [experiment.id, draft.check_ins[experiment.id] ?? null]));
       const celebration = celebrateSave(() =>
         // One transaction: when the answers fail, the entry is not saved either.
@@ -218,6 +238,9 @@ export function useEntryEditor(target: EditorTarget): EntryEditor {
           getDb().transaction((tx) => {
             const entry = saveEntry(tx, id, input);
             if (Object.keys(answers).length > 0) setExperimentDays(tx, input.date, answers, now);
+            // The day's mark as the editor shows it: untouched, the day as stored (plus a mark taken
+            // along from the day the entry left, which `updateEntry` took off there).
+            setDayMarked(tx, input.date, mark);
             return entry;
           }),
         ),

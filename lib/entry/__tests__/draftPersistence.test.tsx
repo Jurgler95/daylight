@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react-native';
 import { AppState, type AppStateStatus } from 'react-native';
 
 import type { Database } from '@/db';
-import { createEntry, createScale, getEntryDetails, listActivities, listEntries, listMoods, updateEntry, updateScale } from '@/db/repositories';
+import { createEntry, createScale, listMarkedDays, setDayMarked, getEntryDetails, listActivities, listEntries, listMoods, updateEntry, updateScale } from '@/db/repositories';
 import { createActivity } from '@/db/repositories/activities';
 import { listGroups } from '@/db/repositories/groups';
 import { createTestDb } from '@/db/testDb';
@@ -183,5 +183,38 @@ describe('saved drafts in the entry editor', () => {
     });
     const onSixteenth = listEntries(mockDb!).filter((entry) => entry.date === '2026-09-16');
     expect(onSixteenth.map((entry) => getEntryDetails(mockDb!, entry.id)?.scales)).toEqual([[{ scale_id: weight.id, value: 81 }], []]);
+  });
+
+  it('resumes a draft with the day\'s mark as it is now, when its switch was left alone', async () => {
+    createEntry(mockDb!, { date: day, time: '08:00', mood_id: mood });
+    const first = await open(newOn(day));
+    await act(async () => first.result.current.update({ mood_id: mood, note: 'Abends' }));
+    await wait(DRAFT_SAVE_DELAY_MS);
+    await first.unmount();
+    // Meanwhile the day is marked from its other entry.
+    setDayMarked(mockDb!, day, true);
+    const second = await open({ ...newOn(day), resume: true });
+    expect(second.result.current.draft?.note).toBe('Abends');
+    expect(second.result.current.marked).toBe(true);
+    await act(async () => {
+      second.result.current.save();
+    });
+    expect(listMarkedDays(mockDb!)).toEqual([day]);
+    await second.unmount();
+  });
+
+  it('resumes a switch set by hand in the draft, over the day as it is now', async () => {
+    createEntry(mockDb!, { date: day, time: '08:00', mood_id: mood });
+    setDayMarked(mockDb!, day, true);
+    const third = await open(newOn(day));
+    await act(async () => third.result.current.update({ mood_id: mood, note: 'Nacht', marked: false }));
+    await wait(DRAFT_SAVE_DELAY_MS);
+    await third.unmount();
+    const fourth = await open({ ...newOn(day), resume: true });
+    expect(fourth.result.current.marked).toBe(false);
+    await act(async () => {
+      fourth.result.current.save();
+    });
+    expect(listMarkedDays(mockDb!)).toEqual([]);
   });
 });

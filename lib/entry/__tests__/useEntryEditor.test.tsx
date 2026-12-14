@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react-native';
 
 import type { Database } from '@/db';
-import { createEntry, createExperiment, createScale, deleteExperiment, getEntryDetails, listEntries, listExperimentDays, listMoods, updateScale } from '@/db/repositories';
+import { createEntry, createExperiment, isDayMarked, listMarkedDays, setDayMarked, createScale, deleteExperiment, getEntryDetails, listEntries, listExperimentDays, listMoods, updateScale } from '@/db/repositories';
 import { createTestDb } from '@/db/testDb';
 import type { DateString } from '@/lib/dates';
 import { mutate, useDataVersion } from '@/lib/store/dataVersion';
@@ -174,5 +174,102 @@ describe('entry editor', () => {
     expect(result.current.draft?.scales).toEqual({ [steps.id]: 12000 });
     await act(async () => result.current.update({ date: '2026-09-15' as DateString }));
     expect(result.current.draft?.scales).toEqual({ [weight.id]: 82, [job.id]: 3, [steps.id]: 12000 });
+  });
+
+  describe('"Tag markieren"', () => {
+    const save = async (result: { current: ReturnType<typeof useEntryEditor> }) => {
+      await act(async () => {
+        result.current.save();
+      });
+    };
+
+    it('marks the day only with "Speichern", and counts as a change', async () => {
+      const { result } = await open({ kind: 'new', date: day, moodId: mood });
+      expect(result.current.marked).toBe(false);
+      await act(async () => result.current.update({ marked: true }));
+      expect(result.current.dirty).toBe(true);
+      expect(isDayMarked(mockDb!, day)).toBe(false);
+      await save(result);
+      expect(listMarkedDays(mockDb!)).toEqual([day]);
+    });
+
+    it('shows the mark for every entry of the day, and takes it off for all of them', async () => {
+      createEntry(mockDb!, { date: day, time: '08:00', mood_id: mood });
+      const second = createEntry(mockDb!, { date: day, time: '19:00', mood_id: mood });
+      setDayMarked(mockDb!, day, true);
+      const fresh = await open({ kind: 'new', date: day, moodId: mood });
+      expect(fresh.result.current.marked).toBe(true);
+      const { result } = await open({ kind: 'edit', id: second.id });
+      expect(result.current.marked).toBe(true);
+      await act(async () => result.current.update({ marked: false }));
+      await save(result);
+      expect(listMarkedDays(mockDb!)).toEqual([]);
+    });
+
+    it('takes the mark along when the moved entry was the last one of its day', async () => {
+      const moving = createEntry(mockDb!, { date: other, time: '19:00', mood_id: mood });
+      setDayMarked(mockDb!, other, true);
+      const { result } = await open({ kind: 'edit', id: moving.id });
+      await act(async () => result.current.update({ date: day }));
+      expect(result.current.marked).toBe(true);
+      await save(result);
+      expect(listMarkedDays(mockDb!)).toEqual([day]);
+    });
+
+    it('shows the new day as it is when the day left keeps other entries', async () => {
+      createEntry(mockDb!, { date: other, time: '08:00', mood_id: mood });
+      const moving = createEntry(mockDb!, { date: other, time: '19:00', mood_id: mood });
+      setDayMarked(mockDb!, other, true);
+      const { result } = await open({ kind: 'edit', id: moving.id });
+      await act(async () => result.current.update({ date: day }));
+      expect(result.current.marked).toBe(false);
+      await save(result);
+      expect(listMarkedDays(mockDb!)).toEqual([other]);
+    });
+
+    it('measures the mark taken along from the day saved on, however often the day changes', async () => {
+      const third = '2026-09-22' as DateString;
+      createEntry(mockDb!, { date: day, time: '08:00', mood_id: mood });
+      const moving = createEntry(mockDb!, { date: other, time: '19:00', mood_id: mood });
+      setDayMarked(mockDb!, other, true);
+      const { result } = await open({ kind: 'edit', id: moving.id });
+      await act(async () => result.current.update({ date: day }));
+      await act(async () => result.current.update({ date: third }));
+      expect(result.current.marked).toBe(true);
+      await save(result);
+      expect(listMarkedDays(mockDb!)).toEqual([third]);
+    });
+
+    it('keeps a hand change through a change of day and back, and counts setting it back as no change', async () => {
+      const moving = createEntry(mockDb!, { date: other, time: '19:00', mood_id: mood });
+      const { result } = await open({ kind: 'edit', id: moving.id });
+      await act(async () => result.current.update({ marked: true }));
+      await act(async () => result.current.update({ date: day }));
+      await act(async () => result.current.update({ date: other }));
+      expect(result.current.marked).toBe(true);
+      await act(async () => result.current.update({ marked: false }));
+      expect(result.current.dirty).toBe(false);
+      await act(async () => result.current.update({ marked: true }));
+      await save(result);
+      expect(listMarkedDays(mockDb!)).toEqual([other]);
+    });
+
+    it('leaves a mark set meanwhile in another entry of the day alone when untouched', async () => {
+      const { result } = await open({ kind: 'new', date: day, moodId: mood });
+      await act(async () => {
+        mutate(() => setDayMarked(mockDb!, day, true));
+      });
+      expect(result.current.marked).toBe(true);
+      await save(result);
+      expect(listMarkedDays(mockDb!)).toEqual([day]);
+    });
+
+    it('shows the mark of a marked day it moves to', async () => {
+      createEntry(mockDb!, { date: day, time: '08:00', mood_id: mood });
+      setDayMarked(mockDb!, day, true);
+      const { result } = await open({ kind: 'new', date: other, moodId: mood });
+      await act(async () => result.current.update({ date: day }));
+      expect(result.current.marked).toBe(true);
+    });
   });
 });

@@ -42,14 +42,28 @@ export interface NoteWords {
   low: WordStat[];
 }
 
-/** Distinct folded words of a text, each with the spelling it had. */
+const NO_WORDS: ReadonlySet<string> = new Set();
+/** The words the user hid, folded; none until the app connects its table (`lib/insights/hiddenWords.ts`). */
+let hiddenWords: () => ReadonlySet<string> = () => NO_WORDS;
+
+/**
+ * Where `words` reads the words the user hid ("Wort ausblenden") from. The app hands in a read that
+ * is cached per data version, so hiding or showing a word (a write like any other) makes every
+ * insight and summary work its words out again. Tests hand in a fixed set, or nothing.
+ */
+export function setHiddenWordsSource(read: () => ReadonlySet<string>): void {
+  hiddenWords = read;
+}
+
+/** Distinct folded words of a text, each with the spelling it had. Fillers and hidden words stay out. */
 export function words(text: string): Map<string, string> {
   const found = new Map<string, string>();
+  const hidden = hiddenWords();
   for (const match of text.matchAll(WORD)) {
     const raw = match[0];
     if (raw.length < MIN_WORD_LENGTH) continue;
     const key = fold(raw);
-    if (STOPWORDS.has(key) || found.has(key)) continue;
+    if (STOPWORDS.has(key) || hidden.has(key) || found.has(key)) continue;
     found.set(key, raw);
   }
   return found;

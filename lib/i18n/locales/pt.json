@@ -33,7 +33,8 @@
     "relFuture_many": "Em {{count}} dias",
     "editHint": "Abre o registro",
     "planned": "Planejado",
-    "plannedHint": "Atividades para este dia"
+    "plannedHint": "Atividades para este dia",
+    "markedDay": "Dia marcado"
   },
   "settings": {
     "title": "Mais",
@@ -59,7 +60,7 @@
     },
     "invalidFile": "Arquivo ilegível",
     "deleteWord": "APAGAR",
-    "deleteBody": "Todos os registros, fotos, humores, atividades, planos, pontos de virada, autoexperimentos, dados de saúde e configurações serão apagados deste aparelho.",
+    "deleteBody": "Todos os registros, fotos, humores, atividades, planos, pontos de virada, dias marcados, autoexperimentos, palavras ocultas, dados de saúde e configurações serão apagados deste aparelho.",
     "deleteBackupHint": "Para manter seus dados, compartilhe um backup antes.",
     "deleteConfirm": "Digite {{word}} para confirmar",
     "deleted": "Todos os dados apagados",
@@ -207,7 +208,17 @@
     "legendSeveral": "vários registros",
     "outlook": "Previsão {{mood}}",
     "planned": "planejado: {{names}}",
-    "legendOutlook": "Previsão"
+    "marked": "marcado",
+    "legendOutlook": "Previsão",
+    "legendMarked": "Marcado"
+  },
+  "hiddenWords": {
+    "title": "Palavras ocultas",
+    "hint": "As análises e os resumos não mostram estas palavras. Palavras de preenchimento como “e” ou “the” o Daylight já deixa de fora sozinho.",
+    "empty": "Nenhuma palavra oculta ainda. Toque e segure uma palavra em Análises, ou abra-a, para ocultá-la.",
+    "show": "Mostrar de novo",
+    "showLabel": "Mostrar {{word}} de novo",
+    "shown": "“{{word}}” aparece de novo"
   },
   "entry": {
     "newTitle": "Novo registro",
@@ -232,6 +243,8 @@
     "note": "Anotação",
     "date": "Dia",
     "time": "Horário",
+    "markDay": "Marcar dia",
+    "markDayHint": "Vale para o dia inteiro. Você pode escrever o motivo na anotação.",
     "scaleValue": "{{value}} de {{max}}",
     "scaleLine": "{{name}} {{value}} de {{max}}",
     "scaleEmpty": "Sem valor",
@@ -439,7 +452,8 @@
       "expand": "Ampliar",
       "save": "Salvar como PNG",
       "share": "Compartilhar",
-      "footer": "diário de humor privado, offline"
+      "footer": "diário de humor privado, offline",
+      "footerStores": "grátis no Google Play e F-Droid"
     },
     "weekdays": {
       "title": "Dias da semana",
@@ -925,7 +939,13 @@
       "basis": "Comparado com os outros dias com nota.",
       "mood": "Nos dias com “{{word}}”, em média {{with}} em vez de {{without}}",
       "noDays": "Esta palavra não aparece em nenhuma nota",
-      "open": "Abre a página desta palavra"
+      "open": "Abre a página desta palavra",
+      "hide": "Ocultar palavra",
+      "hideHint": "Oculta a palavra em todas as listas de palavras e resumos",
+      "hideTitle": "Ocultar “{{word}}”?",
+      "hideBody": "A palavra não aparece mais em nenhuma lista de palavras nem em nenhum resumo. Suas anotações continuam como estão. Você pode trazê-la de volta em {{more}} › {{list}}.",
+      "hideConfirm": "Ocultar",
+      "hidden": "“{{word}}” oculta"
     },
     "sleep": {
       "stages": {
@@ -1208,7 +1228,7 @@
   "privacy": {
     "title": "Privacidade",
     "intro": "O Daylight guarda tudo apenas neste aparelho.",
-    "stored": "O que é guardado: registros com humor, atividades, escalas, anotações e fotos, seus humores, atividades, grupos e escalas, atividades planejadas, pontos de virada e suas configurações.",
+    "stored": "O que é guardado: registros com humor, atividades, escalas, anotações e fotos, seus humores, atividades, grupos e escalas, atividades planejadas, pontos de virada, dias marcados, palavras ocultas e suas configurações.",
     "network": "Sem contas, sem servidores, sem estatísticas de uso, sem anúncios. O app não pede permissão de internet e não consegue enviar nada.",
     "leave": "Os dados só saem do aparelho quando você mesmo compartilha ou salva um backup ou uma exportação CSV.",
     "noCloudBackup": "O app fica de fora do backup automático do Android e da transferência para um celular novo. Assim, seus registros não vão parar na sua Conta do Google nem são copiados quando você configura um aparelho novo. O preço disso: se você desinstalar o app ou trocar de aparelho, eles somem, a menos que você tenha seu próprio backup. Depois de 60 dias sem backup, a tela Hoje avisa você.",

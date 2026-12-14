@@ -31,7 +31,8 @@
     "relFuture_other": "Dalam {{count}} hari",
     "editHint": "Membuka entri",
     "planned": "Direncanakan",
-    "plannedHint": "Aktivitas untuk hari ini"
+    "plannedHint": "Aktivitas untuk hari ini",
+    "markedDay": "Hari yang ditandai"
   },
   "settings": {
     "title": "Lainnya",
@@ -56,7 +57,7 @@
     },
     "invalidFile": "File tidak dapat dibaca",
     "deleteWord": "HAPUS",
-    "deleteBody": "Semua entri, foto, suasana hati, aktivitas, rencana, titik balik, eksperimen pribadi, data kesehatan, dan pengaturan akan dihapus dari perangkat ini.",
+    "deleteBody": "Semua entri, foto, suasana hati, aktivitas, rencana, titik balik, hari yang ditandai, eksperimen pribadi, kata yang disembunyikan, data kesehatan, dan pengaturan akan dihapus dari perangkat ini.",
     "deleteBackupHint": "Untuk menyimpan datamu, bagikan cadangan terlebih dahulu.",
     "deleteConfirm": "Ketik {{word}} untuk mengonfirmasi",
     "deleted": "Semua data dihapus",
@@ -192,7 +193,17 @@
     "legendSeveral": "beberapa entri",
     "outlook": "Perkiraan {{mood}}",
     "planned": "direncanakan: {{names}}",
-    "legendOutlook": "Perkiraan"
+    "marked": "ditandai",
+    "legendOutlook": "Perkiraan",
+    "legendMarked": "Ditandai"
+  },
+  "hiddenWords": {
+    "title": "Kata yang disembunyikan",
+    "hint": "Wawasan dan ringkasan tidak menampilkan kata-kata ini. Kata pengisi seperti “dan” atau “the” sudah dilewati Daylight dengan sendirinya.",
+    "empty": "Belum ada kata yang disembunyikan. Tekan lama sebuah kata di Wawasan, atau buka kata itu, untuk menyembunyikannya.",
+    "show": "Tampilkan lagi",
+    "showLabel": "Tampilkan {{word}} lagi",
+    "shown": "“{{word}}” ditampilkan lagi"
   },
   "entry": {
     "newTitle": "Entri baru",
@@ -216,6 +227,8 @@
     "note": "Catatan",
     "date": "Hari",
     "time": "Waktu",
+    "markDay": "Tandai hari",
+    "markDayHint": "Berlaku untuk seluruh hari. Alasannya bisa kamu tulis di catatan.",
     "scaleValue": "{{value}} dari {{max}}",
     "scaleLine": "{{name}} {{value}} dari {{max}}",
     "scaleEmpty": "Belum diisi",
@@ -410,7 +423,8 @@
       "expand": "Perbesar",
       "save": "Simpan sebagai PNG",
       "share": "Bagikan",
-      "footer": "jurnal suasana hati pribadi, offline"
+      "footer": "jurnal suasana hati pribadi, offline",
+      "footerStores": "gratis di Google Play dan F-Droid"
     },
     "weekdays": {
       "title": "Hari dalam seminggu",
@@ -876,7 +890,13 @@
       "basis": "Dibandingkan dengan hari lain yang punya catatan.",
       "mood": "Pada hari dengan “{{word}}” rata-rata {{with}}, bukan {{without}}",
       "noDays": "Kata ini tidak ada di catatan mana pun",
-      "open": "Membuka halaman kata ini"
+      "open": "Membuka halaman kata ini",
+      "hide": "Sembunyikan kata",
+      "hideHint": "Menyembunyikan kata ini di semua daftar kata dan ringkasan",
+      "hideTitle": "Sembunyikan “{{word}}”?",
+      "hideBody": "Kata ini tidak lagi muncul di daftar kata atau ringkasan mana pun. Catatanmu tetap seperti semula. Kamu bisa memunculkannya lagi di {{more}} › {{list}}.",
+      "hideConfirm": "Sembunyikan",
+      "hidden": "“{{word}}” disembunyikan"
     },
     "sleep": {
       "stages": {
@@ -1150,7 +1170,7 @@
   "privacy": {
     "title": "Privasi",
     "intro": "Daylight menyimpan semuanya hanya di perangkat ini.",
-    "stored": "Yang disimpan: entri dengan suasana hati, aktivitas, skala, catatan, dan foto, suasana hati, aktivitas, grup, dan skala buatanmu, aktivitas yang direncanakan, titik balik, serta pengaturanmu.",
+    "stored": "Yang disimpan: entri dengan suasana hati, aktivitas, skala, catatan, dan foto, suasana hati, aktivitas, grup, dan skala buatanmu, aktivitas yang direncanakan, titik balik, hari yang ditandai, kata yang disembunyikan, serta pengaturanmu.",
     "network": "Tanpa akun, tanpa server, tanpa analitik, tanpa iklan. Aplikasi ini tidak meminta izin internet dan tidak bisa mengirim apa pun.",
     "leave": "Data hanya keluar dari perangkat saat kamu sendiri membagikan atau menyimpan cadangan atau ekspor CSV.",
     "noCloudBackup": "Aplikasi ini dikecualikan dari cadangan otomatis Android dan dari pemindahan ke ponsel baru. Jadi entrimu tidak masuk ke akun Google dan tidak ikut tersalin saat kamu menyiapkan perangkat baru. Konsekuensinya: jika kamu mencopot aplikasi atau berganti perangkat, entrimu hilang kecuali kamu punya cadangan sendiri. Setelah 60 hari tanpa cadangan, Hari ini akan mengingatkanmu.",

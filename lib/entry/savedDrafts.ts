@@ -66,7 +66,7 @@ const isId = (value: unknown): value is number => typeof value === 'number' && N
 /** A draft as the editor holds it, or null when the value is anything else. */
 export function parseEntryDraft(value: unknown): EntryDraft | null {
   if (!isRecord(value)) return null;
-  const { date, time, mood_id, activity_ids, scales, note_title, note, photos, check_ins } = value;
+  const { date, time, mood_id, activity_ids, scales, note_title, note, photos, check_ins, marked } = value;
   if (typeof date !== 'string' || !isDateString(date)) return null;
   if (typeof time !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return null;
   if (mood_id !== null && !isId(mood_id)) return null;
@@ -75,6 +75,7 @@ export function parseEntryDraft(value: unknown): EntryDraft | null {
   if (typeof note_title !== 'string' || typeof note !== 'string') return null;
   if (!Array.isArray(photos) || !photos.every((name) => typeof name === 'string' && isPhotoName(name))) return null;
   if (!isRecord(check_ins) || !Object.entries(check_ins).every(([id, v]) => /^\d+$/.test(id) && (v === true || v === false || v === null))) return null;
+  if (marked !== undefined && marked !== null && typeof marked !== 'boolean') return null;
   return {
     date,
     time,
@@ -85,6 +86,8 @@ export function parseEntryDraft(value: unknown): EntryDraft | null {
     note,
     photos: [...photos],
     check_ins: Object.fromEntries(Object.entries(check_ins).map(([id, v]) => [Number(id), v as boolean | null])),
+    // Drafts from before "Tag markieren" have none: they leave the day as it is.
+    marked: typeof marked === 'boolean' ? marked : null,
   };
 }
 

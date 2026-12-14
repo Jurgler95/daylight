@@ -11,6 +11,8 @@ import {
   entryPhotos,
   entryScales,
   experiments,
+  hiddenWords,
+  markedDays,
   moods,
   plannedActivities,
   scales,
@@ -105,6 +107,8 @@ export function buildExport(db: Database, appVersion: string, exportedAt = new D
     experiments: byId(db.select().from(experiments).all()),
     experiment_days: listExperimentDays(db),
     summary_hidden_days: db.select().from(summaryHiddenDays).orderBy(asc(summaryHiddenDays.date)).all(),
+    hidden_words: db.select().from(hiddenWords).orderBy(asc(hiddenWords.word)).all(),
+    marked_days: db.select().from(markedDays).orderBy(asc(markedDays.date)).all(),
     ...(settings.health_in_backup ? { health_days: listHealthDays(db).map(({ restored: _r, ...day }) => day) } : {}),
   };
 }

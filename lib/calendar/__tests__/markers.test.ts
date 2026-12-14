@@ -36,6 +36,28 @@ describe('buildDayMarkers', () => {
     expect(markers.get(d('2026-09-01'))).toEqual({ level: 4, icon: 'coffee', count: 3 });
   });
 
+  it('flags turning points and marked days, only on days with entries', () => {
+    const entries = [entry('2026-09-01', '20:00', 4, 9), entry('2026-09-02', '20:00', 4, 9)];
+    const markers = buildDayMarkers(
+      entries,
+      (id) => ICONS[id],
+      (level) => LEVEL_ICONS[level],
+      new Set(['2026-09-01']),
+      new Set(['2026-09-01', '2026-09-02', '2026-09-03']),
+    );
+    expect(markers.get(d('2026-09-01'))).toEqual({ level: 4, icon: 'coffee', count: 1, turning: true, marked: true });
+    expect(markers.get(d('2026-09-02'))).toEqual({ level: 4, icon: 'coffee', count: 1, marked: true });
+    expect(markers.has(d('2026-09-03'))).toBe(false);
+  });
+
+  it('tells a marked day from the same day unmarked, so the calendar redraws it', () => {
+    const plain = { level: 4 as MoodLevel, icon: 'coffee' as IconName, count: 1 };
+    expect(sameMarker(plain, { ...plain, marked: false })).toBe(true);
+    expect(sameMarker(plain, { ...plain, marked: true })).toBe(false);
+    expect(sameMarker({ ...plain, marked: true }, { ...plain, marked: true })).toBe(true);
+    expect(sameMarker({ ...plain, marked: true, turning: true }, { ...plain, marked: true })).toBe(false);
+  });
+
   it('falls back to the icon of the level when no entry sits on it', () => {
     const markers = build([entry('2026-09-01', '08:00', 2, 2), entry('2026-09-01', '21:00', 5, 1)]);
     // (2 + 5) / 2 = 3.5, rounds to 4, but neither entry is a 4.

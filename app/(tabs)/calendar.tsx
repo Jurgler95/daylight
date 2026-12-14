@@ -42,6 +42,8 @@ export default function CalendarScreen() {
   const catalog = useCatalog();
   const markers = useCalendarMarkers(now);
   const hasRing = useMemo(() => [...markers.values()].some((marker) => isAhead(marker) && marker.outlook !== null), [markers]);
+  // Like the ring: the bookmark is only explained once a day carries it.
+  const hasMarked = useMemo(() => [...markers.values()].some((marker) => !isAhead(marker) && marker.marked), [markers]);
   const dayLabel = useDayLabel(now);
   const pick = useSelectedDayStore((s) => s.pick);
 
@@ -108,6 +110,14 @@ export default function CalendarScreen() {
           <View style={[styles.legendRing, { borderColor: colors.textMuted }]} />
           <AppText variant="caption" muted>
             {t('calendar.legendOutlook')}
+          </AppText>
+        </View>
+      ) : null}
+      {hasMarked ? (
+        <View style={styles.legendItem}>
+          <MaterialCommunityIcons name="bookmark" size={14} color={colors.marked} />
+          <AppText variant="caption" muted>
+            {t('calendar.legendMarked')}
           </AppText>
         </View>
       ) : null}

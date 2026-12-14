@@ -15,6 +15,8 @@ import {
   entryScales,
   experimentDays,
   experiments,
+  hiddenWords,
+  markedDays,
   moods,
   plannedActivities,
   scales,
@@ -195,6 +197,13 @@ function replaceAll(tx: Database, payload: ExportPayload): { added: number; dupl
     tx.delete(summaryHiddenDays).run();
     insert(payload.summary_hidden_days, (rows) => tx.insert(summaryHiddenDays).values(rows).run());
   }
+  // The same for the hidden words: a backup from before them leaves this device's alone.
+  if (payload.hidden_words) {
+    tx.delete(hiddenWords).run();
+    insert(payload.hidden_words, (rows) => tx.insert(hiddenWords).values(rows).run());
+  }
+  // Marked days belong to the journal, like turning points; one on a day without an entry is dropped.
+  insert(onEntryDays(payload.marked_days ?? [], payload.entries), (rows) => tx.insert(markedDays).values(rows).run());
   ensureDefaults(tx);
   return { added: payload.entries.length, duplicates: 0 };
 }

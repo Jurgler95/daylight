@@ -6,7 +6,12 @@ import { AppText, PressableScale } from '@/components/ui';
 import { haptics } from '@/lib/haptics';
 import { radius, spacing, useTheme } from '@/lib/theme';
 
-/** Words as pills with their day count; tapping one opens the page of that word. */
+import { confirmHideWord } from './confirmHideWord';
+
+/**
+ * Words as pills with their day count; tapping one opens the page of that word, holding it offers to
+ * hide it ("Wort ausblenden"). Screen readers get the same as an action of the pill.
+ */
 export function WordPills({ words }: { words: readonly { word: string; days: number }[] }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -20,9 +25,17 @@ export function WordPills({ words }: { words: readonly { word: string; days: num
             haptics.tap();
             router.push({ pathname: '/word/[word]', params: { word: stat.word } });
           }}
+          onLongPress={() => {
+            haptics.landmark();
+            confirmHideWord(t, stat.word);
+          }}
           accessibilityRole="button"
           accessibilityLabel={t('insights.words.a11y', { word: stat.word, count: stat.days })}
           accessibilityHint={t('insights.word.open')}
+          accessibilityActions={[{ name: 'longpress', label: t('insights.word.hide') }]}
+          onAccessibilityAction={(event) => {
+            if (event.nativeEvent.actionName === 'longpress') confirmHideWord(t, stat.word);
+          }}
           style={[styles.pill, { backgroundColor: colors.surfaceMuted }]}
         >
           <AppText variant="label">{stat.word}</AppText>

@@ -33,7 +33,8 @@
     "relFuture_many": "Dans {{count}} jours",
     "editHint": "Ouvre l'entrée",
     "planned": "Prévu",
-    "plannedHint": "Activités pour ce jour"
+    "plannedHint": "Activités pour ce jour",
+    "markedDay": "Jour marqué"
   },
   "settings": {
     "title": "Plus",
@@ -59,7 +60,7 @@
     },
     "invalidFile": "Fichier illisible",
     "deleteWord": "SUPPRIMER",
-    "deleteBody": "Toutes les entrées, photos, humeurs, activités, activités prévues, tournants, auto-expériences, données de santé et réglages seront supprimés de cet appareil.",
+    "deleteBody": "Toutes les entrées, photos, humeurs, activités, activités prévues, tournants, jours marqués, auto-expériences, mots masqués, données de santé et réglages seront supprimés de cet appareil.",
     "deleteBackupHint": "Pour garder tes données, partage d'abord une sauvegarde.",
     "deleteConfirm": "Tape {{word}} pour confirmer",
     "deleted": "Toutes les données ont été supprimées",
@@ -207,7 +208,17 @@
     "legendSeveral": "plusieurs entrées",
     "outlook": "Prévision : {{mood}}",
     "planned": "prévu : {{names}}",
-    "legendOutlook": "Prévision"
+    "marked": "marqué",
+    "legendOutlook": "Prévision",
+    "legendMarked": "Marqué"
+  },
+  "hiddenWords": {
+    "title": "Mots masqués",
+    "hint": "Les aperçus et les bilans ne montrent pas ces mots. Les mots de remplissage comme « et » ou « the », Daylight les laisse de côté tout seul.",
+    "empty": "Aucun mot masqué pour l'instant. Appuie longuement sur un mot dans Aperçus, ou ouvre-le, pour le masquer.",
+    "show": "Montrer à nouveau",
+    "showLabel": "Montrer à nouveau {{word}}",
+    "shown": "« {{word}} » est de nouveau montré"
   },
   "entry": {
     "newTitle": "Nouvelle entrée",
@@ -232,6 +243,8 @@
     "note": "Note",
     "date": "Jour",
     "time": "Heure",
+    "markDay": "Marquer le jour",
+    "markDayHint": "Vaut pour toute la journée. Tu peux noter la raison dans la note.",
     "scaleValue": "{{value}} sur {{max}}",
     "scaleLine": "{{name}} {{value}} sur {{max}}",
     "scaleEmpty": "Non renseigné",
@@ -439,7 +452,8 @@
       "expand": "Agrandir",
       "save": "Enregistrer en PNG",
       "share": "Partager",
-      "footer": "journal d'humeur privé, hors ligne"
+      "footer": "journal d'humeur privé, hors ligne",
+      "footerStores": "gratuit sur Google Play et F-Droid"
     },
     "weekdays": {
       "title": "Jours de la semaine",
@@ -925,7 +939,13 @@
       "basis": "Comparé aux autres jours avec une note.",
       "mood": "Les jours avec « {{word}} », {{with}} en moyenne au lieu de {{without}}",
       "noDays": "Ce mot ne figure dans aucune note",
-      "open": "Ouvre la page de ce mot"
+      "open": "Ouvre la page de ce mot",
+      "hide": "Masquer le mot",
+      "hideHint": "Masque le mot dans toutes les listes de mots et tous les bilans",
+      "hideTitle": "Masquer « {{word}} » ?",
+      "hideBody": "Le mot n'apparaît plus dans aucune liste de mots ni aucun bilan. Tes notes restent telles quelles. Tu peux le faire revenir dans {{more}} › {{list}}.",
+      "hideConfirm": "Masquer",
+      "hidden": "« {{word}} » masqué"
     },
     "sleep": {
       "stages": {
@@ -1208,7 +1228,7 @@
   "privacy": {
     "title": "Confidentialité",
     "intro": "Daylight enregistre tout uniquement sur cet appareil.",
-    "stored": "Sont enregistrés : les entrées avec humeur, activités, échelles, notes et photos, tes humeurs, activités, groupes et échelles, les activités prévues, les tournants et tes réglages.",
+    "stored": "Sont enregistrés : les entrées avec humeur, activités, échelles, notes et photos, tes humeurs, activités, groupes et échelles, les activités prévues, les tournants, les jours marqués, les mots masqués et tes réglages.",
     "network": "Pas de compte, pas de serveur, pas de statistiques d'usage, pas de publicité. L'app ne demande pas l'autorisation Internet et ne peut rien envoyer.",
     "leave": "Les données ne quittent l'appareil que si tu partages ou enregistres toi-même une sauvegarde ou un export CSV.",
     "noCloudBackup": "L'app est exclue de la sauvegarde automatique d'Android et du transfert vers un nouveau téléphone. Tes entrées ne finissent donc pas dans ton compte Google et ne sont pas copiées quand tu configures un nouvel appareil. Le revers : si tu désinstalles l'app ou changes d'appareil, elles sont perdues si tu n'as pas ta propre sauvegarde. Après 60 jours sans sauvegarde, Aujourd'hui te le rappelle.",

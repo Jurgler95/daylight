@@ -1,0 +1,3 @@
+• New: “Mark day” in an entry, and the calendar shows marked days with a bookmark
+• Filler words like “and” or “the” are now left out of your words in every language, and you can hide any word with a long press
+• Shared pictures now say where to get Daylight

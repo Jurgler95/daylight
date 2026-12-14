@@ -1,0 +1,3 @@
+• Yeni: Kayıtta “Günü işaretle”, takvim işaretli günleri bir yer imiyle gösterir
+• “ve” ya da “bir” gibi dolgu kelimeleri artık hiçbir dilde kelimelerin arasında çıkmaz, istediğin kelimeyi uzun basarak gizleyebilirsin
+• Paylaşılan görseller artık Daylight’ın nereden indirileceğini söylüyor

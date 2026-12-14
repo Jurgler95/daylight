@@ -22,10 +22,17 @@ export interface EntryDraft {
    * null takes a stored answer back. The answers belong to the day, so another day starts empty.
    */
   check_ins: Record<number, boolean | null>;
+  /**
+   * "Tag markieren" as set by hand in the editor, null while untouched. The mark belongs to the day,
+   * so an untouched draft shows and keeps the day as it is in the database when saved (see
+   * `useEntryEditor`); only a hand change is written over it. A draft kept on the device therefore
+   * does not bring back a mark someone changed in another entry of the day meanwhile.
+   */
+  marked: boolean | null;
 }
 
 export function newDraft(date: DateString, time: string, moodId: number | null = null): EntryDraft {
-  return { date, time, mood_id: moodId, activity_ids: [], scales: {}, note_title: '', note: '', photos: [], check_ins: {} };
+  return { date, time, mood_id: moodId, activity_ids: [], scales: {}, note_title: '', note: '', photos: [], check_ins: {}, marked: null };
 }
 
 /**
@@ -44,6 +51,7 @@ export function draftFromEntry(entry: EntryDetails): EntryDraft {
     note,
     photos: [...entry.photos],
     check_ins: {},
+    marked: null,
   };
 }
 
@@ -138,7 +146,8 @@ export function sameDraft(a: EntryDraft, b: EntryDraft): boolean {
     a.note.trim() === b.note.trim() &&
     a.photos.length === b.photos.length &&
     a.photos.every((name, i) => b.photos[i] === name) &&
-    sameCheckIns(a.check_ins, b.check_ins)
+    sameCheckIns(a.check_ins, b.check_ins) &&
+    a.marked === b.marked
   );
 }
 

@@ -31,7 +31,8 @@
     "relFuture_other": "Over {{count}} dagen",
     "editHint": "Opent de registratie",
     "planned": "Gepland",
-    "plannedHint": "Activiteiten voor deze dag"
+    "plannedHint": "Activiteiten voor deze dag",
+    "markedDay": "Gemarkeerde dag"
   },
   "settings": {
     "title": "Meer",
@@ -56,7 +57,7 @@
     },
     "invalidFile": "Bestand niet leesbaar",
     "deleteWord": "WISSEN",
-    "deleteBody": "Alle registraties, foto's, stemmingen, activiteiten, plannen, keerpunten, zelfexperimenten, gezondheidsgegevens en instellingen worden van dit toestel gewist.",
+    "deleteBody": "Alle registraties, foto's, stemmingen, activiteiten, plannen, keerpunten, gemarkeerde dagen, zelfexperimenten, verborgen woorden, gezondheidsgegevens en instellingen worden van dit toestel gewist.",
     "deleteBackupHint": "Wil je je gegevens bewaren, deel dan eerst een back-up.",
     "deleteConfirm": "Typ {{word}} om te bevestigen",
     "deleted": "Alle gegevens gewist",
@@ -192,7 +193,17 @@
     "legendSeveral": "meerdere registraties",
     "outlook": "Vooruitblik {{mood}}",
     "planned": "gepland: {{names}}",
-    "legendOutlook": "Vooruitblik"
+    "marked": "gemarkeerd",
+    "legendOutlook": "Vooruitblik",
+    "legendMarked": "Gemarkeerd"
+  },
+  "hiddenWords": {
+    "title": "Verborgen woorden",
+    "hint": "Inzichten en overzichten laten deze woorden weg. Stopwoorden zoals „en” of „the” laat Daylight zelf al weg.",
+    "empty": "Nog geen woorden verborgen. Houd een woord in Inzichten ingedrukt, of open het, om het te verbergen.",
+    "show": "Weer tonen",
+    "showLabel": "{{word}} weer tonen",
+    "shown": "„{{word}}” wordt weer getoond"
   },
   "entry": {
     "newTitle": "Nieuwe registratie",
@@ -216,6 +227,8 @@
     "note": "Notitie",
     "date": "Dag",
     "time": "Tijd",
+    "markDay": "Dag markeren",
+    "markDayHint": "Geldt voor de hele dag. De reden kun je in de notitie schrijven.",
     "scaleValue": "{{value}} van {{max}}",
     "scaleLine": "{{name}} {{value}} van {{max}}",
     "scaleEmpty": "Niet ingevuld",
@@ -410,7 +423,8 @@
       "expand": "Vergroten",
       "save": "Opslaan als PNG",
       "share": "Delen",
-      "footer": "privé stemmingsdagboek, offline"
+      "footer": "privé stemmingsdagboek, offline",
+      "footerStores": "gratis op Google Play en F-Droid"
     },
     "weekdays": {
       "title": "Weekdagen",
@@ -881,7 +895,13 @@
       "basis": "Vergeleken met de andere dagen met een notitie.",
       "mood": "Op dagen met ‘{{word}}’ gemiddeld {{with}} in plaats van {{without}}",
       "noDays": "Dit woord staat in geen enkele notitie",
-      "open": "Opent de pagina van dit woord"
+      "open": "Opent de pagina van dit woord",
+      "hide": "Woord verbergen",
+      "hideHint": "Verbergt het woord in alle woordenlijsten en overzichten",
+      "hideTitle": "„{{word}}” verbergen?",
+      "hideBody": "Het woord verschijnt in geen enkele woordenlijst of overzicht meer. Je notities blijven zoals ze zijn. Onder {{more}} › {{list}} haal je het terug.",
+      "hideConfirm": "Verbergen",
+      "hidden": "„{{word}}” verborgen"
     },
     "sleep": {
       "stages": {
@@ -1156,7 +1176,7 @@
   "privacy": {
     "title": "Privacy",
     "intro": "Daylight bewaart alles alleen op dit toestel.",
-    "stored": "Bewaard worden: registraties met stemming, activiteiten, schalen, notities en foto's, je stemmingen, activiteiten, groepen en schalen, geplande activiteiten, keerpunten en je instellingen.",
+    "stored": "Bewaard worden: registraties met stemming, activiteiten, schalen, notities en foto's, je stemmingen, activiteiten, groepen en schalen, geplande activiteiten, keerpunten, gemarkeerde dagen, verborgen woorden en je instellingen.",
     "network": "Geen accounts, geen servers, geen analytics, geen reclame. De app vraagt geen internettoestemming en kan niets versturen.",
     "leave": "Gegevens verlaten het toestel alleen als je zelf een back-up of een CSV-export deelt of opslaat.",
     "noCloudBackup": "De app is uitgesloten van de automatische Android-back-up en van overdracht naar een nieuwe telefoon. Je registraties komen dus niet in je Google-account terecht en worden ook niet gekopieerd als je een nieuw toestel instelt. De keerzijde: verwijder je de app of wissel je van toestel, dan zijn ze weg, tenzij je een eigen back-up hebt. Na 60 dagen zonder back-up herinnert Vandaag je eraan.",

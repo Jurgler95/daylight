@@ -1,0 +1,3 @@
+• Baru: “Tandai hari” di entri, dan kalender menampilkan hari yang ditandai dengan penanda
+• Kata pengisi seperti “dan” atau “yang” tidak lagi muncul di kata-katamu dalam bahasa apa pun, dan kamu bisa menyembunyikan kata apa saja dengan menekannya lama
+• Gambar yang dibagikan kini memberi tahu di mana mendapatkan Daylight

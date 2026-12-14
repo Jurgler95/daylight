@@ -3,7 +3,7 @@ import { and, asc, countDistinct, desc, eq, gte, inArray, lt, lte, min, ne } fro
 import type { DateString } from '@/lib/dates';
 
 import { chunked } from '../chunks';
-import { entries, entryActivities, entryScales, moods, scales, turningPoints, type Entry, type EntrySource, type MoodLevel, type TurningPoint } from '../schema';
+import { entries, entryActivities, entryScales, markedDays, moods, scales, turningPoints, type Entry, type EntrySource, type MoodLevel, type TurningPoint } from '../schema';
 import type { Database } from '../types';
 import { assertDate, assertTime, now, optionalText } from '../validate';
 import { listPhotos, photosByEntry, photosForEntries, setPhotos } from './photos';
@@ -77,7 +77,7 @@ export function updateEntry(db: Database, id: number, patch: Partial<EntryInput>
     const before = getEntry(tx, id);
     const entry = tx.update(entries).set(values).where(eq(entries.id, id)).returning().get();
     writeLinks(tx, id, { activity_ids, scales, photos });
-    if (before && before.date !== entry.date) dropOrphanTurningPoint(tx, before.date);
+    if (before && before.date !== entry.date) dropOrphanDayMarks(tx, before.date);
     return entry;
   });
 }
@@ -91,13 +91,14 @@ export function saveEntry(db: Database, id: number | null, input: EntryInput): E
 /**
  * Deletes the entry; returns its photo file names, which the caller removes from disk. A turning
  * point hangs on a day with an entry, so it goes with the last entry of its day (the editor asks first).
+ * So does the day's mark, without asking: it is only a reminder.
  */
 export function deleteEntry(db: Database, id: number): string[] {
   return db.transaction((tx) => {
     const photos = listPhotos(tx, id);
     const entry = getEntry(tx, id);
     tx.delete(entries).where(eq(entries.id, id)).run();
-    if (entry) dropOrphanTurningPoint(tx, entry.date);
+    if (entry) dropOrphanDayMarks(tx, entry.date);
     return photos;
   });
 }
@@ -112,8 +113,11 @@ export function turningPointLostBy(db: Database, id: number, newDate?: string): 
   return db.select().from(turningPoints).where(eq(turningPoints.date, entry.date)).get();
 }
 
-function dropOrphanTurningPoint(tx: Database, date: string): void {
-  if (entryIdOnDate(tx, date) === undefined) tx.delete(turningPoints).where(eq(turningPoints.date, date)).run();
+/** A day left without entries loses its turning point and its mark. */
+function dropOrphanDayMarks(tx: Database, date: string): void {
+  if (entryIdOnDate(tx, date) !== undefined) return;
+  tx.delete(turningPoints).where(eq(turningPoints.date, date)).run();
+  tx.delete(markedDays).where(eq(markedDays.date, date)).run();
 }
 
 /** The first entry of a day, optionally other than `exceptId`, or undefined when the day has none. */

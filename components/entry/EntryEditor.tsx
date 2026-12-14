@@ -10,7 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CheckInCard } from '@/components/experiments/CheckInCard';
 import { MoodPicker } from '@/components/mood/MoodPicker';
 import { TurningDayCard } from '@/components/turning/TurningDayCard';
-import { AppText, Button, Card, CardMotion, EmptyState, ListRow, LogoBackdrop, TextField } from '@/components/ui';
+import { AppText, Button, Card, CardMotion, EmptyState, ListRow, LogoBackdrop, TextField, ToggleRow } from '@/components/ui';
 import { getDb } from '@/db';
 import { createActivity, updateActivity } from '@/db/repositories/activities';
 import { entryDetailsOnDateLatestFirst } from '@/db/repositories/entries';
@@ -330,6 +330,8 @@ export function EntryEditor({ target }: { target: EditorTarget }) {
               timeLabel={t('entry.time')}
               onChange={(patch) => editor.update(patch)}
             />
+            {/* Belongs to the day, not to this entry, and is written with "Speichern" like the rest. */}
+            <ToggleRow label={t('entry.markDay')} hint={t('entry.markDayHint')} value={editor.marked} onChange={(marked) => editor.update({ marked })} />
           </Card>
 
           {/* The day's turning point, or a way to set one, while the entry stays on its day. The editor

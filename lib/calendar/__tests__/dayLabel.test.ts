@@ -14,6 +14,7 @@ const texts = {
   outlook: (level: MoodLevel) => `Ausblick ${NAMES[level]}`,
   planned: (names: string) => `geplant: ${names}`,
   turning: 'Wendepunkt',
+  marked: 'markiert',
 };
 
 const date = '2026-03-14' as DateString;
@@ -38,6 +39,11 @@ describe('dayAccessibilityLabel', () => {
 
   it('names a turning point after the entries', () => {
     expect(dayAccessibilityLabel(date, marker({ count: 2, turning: true }), false, false, texts)).toBe('2026-03-14, Gut, 2 Einträge, Wendepunkt');
+  });
+
+  it('names a marked day last, also next to a turning point', () => {
+    expect(dayAccessibilityLabel(date, marker({ marked: true }), false, false, texts)).toBe('2026-03-14, Gut, markiert');
+    expect(dayAccessibilityLabel(date, marker({ count: 2, turning: true, marked: true }), true, false, texts)).toBe('2026-03-14, Heute, Gut, 2 Einträge, Wendepunkt, markiert');
   });
 
   it('marks today without an entry', () => {

@@ -91,6 +91,11 @@ describe('saved drafts', () => {
     expect(parseEntryDraft({ ...typed, note: null })).toBeNull();
     expect(parseEntryDraft({ ...typed, check_ins: { 9: 'ja' } })).toBeNull();
     expect(parseEntryDraft(null)).toBeNull();
+    expect(parseEntryDraft({ ...typed, marked: 'ja' })).toBeNull();
+    expect(parseEntryDraft({ ...typed, marked: true })).toEqual({ ...typed, marked: true });
+    // A draft saved before "Tag markieren" leaves the day as it is.
+    const { marked: _marked, ...older } = typed;
+    expect(parseEntryDraft(older)).toEqual({ ...typed, marked: null });
   });
 
   it('lists the photos drafts point to, for the cleanup on start', () => {

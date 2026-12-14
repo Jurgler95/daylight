@@ -12,6 +12,8 @@ import {
   experimentDays,
   experiments,
   healthDays,
+  hiddenWords,
+  markedDays,
   moods,
   plannedActivities,
   scales,
@@ -25,7 +27,7 @@ import { ensureDefaults } from './defaults';
 import { getSettings, updateSettings } from './settings';
 
 /**
- * Removes every journal row (entries, moods, groups, activities, scales, plans, turning points, experiments, hint days) but keeps the
+ * Removes every journal row (entries, moods, groups, activities, scales, plans, turning points, marked days, experiments, hint days) but keeps the
  * settings row. Does not restore the defaults: a replace-import brings its own moods and groups.
  * Photo files stay on disk; `sweepPhotos` removes them once nothing points to them.
  */
@@ -35,6 +37,7 @@ export function clearJournal(db: Database): void {
   db.delete(entryScales).run();
   db.delete(plannedActivities).run();
   db.delete(turningPoints).run();
+  db.delete(markedDays).run();
   // Answers first: foreign keys are on.
   db.delete(experimentDays).run();
   db.delete(experiments).run();
@@ -48,7 +51,7 @@ export function clearJournal(db: Database): void {
 
 /**
  * Removes everything in one transaction, then restores the defaults of a first start. The health
- * days and the days hidden from the summaries go too, and with the settings row the sync is off again. Permissions granted in Health
+ * days, the days hidden from the summaries and the hidden words go too, and with the settings row the sync is off again. Permissions granted in Health
  * Connect stay until they are taken back there.
  */
 export function deleteAllData(db: Database, language: Language = currentLanguage()): void {
@@ -58,6 +61,7 @@ export function deleteAllData(db: Database, language: Language = currentLanguage
     clearJournal(tx);
     tx.delete(healthDays).run();
     tx.delete(summaryHiddenDays).run();
+    tx.delete(hiddenWords).run();
     tx.delete(settings).run();
     ensureDefaults(tx, language);
     if (chosen) updateSettings(tx, { language: chosen });

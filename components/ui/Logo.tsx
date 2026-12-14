@@ -42,24 +42,31 @@ export function Logo({ size = 72 }: { size?: number }) {
 }
 
 /**
- * Logo and app name in a line, for inside an `Svg` that is shared as a picture (year in pixels,
- * story cards), so it says where it comes from. `gap` is the room between logo and text, `lift`
- * how far the text's baseline sits below the logo's middle.
+ * Logo and app name, with a smaller line below saying where to get the app, for inside an `Svg`
+ * that is shared as a picture (year in pixels, story cards), so whoever sees it can find Daylight
+ * ("Daylight" alone finds many other apps). `gap` is the room between logo and text, `lift` how far
+ * the middle between both baselines sits below the logo's middle.
  */
 export function LogoFooter({ x, y, size, fontSize, gap, lift }: { x: number; y: number; size: number; fontSize: number; gap: number; lift: number }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const textX = x + size + gap;
+  const line = fontSize * 1.15;
+  const first = y + size / 2 + lift - line / 2;
   return (
     <>
       <G transform={`translate(${x} ${y}) scale(${size / (RADIUS * 2)}) translate(${RADIUS - LOGO_CENTER} ${RADIUS - LOGO_CENTER})`}>
         <Circle cx={LOGO_CENTER} cy={LOGO_CENTER} r={RADIUS} fill={LOGO_COLORS.background} />
         <LogoShapes mark={LOGO_COLORS.mark} sun={LOGO_COLORS.sun} />
       </G>
-      <SvgText x={x + size + gap} y={y + size / 2 + lift} fontSize={fontSize} fill={colors.textMuted}>
+      <SvgText x={textX} y={first} fontSize={fontSize} fill={colors.textMuted}>
         <TSpan fontWeight="bold" fill={colors.text}>
           Daylight
         </TSpan>
         {` · ${t('insights.pixels.footer')}`}
+        <TSpan x={textX} dy={line} fontSize={fontSize * 0.8}>
+          {t('insights.pixels.footerStores')}
+        </TSpan>
       </SvgText>
     </>
   );

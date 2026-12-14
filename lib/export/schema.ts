@@ -7,6 +7,7 @@ import { MAX_EXPERIMENT_DAYS, TITLE_MAX_LENGTH } from '@/lib/experiments/rules';
 import { latestReminderTime, reminderTimesOr } from '@/lib/notifications/times';
 import { isPhotoName } from '@/lib/photos/store';
 import { NUMBER_MAX_DECIMALS, UNIT_MAX_LENGTH } from '@/lib/scales/number';
+import { fold } from '@/lib/search/fold';
 import { countByYear, TURNING_POINTS_PER_YEAR } from '@/lib/turning/rules';
 
 /**
@@ -24,7 +25,9 @@ import { countByYear, TURNING_POINTS_PER_YEAR } from '@/lib/turning/rules';
  * by its name, exactly as the migration marked the groups of an existing installation.
  * A scale's `carry_over` is optional too: older backups carry nothing over.
  * `summary_hidden_days` (days taken out of the summaries) is optional the same way: a replace with a
- * backup without it leaves the days hidden on this device as they are.
+ * backup without it leaves the days hidden on this device as they are. `hidden_words` (words taken
+ * out of the word lists) likewise. `marked_days` (days marked with "Tag markieren") is optional like
+ * `turning_points`: they belong to the journal, so a replace with a backup without them leaves none.
  */
 
 export const EXPORT_SCHEMA_VERSION = 2;
@@ -129,6 +132,13 @@ export const experimentSchema = z.object({
 
 export const summaryHiddenDaySchema = z.object({ date: dateString, created_at: isoTimestamp });
 
+/** `word` folded, as the app compares it (folded again on the way in); `spelling` as it was shown when hidden. */
+export const hiddenWordSchema = z
+  .object({ word: name, spelling: name, created_at: isoTimestamp })
+  .transform((row) => ({ ...row, word: fold(row.word.trim()) }));
+
+export const markedDaySchema = z.object({ date: dateString, created_at: isoTimestamp });
+
 export const experimentDaySchema = z.object({ experiment_id: id, date: dateString, kept: z.boolean() });
 
 export const settingsSchema = z
@@ -194,6 +204,8 @@ export const exportSchema = z
     experiments: z.array(experimentSchema).optional(),
     experiment_days: z.array(experimentDaySchema).optional(),
     summary_hidden_days: z.array(summaryHiddenDaySchema).optional(),
+    hidden_words: z.array(hiddenWordSchema).optional(),
+    marked_days: z.array(markedDaySchema).optional(),
   })
   .superRefine((payload, ctx) => {
     const ids = (rows: readonly { id: number }[]) => new Set(rows.map((row) => row.id));
@@ -244,6 +256,10 @@ export const exportSchema = z
     check(new Set(answers.map((answer) => `${answer.experiment_id}|${answer.date}`)).size === answers.length, 'doppelte Antworten in experiment_days');
     const hidden = (payload.summary_hidden_days ?? []).map((day) => day.date);
     check(new Set(hidden).size === hidden.length, 'doppelte Tage in summary_hidden_days');
+    const words = (payload.hidden_words ?? []).map((row) => row.word);
+    check(new Set(words).size === words.length, 'doppelte Wörter in hidden_words');
+    const marked = (payload.marked_days ?? []).map((day) => day.date);
+    check(new Set(marked).size === marked.length, 'doppelte Tage in marked_days');
   });
 
 export type ExportPayload = z.infer<typeof exportSchema>;

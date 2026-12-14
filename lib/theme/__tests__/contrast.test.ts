@@ -53,6 +53,10 @@ const PAIRS: { fg: keyof Colors; bg: keyof Colors; large?: boolean }[] = [
   { fg: 'amber', bg: 'surface' },
   { fg: 'amber', bg: 'background' },
   { fg: 'text', bg: 'amberSoft' },
+  // The bookmark of a marked day: on its badge in the calendar, and on the page in the day's header.
+  { fg: 'textOnAccent', bg: 'marked' },
+  { fg: 'marked', bg: 'background' },
+  { fg: 'marked', bg: 'surface' },
   // The toast announcing a new star fades from `medalSoft` into the card.
   { fg: 'text', bg: 'medalSoft' },
   { fg: 'textMuted', bg: 'medalSoft' },

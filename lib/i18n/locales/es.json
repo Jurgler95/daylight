@@ -33,7 +33,8 @@
     "relFuture_many": "En {{count}} días",
     "editHint": "Abre la entrada",
     "planned": "Planeado",
-    "plannedHint": "Actividades para este día"
+    "plannedHint": "Actividades para este día",
+    "markedDay": "Día marcado"
   },
   "settings": {
     "title": "Más",
@@ -59,7 +60,7 @@
     },
     "invalidFile": "No se puede leer el archivo",
     "deleteWord": "BORRAR",
-    "deleteBody": "Se borrarán de este dispositivo todas las entradas, fotos, estados de ánimo, actividades, planes, puntos de inflexión, autoexperimentos, datos de salud y ajustes.",
+    "deleteBody": "Se borrarán de este dispositivo todas las entradas, fotos, estados de ánimo, actividades, planes, puntos de inflexión, días marcados, autoexperimentos, palabras ocultas, datos de salud y ajustes.",
     "deleteBackupHint": "Si quieres conservar tus datos, comparte antes una copia de seguridad.",
     "deleteConfirm": "Escribe {{word}} para confirmar",
     "deleted": "Todos los datos borrados",
@@ -207,7 +208,17 @@
     "legendSeveral": "varias entradas",
     "outlook": "Previsión {{mood}}",
     "planned": "planeado: {{names}}",
-    "legendOutlook": "Previsión"
+    "marked": "marcado",
+    "legendOutlook": "Previsión",
+    "legendMarked": "Marcado"
+  },
+  "hiddenWords": {
+    "title": "Palabras ocultas",
+    "hint": "Análisis y resúmenes no muestran estas palabras. Las palabras de relleno como «y» o «the» las omite Daylight por sí solo.",
+    "empty": "Aún no has ocultado ninguna palabra. Mantén pulsada una palabra en Análisis, o ábrela, para ocultarla.",
+    "show": "Mostrar de nuevo",
+    "showLabel": "Mostrar {{word}} de nuevo",
+    "shown": "«{{word}}» se muestra de nuevo"
   },
   "entry": {
     "newTitle": "Nueva entrada",
@@ -232,6 +243,8 @@
     "note": "Nota",
     "date": "Día",
     "time": "Hora",
+    "markDay": "Marcar día",
+    "markDayHint": "Vale para todo el día. Puedes escribir el motivo en la nota.",
     "scaleValue": "{{value}} de {{max}}",
     "scaleLine": "{{name}} {{value}} de {{max}}",
     "scaleEmpty": "Sin indicar",
@@ -439,7 +452,8 @@
       "expand": "Ampliar",
       "save": "Guardar como PNG",
       "share": "Compartir",
-      "footer": "diario de ánimo privado, sin conexión"
+      "footer": "diario de ánimo privado, sin conexión",
+      "footerStores": "gratis en Google Play y F-Droid"
     },
     "weekdays": {
       "title": "Días de la semana",
@@ -925,7 +939,13 @@
       "basis": "Se compara con los demás días que tienen nota.",
       "mood": "Los días con «{{word}}», de media {{with}} en vez de {{without}}",
       "noDays": "Esta palabra no aparece en ninguna nota",
-      "open": "Abre la página de esta palabra"
+      "open": "Abre la página de esta palabra",
+      "hide": "Ocultar palabra",
+      "hideHint": "Oculta la palabra en todas las listas de palabras y resúmenes",
+      "hideTitle": "¿Ocultar «{{word}}»?",
+      "hideBody": "La palabra ya no aparece en ninguna lista de palabras ni en ningún resumen. Tus notas no cambian. Puedes recuperarla en {{more}} › {{list}}.",
+      "hideConfirm": "Ocultar",
+      "hidden": "«{{word}}» oculta"
     },
     "sleep": {
       "stages": {
@@ -1208,7 +1228,7 @@
   "privacy": {
     "title": "Privacidad",
     "intro": "Daylight guarda todo solo en este dispositivo.",
-    "stored": "Se guardan: entradas con estado de ánimo, actividades, escalas, notas y fotos, tus estados de ánimo, actividades, grupos y escalas, actividades planeadas, puntos de inflexión y tus ajustes.",
+    "stored": "Se guardan: entradas con estado de ánimo, actividades, escalas, notas y fotos, tus estados de ánimo, actividades, grupos y escalas, actividades planeadas, puntos de inflexión, días marcados, palabras ocultas y tus ajustes.",
     "network": "Sin cuentas, sin servidores, sin analíticas, sin publicidad. La app no pide permiso de internet y no puede enviar nada.",
     "leave": "Los datos solo salen del dispositivo cuando tú compartes o guardas una copia de seguridad o una exportación CSV.",
     "noCloudBackup": "La app está excluida de la copia de seguridad automática de Android y de la transferencia a un teléfono nuevo. Así, tus entradas no acaban en tu cuenta de Google ni se copian al configurar un dispositivo nuevo. El precio: si desinstalas la app o cambias de dispositivo, se pierden si no tienes tu propia copia de seguridad. Tras 60 días sin copia de seguridad, Hoy te lo recuerda.",

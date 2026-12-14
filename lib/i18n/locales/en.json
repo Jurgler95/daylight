@@ -31,7 +31,8 @@
     "relFuture_other": "In {{count}} days",
     "editHint": "Opens the entry",
     "planned": "Planned",
-    "plannedHint": "Activities for this day"
+    "plannedHint": "Activities for this day",
+    "markedDay": "Marked day"
   },
   "settings": {
     "title": "More",
@@ -56,7 +57,7 @@
     },
     "invalidFile": "File not readable",
     "deleteWord": "DELETE",
-    "deleteBody": "All entries, photos, moods, activities, plans, turning points, self-experiments, health data and settings will be deleted from this device.",
+    "deleteBody": "All entries, photos, moods, activities, plans, turning points, marked days, self-experiments, hidden words, health data and settings will be deleted from this device.",
     "deleteBackupHint": "To keep your data, share a backup first.",
     "deleteConfirm": "Type {{word}} to confirm",
     "deleted": "All data deleted",
@@ -192,7 +193,17 @@
     "legendSeveral": "several entries",
     "outlook": "Outlook {{mood}}",
     "planned": "planned: {{names}}",
-    "legendOutlook": "Outlook"
+    "marked": "marked",
+    "legendOutlook": "Outlook",
+    "legendMarked": "Marked"
+  },
+  "hiddenWords": {
+    "title": "Hidden words",
+    "hint": "Insights and summaries leave these words out. Filler words like “and” or “the” are left out by Daylight on its own.",
+    "empty": "No words hidden yet. Press and hold a word in Insights, or open it, to hide it.",
+    "show": "Show again",
+    "showLabel": "Show {{word}} again",
+    "shown": "“{{word}}” is shown again"
   },
   "entry": {
     "newTitle": "New entry",
@@ -216,6 +227,8 @@
     "note": "Note",
     "date": "Day",
     "time": "Time",
+    "markDay": "Mark day",
+    "markDayHint": "Applies to the whole day. You can write the reason in the note.",
     "scaleValue": "{{value}} of {{max}}",
     "scaleLine": "{{name}} {{value}} of {{max}}",
     "scaleEmpty": "Not set",
@@ -410,7 +423,8 @@
       "expand": "Expand",
       "save": "Save as PNG",
       "share": "Share",
-      "footer": "private offline mood tracker"
+      "footer": "private offline mood tracker",
+      "footerStores": "free on Google Play and F-Droid"
     },
     "weekdays": {
       "title": "Weekdays",
@@ -881,7 +895,13 @@
       "basis": "Compared with the other days that have a note.",
       "mood": "On days with “{{word}}” {{with}} on average instead of {{without}}",
       "noDays": "This word is not in any note",
-      "open": "Opens the page for this word"
+      "open": "Opens the page for this word",
+      "hide": "Hide word",
+      "hideHint": "Hides the word in all word lists and summaries",
+      "hideTitle": "Hide “{{word}}”?",
+      "hideBody": "The word no longer appears in any word list or summary. Your notes stay as they are. You can bring it back under {{more}} › {{list}}.",
+      "hideConfirm": "Hide",
+      "hidden": "“{{word}}” hidden"
     },
     "sleep": {
       "stages": {
@@ -1156,7 +1176,7 @@
   "privacy": {
     "title": "Privacy",
     "intro": "Daylight stores everything only on this device.",
-    "stored": "Stored are: entries with mood, activities, scales, notes and photos, your moods, activities, groups and scales, planned activities, turning points and your settings.",
+    "stored": "Stored are: entries with mood, activities, scales, notes and photos, your moods, activities, groups and scales, planned activities, turning points, marked days, hidden words and your settings.",
     "network": "No accounts, no servers, no analytics, no ads. The app requests no internet permission and cannot send anything.",
     "leave": "Data only leaves the device when you share or save a backup or a CSV export yourself.",
     "noCloudBackup": "The app is excluded from the automatic Android backup and from transfers to a new phone. So your entries neither end up in your Google account nor get copied when you set up a new device. The price: if you uninstall or switch devices, they are gone unless you have your own backup. After 60 days without a backup, Today reminds you.",

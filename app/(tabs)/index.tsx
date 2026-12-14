@@ -1,3 +1,4 @@
+import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { router, useIsFocused } from 'expo-router';
 import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -36,6 +37,7 @@ import { useToday } from '@/lib/dates/useToday';
 import { useHealthDay } from '@/lib/health/useHealthDays';
 import { INSIGHT_MINIMUMS } from '@/lib/insights/readiness';
 import { upper } from '@/lib/i18n/language';
+import { useDayMarked } from '@/lib/marked/useMarkedDays';
 import { useHintOnToday } from '@/lib/outlook/useGoodTomorrow';
 import { useOutlook } from '@/lib/outlook/useOutlook';
 import { useReviewPrompt } from '@/lib/review/useReviewPrompt';
@@ -63,6 +65,8 @@ export default function TodayScreen() {
   // The newest entry of the day on top.
   const entries = useQuery(() => listEntryDetails(getDb(), date, date).reverse(), [date]);
   const health = useHealthDay(date);
+  // "Tag markieren" from the entry editor: a quiet line under the day's title.
+  const marked = useDayMarked(date);
   // In the first week "Heute" offers no turning point and no self-experiment, only what the next days bring.
   const entryDays = useQuery(() => countEntryDays(getDb()), []);
   const firstWeek = entryDays < INSIGHT_MINIMUMS.diaryDays;
@@ -133,6 +137,14 @@ export default function TodayScreen() {
           <AppText variant="title" accessibilityRole="header">
             {title}
           </AppText>
+          {marked && !isFuture ? (
+            <View style={styles.marked}>
+              <MaterialCommunityIcons name="bookmark" size={14} color={colors.marked} />
+              <AppText variant="caption" muted>
+                {t('today.markedDay')}
+              </AppText>
+            </View>
+          ) : null}
         </Animated.View>
         {offset !== 0 ? <Button label={t('calendar.today')} variant="secondary" onPress={() => setDate(now)} /> : null}
         {streakChip ? (
@@ -216,4 +228,5 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.md, marginBottom: spacing.sm },
   headerText: { flex: 1, gap: spacing.xs },
   eyebrow: { letterSpacing: 1 },
+  marked: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
 });

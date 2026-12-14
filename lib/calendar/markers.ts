@@ -15,13 +15,14 @@ export interface MarkerEntry {
 /**
  * One marker per day with entries. The icon is the one of the latest entry whose mood sits on the
  * day's rounded level; a mixed day without such an entry ("Schlecht" and "Super" make "Ok") takes
- * the icon the level stands for.
+ * the icon the level stands for. Turning points and marked days only count on a day with entries.
  */
 export function buildDayMarkers(
   entries: readonly MarkerEntry[],
   moodIcon: (moodId: number) => IconName | undefined,
   levelIcon: (level: MoodLevel) => IconName,
   turningDates: ReadonlySet<string> = new Set(),
+  markedDates: ReadonlySet<string> = new Set(),
 ): Map<DateString, DayMarker> {
   const latestByDayAndLevel = new Map<string, MarkerEntry>();
   for (const entry of entries) {
@@ -33,7 +34,10 @@ export function buildDayMarkers(
   for (const [date, day] of dayMoods(entries)) {
     const source = latestByDayAndLevel.get(`${date}|${day.level}`);
     const icon = (source && moodIcon(source.mood_id)) ?? levelIcon(day.level);
-    markers.set(date, turningDates.has(date) ? { level: day.level, icon, count: day.count, turning: true } : { level: day.level, icon, count: day.count });
+    const marker: DayMarker = { level: day.level, icon, count: day.count };
+    if (turningDates.has(date)) marker.turning = true;
+    if (markedDates.has(date)) marker.marked = true;
+    markers.set(date, marker);
   }
   return markers;
 }
@@ -64,5 +68,5 @@ export function sameMarker(a: CalendarMarker, b: CalendarMarker): boolean {
     if (!isAhead(a) || !isAhead(b)) return false;
     return a.outlook?.level === b.outlook?.level && a.outlook?.icon === b.outlook?.icon && a.planned.length === b.planned.length && a.planned.every((p, i) => p.icon === b.planned[i]!.icon && p.name === b.planned[i]!.name);
   }
-  return a.level === b.level && a.icon === b.icon && a.count === b.count && !!a.turning === !!b.turning;
+  return a.level === b.level && a.icon === b.icon && a.count === b.count && !!a.turning === !!b.turning && !!a.marked === !!b.marked;
 }

@@ -13,6 +13,7 @@ import { useBackupStatus } from '@/lib/export/useBackupStatus';
 import { useDataTransfer, useManualBackup } from '@/lib/export/useDataTransfer';
 import { keptPhotoNames } from '@/lib/export/undoFile';
 import { undoDay, useImportUndo } from '@/lib/export/useImportUndo';
+import { useHiddenWords } from '@/lib/insights/hiddenWords';
 import { filePhotoStore } from '@/lib/photos/fileStore';
 import { sweepPhotos } from '@/lib/photos/store';
 import { useRateApp } from '@/lib/review/useReviewPrompt';
@@ -48,6 +49,7 @@ export default function MoreScreen() {
   const designFestivals = useSettingsStore((s) => s.settings?.design_festivals ?? true);
   const streaksEnabled = useSettingsStore((s) => s.settings?.streaks_enabled ?? true);
   const summariesEnabled = useSummariesEnabled();
+  const hiddenWords = useHiddenWords().length;
   const colorScheme = useSettingsStore((s) => s.settings?.color_scheme ?? 'system');
   const backup = useBackupStatus();
   const rateApp = useRateApp();
@@ -70,6 +72,12 @@ export default function MoreScreen() {
         <ListRow icon="flag-outline" label={t('settings.turningPoints')} onPress={go('/more/history?turning=1')} />
         <ListRow icon="flask-outline" label={t('experiments.title')} onPress={go('/experiments')} />
         {summariesEnabled ? <ListRow icon="albums-outline" label={t('settings.summaries')} onPress={go('/more/summaries')} /> : null}
+        <ListRow
+          icon="eye-off-outline"
+          label={t('hiddenWords.title')}
+          value={hiddenWords > 0 ? String(hiddenWords) : undefined}
+          onPress={go('/more/words')}
+        />
       </Card>
       <Card>
         <AppText variant="caption" muted>

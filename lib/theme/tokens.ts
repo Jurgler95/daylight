@@ -26,6 +26,8 @@ const light = {
   // `amber`, on `amberSoft` or straight on a page or card.
   amber: '#8A4B00',
   amberSoft: '#FFE9C2',
+  /** A day marked with "Tag markieren": the badge in the calendar, with `textOnAccent` on it. Apart from the accent and the turning point's night blue. */
+  marked: '#6A2BB5',
   // Decorative only (the logo backdrop behind every screen): ring and spiral in pastel blue, the sun
   // in pastel yellow. Text scrolls over them, so they are as light as every text colour, the mood
   // colours included, needs for 4.5:1.
@@ -63,6 +65,7 @@ const dark: Colors = {
   danger: '#FF8F85',
   amber: '#FFC46B',
   amberSoft: '#3B2A10',
+  marked: '#C3A0FF',
   // A shade lighter than the page, and the sun a dim gold, so the backdrop shows without glowing.
   decorMark: '#15223A',
   decorSun: '#231F14',

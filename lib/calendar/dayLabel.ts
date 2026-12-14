@@ -12,6 +12,8 @@ export interface DayMarker {
   count: number;
   /** The day is a turning point; drawn as a small flag. */
   turning?: boolean;
+  /** The day is marked ("Tag markieren"); drawn as a small bookmark. */
+  marked?: boolean;
 }
 
 /**
@@ -44,11 +46,13 @@ export interface DayLabelTexts {
   planned: (names: string) => string;
   /** "Wendepunkt". */
   turning: string;
+  /** "markiert". */
+  marked: string;
 }
 
 /**
  * Screen readers get the same information the drawing carries, in reading order.
- * Example: "Freitag, 25. September, Heute, Gut, 2 Einträge". Future days never say "kein Eintrag";
+ * Example: "Freitag, 25. September, Heute, Gut, 2 Einträge, Wendepunkt, markiert". Future days never say "kein Eintrag";
  * they name the outlook and the plans instead: "Samstag, 3. Oktober, Ausblick Gut, geplant: Familie".
  */
 export function dayAccessibilityLabel(
@@ -67,6 +71,7 @@ export function dayAccessibilityLabel(
     parts.push(texts.mood(marker.level));
     if (marker.count > 1) parts.push(texts.entries(marker.count));
     if (marker.turning) parts.push(texts.turning);
+    if (marker.marked) parts.push(texts.marked);
   } else if (!isFuture) parts.push(texts.noEntry);
   return parts.join(', ');
 }

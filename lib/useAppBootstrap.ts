@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { getDb, runMigrations } from '@/db';
 import { deletePickedCopies } from '@/lib/export/files';
 import { tidyImportUndo } from '@/lib/export/undo';
+import { connectHiddenWords } from '@/lib/insights/hiddenWords';
 import { fileUndoStorage, keptPhotoNames } from '@/lib/export/undoFile';
 import { initialiseLock } from '@/lib/lock';
 import { filePhotoStore } from '@/lib/photos/fileStore';
@@ -39,6 +40,7 @@ export function useAppBootstrap(): Status & { retry: () => void } {
         const fonts = loadIconFonts();
         await runMigrations();
         load();
+        connectHiddenWords();
         // Photos picked in an editor that was then left without saving; nothing else is open yet.
         // A draft the app was ended over keeps its photos until it is saved or discarded.
         // An import undo spares the photos it would bring back, until it is a month old.

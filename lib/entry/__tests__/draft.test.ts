@@ -24,7 +24,7 @@ const saved: EntryDetails = {
 describe('entry draft', () => {
   it('reads a saved entry and gives it back unchanged', () => {
     const draft = draftFromEntry(saved);
-    expect(draft).toEqual({ date: '2026-09-20', time: '20:15', mood_id: 2, activity_ids: [3, 1], scales: { 5: 2 }, note_title: '', note: 'Spaziergang', photos: [], check_ins: {} });
+    expect(draft).toEqual({ date: '2026-09-20', time: '20:15', mood_id: 2, activity_ids: [3, 1], scales: { 5: 2 }, note_title: '', note: 'Spaziergang', photos: [], check_ins: {}, marked: null });
     expect(draftToInput(draft)).toEqual({
       date: '2026-09-20',
       time: '20:15',

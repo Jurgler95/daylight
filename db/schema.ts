@@ -355,6 +355,29 @@ export const summaryHiddenDays = sqliteTable('summary_hidden_days', {
   created_at: timestamps.created_at,
 });
 
+/**
+ * Words the user took out of every word list ("Wort ausblenden"): the most frequent words, the words
+ * of good and less good days, the summaries. Treated like the built-in fillers (`lib/insights/stopwords`).
+ * `word` is the folded form (`fold`), so "Müde" and "mude" are one row; `spelling` is how it was shown
+ * when hidden, for the list under "Mehr". Part of the JSON backup (`hidden_words`, optional).
+ */
+export const hiddenWords = sqliteTable('hidden_words', {
+  word: text('word').primaryKey(),
+  spelling: text('spelling').notNull(),
+  created_at: timestamps.created_at,
+});
+
+/**
+ * Days the user marked ("Tag markieren"), a plain marker each user reads in their own way; the
+ * reason, if any, goes into the note. Belongs to the day, not to an entry, and goes with the last
+ * entry of its day like a turning point (`deleteEntry`, `updateEntry`). Part of the JSON backup
+ * (`marked_days`, optional).
+ */
+export const markedDays = sqliteTable('marked_days', {
+  date: text('date').primaryKey(),
+  created_at: timestamps.created_at,
+});
+
 export type Mood = typeof moods.$inferSelect;
 export type NewMood = typeof moods.$inferInsert;
 export type ActivityGroup = typeof activityGroups.$inferSelect;
@@ -370,6 +393,8 @@ export type Settings = typeof settings.$inferSelect;
 export type HealthDay = typeof healthDays.$inferSelect;
 export type TurningPoint = typeof turningPoints.$inferSelect;
 export type SummaryHiddenDay = typeof summaryHiddenDays.$inferSelect;
+export type HiddenWord = typeof hiddenWords.$inferSelect;
+export type MarkedDay = typeof markedDays.$inferSelect;
 export type Experiment = typeof experiments.$inferSelect;
 export type ExperimentDay = typeof experimentDays.$inferSelect;
 export type EntrySource = (typeof ENTRY_SOURCES)[number];

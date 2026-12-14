@@ -1,0 +1,3 @@
+• Novità: “Segna il giorno” nella voce, e il calendario mostra i giorni segnati con un segnalibro
+• Le parole vuote come “e” o “il” non compaiono più tra le tue parole in nessuna lingua, e puoi nascondere qualsiasi parola tenendola premuta
+• Le immagini condivise indicano dove trovare Daylight

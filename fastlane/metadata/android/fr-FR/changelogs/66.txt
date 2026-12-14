@@ -1,0 +1,3 @@
+• Nouveau : « Marquer le jour » dans une entrée, et le calendrier affiche les jours marqués avec un signet
+• Les mots vides comme « et » ou « le » n’apparaissent plus dans vos mots, quelle que soit la langue, et un appui long masque n’importe quel mot
+• Les images partagées indiquent où trouver Daylight

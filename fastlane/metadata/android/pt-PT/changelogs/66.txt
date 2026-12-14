@@ -1,0 +1,3 @@
+• Novo: “Marcar dia” no registro, e o calendário mostra os dias marcados com um marcador
+• Palavras de preenchimento como “e” ou “o” não aparecem mais nas suas palavras em nenhum idioma, e você pode ocultar qualquer palavra tocando e segurando
+• As imagens compartilhadas agora dizem onde baixar o Daylight

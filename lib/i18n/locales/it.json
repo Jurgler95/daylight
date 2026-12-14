@@ -33,7 +33,8 @@
     "relFuture_many": "Tra {{count}} giorni",
     "editHint": "Apre la voce",
     "planned": "In programma",
-    "plannedHint": "Attività per questo giorno"
+    "plannedHint": "Attività per questo giorno",
+    "markedDay": "Giorno segnato"
   },
   "settings": {
     "title": "Altro",
@@ -59,7 +60,7 @@
     },
     "invalidFile": "File non leggibile",
     "deleteWord": "ELIMINA",
-    "deleteBody": "Tutte le voci, le foto, gli umori, le attività, i piani, le svolte, gli autoesperimenti, i dati sulla salute e le impostazioni verranno eliminati da questo dispositivo.",
+    "deleteBody": "Tutte le voci, le foto, gli umori, le attività, i piani, le svolte, i giorni segnati, gli autoesperimenti, le parole nascoste, i dati sulla salute e le impostazioni verranno eliminati da questo dispositivo.",
     "deleteBackupHint": "Per conservare i tuoi dati, condividi prima un backup.",
     "deleteConfirm": "Scrivi {{word}} per confermare",
     "deleted": "Tutti i dati eliminati",
@@ -207,7 +208,17 @@
     "legendSeveral": "più voci",
     "outlook": "Previsione {{mood}}",
     "planned": "in programma: {{names}}",
-    "legendOutlook": "Previsione"
+    "marked": "segnato",
+    "legendOutlook": "Previsione",
+    "legendMarked": "Segnato"
+  },
+  "hiddenWords": {
+    "title": "Parole nascoste",
+    "hint": "Analisi e riepiloghi non mostrano queste parole. Le parole riempitive come «e» o «the» Daylight le tralascia da solo.",
+    "empty": "Nessuna parola nascosta finora. Tieni premuta una parola in Analisi, o aprila, per nasconderla.",
+    "show": "Mostra di nuovo",
+    "showLabel": "Mostra di nuovo {{word}}",
+    "shown": "«{{word}}» è di nuovo visibile"
   },
   "entry": {
     "newTitle": "Nuova voce",
@@ -232,6 +243,8 @@
     "note": "Nota",
     "date": "Giorno",
     "time": "Ora",
+    "markDay": "Segna il giorno",
+    "markDayHint": "Vale per tutta la giornata. Il motivo puoi scriverlo nella nota.",
     "scaleValue": "{{value}} su {{max}}",
     "scaleLine": "{{name}} {{value}} su {{max}}",
     "scaleEmpty": "Non indicato",
@@ -439,7 +452,8 @@
       "expand": "Ingrandisci",
       "save": "Salva come PNG",
       "share": "Condividi",
-      "footer": "diario dell'umore privato, offline"
+      "footer": "diario dell'umore privato, offline",
+      "footerStores": "gratis su Google Play e F-Droid"
     },
     "weekdays": {
       "title": "Giorni della settimana",
@@ -925,7 +939,13 @@
       "basis": "Confrontato con gli altri giorni con una nota.",
       "mood": "Nei giorni con «{{word}}» in media {{with}} invece di {{without}}",
       "noDays": "Questa parola non compare in nessuna nota",
-      "open": "Apre la pagina di questa parola"
+      "open": "Apre la pagina di questa parola",
+      "hide": "Nascondi parola",
+      "hideHint": "Nasconde la parola in tutti gli elenchi di parole e i riepiloghi",
+      "hideTitle": "Nascondere «{{word}}»?",
+      "hideBody": "La parola non compare più in nessun elenco di parole né in nessun riepilogo. Le tue note restano come sono. Puoi farla tornare in {{more}} › {{list}}.",
+      "hideConfirm": "Nascondi",
+      "hidden": "«{{word}}» nascosta"
     },
     "sleep": {
       "stages": {
@@ -1208,7 +1228,7 @@
   "privacy": {
     "title": "Privacy",
     "intro": "Daylight salva tutto esclusivamente su questo dispositivo.",
-    "stored": "Vengono salvati: le voci con umore, attività, scale, note e foto, i tuoi umori, attività, gruppi e scale, le attività in programma, le svolte e le tue impostazioni.",
+    "stored": "Vengono salvati: le voci con umore, attività, scale, note e foto, i tuoi umori, attività, gruppi e scale, le attività in programma, le svolte, i giorni segnati, le parole nascoste e le tue impostazioni.",
     "network": "Nessun account, nessun server, nessun tracciamento, nessuna pubblicità. L'app non chiede l'autorizzazione per Internet e non può inviare nulla.",
     "leave": "I dati lasciano il dispositivo solo quando sei tu a condividere o salvare un backup o un'esportazione CSV.",
     "noCloudBackup": "L'app è esclusa dal backup automatico di Android e dal trasferimento su un nuovo telefono. Così le tue voci non finiscono nel tuo account Google e non vengono copiate quando configuri un nuovo dispositivo. Il prezzo: se disinstalli l'app o cambi dispositivo, spariscono, a meno che tu non abbia un backup tuo. Dopo 60 giorni senza backup, Oggi te lo ricorda.",

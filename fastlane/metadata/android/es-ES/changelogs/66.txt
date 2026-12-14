@@ -1,0 +1,3 @@
+• Nuevo: “Marcar día” en la entrada, y el calendario muestra los días marcados con un marcador
+• Las palabras de relleno como “y” o “el” ya no aparecen en tus palabras en ningún idioma, y puedes ocultar cualquier palabra manteniéndola pulsada
+• Las imágenes compartidas indican dónde conseguir Daylight

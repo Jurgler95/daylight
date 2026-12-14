@@ -35,7 +35,8 @@
     "relFuture_other": "Za {{count}} dnia",
     "editHint": "Otwiera wpis",
     "planned": "Zaplanowane",
-    "plannedHint": "Aktywności na ten dzień"
+    "plannedHint": "Aktywności na ten dzień",
+    "markedDay": "Oznaczony dzień"
   },
   "settings": {
     "title": "Więcej",
@@ -62,7 +63,7 @@
     },
     "invalidFile": "Nie można odczytać pliku",
     "deleteWord": "USUŃ",
-    "deleteBody": "Wszystkie wpisy, zdjęcia, nastroje, aktywności, plany, punkty zwrotne, eksperymenty na sobie, dane o zdrowiu i ustawienia zostaną usunięte z tego urządzenia.",
+    "deleteBody": "Wszystkie wpisy, zdjęcia, nastroje, aktywności, plany, punkty zwrotne, oznaczone dni, eksperymenty na sobie, ukryte słowa, dane o zdrowiu i ustawienia zostaną usunięte z tego urządzenia.",
     "deleteBackupHint": "Aby zachować swoje dane, najpierw udostępnij kopię zapasową.",
     "deleteConfirm": "Wpisz {{word}}, aby potwierdzić",
     "deleted": "Wszystkie dane usunięte",
@@ -222,7 +223,17 @@
     "legendSeveral": "kilka wpisów",
     "outlook": "Prognoza: {{mood}}",
     "planned": "zaplanowane: {{names}}",
-    "legendOutlook": "Prognoza"
+    "marked": "oznaczony",
+    "legendOutlook": "Prognoza",
+    "legendMarked": "Oznaczony"
+  },
+  "hiddenWords": {
+    "title": "Ukryte słowa",
+    "hint": "Wgląd i podsumowania nie pokazują tych słów. Słowa wypełniające, takie jak „i” czy „the”, Daylight pomija sam.",
+    "empty": "Nie ukryto jeszcze żadnego słowa. Przytrzymaj słowo w zakładce Wgląd albo je otwórz, aby je ukryć.",
+    "show": "Pokaż ponownie",
+    "showLabel": "Pokaż ponownie {{word}}",
+    "shown": "„{{word}}” jest znów widoczne"
   },
   "entry": {
     "newTitle": "Nowy wpis",
@@ -248,6 +259,8 @@
     "note": "Notatka",
     "date": "Dzień",
     "time": "Godzina",
+    "markDay": "Oznacz dzień",
+    "markDayHint": "Dotyczy całego dnia. Powód możesz wpisać w notatce.",
     "scaleValue": "{{value}} z {{max}}",
     "scaleLine": "{{name}} {{value}} z {{max}}",
     "scaleEmpty": "Nie ustawiono",
@@ -468,7 +481,8 @@
       "expand": "Powiększ",
       "save": "Zapisz jako PNG",
       "share": "Udostępnij",
-      "footer": "prywatny dziennik nastroju, offline"
+      "footer": "prywatny dziennik nastroju, offline",
+      "footerStores": "za darmo w Google Play i F-Droid"
     },
     "weekdays": {
       "title": "Dni tygodnia",
@@ -969,7 +983,13 @@
       "basis": "W porównaniu z pozostałymi dniami z notatką.",
       "mood": "W dni ze słowem „{{word}}” średnio {{with}} zamiast {{without}}",
       "noDays": "Tego słowa nie ma w żadnej notatce",
-      "open": "Otwiera stronę tego słowa"
+      "open": "Otwiera stronę tego słowa",
+      "hide": "Ukryj słowo",
+      "hideHint": "Ukrywa słowo we wszystkich listach słów i podsumowaniach",
+      "hideTitle": "Ukryć „{{word}}”?",
+      "hideBody": "Słowo nie pojawi się już w żadnej liście słów ani w żadnym podsumowaniu. Twoje notatki zostają bez zmian. Przywrócisz je w {{more}} › {{list}}.",
+      "hideConfirm": "Ukryj",
+      "hidden": "Ukryto „{{word}}”"
     },
     "sleep": {
       "stages": {
@@ -1260,7 +1280,7 @@
   "privacy": {
     "title": "Prywatność",
     "intro": "Daylight zapisuje wszystko wyłącznie na tym urządzeniu.",
-    "stored": "Zapisywane są: wpisy z nastrojem, aktywnościami, skalami, notatkami i zdjęciami, Twoje nastroje, aktywności, grupy i skale, zaplanowane aktywności, punkty zwrotne i Twoje ustawienia.",
+    "stored": "Zapisywane są: wpisy z nastrojem, aktywnościami, skalami, notatkami i zdjęciami, Twoje nastroje, aktywności, grupy i skale, zaplanowane aktywności, punkty zwrotne, oznaczone dni, ukryte słowa i Twoje ustawienia.",
     "network": "Bez kont, bez serwerów, bez analityki, bez reklam. Aplikacja nie prosi o uprawnienie do internetu i nie może niczego wysłać.",
     "leave": "Dane opuszczają urządzenie tylko wtedy, gdy samodzielnie udostępnisz lub zapiszesz kopię zapasową albo eksport CSV.",
     "noCloudBackup": "Aplikacja jest wyłączona z automatycznej kopii zapasowej Androida i z przenoszenia na nowy telefon. Twoje wpisy nie trafiają więc na konto Google ani nie są kopiowane przy konfiguracji nowego urządzenia. Cena: po odinstalowaniu lub zmianie urządzenia znikną, jeśli nie masz własnej kopii zapasowej. Po 60 dniach bez kopii zapasowej zakładka Dziś Ci o tym przypomni.",

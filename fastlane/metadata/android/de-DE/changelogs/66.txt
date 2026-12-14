@@ -1,0 +1,3 @@
+• Neu: „Tag markieren“ im Eintrag, markierte Tage zeigt der Kalender mit einem Lesezeichen
+• Füllwörter wie „and“ oder „le“ fehlen jetzt in allen Sprachen bei den Wörtern, und eigene Wörter blendest du mit langem Drücken aus
+• Geteilte Bilder sagen jetzt, wo es Daylight gibt
