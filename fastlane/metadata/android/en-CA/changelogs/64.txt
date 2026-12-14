@@ -1,0 +1,5 @@
+• Even very large backups with many photos can be imported, with a progress bar
+• A new entry can take over the activities and values of today’s last entry with one tap
+• The calendar goes back a whole year, and “Fill in an earlier day” lets you pick any day
+• The mood report can cover the whole diary (period “All”)
+• Adding photos works reliably again, and cards no longer overlap without system animations

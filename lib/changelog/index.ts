@@ -41,6 +41,83 @@ export function changesIn(release: Release, language: Language): string[] {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.6.0',
+    store: true,
+    date: '2026-12-14',
+    changes: {
+      de: [
+        'Auch sehr große Sicherungen mit vielen Fotos lassen sich importieren, mit Fortschrittsanzeige',
+        'Ein neuer Eintrag kann mit einem Tipp die Aktivitäten und Werte des letzten Eintrags von heute übernehmen',
+        'Im Kalender kannst du ein ganzes Jahr zurückblättern und mit „Früheren Tag nachtragen“ jeden Tag wählen',
+        'Der Stimmungsbericht kann das ganze Tagebuch umfassen (Zeitraum „Alles“)',
+        'Fotos lassen sich wieder zuverlässig hinzufügen, und Karten überlappen ohne Systemanimationen nicht mehr',
+      ],
+      en: [
+        'Even very large backups with many photos can be imported, with a progress bar',
+        'A new entry can take over the activities and values of today’s last entry with one tap',
+        'The calendar goes back a whole year, and “Fill in an earlier day” lets you pick any day',
+        'The mood report can cover the whole diary (period “All”)',
+        'Adding photos works reliably again, and cards no longer overlap without system animations',
+      ],
+      es: [
+        'Ahora se pueden importar copias de seguridad muy grandes con muchas fotos, con barra de progreso',
+        'Una nueva entrada puede usar con un toque las actividades y valores de la última entrada de hoy',
+        'El calendario llega a un año atrás, y con “Completar un día anterior” puedes elegir cualquier día',
+        'El informe del estado de ánimo puede abarcar todo el diario (periodo “Todo”)',
+        'Añadir fotos vuelve a funcionar siempre, y las tarjetas ya no se superponen sin animaciones del sistema',
+      ],
+      pt: [
+        'Backups muito grandes com muitas fotos agora podem ser importados, com barra de progresso',
+        'Um novo registro pode usar com um toque as atividades e valores do último registro de hoje',
+        'O calendário volta um ano inteiro, e com “Preencher um dia anterior” você escolhe qualquer dia',
+        'O relatório de humor pode abranger todo o diário (período “Tudo”)',
+        'Adicionar fotos voltou a funcionar sempre, e os cartões não se sobrepõem mais sem animações do sistema',
+      ],
+      fr: [
+        'Même les très grandes sauvegardes avec beaucoup de photos s’importent, avec une barre de progression',
+        'Une nouvelle saisie peut reprendre d’un geste les activités et valeurs de la dernière saisie du jour',
+        'Le calendrier remonte une année entière, et « Compléter un jour passé » permet de choisir n’importe quel jour',
+        'Le rapport d’humeur peut couvrir tout le journal (période « Tout »)',
+        'L’ajout de photos refonctionne à chaque fois, et les cartes ne se chevauchent plus sans animations du système',
+      ],
+      it: [
+        'Ora si possono importare anche backup molto grandi con tante foto, con barra di avanzamento',
+        'Una nuova annotazione può riprendere con un tocco le attività e i valori dell’ultima annotazione di oggi',
+        'Il calendario torna indietro di un anno intero, e con “Compila un giorno passato” puoi scegliere qualsiasi giorno',
+        'Il report dell’umore può coprire tutto il diario (periodo “Tutto”)',
+        'Aggiungere foto funziona di nuovo sempre, e le schede non si sovrappongono più senza animazioni di sistema',
+      ],
+      nl: [
+        'Ook heel grote back-ups met veel foto’s kun je importeren, met een voortgangsbalk',
+        'Een nieuwe registratie kan met één tik de activiteiten en waarden van de laatste registratie van vandaag overnemen',
+        'De kalender gaat een heel jaar terug, en met „Eerdere dag invullen” kies je elke dag',
+        'Het stemmingsrapport kan het hele dagboek beslaan (periode „Alles”)',
+        'Foto’s toevoegen werkt weer altijd, en kaarten overlappen niet meer zonder systeemanimaties',
+      ],
+      pl: [
+        'Można teraz importować nawet bardzo duże kopie zapasowe z wieloma zdjęciami, z paskiem postępu',
+        'Nowy wpis może jednym dotknięciem przejąć aktywności i wartości z ostatniego dzisiejszego wpisu',
+        'Kalendarz sięga cały rok wstecz, a „Uzupełnij wcześniejszy dzień” pozwala wybrać dowolny dzień',
+        'Raport nastroju może obejmować cały dziennik (okres „Wszystko”)',
+        'Dodawanie zdjęć znów działa niezawodnie, a karty nie nachodzą na siebie bez animacji systemowych',
+      ],
+      tr: [
+        'Çok sayıda fotoğraf içeren çok büyük yedekler de artık ilerleme çubuğuyla içe aktarılabiliyor',
+        'Yeni bir kayıt, bugünün son kaydındaki etkinlikleri ve değerleri tek dokunuşla alabiliyor',
+        'Takvim bir yıl geriye gidiyor ve “Önceki bir günü doldur” ile istediğin günü seçebiliyorsun',
+        'Ruh hali raporu tüm günlüğü kapsayabiliyor (“Tümü” dönemi)',
+        'Fotoğraf eklemek yine her zaman çalışıyor ve kartlar sistem animasyonları kapalıyken üst üste binmiyor',
+      ],
+      id: [
+        'Cadangan yang sangat besar dengan banyak foto kini bisa diimpor, dengan bilah kemajuan',
+        'Catatan baru bisa memakai aktivitas dan nilai dari catatan terakhir hari ini dengan sekali ketuk',
+        'Kalender mundur hingga setahun penuh, dan dengan “Isi hari sebelumnya” kamu bisa memilih hari mana pun',
+        'Laporan suasana hati bisa mencakup seluruh jurnal (periode “Semua”)',
+        'Menambahkan foto kembali selalu berhasil, dan kartu tidak lagi tumpang tindih tanpa animasi sistem',
+      ],
+    },
+  },
+  {
     version: '1.5.2',
     date: '2026-12-13',
     changes: {

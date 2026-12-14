@@ -1,0 +1,5 @@
+• Ora si possono importare anche backup molto grandi con tante foto, con barra di avanzamento
+• Una nuova annotazione può riprendere con un tocco le attività e i valori dell’ultima annotazione di oggi
+• Il calendario torna indietro di un anno intero, e con “Compila un giorno passato” puoi scegliere qualsiasi giorno
+• Il report dell’umore può coprire tutto il diario (periodo “Tutto”)
+• Aggiungere foto funziona di nuovo sempre, e le schede non si sovrappongono più senza animazioni di sistema

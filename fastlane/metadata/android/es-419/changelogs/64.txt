@@ -1,0 +1,5 @@
+• Ahora se pueden importar copias de seguridad muy grandes con muchas fotos, con barra de progreso
+• Una nueva entrada puede usar con un toque las actividades y valores de la última entrada de hoy
+• El calendario llega a un año atrás, y con “Completar un día anterior” puedes elegir cualquier día
+• El informe del estado de ánimo puede abarcar todo el diario (periodo “Todo”)
+• Añadir fotos vuelve a funcionar siempre, y las tarjetas ya no se superponen sin animaciones del sistema

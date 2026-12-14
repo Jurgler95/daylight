@@ -1,0 +1,5 @@
+• Można teraz importować nawet bardzo duże kopie zapasowe z wieloma zdjęciami, z paskiem postępu
+• Nowy wpis może jednym dotknięciem przejąć aktywności i wartości z ostatniego dzisiejszego wpisu
+• Kalendarz sięga cały rok wstecz, a „Uzupełnij wcześniejszy dzień” pozwala wybrać dowolny dzień
+• Raport nastroju może obejmować cały dziennik (okres „Wszystko”)
+• Dodawanie zdjęć znów działa niezawodnie, a karty nie nachodzą na siebie bez animacji systemowych
