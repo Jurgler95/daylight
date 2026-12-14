@@ -1,0 +1,1 @@
+• Les icônes restent immobiles quand vous changez d’onglet et les boutons réagissent plus vite au toucher

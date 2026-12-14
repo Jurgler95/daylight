@@ -1,0 +1,1 @@
+• Sekme değiştirirken simgeler sabit kalır ve düğmeler dokunuşa daha hızlı tepki verir

@@ -41,6 +41,23 @@ export function changesIn(release: Release, language: Language): string[] {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.6.1',
+    store: true,
+    date: '2026-12-14',
+    changes: {
+      de: ['Beim Tabwechsel bleibt das Symbol ruhig, und Schaltflächen geben beim Antippen schneller sichtbare Rückmeldung'],
+      en: ['Tab icons stay still when you switch tabs, and buttons give quicker visual feedback when tapped'],
+      es: ['Los iconos se mantienen quietos al cambiar de pestaña y los botones responden antes al tocarlos'],
+      pt: ['Os ícones ficam parados ao trocar de aba, e os botões respondem mais rápido ao toque'],
+      fr: ['Les icônes restent immobiles quand vous changez d’onglet et les boutons réagissent plus vite au toucher'],
+      it: ['Le icone restano ferme quando cambi scheda e i pulsanti reagiscono più rapidamente al tocco'],
+      nl: ['De pictogrammen blijven op hun plek als je van tabblad wisselt en knoppen reageren sneller op aanraking'],
+      pl: ['Ikony pozostają nieruchome przy zmianie karty, a przyciski szybciej reagują na dotyk'],
+      tr: ['Sekme değiştirirken simgeler sabit kalır ve düğmeler dokunuşa daha hızlı tepki verir'],
+      id: ['Ikon tetap diam saat kamu berpindah tab, dan tombol merespons lebih cepat saat diketuk'],
+    },
+  },
+  {
     version: '1.6.0',
     store: true,
     date: '2026-12-14',

@@ -1,0 +1,1 @@
+• Tab icons stay still when you switch tabs, and buttons give quicker visual feedback when tapped

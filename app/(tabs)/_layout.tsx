@@ -1,9 +1,8 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
-import { Fragment, useEffect, type ComponentProps } from 'react';
+import { Fragment, type ComponentProps } from 'react';
 import { StyleSheet, Text, View, type ColorValue } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { haptics } from '@/lib/haptics';
@@ -111,18 +110,14 @@ export default function TabsLayout() {
   );
 }
 
-/** Sits on a blue pill and gives a bouncy hop when its tab becomes the active one. */
+/**
+ * Sits on a blue pill when its tab is the active one. No hop: tabs are switched dozens of times a day,
+ * and motion paid that often turns into waiting. The pill and the filled icon already show the change.
+ */
 function TabIcon({ name, color, focused, pill }: { name: Icon; color: ColorValue; focused: boolean; pill: string }) {
-  const scale = useSharedValue(1);
-  useEffect(() => {
-    if (focused) scale.value = withSequence(withTiming(1.25, { duration: 90 }), withSpring(1, { damping: 6, stiffness: 260 }));
-  }, [focused, scale]);
-  const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   return (
     <View style={[styles.pill, focused && { backgroundColor: pill }]}>
-      <Animated.View style={animated}>
-        <Ionicons name={name} size={24} color={color} />
-      </Animated.View>
+      <Ionicons name={name} size={24} color={color} />
     </View>
   );
 }
