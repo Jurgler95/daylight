@@ -11,7 +11,7 @@ const day = {
   sky: ['#74B4F6', '#A9D3FB', '#DCEEFF', '#FFF3CF'] as readonly [string, string, string, string],
   cloud: '#FFFFFF',
   /** The sunshine behind the envelope: nearly white, a real yellow turns the blue below it to grey. */
-  glow: '#FFF7D6',
+  glow: '#FFFAE6',
   /** Text straight on the sky. */
   text: '#13213A',
   textSoft: '#263A5C',
@@ -21,12 +21,14 @@ const day = {
   envelopeInside: '#CFE2FA',
   envelopeEdge: '#9CC0EE',
   onEnvelope: '#13213A',
+  /** The blank back of the folded letter. */
+  paperBack: '#FFFFFF',
   /** The seal: a small sun with the spiral of the logo. */
   sun: '#FFC93C',
   sunEdge: '#E8920C',
   sunMark: '#6B3A00',
   /** What the sun sets free when it breaks. */
-  light: '#FFF6D6',
+  light: '#FFEBA8',
   /** Shadows and the dark side of folded paper. */
   shade: '#0B2A55',
 };
@@ -47,6 +49,8 @@ export const SKY_DARK: SkyColors = {
   envelopeInside: '#8CA5C9',
   envelopeEdge: '#7F9AC2',
   onEnvelope: '#13213A',
+  // Lighter than the card it is the back of, or it would look like a hole in the envelope.
+  paperBack: '#3D5984',
   sun: '#F3BC45',
   sunEdge: '#C97F12',
   sunMark: '#5A3000',

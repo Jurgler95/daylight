@@ -1,5 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { StyleSheet, type PressableProps, type ViewStyle } from 'react-native';
+import type { Ref } from 'react';
+import { StyleSheet, type PressableProps, type View, type ViewStyle } from 'react-native';
 
 import { haptics } from '@/lib/haptics';
 import { TOUCH_TARGET, radius, spacing, useTheme } from '@/lib/theme';
@@ -11,6 +12,7 @@ interface Props extends Omit<PressableProps, 'children' | 'style'> {
   label: string;
   variant?: 'primary' | 'secondary' | 'ghost';
   style?: ViewStyle;
+  ref?: Ref<View>;
 }
 
 export function Button({ label, variant = 'primary', disabled, style, onPress, accessibilityLabel = label, ...rest }: Props) {

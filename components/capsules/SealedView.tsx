@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AccessibilityInfo, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, StyleSheet, View, type ViewStyle } from 'react-native';
+import type { AnimatedStyle } from 'react-native-reanimated';
 
 import { AppText, Button } from '@/components/ui';
 import type { ClosedCapsule } from '@/db/repositories/capsules';
@@ -10,24 +11,64 @@ import { spacing } from '@/lib/theme';
 
 import { Envelope, useEnvelopeWidth } from './Envelope';
 import { EnvelopeStage } from './EnvelopeStage';
+import { LetterScene, useLetterPose, useWordsStyle } from './LetterScene';
 import { useSky } from './sky';
+import type { Scene } from './useScene';
+
+interface Props {
+  capsule: ClosedCapsule;
+  onDone: () => void;
+}
 
 /** Right after sealing: the envelope with its day, whether to be told, and "Fertig". Nothing leaves by itself. */
-export function SealedView({ capsule, onDone }: { capsule: ClosedCapsule; onDone: () => void }) {
+export function SealedView({ capsule, onDone }: Props) {
+  const width = useEnvelopeWidth();
+  return <Sealed capsule={capsule} onDone={onDone} settled envelope={<Envelope width={width} date={formatDayMonthYear(capsule.open_on)} />} />;
+}
+
+/** The same picture, reached by folding the letter and sealing the envelope before one's eyes. */
+export function SealingView({ capsule, onDone, scene, letter }: Props & { scene: Scene; letter: ReactNode }) {
+  const width = useEnvelopeWidth();
+  const { pose, setPlaces } = useLetterPose(scene, 'seal');
+  const wordsStyle = useWordsStyle(pose);
+  return (
+    <Sealed
+      capsule={capsule}
+      onDone={onDone}
+      settled={scene.phase === 'over'}
+      wordsStyle={wordsStyle}
+      envelope={
+        <LetterScene
+          scene={scene}
+          kind="seal"
+          width={width}
+          date={formatDayMonthYear(capsule.open_on)}
+          // Taken out as soon as it is sealed: nothing of it stays behind the envelope.
+          letter={scene.phase === 'running' ? letter : null}
+          pose={pose}
+          onPlaces={setPlaces}
+        />
+      }
+    />
+  );
+}
+
+function Sealed({ capsule, onDone, settled, envelope, wordsStyle }: Props & { settled: boolean; envelope: ReactNode; wordsStyle?: AnimatedStyle<ViewStyle> }) {
   const { t } = useTranslation();
   const sky = useSky();
-  const width = useEnvelopeWidth();
   const date = formatDayMonthYear(capsule.open_on);
   const announced = useRef(false);
+  const button = useRef<View>(null);
 
   useEffect(() => {
-    if (announced.current) return;
+    if (!settled || announced.current) return;
     announced.current = true;
     AccessibilityInfo.announceForAccessibility(t('capsules.seal.announce', { date }));
-  }, [t, date]);
+    if (button.current) AccessibilityInfo.sendAccessibilityEvent(button.current, 'focus');
+  }, [settled, t, date]);
 
   return (
-    <EnvelopeStage envelope={<Envelope width={width} date={date} />}>
+    <EnvelopeStage envelope={envelope} wordsStyle={wordsStyle}>
       <AppText variant="title" color={sky.text} accessibilityRole="header" style={styles.centered}>
         {t('capsules.seal.done')}
       </AppText>
@@ -35,7 +76,7 @@ export function SealedView({ capsule, onDone }: { capsule: ClosedCapsule; onDone
         {t('capsules.opensOn', { date })}
       </AppText>
       <PermissionQuestion />
-      <Button label={t('capsules.seal.finish')} onPress={onDone} style={styles.done} />
+      <Button ref={button} label={t('capsules.seal.finish')} onPress={onDone} style={styles.done} />
     </EnvelopeStage>
   );
 }

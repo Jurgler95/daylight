@@ -33,6 +33,7 @@ jest.mock('expo-router', () => ({
   useNavigation: () => ({ isFocused: () => true, dispatch: jest.fn() }),
   useFocusEffect: (effect: () => void) => require('react').useEffect(effect, [effect]),
 }));
+jest.mock('expo-router/react-navigation', () => ({ usePreventRemove: () => undefined }));
 let mockDb: Database | null = null;
 jest.mock('@/db/client', () => ({ getDb: () => mockDb, DATABASE_NAME: 'test.db' }));
 jest.mock('@/lib/dates/useToday', () => ({ useToday: () => '2026-12-22' }));
@@ -67,6 +68,12 @@ function letter(patch: Partial<NewCapsule> = {}, writtenOn = YEAR_AGO) {
   return capsule;
 }
 const press = (target: ReturnType<typeof screen.getByText>) => act(async () => fireEvent.press(target));
+
+/** Lets a scene start, end and give the last picture free; its clock itself runs in `useScene.test.tsx`. */
+const sceneOver = async () => {
+  // One wait each for the start, the end and the guard: `act` hands on a new state only when it ends.
+  for (const ms of [60, 60, 300]) await act(async () => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+};
 
 let alert: jest.SpyInstance;
 /** Presses the button `label` of the question on screen. */
@@ -106,7 +113,11 @@ describe('writing', () => {
 
     expect(listCapsules(mockDb!)).toMatchObject([{ open_on: '2027-12-22', opened_at: null }]);
     expect(mockStorage.text).toBeNull();
+    // While the scene runs nothing of the last picture can be reached.
+    expect(screen.queryByLabelText('Fertig')).toBeNull();
+    await sceneOver();
     expect(screen.getByText('Dein Brief ist unterwegs')).toBeTruthy();
+    expect(JSON.stringify(screen.toJSON())).not.toMatch(SECRETS);
     expect(screen.queryByText(BROKEN)).toBeNull();
     await press(screen.getByLabelText('Ja, bitte'));
     expect(mockAsk).toHaveBeenCalledWith('Post von dir');
@@ -158,6 +169,8 @@ describe('a letter', () => {
     await render(<CapsuleScreen />);
     expect(JSON.stringify(screen.toJSON())).not.toMatch(SECRETS);
     await press(screen.getByLabelText('Brief vom 20. Dezember 2025, da'));
+    expect(screen.queryByLabelText('Antworten')).toBeNull();
+    await sceneOver();
     expect(screen.getByText('Geheimer Brief')).toBeTruthy();
     expect(screen.queryByText(BROKEN)).toBeNull();
 

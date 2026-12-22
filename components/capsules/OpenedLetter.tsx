@@ -1,8 +1,9 @@
 import { router } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type PropsWithChildren } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { AccessibilityInfo, Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View, type ViewStyle } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
+import Animated, { useAnimatedStyle, useSharedValue, type AnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, Button, Card } from '@/components/ui';
@@ -19,10 +20,13 @@ import { mutate, useQuery } from '@/lib/store/dataVersion';
 import { useSelectedDayStore } from '@/lib/store/selectedDay';
 import { MAX_FONT_SCALE, radius, spacing, TOUCH_TARGET, useTheme } from '@/lib/theme';
 
+import { faceText, useLetterSize } from './FoldedLetter';
 import { LetterBar } from './LetterBar';
 import { LetterPhotos } from './LetterPhotos';
 import { Postmark } from './Postmark';
+import { OPEN_SCRIPT, OPEN_STEPS, partStep, progressAt } from './script';
 import { LARGE_FONT_SCALE, LETTER_TEXT } from './sky';
+import type { Scene } from './useScene';
 
 /** The day a letter was opened, on this phone's calendar. */
 export function openedOn(capsule: OpenedCapsule): DateString {
@@ -33,7 +37,7 @@ export function openedOn(capsule: OpenedCapsule): DateString {
 const unbroken = (date: DateString) => formatDayMonthYear(date).replace(/ /g, '\u00A0');
 
 /** The top of an opened letter: when it was written, which leads to that day, and the postmark. */
-export function LetterHead({ capsule, today }: { capsule: OpenedCapsule; today: DateString }) {
+export function LetterHead({ capsule, today, stampStyle }: { capsule: OpenedCapsule; today: DateString; stampStyle?: AnimatedStyle<ViewStyle> }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { fontScale } = useWindowDimensions();
@@ -67,22 +71,60 @@ export function LetterHead({ capsule, today }: { capsule: OpenedCapsule; today: 
           />
         ) : null}
       </View>
-      <View style={styles.postmark}>
+      <Animated.View style={[styles.postmark, stampStyle]}>
         <Postmark
           written={formatShortWithYear(capsule.written_on)}
           opened={formatShortWithYear(opened)}
           label={t('capsules.letter.stamp', { written: formatDayMonthYear(capsule.written_on), opened: formatDayMonthYear(opened) })}
         />
-      </View>
+      </Animated.View>
     </View>
   );
 }
 
+/** What the folded letter shows while it is opened: the same head and text in the same places, not stamped yet. */
+export function LetterFace({ capsule, today }: { capsule: OpenedCapsule; today: DateString }) {
+  const { colors } = useTheme();
+  return (
+    <>
+      <LetterHead capsule={capsule} today={today} stampStyle={styles.unstamped} />
+      <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[LETTER_TEXT, { color: colors.text }]}>
+        {faceText(capsule.body)}
+      </Text>
+    </>
+  );
+}
+
+interface Props {
+  capsule: OpenedCapsule;
+  today: DateString;
+  /** The scene that leads here: the postmark lands and the parts below arrive with its clock. */
+  scene?: Scene;
+}
+
 /** An opened letter to read, with everything to tick off and answer, and "Antworten" at the end. */
-export function OpenedLetter({ capsule, today }: { capsule: OpenedCapsule; today: DateString }) {
+export function OpenedLetter({ capsule, today, scene }: Props) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const { height } = useLetterSize();
+  const body = useRef<Text>(null);
+  // Without a scene the letter simply lies there, as after its end.
+  const still = useSharedValue(1);
+  const clock = scene?.clock ?? still;
+  const { duration } = OPEN_SCRIPT;
+  const stampStyle = useAnimatedStyle(() => {
+    const landed = progressAt(clock.value * duration, OPEN_STEPS.stamp);
+    return { opacity: Math.min(1, landed * 2), transform: [{ scale: 1.4 - 0.4 * landed }] };
+  });
+  const arrived = scene?.phase === 'over';
+  useEffect(() => {
+    if (arrived && body.current) AccessibilityInfo.sendAccessibilityEvent(body.current, 'focus');
+  }, [arrived]);
+
+  // One after the other, without a gap for what this letter does not have.
+  const order = [capsule.photos.length > 0, capsule.predictions.length > 0, capsule.questions.length > 0];
+  const place = (index: number) => order.slice(0, index).filter(Boolean).length;
 
   return (
     <View style={styles.page}>
@@ -92,44 +134,60 @@ export function OpenedLetter({ capsule, today }: { capsule: OpenedCapsule; today
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xxl }]}
       >
-        <Card style={styles.sheet}>
-          <LetterHead capsule={capsule} today={today} />
-          <Text selectable maxFontSizeMultiplier={MAX_FONT_SCALE} style={[LETTER_TEXT, { color: colors.text }]}>
+        <Card style={[styles.sheet, { minHeight: height }]}>
+          <LetterHead capsule={capsule} today={today} stampStyle={stampStyle} />
+          <Text ref={body} selectable maxFontSizeMultiplier={MAX_FONT_SCALE} style={[LETTER_TEXT, { color: colors.text }]}>
             {capsule.body}
           </Text>
           {capsule.photos.length > 0 ? (
-            <View style={styles.photos}>
+            <Part clock={clock} index={place(0)} style={styles.photos}>
               <LetterPhotos photos={capsule.photos} />
-            </View>
+            </Part>
           ) : null}
         </Card>
 
         {capsule.predictions.length > 0 ? (
-          <Card style={styles.items}>
-            <AppText variant="headline" accessibilityRole="header">
-              {t('capsules.predictions')}
-            </AppText>
-            {capsule.predictions.map((prediction) => (
-              <Prediction key={prediction.id} prediction={prediction} />
-            ))}
-          </Card>
+          <Part clock={clock} index={place(1)}>
+            <Card style={styles.items}>
+              <AppText variant="headline" accessibilityRole="header">
+                {t('capsules.predictions')}
+              </AppText>
+              {capsule.predictions.map((prediction) => (
+                <Prediction key={prediction.id} prediction={prediction} />
+              ))}
+            </Card>
+          </Part>
         ) : null}
 
         {capsule.questions.length > 0 ? (
-          <Card style={styles.items}>
-            <AppText variant="headline" accessibilityRole="header">
-              {t('capsules.questions')}
-            </AppText>
-            {capsule.questions.map((question) => (
-              <Question key={question.id} question={question} />
-            ))}
-          </Card>
+          <Part clock={clock} index={place(2)}>
+            <Card style={styles.items}>
+              <AppText variant="headline" accessibilityRole="header">
+                {t('capsules.questions')}
+              </AppText>
+              {capsule.questions.map((question) => (
+                <Question key={question.id} question={question} />
+              ))}
+            </Card>
+          </Part>
         ) : null}
 
-        <Button label={t('capsules.letter.reply')} onPress={() => router.push({ pathname: '/capsule/new', params: { reply: String(capsule.id) } })} />
+        <Part clock={clock} index={place(3)}>
+          <Button label={t('capsules.letter.reply')} onPress={() => router.push({ pathname: '/capsule/new', params: { reply: String(capsule.id) } })} />
+        </Part>
       </KeyboardAwareScrollView>
     </View>
   );
+}
+
+/** Rises in at its turn once the postmark has landed. */
+function Part({ clock, index, style, children }: PropsWithChildren<{ clock: SharedValue<number>; index: number; style?: ViewStyle }>) {
+  const { duration } = OPEN_SCRIPT;
+  const arriving = useAnimatedStyle(() => {
+    const progress = progressAt(clock.value * duration, partStep(index));
+    return { opacity: progress, transform: [{ translateY: 12 * (1 - progress) }] };
+  });
+  return <Animated.View style={[style, arriving]}>{children}</Animated.View>;
 }
 
 /** A line at the head of the letter that leads somewhere. */
@@ -242,6 +300,7 @@ const styles = StyleSheet.create({
   headText: { flex: 1 },
   // Out into the margin a little, as a stamp never sits straight.
   postmark: { alignSelf: 'flex-start', marginLeft: 'auto', marginTop: -spacing.sm, marginRight: -spacing.md },
+  unstamped: { opacity: 0 },
   link: { minHeight: TOUCH_TARGET, justifyContent: 'center' },
   photos: { marginTop: spacing.xl },
   items: { gap: spacing.lg },

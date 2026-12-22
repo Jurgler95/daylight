@@ -1,20 +1,24 @@
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AccessibilityInfo, Alert, Keyboard, StyleSheet, TextInput, View } from 'react-native';
+import { AccessibilityInfo, Alert, Keyboard, StyleSheet, Text, TextInput, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import Animated, { FadeIn, FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Crossfade } from '@/components/capsules/Crossfade';
+import { faceText } from '@/components/capsules/FoldedLetter';
 import { ItemsField } from '@/components/capsules/ItemsField';
 import { LetterBar, LetterGround, RoundButton } from '@/components/capsules/LetterBar';
 import { LetterPhotos } from '@/components/capsules/LetterPhotos';
+import { SceneView, SkipLayer } from '@/components/capsules/SceneView';
+import { SEAL_SCRIPT } from '@/components/capsules/script';
 import { SealButton } from '@/components/capsules/SealButton';
-import { SealedView } from '@/components/capsules/SealedView';
+import { SealedView, SealingView } from '@/components/capsules/SealedView';
 import { LETTER_TEXT } from '@/components/capsules/sky';
 import { SkyBackdrop } from '@/components/capsules/SkyBackdrop';
 import { TermPicker } from '@/components/capsules/TermPicker';
+import { useScene } from '@/components/capsules/useScene';
 import { AppText, Button, Card } from '@/components/ui';
 import { getDb } from '@/db';
 import { sealCapsule, type ClosedCapsule } from '@/db/repositories/capsules';
@@ -53,6 +57,7 @@ export default function WriteCapsuleScreen() {
   const { reply } = useLocalSearchParams<{ reply?: string }>();
   const { draft, resumed, current, update, updatePhotos, finish } = useCapsuleDraft(reply && /^\d+$/.test(reply) ? Number(reply) : null, today);
   const answered = useCapsule(draft.reply_to?.id ?? -1);
+  const scene = useScene(SEAL_SCRIPT);
   const [sealed, setSealed] = useState<ClosedCapsule | null>(null);
   const [picking, setPicking] = useState(false);
   const [nudged, setNudged] = useState<Missing | null>(null);
@@ -113,6 +118,7 @@ export default function WriteCapsuleScreen() {
       useSettingsStore.getState().load();
       Keyboard.dismiss();
       setSealed(capsule);
+      if (!reduceMotion) scene.begin();
       return true;
     } catch {
       // Never the reason itself: nothing of the letter may turn up in a message.
@@ -123,6 +129,28 @@ export default function WriteCapsuleScreen() {
 
   const date = openOn ? formatDayMonthYear(openOn) : null;
   const left = BODY_MAX_LENGTH - draft.body.length;
+
+  const head = (
+    <>
+      <AppText variant="caption" color={colors.accent}>
+        {upper(formatDayMonthYear(today))}
+      </AppText>
+      {draft.reply_to && answered ? (
+        <AppText variant="label" muted>
+          {t('capsules.replyTo', { date: formatDayMonthYear(answered.written_on) })}
+        </AppText>
+      ) : null}
+    </>
+  );
+  /** The letter as it is folded: the top of the sheet. */
+  const face = (
+    <View style={styles.face}>
+      {head}
+      <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[LETTER_TEXT, { color: colors.text }]}>
+        {faceText(draft.body)}
+      </Text>
+    </View>
+  );
 
   const page = (
     <View style={styles.page}>
@@ -249,18 +277,23 @@ export default function WriteCapsuleScreen() {
   return (
     <View style={styles.page}>
       <LetterGround />
-      <Crossfade
-        done={sealed !== null}
-        from={page}
-        to={
-          sealed ? (
-            <>
-              <SkyBackdrop />
-              <SealedView capsule={sealed} onDone={close} />
-            </>
-          ) : null
-        }
-      />
+      {reduceMotion ? (
+        <Crossfade
+          done={sealed !== null}
+          from={page}
+          to={
+            sealed ? (
+              <>
+                <SkyBackdrop />
+                <SealedView capsule={sealed} onDone={close} />
+              </>
+            ) : null
+          }
+        />
+      ) : (
+        <SceneView scene={scene} kind="seal" from={page} to={sealed ? <SealingView capsule={sealed} onDone={close} scene={scene} letter={face} /> : null} />
+      )}
+      <SkipLayer scene={scene} />
     </View>
   );
 }
@@ -272,6 +305,7 @@ const styles = StyleSheet.create({
   close: { position: 'absolute', left: spacing.lg },
   content: { padding: spacing.lg, gap: spacing.lg },
   sheet: { padding: spacing.xl, gap: spacing.md },
+  face: { gap: spacing.md },
   // Eight lines to write on, however little is written.
   body: { minHeight: LETTER_TEXT.lineHeight * 8, padding: 0, textAlignVertical: 'top' },
   counter: { textAlign: 'right' },
