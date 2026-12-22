@@ -49,7 +49,9 @@ export function ItemsField({ title, hint, placeholder, lineLabel, items, onChang
       </Pressable>
       {open ? (
         <>
-          <AppText muted>{hint}</AppText>
+          <AppText variant="caption" muted>
+            {hint}
+          </AppText>
           {lines.map((line, i) => (
             <TextInput
               // Lines have no identity but their place.

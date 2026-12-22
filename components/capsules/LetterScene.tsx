@@ -41,7 +41,7 @@ interface Props {
 }
 
 /** How dark the flap gets while it stands upright. */
-const FLAP_SHADE = 0.16;
+const FLAP_SHADE = 0.5;
 /** The light of the breaking sun, in widths of the envelope. */
 const LIGHT_WIDTH = 1.5;
 

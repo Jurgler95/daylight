@@ -1,11 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppText, LogoBackdrop, SeasonScatter } from '@/components/ui';
-import { useAppearance } from '@/lib/seasons/useDesign';
-import { spacing, TOUCH_TARGET, useTheme, withAlpha } from '@/lib/theme';
+import { AppText, PageGround } from '@/components/ui';
+import { spacing, TOUCH_TARGET, useTheme } from '@/lib/theme';
 
 /** Height of the bar at the top of a letter, the status bar included. */
 export function useBarHeight(): number {
@@ -15,12 +13,9 @@ export function useBarHeight(): number {
 /** The page a letter is written and read on: the same ground as every `Screen`. */
 export function LetterGround() {
   const { colors } = useTheme();
-  const glow = useAppearance()?.glow ?? colors.glow;
   return (
     <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.background }]} pointerEvents="none">
-      <LinearGradient colors={[glow, withAlpha(glow, 0)]} style={styles.glow} />
-      <LogoBackdrop />
-      <SeasonScatter />
+      <PageGround />
     </View>
   );
 }
@@ -62,7 +57,6 @@ export function LetterBar({ title, buttons = 1 }: { title: string; buttons?: 1 |
 }
 
 const styles = StyleSheet.create({
-  glow: { position: 'absolute', top: 0, left: 0, right: 0, height: 360 },
   button: { width: TOUCH_TARGET, height: TOUCH_TARGET, borderRadius: TOUCH_TARGET / 2, alignItems: 'center', justifyContent: 'center' },
   bar: { justifyContent: 'center', paddingBottom: spacing.md, borderBottomWidth: StyleSheet.hairlineWidth },
 });

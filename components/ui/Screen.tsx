@@ -1,6 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { LinearGradient } from 'expo-linear-gradient';
 import type { PropsWithChildren, ReactNode, Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, type ScrollView, StyleSheet, View } from 'react-native';
@@ -8,11 +7,10 @@ import { KeyboardAwareScrollView, type KeyboardAwareScrollViewRef } from 'react-
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { upper } from '@/lib/i18n/language';
-import { useAppearance } from '@/lib/seasons/useDesign';
-import { TOUCH_TARGET, spacing, useTheme, withAlpha } from '@/lib/theme';
+import { TOUCH_TARGET, spacing, useTheme } from '@/lib/theme';
 
 import { AppText } from './AppText';
-import { LogoBackdrop, SeasonScatter } from './LogoBackdrop';
+import { PageGlow, PageGround } from './PageGround';
 
 interface Props extends PropsWithChildren {
   title?: string;
@@ -33,7 +31,6 @@ export function Screen({ title, eyebrow, scroll = true, back, backLabel, sticky,
   const { t } = useTranslation();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const glow = useAppearance()?.glow ?? colors.glow;
   // Keeps a focused field near the bottom, like an "add" row, above the keyboard.
   const Container = scroll ? KeyboardAwareScrollView : View;
   const backButton = (
@@ -49,15 +46,7 @@ export function Screen({ title, eyebrow, scroll = true, back, backLabel, sticky,
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
-      {/* A sky blue glow fades in from the top edge, so every page starts a little sunnier; in the
-          colour of the seasonal design while one is on, with its motifs strewn over it. Decorative only. */}
-      <LinearGradient
-        pointerEvents="none"
-        colors={[glow, withAlpha(glow, 0)]}
-        style={[styles.glow, { height: insets.top + 320 }]}
-      />
-      <LogoBackdrop />
-      <SeasonScatter />
+      <PageGround />
       {sticky ? (
         <View style={[styles.sticky, { paddingTop: insets.top + spacing.lg }]}>
           {back ? backButton : null}
@@ -105,7 +94,7 @@ export function Screen({ title, eyebrow, scroll = true, back, backLabel, sticky,
           scrolls beneath. With `sticky` the scroll area starts below the pinned part and needs none. */}
       {sticky ? null : (
         <View pointerEvents="none" style={[styles.statusBar, { height: insets.top, backgroundColor: colors.background }]}>
-          <LinearGradient colors={[glow, withAlpha(glow, 0)]} style={[styles.glow, { height: insets.top + 320 }]} />
+          <PageGlow />
         </View>
       )}
     </View>

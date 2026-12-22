@@ -69,7 +69,7 @@ export function TermPicker({ term, today, onChange }: Props) {
         <Chip label={t('capsules.write.custom')} selected={custom} onPress={openCalendar} />
       </View>
       {iosOpen ? <DateTimePicker value={value} mode="date" minimumDate={toLocalDate(min)} maximumDate={toLocalDate(max)} onChange={(_, date) => commit(date)} /> : null}
-      <AppText color={term ? colors.textMuted : colors.danger} accessibilityLiveRegion="polite">
+      <AppText variant="label" color={term ? colors.textMuted : colors.danger} accessibilityLiveRegion="polite">
         {term ? t('capsules.opensOn', { date: formatDayMonthYear(openOnOf(term, today)) }) : t('capsules.write.missingTerm')}
       </AppText>
     </View>

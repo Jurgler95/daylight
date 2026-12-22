@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View, type ViewStyle } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 
 const PERSPECTIVE = 900;
@@ -17,7 +17,6 @@ interface Props {
   front?: ReactNode;
   /** Seen afterwards, drawn on the side it goes to. */
   back?: ReactNode;
-  style?: ViewStyle;
 }
 
 /**
@@ -25,7 +24,7 @@ interface Props {
  * origin, which lets the fold wander. So each side sits in a box twice its height whose middle is
  * the fold. Front and back are two views that swap when the paper stands upright.
  */
-export function Hinge({ height, at, from, turn, front, back, style }: Props) {
+export function Hinge({ height, at, from, turn, front, back }: Props) {
   const sign = from === 'below' ? 1 : -1;
   const frontStyle = useAnimatedStyle(() => ({
     opacity: turn.value < 0.5 ? 1 : 0,
@@ -35,7 +34,7 @@ export function Hinge({ height, at, from, turn, front, back, style }: Props) {
     opacity: turn.value < 0.5 ? 0 : 1,
     transform: [{ perspective: PERSPECTIVE }, { rotateX: `${sign * (Math.max(turn.value, 0.5) - 1) * 180}deg` }],
   }));
-  const box = [styles.box, { top: at - height, height: height * 2 }, style];
+  const box = [styles.box, { top: at - height, height: height * 2 }];
   const below = { top: height, height };
   const above = { top: 0, height };
   return (

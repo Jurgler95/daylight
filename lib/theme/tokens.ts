@@ -200,6 +200,8 @@ export const TOUCH_TARGET = 44;
  * cards and rows breaks; up to it every screen is checked to still fit.
  */
 export const MAX_FONT_SCALE = 1.6;
+/** From this system font size on, what stands side by side moves below each other: buttons on a card, a letter's postmark. */
+export const LARGE_FONT_SCALE = 1.3;
 
 export const typography = {
   display: { fontSize: 42, lineHeight: 46, fontWeight: '800', letterSpacing: -1 },

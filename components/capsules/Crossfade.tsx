@@ -4,12 +4,12 @@ import Animated, { ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } 
 import { scheduleOnRN } from 'react-native-worklets';
 
 /** How long the picture before gives way to the one after. */
-export const CROSSFADE_MS = 200;
+const CROSSFADE_MS = 200;
 
 /**
- * The quiet way from one state of a letter to the next, writing to sealed and closed to open: `from`
- * fades out while `to` fades in. The same with reduced motion, since nothing moves. `done` from the
- * start shows `to` right away.
+ * With reduced motion the way from one state of a letter to the next, writing to sealed and closed to
+ * open, instead of the scene: `from` fades out while `to` fades in, nothing moves. `done` from the start
+ * shows `to` right away.
  */
 export function Crossfade({ done, from, to }: { done: boolean; from: ReactNode; to: ReactNode }) {
   const progress = useSharedValue(done ? 1 : 0);

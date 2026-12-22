@@ -7,7 +7,7 @@ import { crackPath } from './crack';
 import { useSky } from './sky';
 
 interface Props {
-  size?: number;
+  size: number;
   /** Only the part left or right of the crack. */
   half?: 'left' | 'right';
   /** The sun before the spiral is pressed into it, or the spiral alone. */
@@ -21,7 +21,7 @@ const FROM = LOGO_CENTER - BOX / 2;
 const toBox = `translate(${FROM} ${FROM})`;
 
 /** The seal: a small sun, its edge the wavy ring of the logo, the spiral of the logo pressed into it. Decoration, never spoken. */
-export function SunSeal({ size = 64, half, part }: Props) {
+export function SunSeal({ size, half, part }: Props) {
   const sky = useSky();
   const id = `seal${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   return (

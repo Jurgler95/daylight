@@ -3,11 +3,14 @@ import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedStyle, useDerivedValue, type SharedValue } from 'react-native-reanimated';
 
 import { cardOutline, CARD_FRAME } from '@/components/ui/Card';
-import { spacing, useTheme } from '@/lib/theme';
+import { spacing, typography, useTheme } from '@/lib/theme';
 
 import { Hinge } from './Hinge';
 import type { Pose } from './script';
 import { useSky } from './sky';
+
+/** The letter itself: the app's own text, with a little more air between the lines. */
+export const LETTER_TEXT = { ...typography.body, lineHeight: 25 } as const;
 
 /** Height of the letter in a scene, as a share of its width. */
 const LETTER_RATIO = 0.8;

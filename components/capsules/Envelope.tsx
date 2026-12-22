@@ -4,7 +4,7 @@ import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 import { typography, withAlpha } from '@/lib/theme';
 
-import { DRAWN_FONT_SCALE, useSky } from './sky';
+import { useSky } from './sky';
 import { Glow } from './SkyBackdrop';
 import { SunSeal } from './SunSeal';
 
@@ -18,6 +18,8 @@ export const SEAL_SIZE = 72;
 /** Radius of the corners and width of the blue edges, on the grid. */
 const R = 16;
 const EDGE = 2;
+/** Dates drawn onto the envelope and the postmark grow no further; the same date stands as text nearby. */
+export const DRAWN_FONT_SCALE = 1.2;
 
 /** Width of the envelope on this screen: never higher than 38 percent of it, so a low screen still shows what stands below. */
 export function useEnvelopeWidth(): number {
@@ -37,8 +39,12 @@ const RIGHT = W - L;
 const BOTTOM = H - L;
 const TIP = H * FLAP;
 const FLAP_PATH = `M${R} ${L} H${W - R} Q${RIGHT} ${L} ${RIGHT - 1} ${R * 0.8} L${W / 2 + 14} ${TIP - 9} Q${W / 2} ${TIP + 3} ${W / 2 - 14} ${TIP - 9} L${L + 1} ${R * 0.8} Q${L} ${L} ${R} ${L} Z`;
-/** The same flap turned up, above the envelope: its tip points away from it. */
-const OPEN_FLAP_PATH = `M${R * 0.4} ${TIP} H${W - R * 0.4} Q${RIGHT} ${TIP - 2} ${RIGHT - 1} ${TIP - R * 0.8} L${W / 2 + 14} 9 Q${W / 2} -3 ${W / 2 - 14} 9 L${L + 1} ${TIP - R * 0.8} Q${L} ${TIP - 2} ${R * 0.4} ${TIP} Z`;
+/**
+ * The same flap turned up, above the envelope: its tip points away from it. It stands on the straight
+ * part of the upper edge, between the round corners, and is left open there: the edge of the envelope
+ * is the fold, a line of its own would double it.
+ */
+const OPEN_FLAP_PATH = `M${R} ${TIP} L${W / 2 - 14} 9 Q${W / 2} -3 ${W / 2 + 14} 9 L${W - R} ${TIP}`;
 const NOTCH = H * 0.5;
 const POCKET_PATH = `M${L} ${R * 0.7} L${W / 2 - 10} ${NOTCH} Q${W / 2} ${NOTCH + 6} ${W / 2 + 10} ${NOTCH} L${RIGHT} ${R * 0.7} V${H - R} Q${RIGHT} ${BOTTOM} ${W - R} ${BOTTOM} H${R} Q${L} ${BOTTOM} ${L} ${H - R} Z`;
 /** The lower fold over the two at the sides; its edges run to the corners. */
@@ -122,12 +128,12 @@ export function EnvelopeOpenFlap({ width }: { width: number }) {
   );
 }
 
-/** Only the outline of the flap in the colour of a shadow, laid over it while it turns away from the light. */
+/** Only the shape of the flap in a deeper blue, laid over it while it turns away from the light; the navy of the shadows would turn it grey. */
 export function FlapShade({ width, open }: { width: number; open: boolean }) {
   const sky = useSky();
   return (
     <Layer width={width}>
-      <Path d={open ? OPEN_FLAP_PATH : FLAP_PATH} fill={sky.shade} />
+      <Path d={open ? OPEN_FLAP_PATH : FLAP_PATH} fill={sky.envelopeEdge} />
     </Layer>
   );
 }
@@ -144,6 +150,9 @@ export function EnvelopeDate({ width, text }: { width: number; text: string }) {
   );
 }
 
+/** How wide the sunshine is, in widths of the envelope. */
+const GLOW_WIDTH = 2.1;
+
 /** The sunshine behind the envelope, its middle on the seal. */
 export function EnvelopeGlow({ width }: { width: number }) {
   const size = width * GLOW_WIDTH;
@@ -153,11 +162,9 @@ export function EnvelopeGlow({ width }: { width: number }) {
     </View>
   );
 }
-/** How wide the sunshine is, in widths of the envelope. */
-export const GLOW_WIDTH = 2.1;
 
 /** A closed envelope with its seal in the sunshine. A picture: whoever shows it says in words what it is. */
-export function Envelope({ width, date }: { width: number; date?: string }) {
+export function Envelope({ width, date }: { width: number; date: string }) {
   return (
     <View style={{ width, height: width / ENVELOPE_RATIO }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
       <EnvelopeGlow width={width} />
@@ -165,7 +172,7 @@ export function Envelope({ width, date }: { width: number; date?: string }) {
       <EnvelopeInside width={width} />
       <EnvelopePocket width={width} />
       <EnvelopeFlap width={width} />
-      {date ? <EnvelopeDate width={width} text={date} /> : null}
+      <EnvelopeDate width={width} text={date} />
       <View style={[styles.layer, sealPosition(width)]}>
         <SunSeal size={SEAL_SIZE} />
       </View>

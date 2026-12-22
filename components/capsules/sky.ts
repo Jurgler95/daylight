@@ -1,4 +1,4 @@
-import { typography, useTheme, type ColorScheme } from '@/lib/theme';
+import { useTheme, type ColorScheme } from '@/lib/theme';
 
 /**
  * Colours of the sky a letter travels through: a bright day, the counterpart to the night of a
@@ -10,8 +10,9 @@ const day = {
   /** The sky from top to bottom, at `SKY_STOPS`. */
   sky: ['#74B4F6', '#A9D3FB', '#DCEEFF', '#FFF3CF'] as readonly [string, string, string, string],
   cloud: '#FFFFFF',
-  /** The sunshine behind the envelope: nearly white, a real yellow turns the blue below it to grey. */
+  /** The sunshine behind the envelope, its middle and its edge: warm where it covers the sky, white where the blue shows through, which any yellow would turn to a greyish green. */
   glow: '#FFFAE6',
+  glowEdge: '#FFFFFF',
   /** Text straight on the sky. */
   text: '#13213A',
   textSoft: '#263A5C',
@@ -41,6 +42,7 @@ export const SKY_DARK: SkyColors = {
   sky: ['#14284C', '#1C3560', '#264470', '#2C4972'],
   cloud: '#7C9CCB',
   glow: '#F3E3C4',
+  glowEdge: '#F3E3C4',
   text: '#E9EFF9',
   textSoft: '#DFE6F3',
   // Paper in the evening: light enough to be the brightest thing, too dim to dazzle.
@@ -78,11 +80,3 @@ export function skyOf(scheme: ColorScheme): SkyColors {
 export function useSky(): SkyColors {
   return skyOf(useTheme().scheme);
 }
-
-/** The letter itself: the app's own text, with a little more air between the lines. */
-export const LETTER_TEXT = { ...typography.body, lineHeight: 25 } as const;
-
-/** From this system font size on, the postmark stands above the text. */
-export const LARGE_FONT_SCALE = 1.3;
-/** Dates drawn onto the envelope and the postmark grow no further; the same date stands as text nearby. */
-export const DRAWN_FONT_SCALE = 1.2;

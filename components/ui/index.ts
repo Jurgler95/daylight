@@ -7,6 +7,7 @@ export { ListRow } from './ListRow';
 export { Logo } from './Logo';
 export { LogoBackdrop, SeasonScatter } from './LogoBackdrop';
 export { OptionRow } from './OptionRow';
+export { PageGround } from './PageGround';
 export { PressableScale } from './PressableScale';
 export { Screen } from './Screen';
 export { SelectRow, type SelectOption, type SelectSection } from './SelectRow';

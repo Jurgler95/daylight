@@ -4,11 +4,11 @@ import Svg, { Circle, G, Path } from 'react-native-svg';
 import { LOGO_CENTER, RING } from '@/components/ui/logoPaths';
 import { useTheme } from '@/lib/theme';
 
-import { DRAWN_FONT_SCALE } from './sky';
+import { DRAWN_FONT_SCALE } from './Envelope';
 
 const D = 92;
 const WAVES = 74;
-export const POSTMARK_WIDTH = D + WAVES;
+const POSTMARK_WIDTH = D + WAVES;
 
 /** One wavy line from the circle to the right. */
 const wave = (y: number, from: number) => `M${from} ${y} q6 -5 12 0 t12 0 t12 0 t12 0 t12 0 t12 0`;

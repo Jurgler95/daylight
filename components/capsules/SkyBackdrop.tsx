@@ -51,14 +51,14 @@ export function SkyBackdrop() {
 export function Glow({ size, color, opacity }: { size: number; color?: string; opacity?: number }) {
   const { scheme } = useTheme();
   const id = `glow${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
-  const tint = color ?? skyOf(scheme).glow;
+  const sky = skyOf(scheme);
   const strength = opacity ?? GLOW_OPACITY[scheme];
   return (
     <Svg width={size} height={size} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
       <Defs>
         <RadialGradient id={id} cx="50%" cy="50%" r="50%">
           {GLOW_STEPS.map(([offset, share]) => (
-            <Stop key={offset} offset={offset} stopColor={tint} stopOpacity={strength * share} />
+            <Stop key={offset} offset={offset} stopColor={color ?? (offset === 0 ? sky.glow : sky.glowEdge)} stopOpacity={strength * share} />
           ))}
         </RadialGradient>
       </Defs>

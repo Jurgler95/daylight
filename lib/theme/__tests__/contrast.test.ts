@@ -205,7 +205,7 @@ describe.each(['light', 'dark'] as const)('letters in the %s sky', (scheme) => {
   const steps = sky.sky.flatMap((tone, i) => (i === 0 ? [tone] : [0.25, 0.5, 0.75, 1].map((share) => over(tone, share, sky.sky[i - 1]!))));
   const clouded = steps.flatMap((tone) => [tone, over(sky.cloud, CLOUD_OPACITY[scheme], tone)]);
   const shine = GLOW_OPACITY[scheme] * GLOW_STEPS[1][1];
-  const grounds = clouded.flatMap((tone) => [tone, over(sky.glow, shine, tone)]);
+  const grounds = clouded.flatMap((tone) => [tone, over(sky.glow, shine, tone), over(sky.glowEdge, shine, tone)]);
 
   it('reads everywhere, over clouds and in the sunshine', () => {
     for (const ground of grounds) {
