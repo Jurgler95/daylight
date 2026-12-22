@@ -1,4 +1,5 @@
 export * from './activities';
+export * from './capsules';
 export * from './defaults';
 export * from './entries';
 export * from './experiments';

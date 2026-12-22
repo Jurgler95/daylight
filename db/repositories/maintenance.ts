@@ -23,12 +23,13 @@ import {
   turningPoints,
 } from '../schema';
 import type { Database } from '../types';
+import { clearCapsules } from './capsules';
 import { ensureDefaults } from './defaults';
 import { getSettings, updateSettings } from './settings';
 
 /**
  * Removes every journal row (entries, moods, groups, activities, scales, plans, turning points, marked days, experiments, hint days) but keeps the
- * settings row. Does not restore the defaults: a replace-import brings its own moods and groups.
+ * settings row and the time capsules, which hang on no entry (`clearCapsules`). Does not restore the defaults: a replace-import brings its own moods and groups.
  * Photo files stay on disk; `sweepPhotos` removes them once nothing points to them.
  */
 export function clearJournal(db: Database): void {
@@ -51,7 +52,7 @@ export function clearJournal(db: Database): void {
 
 /**
  * Removes everything in one transaction, then restores the defaults of a first start. The health
- * days, the days hidden from the summaries and the hidden words go too, and with the settings row the sync is off again. Permissions granted in Health
+ * days, the days hidden from the summaries, the hidden words and the time capsules go too, and with the settings row the sync is off again. Permissions granted in Health
  * Connect stay until they are taken back there.
  */
 export function deleteAllData(db: Database, language: Language = currentLanguage()): void {
@@ -59,6 +60,7 @@ export function deleteAllData(db: Database, language: Language = currentLanguage
     // The chosen language survives: the app should not switch languages under the user's hands.
     const chosen = getSettings(tx).language;
     clearJournal(tx);
+    clearCapsules(tx);
     tx.delete(healthDays).run();
     tx.delete(summaryHiddenDays).run();
     tx.delete(hiddenWords).run();

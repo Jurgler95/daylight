@@ -1,6 +1,6 @@
 import { asc, eq, inArray } from 'drizzle-orm';
 
-import { entryPhotos } from '../schema';
+import { entryPhotos, timeCapsulePhotos } from '../schema';
 import type { Database } from '../types';
 
 /**
@@ -49,15 +49,11 @@ export function photosForEntries(db: Database, entryIds: readonly number[]): Map
   return result;
 }
 
-/** Every file name the database points to, to tell which files on disk are left over. */
+/** Every file name the database points to, of entries and time capsules, to tell which files on disk are left over. */
 export function allPhotoFileNames(db: Database): Set<string> {
-  return new Set(
-    db
-      .select({ file_name: entryPhotos.file_name })
-      .from(entryPhotos)
-      .all()
-      .map((row) => row.file_name),
-  );
+  const ofEntries = db.select({ file_name: entryPhotos.file_name }).from(entryPhotos).all();
+  const ofCapsules = db.select({ file_name: timeCapsulePhotos.file_name }).from(timeCapsulePhotos).all();
+  return new Set([...ofEntries, ...ofCapsules].map((row) => row.file_name));
 }
 
 /** Replaces the entry's photo list with `fileNames`, in that order. */
