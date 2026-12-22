@@ -1910,6 +1910,11 @@
       "written_other": "O zamandan beri yazdığın {{count}} mektup kaybolacak.",
       "changed_one": "O zamandan beri açtığın veya yanıtladığın {{count}} mektup eski hâline dönecek.",
       "changed_other": "O zamandan beri açtığın veya yanıtladığın {{count}} mektup eski hâline dönecek."
+    },
+    "notify": {
+      "title": "Senden mektup var",
+      "channel": "Senden mektup var",
+      "body": "{{date}} tarihli mektubun geldi."
     }
   }
 }

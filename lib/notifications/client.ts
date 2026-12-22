@@ -3,7 +3,8 @@ import { withLockSuspended } from '@/lib/lock/store';
 import Reminders from '@/modules/daylight-reminders';
 
 import type { ReminderMoods } from './moods';
-import { localTrigger, moodLink, reminderLink, type PlannedReminder } from './plan';
+import { useNotificationPermission } from './permission';
+import { localTrigger, moodLink, type PlannedReminder, type ReminderChannel } from './plan';
 
 /**
  * Reminders go through the app's own native module (`modules/daylight-reminders`), not
@@ -12,26 +13,38 @@ import { localTrigger, moodLink, reminderLink, type PlannedReminder } from './pl
  * to "no reminders".
  */
 
-/** Android channel for the reminders this app schedules, evening and morning alike. */
-export const CHANNEL_ID = 'reminders';
-
 /** False in Expo Go; the settings page uses this to explain why nothing arrives. */
 export function notificationsAvailable(): boolean {
   return Reminders !== null;
 }
 
+function notePermission(granted: boolean): boolean {
+  if (useNotificationPermission.getState().granted !== granted) useNotificationPermission.setState({ granted });
+  return granted;
+}
+
 export async function hasPermission(): Promise<boolean> {
-  if (!Reminders) return false;
-  return Reminders.hasPermission();
+  return notePermission(Reminders ? await Reminders.hasPermission() : false);
 }
 
 /** Android 13 only shows the permission prompt once a channel exists, so the channel comes first. */
-export async function requestPermission(channelName: string): Promise<boolean> {
+export async function requestPermission(channelName: string, channel: ReminderChannel = 'reminders'): Promise<boolean> {
   if (!Reminders) return false;
   if (await hasPermission()) return true;
-  Reminders.createChannel(CHANNEL_ID, channelName);
+  Reminders.createChannel(channel, channelName);
   const module = Reminders;
-  return withLockSuspended(() => module.requestPermission());
+  return notePermission(await withLockSuspended(() => module.requestPermission()));
+}
+
+/**
+ * Asks for the permission so a letter can announce itself, after a "Ja, bitte" only. `denied` also
+ * when the system refuses without showing its dialog, or fails: the letter then comes as a card on
+ * "Heute". Everything planned is set by `useReminderSync` once it is granted. Where
+ * `notificationsAvailable` is false, do not ask at all.
+ */
+export async function requestCapsulePermission(channelName: string): Promise<'granted' | 'denied'> {
+  const granted = await requestPermission(channelName, 'capsules').catch(() => false);
+  return granted ? 'granted' : 'denied';
 }
 
 export async function cancelAll(): Promise<void> {
@@ -46,21 +59,22 @@ function triggerAt(reminder: PlannedReminder): number {
 /**
  * Replaces every scheduled reminder with the given plan. The app schedules nothing else, so
  * cancelling all first keeps the device in sync without bookkeeping of identifiers. Each reminder
- * carries its own text, the link that opens its day in the editor, the link behind its mood buttons
+ * carries its own text, the channel it shows on, the link a tap opens, the link behind its mood buttons
  * and its wall-clock time, so the module can move it when the time zone changes while the app is closed.
+ * Only the channels in use are created: nobody without a letter finds one for letters in the system settings.
  */
-export async function syncReminders(planned: readonly PlannedReminder[], channelName: string): Promise<void> {
+export async function syncReminders(planned: readonly PlannedReminder[], channelNames: Readonly<Record<ReminderChannel, string>>): Promise<void> {
   if (!Reminders) return;
-  Reminders.createChannel(CHANNEL_ID, channelName);
+  for (const channel of new Set(planned.map((reminder) => reminder.channel))) Reminders.createChannel(channel, channelNames[channel]);
   Reminders.cancelAll();
   for (const reminder of planned) {
     Reminders.schedule(
       reminder.key,
       triggerAt(reminder),
-      CHANNEL_ID,
+      reminder.channel,
       reminder.title,
       reminder.body,
-      reminderLink(reminder),
+      reminder.link,
       localTrigger(reminder),
       moodLink(reminder),
     );

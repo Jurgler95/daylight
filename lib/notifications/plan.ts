@@ -1,3 +1,4 @@
+import { capsuleReminderKey } from '@/lib/capsules/rules';
 import { addDaysToDateString, type DateString } from '@/lib/dates';
 import { runEndingAt } from '@/lib/streak/days';
 
@@ -17,6 +18,8 @@ import { runEndingAt } from '@/lib/streak/days';
  * Apart from those, on its own switch: `outlook` on the morning of a day the hint for a good next day
  * pointed at, the evening before (`lib/outlook/tomorrow.ts`). It never says what the hint said, only
  * that it is there, and stays away once that day has an entry.
+ *
+ * And `capsule`, whatever is switched on and however far ahead: a letter to oneself on the day it opens.
  */
 
 /** Days planned ahead. Whoever does not open the app for two weeks stops being reminded. */
@@ -24,28 +27,38 @@ export const REMINDER_DAYS = 14;
 
 /**
  * Android keeps at most this many alarms per app. Five times a day over `REMINDER_DAYS` days plus
- * two mornings and two outlooks are 74, far below it (tested in `plan.test.ts`).
+ * two mornings and two outlooks are 74, far below it, also with 50 letters (tested in `plan.test.ts`).
  */
 export const ANDROID_ALARM_LIMIT = 500;
 
 /** The app's URL scheme (`app.json`). A tap on a reminder opens the editor through it. */
 export const APP_SCHEME = 'daylight';
 
-export type ReminderKind = 'daily' | 'yesterday' | 'outlook';
+/** When a letter is announced while the daily reminder is off. */
+export const CAPSULE_DEFAULT_TIME = '18:00';
+
+export type ReminderKind = 'daily' | 'yesterday' | 'outlook' | 'capsule';
+
+/** Android channels. Letters have their own, so muting the daily reminder does not mute them. */
+export type ReminderChannel = 'reminders' | 'capsules';
 
 export interface PlannedReminder {
   /**
    * Stable identity: `yesterday:` or `outlook:` and the day it fires, `YYYY-MM-DD`, and for the daily
    * ones `daily:YYYY-MM-DDTHH:mm`, since a day can have several. (Up to version 1.0.41 it was
-   * `daily:YYYY-MM-DD`; a sync cancels every alarm the module knows, whatever its key.)
+   * `daily:YYYY-MM-DD`; a sync cancels every alarm the module knows, whatever its key.) A letter has
+   * `capsule:<id>` (`capsuleReminderKey`).
    */
   key: string;
   kind: ReminderKind;
   date: DateString;
   hour: number;
   minute: number;
-  /** The day a tap opens a new entry for: the day itself for the daily ones, the day before in the morning; null opens "Heute" on today. */
+  /** The day a tap opens a new entry for: the day itself for the daily ones, the day before in the morning; null for the outlook and for letters. */
   openDate: DateString | null;
+  channel: ReminderChannel;
+  /** What a tap opens: a new entry for `openDate`, "Heute" for the outlook, the letter itself. */
+  link: string;
   title: string;
   body: string;
 }
@@ -61,6 +74,18 @@ export interface ReminderWording {
   yesterday: (keptDays: number | null) => string;
   /** "Dein Ausblick für heute ist da": never what the hint says, it would sit on the lock screen. */
   outlook: string;
+  /** "Post von dir", and the day the letter was written. Nothing else of it is known here. */
+  capsule: { title: string; body: (writtenOn: DateString) => string };
+}
+
+/** What the plan may know of a letter, never its content. */
+export interface PlannedCapsule {
+  id: number;
+  written_on: DateString;
+  open_on: DateString;
+  opened_at: string | null;
+  /** "Später lesen": stays put without another word. */
+  deferred?: boolean;
 }
 
 export interface PlanInput {
@@ -87,6 +112,8 @@ export interface PlanInput {
   entryDays: ReadonlySet<string>;
   /** The times ("HH:mm", the entry's own `time`) of the entries of each day; only needed with several times a day. */
   entryTimes?: ReadonlyMap<string, readonly string[]>;
+  /** Every letter; the plan picks those still to be announced. */
+  capsules?: readonly PlannedCapsule[];
   wording: ReminderWording;
 }
 
@@ -111,18 +138,18 @@ export function entryLink(date: DateString): string {
 /** "Heute" on today, wherever the app was left (`app/today.tsx`). */
 export const TODAY_LINK = `${APP_SCHEME}://today`;
 
-/** What a tap on `reminder` opens: a new entry for its day, or "Heute" for the outlook. */
-export function reminderLink(reminder: PlannedReminder): string {
-  return reminder.openDate ? entryLink(reminder.openDate) : TODAY_LINK;
+/** A letter (`app/capsule/[id].tsx`): the closed envelope, opened only by a tap in the app. */
+export function capsuleLink(id: number): string {
+  return `${APP_SCHEME}://capsule/${id}`;
 }
 
 /**
  * The link behind the mood buttons of `reminder`, which add `&mood=<id>` to it, or null for none.
  * The daily ones and the morning one for yesterday ask for an entry, so they get buttons for its
- * day; the outlook only says that the hint is there.
+ * day; the outlook only says that the hint is there, a letter only that it has come.
  */
 export function moodLink(reminder: PlannedReminder): string | null {
-  return reminder.kind !== 'outlook' && reminder.openDate ? entryLink(reminder.openDate) : null;
+  return reminder.openDate ? entryLink(reminder.openDate) : null;
 }
 
 /**
@@ -245,6 +272,8 @@ function dailyReminders(input: PlanInput): PlannedReminder[] {
         hour: slot.hour,
         minute: slot.minute,
         openDate: date,
+        channel: 'reminders',
+        link: entryLink(date),
         title: input.wording.title,
         body: single ? input.wording.daily(streakDay) : input.wording.moment(streakDay),
       });
@@ -277,13 +306,16 @@ function yesterdayReminders(input: PlanInput): PlannedReminder[] {
   return dates.map((date, index) => {
     // The streak that filling in D-1 keeps is the run ending on D-2, a day that lies at most today.
     const kept = index === 0 ? runEndingAt(input.entryDays, addDaysToDateString(date, -2)) : 0;
+    const openDate = addDaysToDateString(date, -1);
     return {
       key: `yesterday:${date}`,
       kind: 'yesterday',
       date,
       hour: time.hour,
       minute: time.minute,
-      openDate: addDaysToDateString(date, -1),
+      openDate,
+      channel: 'reminders',
+      link: entryLink(openDate),
       title: input.wording.title,
       body: input.wording.yesterday(kept >= 1 ? kept : null),
     };
@@ -313,15 +345,37 @@ function outlookReminders(input: PlanInput): PlannedReminder[] {
     hour: time.hour,
     minute: time.minute,
     openDate: null,
+    channel: 'reminders',
+    link: TODAY_LINK,
     // One line only: the title says it all, nothing of the hint itself reaches the lock screen.
     title: input.wording.outlook,
     body: '',
   }));
 }
 
-/** The daily and morning reminders come with `enabled`; the outlook one has its own switch. */
+/** Letters come at the latest time of the daily reminder while that is on, so in the evening rather than on the way to work. */
+function capsuleReminders(input: PlanInput): PlannedReminder[] {
+  const { hour, minute } = (input.enabled ? slotsOf(input.times).at(-1) : undefined) ?? parseTime(CAPSULE_DEFAULT_TIME)!;
+  const ahead = hour * 60 + minute > input.nowMinutes;
+  return (input.capsules ?? [])
+    .filter((capsule) => capsule.opened_at === null && !capsule.deferred && (capsule.open_on > input.today || (capsule.open_on === input.today && ahead)))
+    .map((capsule) => ({
+      key: capsuleReminderKey(capsule.id),
+      kind: 'capsule',
+      date: capsule.open_on,
+      hour,
+      minute,
+      openDate: null,
+      channel: 'capsules',
+      link: capsuleLink(capsule.id),
+      title: input.wording.capsule.title,
+      body: input.wording.capsule.body(capsule.written_on),
+    }));
+}
+
+/** The daily and morning reminders come with `enabled`; the outlook one has its own switch, letters always come. */
 export function planReminders(input: PlanInput): PlannedReminder[] {
-  return [...(input.enabled ? [...dailyReminders(input), ...yesterdayReminders(input)] : []), ...outlookReminders(input)];
+  return [...(input.enabled ? [...dailyReminders(input), ...yesterdayReminders(input)] : []), ...outlookReminders(input), ...capsuleReminders(input)];
 }
 
 /**
@@ -329,8 +383,10 @@ export function planReminders(input: PlanInput): PlannedReminder[] {
  * of the day has an entry now, or a later part has (`settled`; with one time, any entry of the day),
  * or that showed before an entry for its day was written, whatever time that entry carries
  * (`written`), the morning one whose yesterday was filled in, the outlook of a day that has its
- * entry. Removing a key that shows nothing is harmless, so the last `REMINDER_DAYS` days are all
- * named, and so is the key the daily reminder had before it could come several times a day.
+ * entry, and a letter that was opened or put away for later. A deleted letter is unknown here, whoever
+ * deletes it takes its notification off the screen. Removing a key that shows nothing is harmless, so
+ * the last `REMINDER_DAYS` days are all named, and so is the key the daily reminder had before it could
+ * come several times a day.
  */
 export function doneReminderKeys(
   entryDays: ReadonlySet<string>,
@@ -341,9 +397,10 @@ export function doneReminderKeys(
     /** When the entries of each day were written, as `writtenAt` gives it. */
     written?: ReadonlyMap<string, readonly string[]>;
   } = { times: [] },
+  capsules: readonly PlannedCapsule[] = [],
 ): string[] {
   const slots = slotsOf(daily.times);
-  const keys: string[] = [];
+  const keys = capsules.filter((capsule) => capsule.opened_at !== null || capsule.deferred).map((capsule) => capsuleReminderKey(capsule.id));
   for (let offset = -(REMINDER_DAYS - 1); offset <= 0; offset += 1) {
     const date = addDaysToDateString(today, offset);
     if (entryDays.has(date)) {
@@ -385,11 +442,12 @@ export function localTrigger(reminder: PlannedReminder): string {
  * Stable signature of a plan, so the device is only reprogrammed when something changed. The text
  * belongs to it: a streak that grew by a day has to reach the scheduled reminder. So does the time
  * zone (`zone`, see `timeZoneKey`): the scheduled times are absolute, after a move 20:30 would
- * otherwise ring at the old zone's 20:30.
+ * otherwise ring at the old zone's 20:30. And the permission: without it nothing is set, so the same
+ * plan has to be set once it is granted, maybe only in the system settings.
  */
-export function planSignature(planned: readonly PlannedReminder[], zone = ''): string {
+export function planSignature(planned: readonly PlannedReminder[], zone = '', granted: boolean | null = null): string {
   const lines = planned.map((r) => `${r.key}@${formatTime(r.hour, r.minute)}>${r.openDate ?? ''}#${r.title}#${r.body}`).sort();
-  return planned.length === 0 ? '' : [`zone:${zone}`, ...lines].join('\n');
+  return planned.length === 0 ? '' : [`zone:${zone}`, `permission:${granted}`, ...lines].join('\n');
 }
 
 /**

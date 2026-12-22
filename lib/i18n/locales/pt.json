@@ -2016,6 +2016,11 @@
       "changed_one": "{{count}} carta aberta ou respondida desde então voltará ao estado anterior.",
       "changed_many": "{{count}} cartas abertas ou respondidas desde então voltarão ao estado anterior.",
       "changed_other": "{{count}} cartas abertas ou respondidas desde então voltarão ao estado anterior."
+    },
+    "notify": {
+      "title": "Uma carta sua",
+      "channel": "Uma carta sua",
+      "body": "Chegou uma carta de {{date}}."
     }
   }
 }

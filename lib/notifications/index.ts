@@ -1,8 +1,11 @@
-export { cancelAll, dismissReminders, hasPermission, notificationsAvailable, requestPermission, setReminderMoods, syncReminders } from './client';
+export { cancelAll, dismissReminders, hasPermission, notificationsAvailable, requestCapsulePermission, requestPermission, setReminderMoods, syncReminders } from './client';
 export { buildReminderMoods, REMINDER_MOOD_SLOTS, type ReminderMoods } from './moods';
+export { useNotificationPermission } from './permission';
 export {
   ANDROID_ALARM_LIMIT,
   answered,
+  CAPSULE_DEFAULT_TIME,
+  capsuleLink,
   dailyKey,
   dailyKeysOfTimes,
   doneReminderKeys,
@@ -15,7 +18,9 @@ export {
   planSignature,
   REMINDER_DAYS,
   timeZoneKey,
+  type PlannedCapsule,
   type PlannedReminder,
+  type ReminderChannel,
   type ReminderKind,
   type ReminderWording,
 } from './plan';

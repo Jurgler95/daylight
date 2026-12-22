@@ -1,4 +1,4 @@
-import { formatDayMonth, formatLong, formatMonthYear, formatNumeric, formatRange, formatWeekdayLong, formatWeekdayShort, type DateString } from '@/lib/dates';
+import { formatDayMonth, formatDayMonthYear, formatLong, formatMonthYear, formatNumeric, formatRange, formatWeekdayLong, formatWeekdayShort, type DateString } from '@/lib/dates';
 import { formatSteps } from '@/lib/health/format';
 import { formatDecimal, formatPercent, formatSigned } from '@/lib/insights/format';
 
@@ -29,6 +29,25 @@ describe('language switch', () => {
     expect(formatDecimal(4.35)).toBe('4,4');
     expect(formatPercent(0.74)).toBe('74 %');
     expect(formatSteps(8412)).toBe('8.412');
+  });
+
+  it('writes a full date with its year in every language', () => {
+    const expected = {
+      de: '9. Dezember 2026',
+      en: 'December 9, 2026',
+      es: '9 de diciembre de 2026',
+      pt: '9 de dezembro de 2026',
+      fr: '9 décembre 2026',
+      it: '9 dicembre 2026',
+      nl: '9 december 2026',
+      pl: '9 grudnia 2026',
+      tr: '9 Aralık 2026',
+      id: '9 Desember 2026',
+    } as const;
+    for (const [language, text] of Object.entries(expected)) {
+      applyLanguage(language as keyof typeof expected);
+      expect(formatDayMonthYear(d('2026-12-09'))).toBe(text);
+    }
   });
 
   it('formats dates and numbers in Spanish, Portuguese, French and Italian', () => {

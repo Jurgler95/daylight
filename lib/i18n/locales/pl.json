@@ -2122,6 +2122,11 @@
       "changed_few": "{{count}} listy otwarte lub uzupełnione od tego czasu wrócą do poprzedniego stanu.",
       "changed_many": "{{count}} listów otwartych lub uzupełnionych od tego czasu wróci do poprzedniego stanu.",
       "changed_other": "{{count}} listu otwartego lub uzupełnionego od tego czasu wróci do poprzedniego stanu."
+    },
+    "notify": {
+      "title": "Poczta od ciebie",
+      "channel": "Poczta od ciebie",
+      "body": "Dotarł list z dnia {{date}}."
     }
   }
 }

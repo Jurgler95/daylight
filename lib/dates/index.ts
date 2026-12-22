@@ -16,16 +16,16 @@ const PATTERN = 'yyyy-MM-dd';
  * after a day ("14 marca"), which `MMMM` gives; `LLLL` is the nominative for a month on its own.
  */
 const PATTERNS = {
-  de: { long: 'EEEE, d. MMMM', short: 'd. MMM', shortWithYear: 'd. MMM yy', numeric: 'dd.MM.yyyy', dayMonth: 'd. MMMM', dayOnly: 'd.', monthYear: 'MMMM yyyy', to: 'bis' },
-  en: { long: 'EEEE, MMMM d', short: 'MMM d', shortWithYear: "MMM d ''yy", numeric: 'MMM d, yyyy', dayMonth: 'MMMM d', dayOnly: 'd', monthYear: 'MMMM yyyy', to: 'to' },
-  es: { long: "EEEE, d 'de' MMMM", short: 'd MMM', shortWithYear: 'd MMM yyyy', numeric: 'dd/MM/yyyy', dayMonth: "d 'de' MMMM", dayOnly: 'd', monthYear: "MMMM 'de' yyyy", to: 'al' },
-  pt: { long: "EEEE, d 'de' MMMM", short: 'd MMM', shortWithYear: 'd MMM yyyy', numeric: 'dd/MM/yyyy', dayMonth: "d 'de' MMMM", dayOnly: 'd', monthYear: "MMMM 'de' yyyy", to: 'a' },
-  fr: { long: 'EEEE d MMMM', short: 'd MMM', shortWithYear: 'd MMM yyyy', numeric: 'dd/MM/yyyy', dayMonth: 'd MMMM', dayOnly: 'd', monthYear: 'MMMM yyyy', to: 'au' },
-  it: { long: 'EEEE d MMMM', short: 'd MMM', shortWithYear: 'd MMM yyyy', numeric: 'dd/MM/yyyy', dayMonth: 'd MMMM', dayOnly: 'd', monthYear: 'MMMM yyyy', to: 'al' },
-  nl: { long: 'EEEE d MMMM', short: 'd MMM', shortWithYear: 'd MMM yyyy', numeric: 'dd-MM-yyyy', dayMonth: 'd MMMM', dayOnly: 'd', monthYear: 'MMMM yyyy', to: 'tot' },
-  pl: { long: 'EEEE, d MMMM', short: 'd MMM', shortWithYear: 'd MMM yyyy', numeric: 'dd.MM.yyyy', dayMonth: 'd MMMM', dayOnly: 'd', monthYear: 'LLLL yyyy', to: 'do' },
-  tr: { long: 'd MMMM EEEE', short: 'd MMM', shortWithYear: 'd MMM yyyy', numeric: 'dd.MM.yyyy', dayMonth: 'd MMMM', dayOnly: 'd', monthYear: 'MMMM yyyy', to: 'ile', toEnd: 'arası' },
-  id: { long: 'EEEE, d MMMM', short: 'd MMM', shortWithYear: 'd MMM yyyy', numeric: 'dd/MM/yyyy', dayMonth: 'd MMMM', dayOnly: 'd', monthYear: 'MMMM yyyy', to: 'sampai' },
+  de: { long: 'EEEE, d. MMMM', short: 'd. MMM', shortWithYear: 'd. MMM yy', numeric: 'dd.MM.yyyy', dayMonth: 'd. MMMM', dayMonthYear: 'd. MMMM yyyy', dayOnly: 'd.', monthYear: 'MMMM yyyy', to: 'bis' },
+  en: { long: 'EEEE, MMMM d', short: 'MMM d', shortWithYear: "MMM d ''yy", numeric: 'MMM d, yyyy', dayMonth: 'MMMM d', dayMonthYear: 'MMMM d, yyyy', dayOnly: 'd', monthYear: 'MMMM yyyy', to: 'to' },
+  es: { long: "EEEE, d 'de' MMMM", short: 'd MMM', shortWithYear: 'd MMM yyyy', numeric: 'dd/MM/yyyy', dayMonth: "d 'de' MMMM", dayMonthYear: "d 'de' MMMM 'de' yyyy", dayOnly: 'd', monthYear: "MMMM 'de' yyyy", to: 'al' },
+  pt: { long: "EEEE, d 'de' MMMM", short: 'd MMM', shortWithYear: 'd MMM yyyy', numeric: 'dd/MM/yyyy', dayMonth: "d 'de' MMMM", dayMonthYear: "d 'de' MMMM 'de' yyyy", dayOnly: 'd', monthYear: "MMMM 'de' yyyy", to: 'a' },
+  fr: { long: 'EEEE d MMMM', short: 'd MMM', shortWithYear: 'd MMM yyyy', numeric: 'dd/MM/yyyy', dayMonth: 'd MMMM', dayMonthYear: 'd MMMM yyyy', dayOnly: 'd', monthYear: 'MMMM yyyy', to: 'au' },
+  it: { long: 'EEEE d MMMM', short: 'd MMM', shortWithYear: 'd MMM yyyy', numeric: 'dd/MM/yyyy', dayMonth: 'd MMMM', dayMonthYear: 'd MMMM yyyy', dayOnly: 'd', monthYear: 'MMMM yyyy', to: 'al' },
+  nl: { long: 'EEEE d MMMM', short: 'd MMM', shortWithYear: 'd MMM yyyy', numeric: 'dd-MM-yyyy', dayMonth: 'd MMMM', dayMonthYear: 'd MMMM yyyy', dayOnly: 'd', monthYear: 'MMMM yyyy', to: 'tot' },
+  pl: { long: 'EEEE, d MMMM', short: 'd MMM', shortWithYear: 'd MMM yyyy', numeric: 'dd.MM.yyyy', dayMonth: 'd MMMM', dayMonthYear: 'd MMMM yyyy', dayOnly: 'd', monthYear: 'LLLL yyyy', to: 'do' },
+  tr: { long: 'd MMMM EEEE', short: 'd MMM', shortWithYear: 'd MMM yyyy', numeric: 'dd.MM.yyyy', dayMonth: 'd MMMM', dayMonthYear: 'd MMMM yyyy', dayOnly: 'd', monthYear: 'MMMM yyyy', to: 'ile', toEnd: 'arası' },
+  id: { long: 'EEEE, d MMMM', short: 'd MMM', shortWithYear: 'd MMM yyyy', numeric: 'dd/MM/yyyy', dayMonth: 'd MMMM', dayMonthYear: 'd MMMM yyyy', dayOnly: 'd', monthYear: 'MMMM yyyy', to: 'sampai' },
 } as const satisfies Record<Language, Record<string, string>>;
 
 const LOCALES: Record<Language, Locale> = { de, en: enUS, es, pt: ptBR, fr, it, nl, pl, tr, id };
@@ -120,6 +120,11 @@ export function formatRange(from: DateString, to: DateString): string {
       : `${format(a, dayOnly)} ${word} ${format(b, short, { locale: locale() })}${end}`;
   }
   return `${formatShort(from)} ${word} ${formatShort(to)}${end}`;
+}
+
+/** "9. Dezember 2026", in running text. */
+export function formatDayMonthYear(value: DateString): string {
+  return format(parseDateString(value), patterns().dayMonthYear, { locale: locale() });
 }
 
 /** "14. Sep. 26", for compact lists that span years. */

@@ -1887,6 +1887,11 @@
     "undo": {
       "written_other": "{{count}} surat yang kamu tulis sejak itu akan hilang.",
       "changed_other": "{{count}} surat yang kamu buka atau jawab sejak itu akan kembali seperti semula."
+    },
+    "notify": {
+      "title": "Surat darimu",
+      "channel": "Surat darimu",
+      "body": "Surat tertanggal {{date}} sudah tiba."
     }
   }
 }

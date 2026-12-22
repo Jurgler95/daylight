@@ -1910,6 +1910,11 @@
       "written_other": "{{count}} letters you wrote since then will be lost.",
       "changed_one": "{{count}} letter you opened or answered since then goes back to how it was.",
       "changed_other": "{{count}} letters you opened or answered since then go back to how they were."
+    },
+    "notify": {
+      "title": "Mail from you",
+      "channel": "Mail from you",
+      "body": "A letter from {{date}} is here."
     }
   }
 }

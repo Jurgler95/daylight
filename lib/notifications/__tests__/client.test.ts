@@ -17,6 +17,8 @@ const reminder = (kind: PlannedReminder['kind'], date: string, openDate: string 
   hour: 20,
   minute: 30,
   openDate: openDate as DateString | null,
+  channel: 'reminders',
+  link: 'daylight://today',
   title: 'Erinnerung',
   body: 'Wie war dein Tag?',
 });
@@ -27,7 +29,7 @@ describe('syncReminders', () => {
   it('hands each reminder the link behind its mood buttons, none for the outlook', async () => {
     await syncReminders(
       [reminder('daily', '2026-11-27', '2026-11-27'), reminder('yesterday', '2026-11-28', '2026-11-27'), reminder('outlook', '2026-11-28', null)],
-      'Erinnerung',
+      { reminders: 'Erinnerung', capsules: 'Post von dir' },
     );
     const moodUrls = Reminders.schedule!.mock.calls.map((call) => call[7]);
     expect(moodUrls).toEqual(['daylight://entry/new?date=2026-11-27', 'daylight://entry/new?date=2026-11-27', null]);

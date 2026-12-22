@@ -2016,6 +2016,11 @@
       "changed_one": "{{count}} carta que abriste o respondiste desde entonces volverá a su estado anterior.",
       "changed_many": "{{count}} cartas que abriste o respondiste desde entonces volverán a su estado anterior.",
       "changed_other": "{{count}} cartas que abriste o respondiste desde entonces volverán a su estado anterior."
+    },
+    "notify": {
+      "title": "Una carta tuya",
+      "channel": "Una carta tuya",
+      "body": "Ha llegado una carta del {{date}}."
     }
   }
 }

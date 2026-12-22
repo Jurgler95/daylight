@@ -2016,6 +2016,11 @@
       "changed_one": "{{count}} lettera a cui hai risposto o che hai aperto da allora tornerà com'era prima.",
       "changed_many": "{{count}} lettere a cui hai risposto o che hai aperto da allora torneranno com'erano prima.",
       "changed_other": "{{count}} lettere a cui hai risposto o che hai aperto da allora torneranno com'erano prima."
+    },
+    "notify": {
+      "title": "Posta da te",
+      "channel": "Posta da te",
+      "body": "È arrivata una lettera del {{date}}."
     }
   }
 }

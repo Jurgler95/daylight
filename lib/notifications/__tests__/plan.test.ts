@@ -13,10 +13,10 @@ import {
   planReminders,
   planSignature,
   REMINDER_DAYS,
-  reminderLink,
   timeZoneKey,
   yesterdayCandidates,
   type PlanInput,
+  type PlannedCapsule,
   type ReminderWording,
   writtenAt,
 } from '../plan';
@@ -32,6 +32,7 @@ const wording: ReminderWording = {
   moment: (n) => (n === null ? 'Wie geht es dir gerade?' : `Wie geht es dir gerade? Tag ${n} deiner Serie.`),
   yesterday: (n) => (n === null ? 'Gestern fehlt noch ein Eintrag.' : `Gestern fehlt noch. Trag es nach, dann bleiben deine ${n} Tage.`),
   outlook: 'Dein Ausblick für heute ist da',
+  capsule: { title: 'Post von dir', body: (writtenOn) => `Ein Brief vom ${writtenOn} ist da.` },
 };
 
 const input = (overrides: Partial<PlanInput> = {}): PlanInput => ({
@@ -67,6 +68,8 @@ describe('planReminders', () => {
       hour: 20,
       minute: 30,
       openDate: '2026-09-26',
+      channel: 'reminders',
+      link: 'daylight://entry/new?date=2026-09-26',
       title: 'Erinnerung',
       body: 'Wie war dein Tag?',
     });
@@ -189,6 +192,8 @@ describe('morning reminder', () => {
         hour: 10,
         minute: 0,
         openDate: day(-1),
+        channel: 'reminders',
+        link: entryLink(day(-1)),
         title: 'Erinnerung',
         body: 'Gestern fehlt noch. Trag es nach, dann bleiben deine 2 Tage.',
       },
@@ -243,10 +248,10 @@ describe('outlook notification', () => {
 
   it('comes the morning after a hint, with one line that says nothing of the hint, and opens "Heute"', () => {
     expect(notes({ outlook: outlook(0), entryDays: entries(0) })).toEqual([
-      { key: `outlook:${day(1)}`, kind: 'outlook', date: day(1), hour: 8, minute: 0, openDate: null, title: 'Dein Ausblick für heute ist da', body: '' },
+      { key: `outlook:${day(1)}`, kind: 'outlook', date: day(1), hour: 8, minute: 0, openDate: null, channel: 'reminders', link: 'daylight://today', title: 'Dein Ausblick für heute ist da', body: '' },
     ]);
-    expect(reminderLink(notes({ outlook: outlook(0), entryDays: entries(0) })[0]!)).toBe('daylight://today');
-    expect(reminderLink(planReminders(input())[0]!)).toBe(entryLink(day(0)));
+    expect(notes({ outlook: outlook(0), entryDays: entries(0) })[0]!.link).toBe('daylight://today');
+    expect(planReminders(input())[0]!.link).toBe(entryLink(day(0)));
   });
 
   it('needs neither the evening reminder nor the morning one', () => {
@@ -275,6 +280,78 @@ describe('outlook notification', () => {
     expect(notes({ outlook: { time: '8:00', hintDays: entries(0) }, entryDays: entries(0) })).toEqual([]);
     const plan = (time: string) => planSignature(planReminders(input({ outlook: { time, hintDays: entries(0) }, entryDays: entries(0) })));
     expect(plan('08:00')).not.toBe(plan('07:30'));
+  });
+});
+
+describe('letters', () => {
+  const letter = (id: number, openOn: DateString, patch: Partial<PlannedCapsule> = {}): PlannedCapsule => ({
+    id,
+    written_on: day(-30),
+    open_on: openOn,
+    opened_at: null,
+    deferred: false,
+    ...patch,
+  });
+  const letters = (overrides: Partial<PlanInput>) => planReminders(input(overrides)).filter((r) => r.kind === 'capsule');
+
+  it('are planned without the daily reminder and far beyond its days, on their own channel, without mood buttons', () => {
+    const plan = planReminders(input({ enabled: false, capsules: [letter(7, day(3650))] }));
+    expect(plan).toEqual([
+      {
+        key: 'capsule:7',
+        kind: 'capsule',
+        date: day(3650),
+        hour: 18,
+        minute: 0,
+        openDate: null,
+        channel: 'capsules',
+        link: 'daylight://capsule/7',
+        title: 'Post von dir',
+        body: `Ein Brief vom ${day(-30)} ist da.`,
+      },
+    ]);
+    expect(moodLink(plan[0]!)).toBeNull();
+  });
+
+  it('come at the latest daily time while the daily reminder is on, else at 18:00', () => {
+    const time = (overrides: Partial<PlanInput>) => localTrigger(letters({ capsules: [letter(1, day(20))], ...overrides })[0]!).slice(11);
+    expect(time({ times: ['21:15', '08:00'] })).toBe('21:15');
+    expect(time({ times: ['07:00'] })).toBe('07:00');
+    expect(time({ enabled: false, times: ['21:15'] })).toBe('18:00');
+    expect(time({ times: ['25:00'] })).toBe('18:00');
+  });
+
+  it('come on the day itself until the time has passed, whatever entries it has, and never afterwards', () => {
+    const capsules = [letter(1, today), letter(2, day(-1))];
+    expect(letters({ enabled: false, capsules, entryDays: entries(0), nowMinutes: 17 * 60 + 59 }).map((r) => r.key)).toEqual(['capsule:1']);
+    expect(letters({ enabled: false, capsules, nowMinutes: 18 * 60 })).toEqual([]);
+  });
+
+  it('stay away once opened or put away for later, and leave the screen then', () => {
+    const capsules = [letter(1, today, { opened_at: '2026-09-26T09:00:00.000Z' }), letter(2, today, { deferred: true }), letter(3, today), letter(4, day(9))];
+    expect(letters({ capsules }).map((r) => r.key)).toEqual(['capsule:3', 'capsule:4']);
+    expect(doneReminderKeys(new Set(), today, { times: [] }, capsules)).toEqual(['capsule:1', 'capsule:2']);
+  });
+
+  it('change nothing about the other reminders', () => {
+    const others: Partial<PlanInput> = {
+      times: ['09:00', '20:30'],
+      yesterdayEnabled: true,
+      entryDays: entries(-1, 0),
+      outlook: { time: '08:00', hintDays: entries(0) },
+    };
+    const without = planReminders(input(others));
+    const plan = planReminders(input({ ...others, capsules: [letter(1, day(3)), letter(2, day(300))] }));
+    expect(plan.slice(0, without.length)).toEqual(without);
+    expect(plan).toHaveLength(without.length + 2);
+    expect(without.every((r) => r.channel === 'reminders')).toBe(true);
+  });
+
+  it('change the signature, and so does a permission granted later', () => {
+    const plan = (...ids: number[]) => planReminders(input({ enabled: false, capsules: ids.map((id) => letter(id, day(40))) }));
+    expect(planSignature(plan(1, 2), 'z', true)).not.toBe(planSignature(plan(1), 'z', true));
+    expect(planSignature(plan(1), 'z', true)).not.toBe(planSignature(plan(1), 'z', false));
+    expect(planSignature([], 'z', true)).toBe(planSignature([], 'z', false));
   });
 });
 
@@ -563,11 +640,12 @@ describe('several times a day', () => {
         yesterdayEnabled: true,
         entryDays: entries(-2),
         outlook: { time: '08:00', hintDays: new Set([day(-1), today]) },
+        capsules: Array.from({ length: 50 }, (_, i) => ({ id: i + 1, written_on: today, open_on: day(7 + i), opened_at: null })),
       }),
     );
     expect(most.filter((r) => r.kind === 'daily')).toHaveLength(5 * REMINDER_DAYS);
     expect(most.length).toBeGreaterThan(5 * REMINDER_DAYS);
-    expect(most.length).toBeLessThan(100);
+    expect(most.length).toBeLessThan(150);
     expect(most.length).toBeLessThan(ANDROID_ALARM_LIMIT);
     expect(new Set(most.map((r) => r.key)).size).toBe(most.length);
   });
@@ -584,7 +662,7 @@ describe('a single time, as before', () => {
   });
 
   it('opens a new entry for its day', () => {
-    expect(reminderLink(daily()[0]!)).toBe('daylight://entry/new?date=2026-09-26');
+    expect(daily()[0]!.link).toBe('daylight://entry/new?date=2026-09-26');
   });
 });
 

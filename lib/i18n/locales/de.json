@@ -1910,6 +1910,11 @@
       "written_other": "{{count}} Briefe, die du seitdem geschrieben hast, gehen verloren.",
       "changed_one": "{{count}} Brief, den du seitdem geöffnet oder beantwortet hast, ist danach wieder auf dem alten Stand.",
       "changed_other": "{{count}} Briefe, die du seitdem geöffnet oder beantwortet hast, sind danach wieder auf dem alten Stand."
+    },
+    "notify": {
+      "title": "Post von dir",
+      "channel": "Post von dir",
+      "body": "Ein Brief vom {{date}} ist da."
     }
   }
 }

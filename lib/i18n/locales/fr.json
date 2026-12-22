@@ -2016,6 +2016,11 @@
       "changed_one": "{{count}} lettre ouverte ou complétée depuis reviendra à son état d'avant.",
       "changed_many": "{{count}} lettres ouvertes ou complétées depuis reviendront à leur état d'avant.",
       "changed_other": "{{count}} lettres ouvertes ou complétées depuis reviendront à leur état d'avant."
+    },
+    "notify": {
+      "title": "Courrier de ta part",
+      "channel": "Courrier de ta part",
+      "body": "Une lettre du {{date}} est arrivée."
     }
   }
 }

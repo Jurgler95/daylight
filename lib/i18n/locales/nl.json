@@ -1910,6 +1910,11 @@
       "written_other": "{{count}} brieven die je sindsdien hebt geschreven, gaan verloren.",
       "changed_one": "{{count}} brief die je sindsdien hebt geopend of beantwoord, wordt weer zoals hij was.",
       "changed_other": "{{count}} brieven die je sindsdien hebt geopend of beantwoord, worden weer zoals ze waren."
+    },
+    "notify": {
+      "title": "Post van jezelf",
+      "channel": "Post van jezelf",
+      "body": "Een brief van {{date}} is er."
     }
   }
 }
