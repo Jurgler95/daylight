@@ -1715,6 +1715,22 @@
     }
   },
   "summary": {
+    "records": {
+      "title": "Hari yang unik",
+      "words": "Kata terbanyak",
+      "photos": "Foto terbanyak",
+      "activities": "Aktivitas berbeda terbanyak",
+      "entries": "Entri terbanyak",
+      "moods": "Tingkat suasana hati terbanyak",
+      "rise": "Peningkatan suasana hati terbesar",
+      "rare": "Aktivitas langka terbanyak",
+      "first": "Pertama kali dicatat",
+      "return": "Kembali setelah {{days}}",
+      "steps": "Langkah terbanyak",
+      "sleep": "Durasi tidur terlama",
+      "restingHr": "Rata-rata denyut jantung istirahat harian tertinggi",
+      "typical": "biasanya {{value}}"
+    },
     "eyebrow": "Ringkasan",
     "monthTitle": "{{month}}-mu",
     "yearTitle": "{{year}}-mu",

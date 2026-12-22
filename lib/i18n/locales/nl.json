@@ -1733,6 +1733,22 @@
     }
   },
   "summary": {
+    "records": {
+      "title": "Unieke dagen",
+      "words": "Meeste woorden",
+      "photos": "Meeste foto’s",
+      "activities": "Meeste verschillende activiteiten",
+      "entries": "Meeste notities",
+      "moods": "Meeste stemmingsniveaus",
+      "rise": "Grootste verbetering in stemming",
+      "rare": "Meeste zeldzame activiteiten",
+      "first": "Voor het eerst vastgelegd",
+      "return": "Terug na {{days}}",
+      "steps": "Meeste stappen",
+      "sleep": "Langste slaapduur",
+      "restingHr": "Hoogste gemiddelde rusthartslag op één dag",
+      "typical": "meestal {{value}}"
+    },
     "eyebrow": "Overzicht",
     "monthTitle": "Jouw {{month}}",
     "yearTitle": "Jouw {{year}}",

@@ -16,6 +16,7 @@ import { GOOD_LEVEL, MIN_WORD_DAYS, words } from '@/lib/insights/words';
 import { roundLevel } from '@/lib/mood/dayMood';
 import { activityShifts } from '@/lib/turning/compare';
 
+import { yearRecords, type RecordDay } from './records';
 import { monthHighlights, scoreDays, yearHighlights, type DayExtras, type Highlight, type ScoredDay } from './highlights';
 import { isSoFar, MIN_MONTH_DAYS, MIN_YEAR_DAYS, monthPeriod, periodEnd, yearPeriod, type SummaryPeriod } from './period';
 
@@ -201,7 +202,7 @@ export interface SummaryWord {
  */
 export type MonthSection = 'overview' | 'shaped' | 'durations' | 'timeline' | 'photos' | 'milestones';
 /** "Was gute Tage ausmacht" is no section here: its rows join later from `useLinks` (`summaryRows`). */
-export type YearSection = 'overview' | 'shaped' | 'durations' | 'chapters' | 'phases' | 'milestones' | 'health' | 'closing';
+export type YearSection = 'overview' | 'shaped' | 'durations' | 'records' | 'chapters' | 'phases' | 'milestones' | 'health' | 'closing';
 
 /**
  * What month and year share: the overview and what shaped the period. The story cards take these
@@ -271,6 +272,7 @@ export interface YearSummary extends SummaryBase {
   pixels: PixelMonth[];
   /** Months with an entry, oldest first. */
   chapters: YearChapter[];
+  records: RecordDay[];
   /** `streakWord` false: "längste gute Phase" without the word streak. */
   bestPhase: { start: DateString; end: DateString; days: number; streakWord: boolean } | null;
   bestMonth: { month: DateString; mean: number } | null;
@@ -671,6 +673,7 @@ function yearSummary(source: SummarySource, allDays: readonly InsightDay[], rang
     ...baseOf(source, data, allDays, ranges, period, yearPeriod(period.year - 1)),
     pixels: yearPixels(data.days, period.year),
     chapters,
+    records: yearRecords(source, allDays, data.shown, data.entriesByDate, period.from, data.end, MIN_YEAR_HEALTH_DAYS),
     timeline,
     cardDays: bestDays(data, scored),
     bestPhase,
@@ -684,6 +687,7 @@ function yearSummary(source: SummarySource, allDays: readonly InsightDay[], rang
   const sections: YearSection[] = ['overview'];
   if (hasShaped(summary)) sections.push('shaped');
   if (summary.durations.length) sections.push('durations');
+  if (summary.records.length) sections.push('records');
   if (chapters.length) sections.push('chapters');
   if (bestPhase || summary.bestMonth || mostAbove || mostBelow) sections.push('phases');
   if (turningPoints.length || experiments.length) sections.push('milestones');

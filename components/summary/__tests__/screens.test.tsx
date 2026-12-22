@@ -300,6 +300,19 @@ describe('a month', () => {
 });
 
 describe('a year', () => {
+  it('opens the day behind a personal record', async () => {
+    const db = diary();
+    mockToday = '2028-01-01';
+    mockParams = { key: '2026' };
+    createEntry(db, { date: '2026-07-02', time: '11:00', mood_id: listMoods(db)[0]!.id, note: 'Sommer '.repeat(80) });
+    useDataVersion.getState().bump();
+    await render(<SummaryScreen />);
+    expect(await screen.findByText('Das gab’s nur einmal')).toBeTruthy();
+    await act(async () => fireEvent.press(screen.getByText(/Meiste Wörter · 80/)));
+    expect(useSelectedDayStore.getState().picked).toBe('2026-07-02');
+    expect(router().navigate).toHaveBeenCalledWith('/');
+  });
+
   it('shows "bisher" before the year is over, the overview with the pixels, what shaped it and a chapter per month', async () => {
     diary();
     mockToday = '2026-12-21';

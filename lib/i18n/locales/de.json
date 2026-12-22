@@ -1733,6 +1733,22 @@
     }
   },
   "summary": {
+    "records": {
+      "title": "Das gab’s nur einmal",
+      "words": "Meiste Wörter",
+      "photos": "Meiste Fotos",
+      "activities": "Meiste verschiedene Aktivitäten",
+      "entries": "Meiste Einträge",
+      "moods": "Meiste Stimmungsstufen",
+      "rise": "Größte Aufholjagd",
+      "rare": "Meiste seltene Aktivitäten",
+      "first": "Erstmals eingetragen",
+      "return": "Zurück nach {{days}}",
+      "steps": "Meiste Schritte",
+      "sleep": "Längste Schlafdauer",
+      "restingHr": "Höchster Ruhepuls im Tagesmittel",
+      "typical": "typisch {{value}}"
+    },
     "eyebrow": "Zusammenfassung",
     "monthTitle": "Dein {{month}}",
     "yearTitle": "Dein {{year}}",

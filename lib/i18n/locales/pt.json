@@ -1825,6 +1825,22 @@
     }
   },
   "summary": {
+    "records": {
+      "title": "Dias únicos",
+      "words": "Mais palavras",
+      "photos": "Mais fotos",
+      "activities": "Mais atividades diferentes",
+      "entries": "Mais registros",
+      "moods": "Mais níveis de humor",
+      "rise": "Maior melhora de humor",
+      "rare": "Mais atividades raras",
+      "first": "Primeiro registro",
+      "return": "De volta após {{days}}",
+      "steps": "Mais passos",
+      "sleep": "Maior duração de sono",
+      "restingHr": "Maior média diária de frequência cardíaca em repouso",
+      "typical": "normalmente {{value}}"
+    },
     "eyebrow": "Resumo",
     "monthTitle": "Seu {{month}}",
     "yearTitle": "Seu {{year}}",

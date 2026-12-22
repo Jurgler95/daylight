@@ -1917,6 +1917,22 @@
     }
   },
   "summary": {
+    "records": {
+      "title": "Wyjątkowe dni",
+      "words": "Najwięcej słów",
+      "photos": "Najwięcej zdjęć",
+      "activities": "Najwięcej różnych aktywności",
+      "entries": "Najwięcej wpisów",
+      "moods": "Najwięcej poziomów nastroju",
+      "rise": "Największa poprawa nastroju",
+      "rare": "Najwięcej rzadkich aktywności",
+      "first": "Zapisane po raz pierwszy",
+      "return": "Powrót po przerwie ({{days}})",
+      "steps": "Najwięcej kroków",
+      "sleep": "Najdłuższy sen",
+      "restingHr": "Najwyższe średnie dzienne tętno spoczynkowe",
+      "typical": "zwykle {{value}}"
+    },
     "eyebrow": "Podsumowanie",
     "monthTitle": "Twój {{month}}",
     "yearTitle": "Twój rok {{year}}",

@@ -41,6 +41,22 @@ export function changesIn(release: Release, language: Language): string[] {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.7.1',
+    date: '2026-12-22',
+    changes: {
+      de: ['Schreib dir in einer Zeitkapsel einen Brief mit Fotos, Fragen und Vorhersagen und wähle, wann du ihn öffnen kannst', 'Entdecke im Jahresrückblick persönliche Rekorde und tippe dich direkt zum jeweiligen Tag'],
+      en: ['Seal a letter to yourself with photos, questions and predictions in a time capsule and choose when to open it', 'Explore personal records in your year in review and tap to revisit each day'],
+      es: ['Escríbete una carta con fotos, preguntas y predicciones en una cápsula del tiempo y elige cuándo abrirla', 'Descubre tus récords personales en el resumen anual y toca cada uno para volver a ese día'],
+      pt: ['Escreva uma carta para você com fotos, perguntas e previsões em uma cápsula do tempo e escolha quando abrir', 'Descubra seus recordes pessoais no resumo anual e toque em cada um para rever aquele dia'],
+      fr: ['Glisse une lettre pour toi avec des photos, des questions et des prédictions dans une capsule temporelle et choisis sa date d’ouverture', 'Découvre tes records personnels dans le bilan annuel et touche un record pour revoir la journée'],
+      it: ['Scriviti una lettera con foto, domande e previsioni in una capsula del tempo e scegli quando aprirla', 'Scopri i tuoi record personali nel riepilogo annuale e toccali per rivedere quei giorni'],
+      nl: ['Schrijf jezelf een brief met foto’s, vragen en voorspellingen in een tijdcapsule en kies wanneer je die mag openen', 'Ontdek je persoonlijke records in het jaaroverzicht en tik erop om die dag terug te zien'],
+      pl: ['Napisz do siebie list ze zdjęciami, pytaniami i przewidywaniami, zamknij go w kapsule czasu i wybierz datę otwarcia', 'Odkryj swoje rekordy w podsumowaniu roku i dotknij rekordu, by wrócić do tego dnia'],
+      tr: ['Zaman kapsülünde kendine fotoğraflar, sorular ve tahminler içeren bir mektup yaz ve ne zaman açacağını seç', 'Yıl özetinde kişisel rekorlarını keşfet ve o güne dönmek için rekora dokun'],
+      id: ['Tulis surat untuk dirimu dengan foto, pertanyaan, dan prediksi dalam kapsul waktu lalu pilih kapan kamu bisa membukanya', 'Temukan rekor pribadimu di ringkasan tahunan dan ketuk untuk kembali ke hari itu'],
+    },
+  },
+  {
     version: '1.7.0',
     store: true,
     date: '2026-12-14',

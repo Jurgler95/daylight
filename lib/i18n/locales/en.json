@@ -1733,6 +1733,22 @@
     }
   },
   "summary": {
+    "records": {
+      "title": "One of a kind",
+      "words": "Most words",
+      "photos": "Most photos",
+      "activities": "Most distinct activities",
+      "entries": "Most entries",
+      "moods": "Most mood levels",
+      "rise": "Biggest mood lift",
+      "rare": "Most rare activities",
+      "first": "First logged",
+      "return": "Back after {{days}}",
+      "steps": "Most steps",
+      "sleep": "Most sleep",
+      "restingHr": "Highest daily average resting heart rate",
+      "typical": "typically {{value}}"
+    },
     "eyebrow": "Summary",
     "monthTitle": "Your {{month}}",
     "yearTitle": "Your {{year}}",

@@ -1825,6 +1825,22 @@
     }
   },
   "summary": {
+    "records": {
+      "title": "Des journées uniques",
+      "words": "Le plus de mots",
+      "photos": "Le plus de photos",
+      "activities": "Le plus d’activités différentes",
+      "entries": "Le plus de notes",
+      "moods": "Le plus de niveaux d’humeur",
+      "rise": "La plus belle remontée du moral",
+      "rare": "Le plus d’activités rares",
+      "first": "Premières occurrences",
+      "return": "De retour après {{days}}",
+      "steps": "Le plus de pas",
+      "sleep": "La plus longue durée de sommeil",
+      "restingHr": "Fréquence cardiaque moyenne au repos la plus élevée sur une journée",
+      "typical": "habituellement {{value}}"
+    },
     "eyebrow": "Bilan",
     "monthTitle": "Ton {{month}}",
     "yearTitle": "Ton année {{year}}",

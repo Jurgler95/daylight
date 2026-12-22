@@ -49,6 +49,7 @@ import { radius, spacing, useTheme } from '@/lib/theme';
 
 import { MoodGround } from './MoodGround';
 import { OverviewPixels } from './OverviewPixels';
+import { RecordsSection } from './RecordsSection';
 import { ShareButton } from './share';
 
 /** What every section needs besides the summary: names from the catalog and how to open a day. */
@@ -397,6 +398,8 @@ export function SummaryBlock({ section, summary, context }: { section: BlockSect
       return <ShapedSection summary={summary} context={context} />;
     case 'durations':
       return <DurationsSection summary={summary} context={context} />;
+    case 'records':
+      return summary.kind === 'year' ? <RecordsSection days={summary.records} context={context} /> : null;
     case 'photos':
       return summary.kind === 'month' ? <PhotosSection summary={summary} /> : null;
     case 'milestones':

@@ -286,6 +286,8 @@ describe('what shaped the period (V2)', () => {
     const summary = year(source(entries, { today: d('2027-01-02') }));
     expect(summary.words.map((w) => w.word)).toEqual(['Chor', 'Garten', 'Kino', 'Lesen', 'Meer']);
     expect(summary.topActivities.map((top) => top.activityId)).toEqual([a, b, c]);
+    // All four activities were introduced together on the first day of activity tracking.
+    expect(summary.records).toEqual([]);
     expect(summary.sections.slice(0, 3)).toEqual(['overview', 'shaped', 'chapters']);
     expect(summary.comparison).toMatchObject({ unit: 'year', previous: '2025-01-01', previousMean: 3, comparison: 'higher' });
   });
@@ -355,5 +357,56 @@ describe('speed (E13)', () => {
       expect(summary.kind).toBe('year');
     }
     expect(Math.min(...times)).toBeLessThan(100);
+  });
+});
+
+describe('personal year records', () => {
+  const ordinary = days('2026-01-01', times(30, 3), () => ({ activity_ids: [1], note: 'Ein Tag', photos: ['a'] }));
+  const standout = [
+    e('2026-02-01', 5, { time: '21:00', note: 'Schön! '.repeat(30), photos: ['a', 'b'], activity_ids: [1, 2, 3, 4, 9] }),
+    e('2026-02-01', 1, { time: '08:00', note_title: 'Am Morgen', photos: ['c'], activity_ids: [1, 2] }),
+    e('2026-02-01', 3, { time: '12:00' }),
+  ];
+
+  it('groups unique records by day, counts all words and looks back across years for activities', () => {
+    const s = year(source([e('2025-02-01', 3, { activity_ids: [4] }), ...ordinary, ...standout], { moodActivityIds: new Set([9]) }));
+    expect(s.sections.indexOf('records')).toBe(s.sections.indexOf('chapters') - 1);
+    expect(s.records).toHaveLength(1);
+    expect(s.records[0]!.date).toBe('2026-02-01');
+    expect(s.records[0]!.records).toMatchObject([
+      { kind: 'words', value: 32, typical: 2 },
+      { kind: 'photos', value: 3, typical: 1 },
+      { kind: 'activities', value: 4, typical: 1 },
+      { kind: 'entries', value: 3, typical: 1 },
+      { kind: 'moods', value: 3 },
+      { kind: 'rise', from: 1, to: 5 },
+      { kind: 'rare', ids: [2, 3, 4] },
+      { kind: 'first', ids: [2, 3] },
+      { kind: 'return', value: 365, ids: [4] },
+    ]);
+  });
+
+  it('leaves out hidden days, ties, sparse data and ambiguous times', () => {
+    expect(year(source([...ordinary, ...standout], { hiddenDays: new Set(['2026-02-01']) })).sections).not.toContain('records');
+    const again = standout.map((entry) => ({ ...entry, date: '2026-02-02' }));
+    const tied = year(source([...ordinary, ...standout, ...again]));
+    expect(tied.records.flatMap((day) => day.records.map((r) => r.kind))).toEqual(['first']);
+    const sameTime = [...history, e('2026-11-01', 1, { photos: ['a', 'b', 'c'] }), e('2026-11-01', 5)];
+    expect(year(source(sameTime)).records).toEqual([]);
+  });
+
+  it('requires 30 settled observations per metric and ignores hidden and unfinished readings', () => {
+    const health: HealthDay[] = Array.from({ length: 31 }, (_, i) => ({
+      date: addDaysToDateString(d('2026-01-01'), i), steps: i === 30 ? 30000 : i === 29 ? 15000 : 4000,
+      sleep_minutes: i === 28 ? 590 : 430, resting_hr: i === 27 ? 75 : 60,
+      exercise_minutes: null, synced_at: '', restored: false, ...NO_SLEEP_DETAILS,
+    }));
+    const records = year(source(ordinary, { health, today: d('2026-01-31') })).records;
+    expect(records.map((day) => day.records[0])).toMatchObject([
+      { kind: 'steps', value: 15000, date: '2026-01-30' },
+      { kind: 'sleep', value: 590, typical: 430 },
+      { kind: 'restingHr', value: 75, typical: 60 },
+    ]);
+    expect(year(source(ordinary, { health, hiddenDays: new Set(['2026-01-28', '2026-01-29']) })).records).toEqual([]);
   });
 });

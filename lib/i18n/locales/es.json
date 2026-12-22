@@ -1825,6 +1825,22 @@
     }
   },
   "summary": {
+    "records": {
+      "title": "Días únicos",
+      "words": "Más palabras",
+      "photos": "Más fotos",
+      "activities": "Más actividades distintas",
+      "entries": "Más entradas",
+      "moods": "Más niveles de ánimo",
+      "rise": "Mayor mejora de ánimo",
+      "rare": "Más actividades poco habituales",
+      "first": "Registradas por primera vez",
+      "return": "De vuelta tras {{days}}",
+      "steps": "Más pasos",
+      "sleep": "Más tiempo de sueño",
+      "restingHr": "Mayor frecuencia cardíaca media diaria en reposo",
+      "typical": "lo habitual es {{value}}"
+    },
     "eyebrow": "Resumen",
     "monthTitle": "Tu {{month}}",
     "yearTitle": "Tu {{year}}",

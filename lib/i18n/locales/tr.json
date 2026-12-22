@@ -1733,6 +1733,22 @@
     }
   },
   "summary": {
+    "records": {
+      "title": "Eşsiz günler",
+      "words": "En çok kelime",
+      "photos": "En çok fotoğraf",
+      "activities": "En çok farklı etkinlik",
+      "entries": "En çok kayıt",
+      "moods": "En çok ruh hâli seviyesi",
+      "rise": "Ruh hâlindeki en büyük iyileşme",
+      "rare": "En çok nadir etkinlik",
+      "first": "İlk kez kaydedilenler",
+      "return": "{{days}} sonra tekrar",
+      "steps": "En çok adım",
+      "sleep": "En uzun uyku süresi",
+      "restingHr": "En yüksek günlük ortalama dinlenme nabzı",
+      "typical": "genellikle {{value}}"
+    },
     "eyebrow": "Özet",
     "monthTitle": "Senin {{month}} ayın",
     "yearTitle": "Senin {{year}} yılın",
