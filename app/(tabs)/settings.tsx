@@ -71,6 +71,7 @@ export default function MoreScreen() {
         <ListRow icon="list-outline" label={t('settings.history')} onPress={go('/more/history')} />
         <ListRow icon="flag-outline" label={t('settings.turningPoints')} onPress={go('/more/history?turning=1')} />
         <ListRow icon="flask-outline" label={t('experiments.title')} onPress={go('/experiments')} />
+        <ListRow icon="mail-outline" label={t('capsules.title')} onPress={go('/more/capsules')} />
         {summariesEnabled ? <ListRow icon="albums-outline" label={t('settings.summaries')} onPress={go('/more/summaries')} /> : null}
         <ListRow
           icon="eye-off-outline"

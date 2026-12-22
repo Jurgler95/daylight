@@ -13,7 +13,7 @@ export const OVERLAY_PRIORITY = ['reminderPrompt', 'whatsNew', 'streak', 'stars'
 export type OverlayKind = (typeof OVERLAY_PRIORITY)[number];
 
 /** Screens an overlay would cover in the middle of writing; every overlay waits until they close. */
-export const OVERLAY_BUSY_PATHS = ['/entry', '/photo', '/turning/new'] as const;
+export const OVERLAY_BUSY_PATHS = ['/entry', '/photo', '/turning/new', '/capsule'] as const;
 
 export function overlayBlocked(pathname: string): boolean {
   return OVERLAY_BUSY_PATHS.some((prefix) => pathname.startsWith(prefix));
