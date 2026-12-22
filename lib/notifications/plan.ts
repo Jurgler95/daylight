@@ -383,8 +383,8 @@ export function planReminders(input: PlanInput): PlannedReminder[] {
  * of the day has an entry now, or a later part has (`settled`; with one time, any entry of the day),
  * or that showed before an entry for its day was written, whatever time that entry carries
  * (`written`), the morning one whose yesterday was filled in, the outlook of a day that has its
- * entry, and a letter that was opened or put away for later. A deleted letter is unknown here, whoever
- * deletes it takes its notification off the screen. Removing a key that shows nothing is harmless, so
+ * entry, and a letter that was opened or put away for later. A letter that is gone is unknown here,
+ * `goneCapsuleKeys` names it. Removing a key that shows nothing is harmless, so
  * the last `REMINDER_DAYS` days are all named, and so is the key the daily reminder had before it could
  * come several times a day.
  */
@@ -420,6 +420,16 @@ export function doneReminderKeys(
 }
 
 /**
+ * The letters that were there at the last look and are not any more: deleted, or lost to a replace or an
+ * undo, which may also hand their id to another letter. "Post von dir" for one of them has to go, a tap
+ * on it would lead nowhere or to that other letter.
+ */
+export function goneCapsuleKeys(before: readonly { id: number; created_at: string }[], now: readonly { id: number; created_at: string }[]): string[] {
+  const left = new Set(now.map((capsule) => `${capsule.id}@${capsule.created_at}`));
+  return before.filter((capsule) => !left.has(`${capsule.id}@${capsule.created_at}`)).map((capsule) => capsuleReminderKey(capsule.id));
+}
+
+/**
  * The keys of the daily reminders at `times` over the last `REMINDER_DAYS` days: what may still be on
  * screen of a time that was removed from the list or moved, and has to go with it, since
  * `doneReminderKeys` only knows the times of the list as it is now.
@@ -439,14 +449,14 @@ export function localTrigger(reminder: PlannedReminder): string {
 }
 
 /**
- * Stable signature of a plan, so the device is only reprogrammed when something changed. The text
- * belongs to it: a streak that grew by a day has to reach the scheduled reminder. So does the time
+ * Stable signature of a plan, so the device is only reprogrammed when something changed. The day
+ * belongs to it, since the key of a letter does not name it, and so does the text: a streak that grew by a day has to reach the scheduled reminder. So does the time
  * zone (`zone`, see `timeZoneKey`): the scheduled times are absolute, after a move 20:30 would
  * otherwise ring at the old zone's 20:30. And the permission: without it nothing is set, so the same
  * plan has to be set once it is granted, maybe only in the system settings.
  */
 export function planSignature(planned: readonly PlannedReminder[], zone = '', granted: boolean | null = null): string {
-  const lines = planned.map((r) => `${r.key}@${formatTime(r.hour, r.minute)}>${r.openDate ?? ''}#${r.title}#${r.body}`).sort();
+  const lines = planned.map((r) => `${r.key}@${localTrigger(r)}>${r.openDate ?? ''}#${r.title}#${r.body}`).sort();
   return planned.length === 0 ? '' : [`zone:${zone}`, `permission:${granted}`, ...lines].join('\n');
 }
 

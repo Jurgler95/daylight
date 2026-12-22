@@ -352,6 +352,9 @@ describe('letters', () => {
     expect(planSignature(plan(1, 2), 'z', true)).not.toBe(planSignature(plan(1), 'z', true));
     expect(planSignature(plan(1), 'z', true)).not.toBe(planSignature(plan(1), 'z', false));
     expect(planSignature([], 'z', true)).toBe(planSignature([], 'z', false));
+    // A replace may put another letter of the same day under the same id.
+    const opening = (openOn: DateString) => planReminders(input({ enabled: false, capsules: [letter(1, openOn)] }));
+    expect(planSignature(opening(day(40)), 'z', true)).not.toBe(planSignature(opening(day(41)), 'z', true));
   });
 });
 

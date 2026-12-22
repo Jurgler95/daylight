@@ -169,6 +169,19 @@ describe('letters', () => {
     await refresh();
     expect(mockReminders.cancelAll).toHaveBeenCalledTimes(1);
     expect(mockReminders.schedule).not.toHaveBeenCalled();
-    expect(mockReminders.dismiss.mock.calls.at(-1)![0]).toEqual([`capsule:${opened!.id}`, `capsule:${deferred!.id}`]);
+    const dismissed = mockReminders.dismiss.mock.calls.map(([gone]) => gone);
+    expect(dismissed).toContainEqual([`capsule:${opened!.id}`, `capsule:${deferred!.id}`]);
+    expect(dismissed).toContainEqual([`capsule:${deleted!.id}`]);
+  });
+
+  it('leave the screen when a replace put another one under their id, and only then', async () => {
+    const letter = seal(day(-30), day(0));
+    await start();
+    mockReminders.dismiss.mockClear();
+    await refresh();
+    expect(mockReminders.dismiss.mock.calls.flatMap(([gone]) => gone)).not.toContain(`capsule:${letter.id}`);
+    mockDb.run("UPDATE time_capsules SET created_at = '2020-01-01T00:00:00.000Z'");
+    await refresh();
+    expect(mockReminders.dismiss.mock.calls.map(([gone]) => gone)).toContainEqual([`capsule:${letter.id}`]);
   });
 });

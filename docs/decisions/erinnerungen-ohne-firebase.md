@@ -41,7 +41,7 @@ Nachgelesen im Quellcode von expo-notifications 57.0.21:
 2. **Kanal** `reminders`: gleiche ID, Wichtigkeit `DEFAULT`, auf dem Sperrbildschirm `PRIVATE`, Vibration `[0, 200]`, Standardton. Bestehende Kanaleinstellungen der Nutzer bleiben, weil die ID gleich bleibt.
 3. **Benachrichtigung:** Titel, Text als `BigTextStyle`, schließt sich beim Antippen, Priorität `HIGH` (wirkt ab Android 8 ohnehin nur über den Kanal). Ist die App im Vordergrund, kommt sie stumm, wie vorher mit `shouldPlaySound: false`.
 4. **Antippen** öffnet die App über ihren Launcher-Intent. Seit der Morgen-Erinnerung (`docs/decisions/serie-und-erinnerung.md`) mit Deep Link, siehe unten.
-5. **Neustart und Update:** offene Erinnerungen werden neu gestellt, verpasste verfallen.
+5. **Neustart und Update:** offene Erinnerungen werden neu gestellt, verpasste verfallen. Ausnahme sind Zeitkapseln: Ihre Post wird nachgeholt (siehe `zeitkapseln.md`).
 6. **Berechtigung:** ab Android 13 `POST_NOTIFICATIONS` über das Berechtigungsmodul von Expo, davor der Systemschalter für Benachrichtigungen. Die Kanalanlage vor der Abfrage bleibt.
 
 ## Deep Link beim Antippen
@@ -60,7 +60,7 @@ Keine neue Berechtigung, keine neue Abhängigkeit.
 Seit 2026-10-15 behält eine Erinnerung ihre Uhrzeit, wenn sich die Zeitzone ändert (Reise, Umzug). Vorher rechnete JS „20:30 am Tag D“ einmal in einen absoluten Zeitpunkt um, und `RTC_WAKEUP` klingelte danach zur alten 20:30.
 
 - `schedule` bekommt als siebtes Argument die Ortszeit `YYYY-MM-DDTHH:mm` (ein String, weil Expo-Funktionen höchstens acht Argumente nehmen). `Reminder` speichert sie als `date`, `hour` und `minute` neben `at`.
-- `restore` rechnet `at` mit java.time (`ZonedDateTime`, `ZoneId.systemDefault()`) neu aus, verpasste fallen weg. java.time gibt es ab API 26, der minSdk von Daylight, Desugaring ist also nicht nötig. Liegt die Zeit in einer Lücke der Sommerzeit, rückt sie hinter die Lücke, wie bei `Date` in JS.
+- `restore` rechnet `at` mit java.time (`ZonedDateTime`, `ZoneId.systemDefault()`) neu aus, verpasste fallen weg (außer Zeitkapseln). java.time gibt es ab API 26, der minSdk von Daylight, Desugaring ist also nicht nötig. Liegt die Zeit in einer Lücke der Sommerzeit, rückt sie hinter die Lücke, wie bei `Date` in JS.
 - Der Empfänger hört zusätzlich auf `TIMEZONE_CHANGED` und `TIME_SET`. Beide sind von den Einschränkungen für implizite Broadcasts ausgenommen, wirken also auch bei geschlossener App.
 - Gespeicherte Einträge ohne Ortszeit (ältere Versionen) behalten ihr `at`, bis die App sie beim nächsten Öffnen neu stellt.
 - In JS gehört die Zeitzone zur Signatur des Plans (`timeZoneKey`: IANA-Name aus Intl und aktueller Versatz). Kommt die App nach einem Wechsel zurück in den Vordergrund, stellt `useReminderSync` alles neu, auch mit Texten und Tagen, die sich mit dem neuen Datum geändert haben. Ein Wechsel der Sommerzeit ändert den Versatz und stellt ebenfalls neu, das schadet nicht.

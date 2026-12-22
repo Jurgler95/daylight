@@ -18,7 +18,7 @@ import { useStreaksEnabled } from '@/lib/streak/enabled';
 import { cancelAll, dismissReminders, hasPermission, setReminderMoods, syncReminders } from './client';
 import { buildReminderMoods } from './moods';
 import { useNotificationPermission } from './permission';
-import { dailyKeysOfTimes, doneReminderKeys, planReminders, planSignature, timeZoneKey, type PlannedReminder, type ReminderWording } from './plan';
+import { dailyKeysOfTimes, doneReminderKeys, goneCapsuleKeys, planReminders, planSignature, timeZoneKey, type PlannedReminder, type ReminderWording } from './plan';
 import { createSerialQueue } from './serial';
 import { DEFAULT_REMINDER_TIME, reminderTimesOr } from './times';
 
@@ -118,6 +118,14 @@ export function useReminderSync(): void {
     // `today` is only read; a new day alone removes nothing.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [times, storedTimes]);
+
+  // The same for letters that are gone, whatever took them.
+  const knownCapsules = useRef(capsules);
+  useEffect(() => {
+    const gone = goneCapsuleKeys(knownCapsules.current, capsules);
+    knownCapsules.current = capsules;
+    if (gone.length > 0) void dismissReminders(gone).catch(() => undefined);
+  }, [capsules]);
 
   useEffect(() => {
     let cancelled = false;
