@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { Alert } from 'react-native';
+import { Alert, AppState } from 'react-native';
 
 import '@/lib/i18n';
 import type { Database } from '@/db';
@@ -44,13 +44,12 @@ jest.mock('@/lib/capsules/draftFile', () => ({
 jest.mock('@/lib/photos/fileStore', () => ({ filePhotoStore: { has: () => true, list: () => [], remove: jest.fn() }, photoUri: (name: string) => `file:///photos/${name}` }));
 jest.mock('@/lib/photos/pick', () => ({ pickPhotos: jest.fn(async () => ['photo-a-000001.jpg']) }));
 jest.mock('@/lib/export/undoFile', () => ({ keptPhotoNames: () => new Set() }));
-const mockDismiss = jest.fn(async (_keys: string[]) => undefined);
+let mockGranted = false;
 const mockAsk = jest.fn(async (_channel: string) => 'granted');
 jest.mock('@/lib/notifications', () => ({
-  dismissReminders: (keys: string[]) => mockDismiss(keys),
   notificationsAvailable: () => true,
   requestCapsulePermission: (channel: string) => mockAsk(channel),
-  useNotificationPermission: (pick: (state: { granted: boolean }) => unknown) => pick({ granted: false }),
+  useNotificationPermission: (pick: (state: { granted: boolean }) => unknown) => pick({ granted: mockGranted }),
 }));
 
 const TODAY = '2026-12-22' as DateString;
@@ -84,6 +83,7 @@ beforeEach(() => {
   mockDb = createTestDb();
   mockStorage = memoryDraftStorage();
   mockParams = {};
+  mockGranted = false;
   useDataVersion.getState().bump();
   useSettingsStore.getState().load();
   jest.clearAllMocks();
@@ -197,7 +197,7 @@ describe('a letter', () => {
     expect(getCapsule(mockDb!, capsule.id)).toMatchObject({ questions: [{ answer: 'Ja' }] });
   });
 
-  it('warns before an unread one is deleted and takes its notification away', async () => {
+  it('warns before an unread one is deleted', async () => {
     const capsule = letter();
     mockParams = { id: String(capsule.id) };
     await render(<CapsuleScreen />);
@@ -206,8 +206,42 @@ describe('a letter', () => {
     expect(getCapsule(mockDb!, capsule.id)).toBeTruthy();
     await answer('Löschen');
     expect(getCapsule(mockDb!, capsule.id)).toBeUndefined();
-    expect(mockDismiss).toHaveBeenCalledWith([`capsule:${capsule.id}`]);
     expect(require('expo-router').router.back).toHaveBeenCalledTimes(1);
+  });
+
+  it('stays and says so when deleting fails', async () => {
+    const capsule = letter();
+    mockParams = { id: String(capsule.id) };
+    await render(<CapsuleScreen />);
+    await press(screen.getByLabelText('Brief löschen'));
+    const db = mockDb!;
+    mockDb = null;
+    await answer('Löschen');
+    mockDb = db;
+    expect(alert.mock.calls.at(-1)).toEqual(['Etwas ist schiefgelaufen', 'Der Brief ließ sich nicht löschen. Versuch es noch einmal.']);
+    expect(screen.getByLabelText('Brief vom 20. Dezember 2025, da')).toBeTruthy();
+    expect(require('expo-router').router.back).not.toHaveBeenCalled();
+  });
+
+  it('writes an answer down when the app is left, and tells the rest of the app only then', async () => {
+    const listen = jest.spyOn(AppState, 'addEventListener');
+    const capsule = letter();
+    openCapsule(mockDb!, capsule.id, TODAY);
+    useDataVersion.getState().bump();
+    mockParams = { id: String(capsule.id) };
+    await render(<CapsuleScreen />);
+    const before = useDataVersion.getState().version;
+    const stored = () => getCapsule(mockDb!, capsule.id)!;
+    await act(async () => fireEvent.changeText(screen.getByLabelText('Antwort auf: Glücklich?'), 'Ja'));
+    await act(async () => new Promise<void>((resolve) => setTimeout(resolve, 1200)));
+    expect(stored()).toMatchObject({ questions: [{ answer: 'Ja' }] });
+    expect(useDataVersion.getState().version).toBe(before);
+
+    await act(async () => fireEvent.changeText(screen.getByLabelText('Antwort auf: Glücklich?'), 'Ja, sehr'));
+    await act(async () => listen.mock.calls.forEach(([event, tell]) => event === 'change' && tell('background')));
+    expect(stored()).toMatchObject({ questions: [{ answer: 'Ja, sehr' }] });
+    expect(useDataVersion.getState().version).toBe(before + 1);
+    listen.mockRestore();
   });
 
   it('says so when it no longer exists', async () => {
@@ -236,6 +270,27 @@ describe('the list', () => {
     expect(screen.getByLabelText('Brief vom 22. Dezember 2026, Öffnet am 1. März 2027')).toBeTruthy();
     expect(screen.getByLabelText('Brief vom 1. November 2025, Geöffnet am 21. Dezember 2026')).toBeTruthy();
     expect(JSON.stringify(screen.toJSON())).not.toMatch(SECRETS);
+  });
+
+  it('asks once for the permission while a letter is on its way and it is missing, as on a new phone', async () => {
+    const QUESTION = 'Soll Daylight dir Bescheid geben, wenn ein Brief da ist?';
+    await render(<CapsulesScreen />);
+    expect(screen.queryByText(QUESTION)).toBeNull();
+    await act(async () => void letter({ open_on: '2027-03-01' }, TODAY));
+    expect(screen.getByText(QUESTION)).toBeTruthy();
+    await press(screen.getByText('Ja, bitte'));
+    expect(mockAsk).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Gut, Daylight gibt dir Bescheid.')).toBeTruthy();
+    await act(async () => screen.unmount());
+
+    await render(<CapsulesScreen />);
+    await press(screen.getByText('Nein'));
+    expect(screen.queryByText(QUESTION)).toBeNull();
+    await act(async () => screen.unmount());
+
+    mockGranted = true;
+    await render(<CapsulesScreen />);
+    expect(screen.queryByText(QUESTION)).toBeNull();
   });
 
   it('shows a begun letter instead of a second way to a new one, and drops it only when told', async () => {

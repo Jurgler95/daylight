@@ -16,13 +16,12 @@ import { useScene } from '@/components/capsules/useScene';
 import { AppText } from '@/components/ui';
 import { getDb } from '@/db';
 import { deleteCapsule, openCapsule, type Capsule } from '@/db/repositories/capsules';
-import { capsuleReminderKey, capsuleState } from '@/lib/capsules/rules';
+import { capsuleState } from '@/lib/capsules/rules';
 import { useCapsule } from '@/lib/capsules/useCapsules';
 import { formatDayMonthYear } from '@/lib/dates';
 import { useToday } from '@/lib/dates/useToday';
 import { keptPhotoNames } from '@/lib/export/undoFile';
 import { haptics } from '@/lib/haptics';
-import { dismissReminders } from '@/lib/notifications';
 import { filePhotoStore } from '@/lib/photos/fileStore';
 import { sweepPhotos } from '@/lib/photos/store';
 import { mutate } from '@/lib/store/dataVersion';
@@ -82,7 +81,6 @@ function Letter({ id }: { id: number }) {
 
   const remove = () => {
     if (!capsule) return;
-    const key = capsuleReminderKey(capsule.id);
     Alert.alert(t('capsules.delete.title'), t(capsule.opened_at === null ? 'capsules.delete.unread' : 'capsules.delete.read'), [
       { text: t('common.cancel'), style: 'cancel' },
       {
@@ -90,11 +88,19 @@ function Letter({ id }: { id: number }) {
         style: 'destructive',
         onPress: () => {
           setDeleted(true);
-          mutate(() => deleteCapsule(getDb(), capsule.id));
-          // The database no longer knows it, so nothing else takes its notification away.
-          void dismissReminders([key]);
-          sweepPhotos(getDb(), filePhotoStore, keptPhotoNames());
+          try {
+            mutate(() => deleteCapsule(getDb(), capsule.id));
+          } catch {
+            setDeleted(false);
+            Alert.alert(t('common.error'), t('capsules.delete.failed'));
+            return;
+          }
           close();
+          try {
+            sweepPhotos(getDb(), filePhotoStore, keptPhotoNames());
+          } catch {
+            // Leftover files go at the next start.
+          }
         },
       },
     ]);

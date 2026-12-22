@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState, type PropsWithChildren } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AccessibilityInfo, Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View, type ViewStyle } from 'react-native';
+import { AccessibilityInfo, AppState, Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View, type ViewStyle } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import Animated, { useAnimatedStyle, useSharedValue, type AnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,27 +11,21 @@ import { getDb } from '@/db';
 import { setAnswer, setOutcome, type CapsulePrediction, type CapsuleQuestion, type OpenedCapsule } from '@/db/repositories/capsules';
 import { hasEntryOn } from '@/db/repositories/entries';
 import { CAPSULE_OUTCOMES } from '@/db/schema';
-import { ANSWER_MAX_LENGTH } from '@/lib/capsules/rules';
+import { ANSWER_MAX_LENGTH, openedOn } from '@/lib/capsules/rules';
 import { useCapsule } from '@/lib/capsules/useCapsules';
-import { formatDayMonthYear, formatShortWithYear, toDateString, type DateString } from '@/lib/dates';
+import { formatDayMonthYear, formatShortWithYear, type DateString } from '@/lib/dates';
 import { debounce, DRAFT_SAVE_DELAY_MS } from '@/lib/entry/savedDrafts';
 import { haptics } from '@/lib/haptics';
-import { mutate, useQuery } from '@/lib/store/dataVersion';
+import { mutate, useDataVersion, useQuery } from '@/lib/store/dataVersion';
 import { useSelectedDayStore } from '@/lib/store/selectedDay';
-import { MAX_FONT_SCALE, radius, spacing, TOUCH_TARGET, useTheme } from '@/lib/theme';
+import { LARGE_FONT_SCALE, MAX_FONT_SCALE, radius, spacing, TOUCH_TARGET, useTheme } from '@/lib/theme';
 
-import { faceText, useLetterSize } from './FoldedLetter';
+import { faceText, LETTER_TEXT, useLetterSize } from './FoldedLetter';
 import { LetterBar } from './LetterBar';
 import { LetterPhotos } from './LetterPhotos';
 import { Postmark } from './Postmark';
 import { OPEN_SCRIPT, OPEN_STEPS, partStep, progressAt } from './script';
-import { LARGE_FONT_SCALE, LETTER_TEXT } from './sky';
 import type { Scene } from './useScene';
-
-/** The day a letter was opened, on this phone's calendar. */
-export function openedOn(capsule: OpenedCapsule): DateString {
-  return toDateString(new Date(capsule.opened_at));
-}
 
 /** A date that stays on one line: "Geschrieben am" may break off, "22." may not. */
 const unbroken = (date: DateString) => formatDayMonthYear(date).replace(/ /g, '\u00A0');
@@ -246,23 +240,48 @@ function Prediction({ prediction }: { prediction: CapsulePrediction }) {
   );
 }
 
-/** A question to the later self and its answer, kept shortly after the last key and when the letter is left. */
+/**
+ * Keeps an answer shortly after the last key. The rest of the app hears of it only with `settle`: a new
+ * data version reads half the diary again, too much between two words of a long answer.
+ */
+function createAnswerKeeper(id: number, text: () => string) {
+  let unheard = false;
+  const saver = debounce(() => {
+    try {
+      setAnswer(getDb(), id, text());
+      unheard = true;
+    } catch {
+      // The letter was deleted while its answer was waiting to be written.
+    }
+  }, DRAFT_SAVE_DELAY_MS);
+  return {
+    changed: saver.schedule,
+    settle: () => {
+      saver.flush();
+      if (!unheard) return;
+      unheard = false;
+      useDataVersion.getState().bump();
+    },
+  };
+}
+
+/** A question to the later self and its answer, kept while it is written, at the latest when the field, the letter or the app is left. */
 function Question({ question }: { question: CapsuleQuestion }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const [text, setText] = useState(question.answer ?? '');
   const latest = useRef(text);
-  const [saver] = useState(() => {
-    const id = question.id;
-    return debounce(() => {
-      try {
-        mutate(() => setAnswer(getDb(), id, latest.current));
-      } catch {
-        // The letter was deleted while its answer was waiting to be written.
-      }
-    }, DRAFT_SAVE_DELAY_MS);
-  });
-  useEffect(() => () => saver.flush(), [saver]);
+  const [keeper] = useState(() => createAnswerKeeper(question.id, () => latest.current));
+  useEffect(() => {
+    // Android may end the app any time once it is in the background.
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') keeper.settle();
+    });
+    return () => {
+      subscription.remove();
+      keeper.settle();
+    };
+  }, [keeper]);
 
   return (
     <View style={styles.item}>
@@ -274,9 +293,9 @@ function Question({ question }: { question: CapsuleQuestion }) {
         onChangeText={(next) => {
           latest.current = next;
           setText(next);
-          saver.schedule();
+          keeper.changed();
         }}
-        onBlur={() => saver.flush()}
+        onBlur={keeper.settle}
         placeholder={t('capsules.letter.answerPlaceholder')}
         placeholderTextColor={colors.textMuted}
         accessibilityLabel={t('capsules.letter.answerLabel', { question: question.text })}

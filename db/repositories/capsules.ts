@@ -63,6 +63,12 @@ export interface OpenedCapsule extends CapsuleDates {
 
 export type Capsule = ClosedCapsule | OpenedCapsule;
 
+/** How a letter stands, opened or not, without anything written in it. */
+export interface CapsuleHead extends CapsuleDates {
+  opened_at: string | null;
+  deferred: boolean;
+}
+
 /** The letter an answer belongs to. `created_at` tells whether the id still means the same letter. */
 export interface ReplyTarget {
   id: number;
@@ -74,15 +80,17 @@ export interface NewCapsule extends CapsuleContent {
   reply_to?: ReplyTarget | null;
 }
 
+const HEAD = {
+  id: timeCapsules.id,
+  written_on: timeCapsules.written_on,
+  open_on: timeCapsules.open_on,
+  created_at: timeCapsules.created_at,
+  deferred: timeCapsules.deferred,
+};
+
 function readClosed(db: Database, id?: number): ClosedCapsule[] {
   return db
-    .select({
-      id: timeCapsules.id,
-      written_on: timeCapsules.written_on,
-      open_on: timeCapsules.open_on,
-      created_at: timeCapsules.created_at,
-      deferred: timeCapsules.deferred,
-    })
+    .select(HEAD)
     .from(timeCapsules)
     .where(and(isNull(timeCapsules.opened_at), id === undefined ? undefined : eq(timeCapsules.id, id)))
     .all()
@@ -113,7 +121,17 @@ function readOpened(db: Database, id?: number): OpenedCapsule[] {
   });
 }
 
-/** Every letter by the day it opens, earliest first; content only for the opened ones. */
+/** Every letter by the day it opens, earliest first, never with content: read after every write, for the list, the calendar, "Heute" and the reminders. */
+export function listCapsuleHeads(db: Database): CapsuleHead[] {
+  return db
+    .select({ ...HEAD, opened_at: timeCapsules.opened_at })
+    .from(timeCapsules)
+    .orderBy(asc(timeCapsules.open_on), asc(timeCapsules.id))
+    .all()
+    .map((row) => ({ ...row, written_on: row.written_on as DateString, open_on: row.open_on as DateString }));
+}
+
+/** The same with the content of the opened ones. */
 export function listCapsules(db: Database): Capsule[] {
   return [...readClosed(db), ...readOpened(db)].sort((a, b) => a.open_on.localeCompare(b.open_on) || a.id - b.id);
 }

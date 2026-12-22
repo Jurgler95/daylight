@@ -34,7 +34,7 @@ describe('drafts of letters', () => {
     const db = createTestDb();
     const storage = memoryDraftStorage();
     const letter = seal(db, 'Alt');
-    const key = capsuleDraftKey(letter.id);
+    const key = capsuleDraftKey(letter);
     writeCapsuleDraft(storage, 'new', draft());
     writeCapsuleDraft(storage, key, draft({ body: 'Antwort', photos: ['photo-b-000002.jpg'], reply_to: letter }));
     expect(openCapsuleDraft(storage, db, 'new', TODAY, all)?.body).toBe('Liebes Ich');
@@ -61,7 +61,7 @@ describe('drafts of letters', () => {
     const db = createTestDb();
     const storage = memoryDraftStorage();
     const letter = seal(db, 'Alt');
-    const key = capsuleDraftKey(letter.id);
+    const key = capsuleDraftKey(letter);
     writeCapsuleDraft(storage, key, draft({ body: 'Antwort', reply_to: letter }));
     // While the letter is there, a new one does not take its answer.
     expect(openCapsuleDraft(storage, db, 'new', TODAY, all)).toBeNull();
@@ -76,8 +76,11 @@ describe('drafts of letters', () => {
     const db = createTestDb();
     const storage = memoryDraftStorage();
     const letter = seal(db, 'Alt');
-    writeCapsuleDraft(storage, capsuleDraftKey(letter.id), draft({ reply_to: { id: letter.id, created_at: '2025-01-01T00:00:00.000Z' } }));
-    expect(openCapsuleDraft(storage, db, capsuleDraftKey(letter.id), TODAY, all)?.reply_to).toBeNull();
+    const gone = { id: letter.id, created_at: '2025-01-01T00:00:00.000Z' };
+    writeCapsuleDraft(storage, capsuleDraftKey(gone), draft({ reply_to: gone }));
+    // The letter here starts with an empty sheet, a new one finds the words.
+    expect(openCapsuleDraft(storage, db, capsuleDraftKey(letter), TODAY, all)).toBeNull();
+    expect(openCapsuleDraft(storage, db, 'new', TODAY, all)).toEqual(draft());
   });
 
   it('are dropped silently when unreadable, but a broken detail costs neither text nor photos', () => {

@@ -7,7 +7,7 @@ import Animated, { FadeIn, FadeInDown, useAnimatedStyle, useReducedMotion, useSh
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Crossfade } from '@/components/capsules/Crossfade';
-import { faceText } from '@/components/capsules/FoldedLetter';
+import { faceText, LETTER_TEXT } from '@/components/capsules/FoldedLetter';
 import { ItemsField } from '@/components/capsules/ItemsField';
 import { LetterBar, LetterGround, RoundButton } from '@/components/capsules/LetterBar';
 import { LetterPhotos } from '@/components/capsules/LetterPhotos';
@@ -15,7 +15,6 @@ import { SceneView, SkipLayer } from '@/components/capsules/SceneView';
 import { SEAL_SCRIPT } from '@/components/capsules/script';
 import { SealButton } from '@/components/capsules/SealButton';
 import { SealedView, SealingView } from '@/components/capsules/SealedView';
-import { LETTER_TEXT } from '@/components/capsules/sky';
 import { SkyBackdrop } from '@/components/capsules/SkyBackdrop';
 import { TermPicker } from '@/components/capsules/TermPicker';
 import { useScene } from '@/components/capsules/useScene';
@@ -43,7 +42,7 @@ const ENTER = { sheet: 100, term: 300, rest: 420 };
 type Missing = 'body' | 'term' | 'photo';
 
 /**
- * `/capsule/new`, or `?reply=<id>` to answer a letter: a card to write on, the day it may open, and the
+ * `/capsule/new`, `?reply=<id>` to answer a letter, `?newYear=1` from the card of the new year: a card to write on, the day it may open, and the
  * seal. Two sentences are a whole letter; everything else is folded away. Leaving never asks, the
  * draft stays. Sealing saves first and only then changes the picture.
  */
@@ -54,8 +53,8 @@ export default function WriteCapsuleScreen() {
   const navigation = useNavigation();
   const reduceMotion = useReducedMotion();
   const today = useToday();
-  const { reply } = useLocalSearchParams<{ reply?: string }>();
-  const { draft, resumed, current, update, updatePhotos, finish } = useCapsuleDraft(reply && /^\d+$/.test(reply) ? Number(reply) : null, today);
+  const { reply, newYear } = useLocalSearchParams<{ reply?: string; newYear?: string }>();
+  const { draft, resumed, current, update, updatePhotos, finish } = useCapsuleDraft(reply && /^\d+$/.test(reply) ? Number(reply) : null, today, newYear === '1');
   const answered = useCapsule(draft.reply_to?.id ?? -1);
   const scene = useScene(SEAL_SCRIPT);
   const [sealed, setSealed] = useState<ClosedCapsule | null>(null);
@@ -130,6 +129,7 @@ export default function WriteCapsuleScreen() {
   const date = openOn ? formatDayMonthYear(openOn) : null;
   const left = BODY_MAX_LENGTH - draft.body.length;
 
+  /** The same above the text on the page and on the folded letter, which take each other's place. */
   const head = (
     <>
       <AppText variant="caption" color={colors.accent}>
@@ -166,14 +166,7 @@ export default function WriteCapsuleScreen() {
         <Animated.View entering={still ? undefined : FadeInDown.delay(ENTER.sheet).duration(450)}>
           <Animated.View style={shakeStyle}>
             <Card style={styles.sheet}>
-              <AppText variant="caption" color={colors.accent}>
-                {upper(formatDayMonthYear(today))}
-              </AppText>
-              {draft.reply_to && answered ? (
-                <AppText variant="label" muted>
-                  {t('capsules.replyTo', { date: formatDayMonthYear(answered.written_on) })}
-                </AppText>
-              ) : null}
+              {head}
               <TextInput
                 ref={bodyRef}
                 value={draft.body}

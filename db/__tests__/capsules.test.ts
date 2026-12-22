@@ -10,6 +10,7 @@ import {
   getCapsule,
   getSettings,
   hasCapsules,
+  listCapsuleHeads,
   listCapsules,
   openCapsule,
   readCapsuleRows,
@@ -82,6 +83,9 @@ describe('time capsules', () => {
     expect(openCapsule(db, sealed.id, TODAY, LATER)).toEqual(opened);
     expect(updatedAt(db, sealed.id)).toBe(OPENED_AT);
     expect(listCapsules(db)).toEqual([opened]);
+    // What is read after every write holds no content, not even of an opened one.
+    const { body: _body, predictions: _p, questions: _q, photos: _f, reply_to: _r, ...head } = opened;
+    expect(listCapsuleHeads(db)).toEqual([{ ...head, deferred: false }]);
   });
 
   it('refuses what the rules refuse and stores nothing then', () => {

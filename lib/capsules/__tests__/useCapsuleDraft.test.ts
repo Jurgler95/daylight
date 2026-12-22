@@ -4,7 +4,7 @@ import type { Database } from '@/db/types';
 import type { DateString } from '@/lib/dates';
 import { memoryDraftStorage } from '@/lib/entry/savedDrafts';
 
-import { listCapsuleDrafts } from '../draft';
+import { capsuleDraftKey, listCapsuleDrafts } from '../draft';
 import { createDraftKeeper, startCapsuleDraft } from '../useCapsuleDraft';
 
 jest.mock('@/db/client', () => ({ getDb: () => null, DATABASE_NAME: 'test.db' }));
@@ -59,10 +59,10 @@ describe('writing a letter', () => {
     expect(start.draft).toMatchObject({ reply_to: { id: letter.id }, term: { kind: 'months', months: 12 } });
     const keeper = createDraftKeeper(storage, start);
     keeper.update(() => ({ body: 'Meine Antwort' }), true);
-    expect(listCapsuleDrafts(storage, db)).toEqual([{ key: `reply:${letter.id}`, reply_to: letter.id }]);
+    expect(listCapsuleDrafts(storage, db)).toEqual([{ key: capsuleDraftKey(letter), reply_to: letter.id }]);
 
     deleteCapsule(db, letter.id);
-    expect(listCapsuleDrafts(storage, db)).toEqual([{ key: `reply:${letter.id}`, reply_to: null }]);
+    expect(listCapsuleDrafts(storage, db)).toEqual([{ key: capsuleDraftKey(letter), reply_to: null }]);
     expect(startCapsuleDraft(storage, db, null, TODAY, all)).toMatchObject({ key: 'new', draft: { body: 'Meine Antwort', reply_to: null } });
   });
 
@@ -76,14 +76,33 @@ describe('writing a letter', () => {
     db.run('DELETE FROM sqlite_sequence');
     const other = readLetter(db, '2025-11-11T08:00:00.000Z');
     expect(other.id).toBe(letter.id);
-    expect(listCapsuleDrafts(storage, db)).toEqual([{ key: `reply:${letter.id}`, reply_to: null }]);
+    expect(listCapsuleDrafts(storage, db)).toEqual([{ key: capsuleDraftKey(letter), reply_to: null }]);
+    expect(startCapsuleDraft(storage, db, other.id, TODAY, all)).toMatchObject({ resumed: false, draft: { body: '', reply_to: { created_at: other.created_at } } });
     expect(startCapsuleDraft(storage, db, null, TODAY, all).draft).toMatchObject({ body: 'Meine Antwort', reply_to: null });
+  });
+
+  it('goes on with an answer whose letter an undone import has closed again', () => {
+    const db = createTestDb();
+    const storage = memoryDraftStorage();
+    const letter = readLetter(db);
+    createDraftKeeper(storage, startCapsuleDraft(storage, db, letter.id, TODAY, all)).update(() => ({ body: 'Meine Antwort' }), true);
+    db.run('UPDATE time_capsules SET opened_at = NULL');
+    expect(startCapsuleDraft(storage, db, letter.id, TODAY, all)).toMatchObject({ resumed: true, draft: { body: 'Meine Antwort', reply_to: { id: letter.id } } });
   });
 
   it('answers only a letter that was read', () => {
     const db = createTestDb();
     const sealed = sealCapsule(db, { body: 'Zu', open_on: '2027-12-01', predictions: [], questions: [], photos: [] }, TODAY);
     expect(startCapsuleDraft(memoryDraftStorage(), db, sealed.id, TODAY, all)).toMatchObject({ key: 'new', draft: { reply_to: null } });
+  });
+
+  it('takes over the day the card of the new year promises, also with a letter begun before', () => {
+    const db = createTestDb();
+    const storage = memoryDraftStorage();
+    createDraftKeeper(storage, startCapsuleDraft(storage, db, null, TODAY, all)).update(() => ({ body: 'Vorsätze' }), true);
+    const later = '2026-12-28' as DateString;
+    expect(startCapsuleDraft(storage, db, null, later, all).draft.term).toEqual({ kind: 'months', months: 3 });
+    expect(startCapsuleDraft(storage, db, null, later, all, true).draft).toMatchObject({ body: 'Vorsätze', term: { kind: 'date', date: '2028-01-01' } });
   });
 
   it('keeps the new year day of December as a day of its own in February', () => {

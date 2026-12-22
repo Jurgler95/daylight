@@ -10,7 +10,7 @@ import { filePhotoStore } from '@/lib/photos/fileStore';
 
 import { capsuleDraftKey, openCapsuleDraft, removeCapsuleDraft, writeCapsuleDraft, type CapsuleDraft, type CapsuleDraftKey } from './draft';
 import { capsuleDraftStorage } from './draftFile';
-import { defaultTerm, replyTerm } from './rules';
+import { defaultTerm, newYearGreeting, replyTerm } from './rules';
 
 export interface DraftStart {
   key: CapsuleDraftKey;
@@ -19,14 +19,31 @@ export interface DraftStart {
   resumed: boolean;
 }
 
-/** What the writing screen opens on: the kept draft, or an empty sheet with the time that fits. */
-export function startCapsuleDraft(storage: DraftStorage, db: Database, replyTo: number | null, today: DateString, hasPhoto: (name: string) => boolean): DraftStart {
+/**
+ * What the writing screen opens on: the kept draft, or an empty sheet with the time that fits.
+ * `forNewYear`: it comes from the card that promises the new year's day, so a kept draft of a new letter takes it over.
+ */
+export function startCapsuleDraft(
+  storage: DraftStorage,
+  db: Database,
+  replyTo: number | null,
+  today: DateString,
+  hasPhoto: (name: string) => boolean,
+  forNewYear = false,
+): DraftStart {
   const answered = replyTo === null ? undefined : getCapsule(db, replyTo);
-  // An answer needs a letter that was read; anything else is a new one.
+  // Undoing an import can close a letter again whose answer was begun: that one goes on all the same.
+  if (answered && answered.opened_at === null) {
+    const begun = capsuleDraftKey(answered);
+    const kept = openCapsuleDraft(storage, db, begun, today, hasPhoto);
+    if (kept) return { key: begun, draft: kept, resumed: true };
+  }
+  // A new answer needs a letter that was read; anything else is a new letter.
   const target = answered && answered.opened_at !== null ? answered : null;
-  const key = capsuleDraftKey(target?.id);
+  const key = capsuleDraftKey(target);
   const kept = openCapsuleDraft(storage, db, key, today, hasPhoto);
-  if (kept) return { key, draft: kept, resumed: true };
+  const greeting = forNewYear ? newYearGreeting(today) : null;
+  if (kept) return { key, draft: greeting ? { ...kept, term: { kind: 'date', date: greeting.openOn } } : kept, resumed: true };
   return {
     key,
     resumed: false,
@@ -72,8 +89,8 @@ export function createDraftKeeper(storage: DraftStorage, start: DraftStart) {
   };
 }
 
-export function useCapsuleDraft(replyTo: number | null, today: DateString) {
-  const [start] = useState(() => startCapsuleDraft(capsuleDraftStorage, getDb(), replyTo, today, (name) => filePhotoStore.has(name)));
+export function useCapsuleDraft(replyTo: number | null, today: DateString, forNewYear = false) {
+  const [start] = useState(() => startCapsuleDraft(capsuleDraftStorage, getDb(), replyTo, today, (name) => filePhotoStore.has(name), forNewYear));
   const [keeper] = useState(() => createDraftKeeper(capsuleDraftStorage, start));
   const [draft, setDraft] = useState(start.draft);
 

@@ -5,9 +5,10 @@ import { Alert, StyleSheet, View } from 'react-native';
 
 import { CapsuleRow } from '@/components/capsules/CapsuleRow';
 import { MiniEnvelope } from '@/components/capsules/MiniEnvelope';
+import { usePermissionQuestion } from '@/components/capsules/usePermissionQuestion';
 import { AppText, Button, Card, Screen } from '@/components/ui';
 import { getDb } from '@/db';
-import type { Capsule, OpenedCapsule } from '@/db/repositories/capsules';
+import type { CapsuleHead } from '@/db/repositories/capsules';
 import { listCapsuleDrafts, removeCapsuleDraft, type CapsuleDraftKey } from '@/lib/capsules/draft';
 import { capsuleDraftStorage } from '@/lib/capsules/draftFile';
 import { capsuleState } from '@/lib/capsules/rules';
@@ -34,7 +35,7 @@ export default function CapsulesScreen() {
 
   const due = capsules.filter((capsule) => capsuleState(capsule, today) === 'due');
   const sealed = capsules.filter((capsule) => capsuleState(capsule, today) === 'sealed');
-  const opened = capsules.filter((capsule): capsule is OpenedCapsule => capsule.opened_at !== null).sort((a, b) => b.opened_at.localeCompare(a.opened_at));
+  const opened = capsules.filter((capsule) => capsule.opened_at !== null).sort((a, b) => b.opened_at!.localeCompare(a.opened_at!));
   const plainDraft = drafts.some((draft) => draft.reply_to === null);
 
   const discard = (key: CapsuleDraftKey) =>
@@ -70,7 +71,9 @@ export default function CapsulesScreen() {
         return (
           <Card key={draft.key}>
             <AppText variant="headline">{t('capsules.list.draft')}</AppText>
-            <AppText muted>{answered ? t('capsules.replyTo', { date: formatDayMonthYear(answered) }) : t('capsules.list.draftHint')}</AppText>
+            <AppText variant="caption" muted>
+              {answered ? t('capsules.replyTo', { date: formatDayMonthYear(answered) }) : t('capsules.list.draftHint')}
+            </AppText>
             <View style={styles.actions}>
               <Button variant="secondary" label={t('entry.discard')} onPress={() => discard(draft.key)} style={styles.action} />
               <Button label={t('capsules.list.continue')} onPress={() => write(draft.reply_to)} style={styles.action} />
@@ -78,6 +81,7 @@ export default function CapsulesScreen() {
           </Card>
         );
       })}
+      {sealed.length > 0 ? <PermissionCard /> : null}
       <Section title={t('capsules.list.due')} capsules={due} today={today} />
       <Section title={t('capsules.list.sealed')} capsules={sealed} today={today} />
       <Section title={t('capsules.list.opened')} capsules={opened} today={today} />
@@ -85,7 +89,31 @@ export default function CapsulesScreen() {
   );
 }
 
-function Section({ title, capsules, today }: { title: string; capsules: readonly Capsule[]; today: DateString }) {
+/**
+ * After moving to a new phone the letters are there but the permission is not, and nothing is sealed
+ * there that would ask for it (`SealedView`). So it is asked here, only while letters are on their way.
+ */
+function PermissionCard() {
+  const { t } = useTranslation();
+  const { state, yes, no } = usePermissionQuestion();
+  if (state === null) return null;
+  const answered = state === 'granted' || state === 'denied';
+  return (
+    <Card tone="muted">
+      <AppText variant="label" accessibilityLiveRegion={answered ? 'polite' : undefined}>
+        {t(answered ? `capsules.ask.${state}` : 'capsules.ask.anyLetter')}
+      </AppText>
+      {answered ? null : (
+        <View style={styles.choices}>
+          <Button variant="secondary" label={t('capsules.ask.yes')} disabled={state === 'asking'} onPress={yes} />
+          <Button variant="ghost" label={t('capsules.ask.no')} disabled={state === 'asking'} onPress={no} />
+        </View>
+      )}
+    </Card>
+  );
+}
+
+function Section({ title, capsules, today }: { title: string; capsules: readonly CapsuleHead[]; today: DateString }) {
   if (capsules.length === 0) return null;
   return (
     <Card>
@@ -104,4 +132,5 @@ const styles = StyleSheet.create({
   emptyText: { textAlign: 'center' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.sm },
   action: { flexGrow: 1 },
+  choices: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 });

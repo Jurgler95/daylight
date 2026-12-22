@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AccessibilityInfo, StyleSheet, View, type ViewStyle } from 'react-native';
 import type { AnimatedStyle } from 'react-native-reanimated';
@@ -6,13 +6,13 @@ import type { AnimatedStyle } from 'react-native-reanimated';
 import { AppText, Button } from '@/components/ui';
 import type { ClosedCapsule } from '@/db/repositories/capsules';
 import { formatDayMonthYear } from '@/lib/dates';
-import { notificationsAvailable, requestCapsulePermission, useNotificationPermission } from '@/lib/notifications';
 import { spacing } from '@/lib/theme';
 
 import { Envelope, useEnvelopeWidth } from './Envelope';
 import { EnvelopeStage } from './EnvelopeStage';
 import { LetterScene, useLetterPose, useWordsStyle } from './LetterScene';
 import { useSky } from './sky';
+import { usePermissionQuestion } from './usePermissionQuestion';
 import type { Scene } from './useScene';
 
 interface Props {
@@ -82,35 +82,30 @@ function Sealed({ capsule, onDone, settled, envelope, wordsStyle }: Props & { se
 }
 
 /**
- * Asked only while the permission is missing, and only here, on the finished envelope: the letter is
- * safe already. "Nein" holds until the next letter; only "Ja, bitte" brings up the system's dialog.
+ * Asked on the finished envelope, when the letter is safe already, and in the list for letters that
+ * came with a backup (`app/more/capsules.tsx`). "Nein" holds until the next letter.
  */
 function PermissionQuestion() {
   const { t } = useTranslation();
   const sky = useSky();
-  const missing = useNotificationPermission((s) => s.granted === false);
-  const [answer, setAnswer] = useState<'asking' | 'granted' | 'denied' | 'no' | null>(null);
-  if (!notificationsAvailable() || answer === 'no' || (answer === null && !missing)) return null;
+  const { state, yes, no } = usePermissionQuestion();
+  if (state === null) return null;
 
-  if (answer === 'granted' || answer === 'denied') {
+  if (state === 'granted' || state === 'denied') {
     return (
       <AppText color={sky.text} style={[styles.centered, styles.answer]} accessibilityLiveRegion="polite">
-        {t(answer === 'granted' ? 'capsules.ask.granted' : 'capsules.ask.denied')}
+        {t(`capsules.ask.${state}`)}
       </AppText>
     );
   }
-  const ask = () => {
-    setAnswer('asking');
-    void requestCapsulePermission(t('capsules.notify.channel')).then(setAnswer);
-  };
   return (
     <View style={styles.question}>
       <AppText color={sky.text} style={styles.centered}>
         {t('capsules.ask.question')}
       </AppText>
       <View style={styles.choices}>
-        <Button variant="secondary" label={t('capsules.ask.no')} disabled={answer === 'asking'} onPress={() => setAnswer('no')} />
-        <Button variant="secondary" label={t('capsules.ask.yes')} disabled={answer === 'asking'} onPress={ask} />
+        <Button variant="secondary" label={t('capsules.ask.no')} disabled={state === 'asking'} onPress={no} />
+        <Button variant="secondary" label={t('capsules.ask.yes')} disabled={state === 'asking'} onPress={yes} />
       </View>
     </View>
   );

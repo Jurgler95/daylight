@@ -14,8 +14,8 @@ import { CAPSULE_MONTHS, cleanItems, openOnProblem, type CapsuleTerm } from './r
  * cleanup (`keptPhotoNames`). Whatever cannot be read is dropped silently, never shown in an error.
  */
 
-/** A new letter, or the answer to the letter with that id. */
-export type CapsuleDraftKey = 'new' | `reply:${number}`;
+/** A new letter, or the answer to one, named like a `ReplyTarget`: after a replace its id alone may mean another letter. */
+export type CapsuleDraftKey = 'new' | `reply:${number}@${string}`;
 
 export interface CapsuleDraft {
   body: string;
@@ -31,12 +31,12 @@ export interface CapsuleDraft {
 
 const VERSION = 1;
 
-export function capsuleDraftKey(replyTo?: number | null): CapsuleDraftKey {
-  return replyTo === undefined || replyTo === null ? 'new' : `reply:${replyTo}`;
+export function capsuleDraftKey(target?: ReplyTarget | null): CapsuleDraftKey {
+  return target ? `reply:${target.id}@${target.created_at}` : 'new';
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value);
-const isDraftKey = (key: string): key is CapsuleDraftKey => key === 'new' || /^reply:[1-9]\d*$/.test(key);
+const isDraftKey = (key: string): key is CapsuleDraftKey => key === 'new' || /^reply:[1-9]\d*@./.test(key);
 const texts = (value: unknown): string[] => (Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : []);
 
 function parseTerm(value: unknown): CapsuleTerm | null {
@@ -135,7 +135,7 @@ export function capsuleDraftPhotos(storage: DraftStorage): Set<string> {
  * The draft to go on with when the writing screen opens, or null. Photos whose file is gone are left
  * out, and a fixed date that is too near by now (or too far) counts as not chosen. An answer whose
  * letter is gone, or whose id means another letter by now, becomes a plain new letter. No screen
- * leads to it any more under its own key then, so opening a new letter picks it up from there.
+ * leads to its own key any more then, so opening a new letter picks it up from there.
  */
 export function openCapsuleDraft(storage: DraftStorage, db: Database, key: CapsuleDraftKey, today: DateString, hasPhoto: (name: string) => boolean): CapsuleDraft | null {
   const drafts = readAll(storage);

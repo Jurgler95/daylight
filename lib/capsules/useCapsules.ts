@@ -1,6 +1,6 @@
 import { getDb } from '@/db';
 import { countEntryDays } from '@/db/repositories/entries';
-import { listCapsules, type Capsule, type ClosedCapsule } from '@/db/repositories/capsules';
+import { getCapsule, listCapsuleHeads, type Capsule, type CapsuleHead } from '@/db/repositories/capsules';
 import type { CapsuleMark } from '@/lib/calendar/dayLabel';
 import type { DateString } from '@/lib/dates';
 import { INSIGHT_MINIMUMS } from '@/lib/insights/readiness';
@@ -10,26 +10,27 @@ import { useSettingsStore } from '@/lib/store/settingsStore';
 import { capsuleMarks } from './marks';
 import { isWaiting, newYearCardDue } from './rules';
 
-/** Every letter by the day it opens, read once per data version. Content only for the opened ones. */
-export function readCapsules(): Capsule[] {
-  return cached('capsules', () => listCapsules(getDb()));
+/** Every letter by the day it opens, read once per data version. Never with content, that is for `useCapsule`. */
+export function readCapsules(): CapsuleHead[] {
+  return cached('capsules', () => listCapsuleHeads(getDb()));
 }
 
-export function useCapsules(): Capsule[] {
+export function useCapsules(): CapsuleHead[] {
   return useQuery(readCapsules, []);
 }
 
+/** One letter, with its content once it was opened. */
 export function useCapsule(id: number): Capsule | undefined {
-  return useQuery(() => readCapsules().find((capsule) => capsule.id === id), [id]);
+  return useQuery(() => getCapsule(getDb(), id), [id]);
 }
 
 /** The letters "Post von dir" on "Heute" announces, earliest first. */
-export function useWaitingCapsules(today: DateString): ClosedCapsule[] {
-  return useQuery(() => readCapsules().filter((capsule): capsule is ClosedCapsule => isWaiting(capsule, today)), [today]);
+export function useWaitingCapsules(today: DateString): CapsuleHead[] {
+  return useQuery(() => readCapsules().filter((capsule) => isWaiting(capsule, today)), [today]);
 }
 
 /** The letters that open on `date`. On today itself without those "Post von dir" already shows. */
-export function useCapsulesOn(date: DateString, today: DateString): Capsule[] {
+export function useCapsulesOn(date: DateString, today: DateString): CapsuleHead[] {
   return useQuery(() => readCapsules().filter((capsule) => capsule.open_on === date && !(date === today && isWaiting(capsule, today))), [date, today]);
 }
 

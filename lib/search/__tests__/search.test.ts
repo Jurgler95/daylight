@@ -1,4 +1,6 @@
+import { createEntry, listEntryDetails, listMoods, sealCapsule } from '@/db/repositories';
 import type { MoodLevel } from '@/db/schema';
+import { createTestDb } from '@/db/testDb';
 import type { DateString } from '@/lib/dates';
 
 import {
@@ -11,6 +13,7 @@ import {
   searchEntries,
   SNIPPET_LENGTH,
   topActivities,
+  toSearchable,
   type SearchableEntry,
   type SearchQuery,
 } from '..';
@@ -82,6 +85,16 @@ describe('searchEntries', () => {
   it('reports the activities that matched a chip or the text', () => {
     const [hit] = search({ activityIds: [3], text: 'famil' });
     expect(hit?.matchedActivityIds).toEqual([1, 3]);
+  });
+
+  it('finds nothing of a letter to oneself', () => {
+    const db = createTestDb();
+    createEntry(db, { date: TODAY, time: '20:00', mood_id: listMoods(db)[0]!.id, note: 'Kuchen' });
+    sealCapsule(db, { body: 'Xylophon', open_on: '2027-09-26', predictions: ['Xylophon'], questions: ['Xylophon?'], photos: [] }, TODAY);
+    // The index as `useEntrySearch` builds it.
+    const all = indexEntries(listEntryDetails(db).map(toSearchable), labels);
+    expect(searchEntries(all, { ...EMPTY_QUERY, text: 'kuchen' }, TODAY)).toHaveLength(1);
+    expect(searchEntries(all, { ...EMPTY_QUERY, text: 'xylophon' }, TODAY)).toEqual([]);
   });
 
   it('keeps a missing note as null', () => {

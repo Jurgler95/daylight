@@ -1,4 +1,4 @@
-import { addDaysToDateString, addMonthsToDateString, dateOf, daysBetween, isDateString, type DateString } from '@/lib/dates';
+import { addDaysToDateString, addMonthsToDateString, dateOf, daysBetween, isDateString, toDateString, type DateString } from '@/lib/dates';
 
 /**
  * Rules for time capsules, pure: how long a letter may stay closed, what fits into it, which date is
@@ -32,6 +32,11 @@ export function capsuleState(capsule: { opened_at: string | null; open_on: strin
 /** Whether "Post von dir" on "Heute" announces the letter: there, not opened, not put away for later. */
 export function isWaiting(capsule: { opened_at: string | null; open_on: string; deferred?: boolean }, today: DateString): boolean {
   return capsuleState(capsule, today) === 'due' && !capsule.deferred;
+}
+
+/** The day a letter was opened, on this phone's calendar. */
+export function openedOn(capsule: { opened_at: string }): DateString {
+  return toDateString(new Date(capsule.opened_at));
 }
 
 /** Identity of the notification that announces a letter. */

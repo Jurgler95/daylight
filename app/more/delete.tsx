@@ -5,7 +5,7 @@ import { Alert, StyleSheet, TextInput } from 'react-native';
 
 import { AppText, Button, Card, Screen } from '@/components/ui';
 import { dropDatabaseFile, getDb, runMigrations } from '@/db';
-import { listCapsules } from '@/db/repositories/capsules';
+import { listCapsuleHeads } from '@/db/repositories/capsules';
 import { removeAllCapsuleDrafts } from '@/lib/capsules/draft';
 import { capsuleDraftStorage } from '@/lib/capsules/draftFile';
 import { capsuleReminderKey, capsuleState } from '@/lib/capsules/rules';
@@ -28,7 +28,7 @@ import { MAX_FONT_SCALE, TOUCH_TARGET, radius, spacing, useTheme } from '@/lib/t
 async function dismissCapsuleReminders(): Promise<void> {
   try {
     const now = today();
-    await dismissReminders(listCapsules(getDb()).filter((capsule) => capsuleState(capsule, now) === 'due').map((capsule) => capsuleReminderKey(capsule.id)));
+    await dismissReminders(listCapsuleHeads(getDb()).filter((capsule) => capsuleState(capsule, now) === 'due').map((capsule) => capsuleReminderKey(capsule.id)));
   } catch {
     // Must not stand in the way of deleting.
   }
