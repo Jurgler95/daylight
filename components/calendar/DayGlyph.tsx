@@ -33,6 +33,10 @@ export const DAY_GLYPH_HEIGHT = 58;
  * Each badge has its own symbol, so none rests on its colour; the spoken label names them too.
  * A future day may carry a hollow ring in the colour of the outlook's level, with the level's icon
  * inside, faint; planned activities take the place of that icon (two at most, a dot for more).
+ *
+ * The circle is `collapsable={false}`: transparent and without a ring React Native leaves it out of the
+ * native tree, and when the outlook arrives later (day strip) the new view gets only what changed, the
+ * border but not its radius, so the rings came out square.
  */
 export function DayGlyph({ marker, letters, isToday, isFuture, dayOfMonth, promising = false }: Props) {
   const { colors, mood: moodColors } = useTheme();
@@ -53,7 +57,7 @@ export function DayGlyph({ marker, letters, isToday, isFuture, dayOfMonth, promi
         <AppText variant="caption" color={colors.textMuted}>
           {dayOfMonth}
         </AppText>
-        <View style={[styles.circle, ring ? { borderWidth: 2, borderColor: ring } : null]}>
+        <View collapsable={false} style={[styles.circle, ring ? { borderWidth: 2, borderColor: ring } : null]}>
           <View style={styles.planned}>
             {marker.planned.length === 0 && marker.outlook && ring ? (
               <MaterialCommunityIcons name={marker.outlook.icon} size={18} color={ring} style={styles.faint} />
@@ -79,6 +83,7 @@ export function DayGlyph({ marker, letters, isToday, isFuture, dayOfMonth, promi
         {dayOfMonth}
       </AppText>
       <View
+        collapsable={false}
         style={[
           styles.circle,
           { backgroundColor: mood ? mood.soft : isFuture ? 'transparent' : colors.border },
