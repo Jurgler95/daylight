@@ -142,7 +142,7 @@ function AppShell() {
               gone, so the next new entry of the day starts in a fresh editor. */}
           <Stack.Screen name="entry/new" options={{ presentation: 'modal' }} dangerouslySingular={(_, params) => (typeof params.date === 'string' ? params.date : today())} />
           <Stack.Screen name="entry/[id]" options={{ presentation: 'modal' }} />
-          {/* The one screen that leaves the daylight palette: setting a turning point happens at dawn. */}
+          {/* Leaves the daylight palette from beginning to end: setting a turning point happens at dawn. */}
           <Stack.Screen name="turning/new" options={{ presentation: 'fullScreenModal', animation: 'fade', contentStyle: { backgroundColor: '#0B1433' } }} />
           {/* Letters to oneself: written and read on an ordinary page, sealed and opened in the open sky. */}
           <Stack.Screen name="capsule/new" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />

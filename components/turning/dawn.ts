@@ -1,7 +1,8 @@
 /**
- * Colours of the turning point screen, the one place that leaves the daylight palette: a night sky
- * that warms into dawn. Fixed, not themed. White text on `sky` and `skyLow` clears 7:1, `textSoft`
- * on both clears 4.5:1.
+ * Colours of the turning point screen, which leaves the daylight palette: a night sky that warms into
+ * dawn. Its counterpart is the bright sky in which a letter to oneself is sealed and opened
+ * (`components/capsules/sky.ts`), the only other place with colours of its own. Fixed, not themed.
+ * White text on `sky` and `skyLow` clears 7:1, `textSoft` on both clears 4.5:1.
  */
 export const DAWN = {
   sky: '#0B1433',

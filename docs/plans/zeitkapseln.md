@@ -437,6 +437,7 @@ Fall 14 braucht zwei APKs mit derselben Signatur, die erste aus `cbe09d2` lokal 
 | 5 | Das Kalenderzeichen ist der kleine Umschlag statt eines blauen Kreises mit Symbol. Auf einem leeren künftigen Tag steht er in der Mitte. | Derselbe Umschlag wie in Liste und Karten. Am Rand eines leeren Tages hinge er in der Luft. |
 | 5 | Ab seinem Tag heißt ein ungeöffneter Brief im Vorlesetext „Brief ist da“. | „Brief öffnet“ wäre an einem vergangenen Tag falsch. |
 | 5 | Steht die Neujahrskarte auf Heute, entfällt die leise Zeile im Rückblick. | Sonst lädt dieselbe Seite zweimal zum Schreiben ein. |
+| 6 | Die Seite „Datenschutz“ nennt jetzt Briefe, auch dass versiegelte unverschlüsselt in der Sicherung liegen. | Sie zählt auf, was gespeichert wird, und Briefe fehlten dort. |
 
 ## Offene Fragen an Paul
 

@@ -25,6 +25,7 @@ A mood journal for Android that doesn't know your data. No account, no servers, 
 - 📊 **Insights into your patterns.** Trend, weekdays, months measured against your own usual range, year in pixels, tested connections of activities, scales, sleep and steps with better or worse days, also on the next day, frequent words in your notes. Always a description of your entries, never a diagnosis.
 - 🌅 **Turning points.** Mark days that changed something, like a new job or a move, and compare the time before with the time after.
 - 🧪 **Self-experiments.** Take something on for a few weeks, like no coffee after 2 pm, and see your entries before and during side by side. Daylight says honestly when there are too few days or the difference is within your usual ups and downs.
+- 💌 **Letters to yourself.** Write a letter with photos, predictions and questions, seal it and read it again only on the day you choose. Until then the app shows the envelope and its dates, and every backup carries the letter along.
 - 🏆 **Awards for keeping at it.** Stars for days and weeks in a row, for notes, photos, activities, sleep and steps. Only the journaling is rewarded, never how a day went.
 - 🔭 **An honest outlook.** Daylight estimates the next seven days, but only where that measurably works better on your own data than simple guessing. Otherwise the outlook steps back and says so.
 - ❤️ **Health data, if you want.** Steps, sleep, resting heart rate and exercise from Health Connect, for example from a smartwatch. Read only, and only after you agree.
