@@ -50,7 +50,7 @@ Man schreibt sich selbst einen Brief, versiegelt ihn und kann ihn erst an einem 
 | E21 | Auf der Karte „Post von dir“ gibt es „Später lesen“. Der Brief bleibt dann still unter „Zeitkapseln“ liegen, ohne erneute Karte. | Ein Brief kann in eine schlechte Phase fallen, die Karte soll nicht drängen. | Paul, 2026-12-09 |
 | E22 | Vorhersagen haben drei Antworten: „Eingetreten“, „Anders gekommen“, „Nicht eingetreten“. | Weniger hartes Urteil über sich selbst, das Leben läuft selten nach Ja oder Nein. | Paul, 2026-12-09 |
 | E23 | Die Benachrichtigung kommt zur spätesten Uhrzeit der täglichen Erinnerung, wenn diese an ist, sonst um 18:00. | Persönliche Post passt eher zum Abend als zum Weg zur Arbeit. | Paul, 2026-12-09 |
-| E24 | Bildwelt „Briefpapier und Siegel“: Briefpapier, Umschlag und roter Siegellack auf Tannengrün. Der geöffnete Brief trägt einen Poststempel mit beiden Daten. Einzelheiten unter „Gestaltung“. | So schön wie ein Wendepunkt, aber eine eigene Welt: Papier und Lack statt Himmel und Licht. | Paul, 2026-12-22 |
+| E24 | Schreiben, Lesen und Liste im normalen Look der App. Nur Versiegeln und Öffnen spielen vor einem hellen Taghimmel, mit weißem Umschlag und einem Siegel als kleine Sonne. Der geöffnete Brief trägt einen Poststempel mit beiden Daten. Einzelheiten unter „Gestaltung“. | Es soll aussehen, als gehörte es immer schon zu Daylight. So schön wie ein Wendepunkt, aber der Tag zu dessen Nacht. | Paul, 2026-12-22 |
 | E25 | Versiegeln dauert etwa 3 Sekunden: rund 1 s gedrückt halten, dann etwa 2 s Szene, per Tipp überspringbar. | Man versiegelt selten, der Moment darf wirken. | Paul, 2026-12-22 |
 | E26 | Bei reduzierter Bewegung bleibt echtes Halten nötig. Mit TalkBack und anderen Bedienungshilfen kommt stattdessen eine Rückfrage. Nie versiegelt ein einzelner Tipp. | Versiegeln ist endgültig. Der heutige `HoldButton` löst bei reduzierter Bewegung laut Code sofort aus. | Annahme, 2026-12-22 |
 | E27 | Der Brief wird gespeichert, sobald das Halten fertig ist. Die Frage nach Benachrichtigungen kommt erst nach der Szene, auf dem fertigen Umschlag. | Ein Dialog zwischen Halten und Szene zerreißt den Moment, und der Brief ist schon sicher, falls Android die App beim Systemdialog beendet. Ersetzt „vor dem Schreiben fragen“. | Annahme, 2026-12-22 |
@@ -169,91 +169,90 @@ Der Zustand wird abgeleitet, nicht gespeichert: **versiegelt** (`opened_at` leer
 
 ### Grundidee
 
-Ein Schreibtisch am Abend: helles Briefpapier auf dunklem Tannengrün, ein Umschlag, roter Siegellack mit dem Wellenring des Logos. Alles ist aus Papier und Lack, alles bewegt sich wie ein Ding, das man in der Hand hat. **Nicht übernehmen vom Wendepunkt:** Sterne, Sonne, Horizont, Nachtblau, Strahlen, Funken, heller Blitz. **Übernehmen:** das Vollbild-Modal mit Überblendung, gestaffelte Auftritte, das Halten mit Takt, das Schütteln bei leerem Feld, die Wiederkehr des Bildes in Karte, Liste und Kalender.
+Schreiben, Lesen und Liste sehen aus wie der Rest von Daylight: `LogoBackdrop`, weiße runde Karten, die normale App-Schrift, das Akzentblau. Nur wenn ein Brief versiegelt oder geöffnet wird, geht der Himmel auf: ein heller Taghimmel mit ein paar ruhigen Wolken, sanfter Sonnenschein, davor ein weißer Umschlag mit blauen Kanten. Das Siegel ist eine kleine Sonne, ihr gewellter Rand und die Spirale stammen aus dem Logo. Beim Halten geht sie im Knopf auf, beim Öffnen bricht sie und setzt Licht frei. Das ist der Tag zur Nacht des Wendepunkts.
+
+**Nicht übernehmen vom Wendepunkt:** Sterne, Horizont, Sonnenaufgang, Strahlen, Funken, heller Blitz. **Übernehmen:** das Vollbild-Modal mit Überblendung, gestaffelte Auftritte, das Halten mit Takt, das Schütteln bei leerem Feld, die Wiederkehr des Bildes in Karte, Liste und Kalender. Im dunklen Design ist der Himmel ein ruhiges Abendblau, ohne Sterne und ohne Horizont.
 
 Keine neuen Abhängigkeiten. Reanimated 4.5, react-native-svg, expo-linear-gradient und expo-haptics reichen.
 
-### Palette (`components/capsules/post.ts`)
+### Farben
 
-`POST_LIGHT` und `POST_DARK`, gewählt über das Farbschema der App. Eine Konstante wie `DAWN`, außerhalb des Themes.
+Schreiben, geöffneter Brief und Liste nehmen alle Farben aus dem Theme (`useTheme`) und die Bausteine aus `components/ui`. Eigene Farben gibt es nur für Himmel, Umschlag und Siegel, in `components/capsules/sky.ts` (`SKY_LIGHT`, `SKY_DARK`), eine Konstante wie `DAWN` außerhalb des Themes.
 
 | Rolle | Hell | Dunkel | Verwendung |
 |---|---|---|---|
-| `desk` nach `deskLow` | `#12302B` nach `#1D463D` | `#0B1F1B` nach `#15342E` | Grund, Verlauf von oben nach unten |
-| `onDesk`, `onDeskSoft` | `#F6EFDD`, `#C9D6CC` | gleich | Text direkt auf dem Grund |
-| `brass`, `onBrass` | `#E9C46A`, `#24312D` | gleich | Gewählte Frist, Haltering, kleine Überschriften auf dem Grund |
-| `paper` | `#FBF5E6` | `#2F312A` | Briefblatt |
-| `paperLine` | `#E3D8BD` | `#4A4C42` | Haarlinie um das Blatt, Falzlinien |
-| `ink`, `inkSoft` | `#24312D`, `#5A655F` | `#F1E9D6`, `#B9B4A2` | Text auf Papier |
-| `stamp` | `#35655C` | `#9DBDB4` | Poststempel |
-| `alert` | `#A93423` | `#EE8B78` | Hinweis „fehlt noch“ auf Papier |
-| `chip`, `chipLine` | Weiß mit 8 Prozent Deckkraft, `#C9D6CC` | gleich | Nicht gewählte Frist und der Halteknopf auf dem Grund, Text `onDesk` |
-| `choice`, `onChoice` | `#35655C`, `#FBF5E6` | `#9DBDB4`, `#2F312A` | Gewählte Antwort einer Vorhersage auf Papier |
-| `envelope`, `envelopeInside` | `#EADDC0`, `#D3C29C` | `#6A5F48`, `#5B513D` | Umschlag außen und innen |
-| `onEnvelope` | `#24312D` | `#F6EFDD` | Datum auf dem Umschlag |
-| `wax`, `waxRim`, `waxMark` | `#C2402E`, `#A93423`, `#FFF3E4` | `#C2402E`, `#F2A08E`, `#FFF3E4` | Siegel, Rand, eingeprägter Ring |
+| `sky` | `#74B4F6`, `#A9D3FB`, `#DCEEFF`, `#FFF3CF` | `#14284C`, `#1C3560`, `#264470`, `#2C4972` | Verlauf von oben nach unten |
+| `cloud` | `#FFFFFF`, höchstens 70 Prozent | `#7C9CCB`, höchstens 16 Prozent | Wolken, nach unten auslaufend |
+| `glow` | `#FFFAE6`, 95 Prozent | `#F3E3C4`, 20 Prozent | Sonnenschein hinter dem Umschlag, zum Rand hin nach 0 |
+| `text`, `textSoft` | `#13213A`, `#263A5C` | `#E9EFF9`, `#DFE6F3` | Text direkt auf dem Himmel |
+| `envelope`, `envelopeFold`, `envelopeInside`, `envelopeEdge` | `#FFFFFF`, `#F1F7FF`, `#CFE2FA`, `#9CC0EE` | `#BFD0E8`, `#CBD9ED`, `#8CA5C9`, `#7F9AC2` | Umschlag außen, Klappe und untere Falte, innen, Kanten |
+| `onEnvelope` | `#13213A` | gleich | Datum auf dem Umschlag |
+| `paperBack` | `#FFFFFF` | `#3D5984` | Leere Rückseite des gefalteten Briefs |
+| `sun`, `sunEdge`, `sunMark` | `#FFC93C`, `#E8920C`, `#6B3A00` | `#F3BC45`, `#C97F12`, `#5A3000` | Siegel, Rand, Spirale |
+| `light` | `#FFEBA8` | `#FFE9B0` | Licht aus dem gebrochenen Siegel |
+| `shade` | `#0B2A55` | `#050D1C` | Schatten und die dunkle Seite beim Klappen |
 
-Nicht gewählte Antworten auf Papier: ohne Fläche, Linie `inkSoft`, Text `ink`. Platzhalter: `inkSoft`. Gesperrter Halteknopf (leeres Blatt): gleiche Farben mit leerem Ring und ohne Lack, nicht durchsichtig, denn er bleibt bedienbar und sagt, was fehlt. `Chip` aus `components/ui` nimmt seine Farben aus dem Theme, deshalb eigene kleine Bausteine.
-
-Gerechnet: Alle Textpaare liegen bei mindestens 4,5:1, das knappste ist `waxMark` auf `wax` mit 4,72:1. Text steht immer mit voller Deckkraft da, sonst stimmt die Rechnung nicht. Das Siegel selbst hebt sich im Dunkeln kaum vom Umschlag ab, deshalb der helle Rand; der Zustand steht immer auch als Text da. `contrast.test.ts` prüft die Paare aus dieser Tabelle mit, bei `chip` mit der gemischten Farbe über `desk` und `deskLow`.
+Alle Texte auf dem Himmel liegen bei mindestens 4,5:1, auf jeder Stelle des Verlaufs, auch mit Wolke und Sonnenschein darunter. `contrast.test.ts` rechnet das nach. Text steht am Ende immer mit voller Deckkraft da. Der Sonnenschein ist fast weiß, ein echtes Gelb macht das Blau darunter grau.
 
 ### Schrift
 
-- Brieftext, Platzhalter und die Daten auf dem Umschlag: `fontFamily: 'serif'` (bringt Android mit), 18/28, normaler Schnitt. Kein Kursiv, keine Schreibschrift.
-- Datum als Kopfzeile auf dem Blatt: `serif`, 14/20, `inkSoft`, rechtsbündig.
-- Knöpfe, Chips, Listen, Karten: weiter `AppText`.
-- Kein positiver Zeichenabstand an kurzen Texten: Android schneidet sonst den letzten Buchstaben ab (Hinweis in `tokens.ts`).
+- Überall die App-Schrift. Brieftext und Platzhalter: `LETTER_TEXT`, also `typography.body` mit 25 Punkten Zeilenhöhe.
+- Datum als Kopfzeile auf der Karte: `caption` in Akzentblau, Großbuchstaben über `upper`.
+- Kein positiver Zeichenabstand an kurzen Texten: Android schneidet sonst den letzten Buchstaben ab (Hinweis in `tokens.ts`). Zentrierte Zeilen bekommen die volle Breite, sonst fehlt aus demselben Grund das letzte Wort.
 
 ### Bausteine (`components/capsules/`)
 
-- `Desk`: Grund mit Verlauf, helle Statusleiste, dazu ein sehr schwacher warmer Lichtschein oben rechts wie von einer Lampe (Verlauf aus `brass`, 10 Prozent nach 0). Keine Holzmaserung, kein Bild.
-- `Envelope`: Breite `min(Bildschirm - 64, 320)`, Verhältnis 1,45 zu 1, Ecken 10. Ebenen von hinten: Innenseite, offene Klappe, Brief, Tasche mit V-Ausschnitt, geschlossene Klappe (Dreieck bis 58 Prozent der Höhe, Spitze gerundet), Siegel auf der Spitze. Das Öffnungsdatum steht unten auf der Tasche.
-- `WaxSeal`: 64 Punkte groß, Rand leicht unregelmäßig: Radius `r * (1 + 0,05 * sin(3a + 0,6) + 0,035 * sin(5a + 2))`, 48 Punkte, als reine Funktion mit Test. Darin eine vertiefte Scheibe in `waxRim` (Dunkel: `wax` mit Linie) und der Ring `RING.d` aus `logoPaths.ts` in `waxMark`. Zum Brechen zwei Hälften, geschnitten an derselben Zickzacklinie von oben nach unten.
-- `LetterSheet`: Blatt mit Ecken 6, Haarlinie, Innenabstand 24. Ruhender Schatten nur hier, nie auf bewegten Teilen.
-- `Postmark`: zwei Kreise (Durchmesser 92), darin das Datum des Schreibens, rechts anschließend vier Wellenlinien, darunter das Datum des Öffnens. Farbe `stamp` mit voller Deckkraft, um -8 Grad gedreht. Die Daten kurz mit Jahr (`formatShortWithYear`).
-- `MiniEnvelope`: derselbe Umschlag vereinfacht, 40 breit, geschlossen mit Siegelpunkt oder offen mit herausschauendem Blatt. Für Liste, Karten und Heute.
+- `SkyBackdrop`: Verlauf mit vier stillen Wolken. `Glow`: rundes Licht, für den Sonnenschein und das brechende Siegel.
+- `LetterBar`: Kopfzeile für Schreiben und Lesen, mit `LogoBackdrop` darunter und runden Knöpfen wie im Rest der App.
+- `Envelope`: Breite `min(Bildschirm - 64, 320)`, Verhältnis 1,45 zu 1. Ebenen von hinten: Schatten, offene Klappe, Innenseite, Brief, Tasche mit V-Ausschnitt, geschlossene Klappe (Dreieck bis 58 Prozent der Höhe, Spitze gerundet), Siegel auf der Spitze. Das Öffnungsdatum steht unten auf der Tasche.
+- `SunSeal`: 72 Punkte groß, `RING.d` und `SPIRAL.d` aus `logoPaths.ts`. Zum Brechen zwei Hälften, geschnitten an derselben Zickzacklinie von oben nach unten (`crack.ts`, reine Funktion mit Test).
+- `FoldedLetter` und `Hinge`: der Brief in drei Dritteln und das Gelenk, an dem Brief und Klappe sich drehen.
+- `Postmark`: zwei Kreise (Durchmesser 92), darin das Datum des Schreibens, rechts anschließend vier Wellenlinien, darunter das Datum des Öffnens. Akzentblau mit voller Deckkraft, um -8 Grad gedreht. Die Daten kurz mit Jahr (`formatShortWithYear`).
+- `MiniEnvelope`: derselbe Umschlag vereinfacht, 40 breit, in Akzentblau, geschlossen mit Sonnenpunkt oder offen mit herausschauendem Blatt. Für Liste, Karten und Heute.
 
 ### Aufbau je Bildschirm
 
-**Schreiben.** Vollbild-Modal, `animation: 'fade'`, `contentStyle` in der Farbe `desk`.
-1. Oben links Schließen, 48 Punkte. Mitte leer.
-2. Das Blatt füllt die Breite mit 16 Rand. Rechts oben das heutige Datum, links bei einer Antwort „Antwort auf deinen Brief vom …“. Darunter das Textfeld, mindestens 8 Zeilen hoch, wächst mit dem Text, ohne Rahmen.
-3. Fotos als Abzüge am unteren Blattrand, 84 groß, weißer Rand 4, um -3, 2 und -1 Grad gedreht, mit Entfernen-Knopf (Ziel 48). „Foto hinzufügen“ verschwindet bei drei.
-4. Unter dem Blatt, direkt auf dem Grund: „Wann darf er aufgehen?“, Chips, die umbrechen, gewählt in `brass`. Im Neujahrsfenster zuerst „1. Januar 2028“. Darunter das ausgerechnete Datum als Satz: „Öffnet am 22. Dezember 2027“.
-5. Zwei zugeklappte Zeilen „Vorhersagen“ und „Fragen an dich“ mit Anzahl. Aufgeklappt eigene kleine Blätter mit Zeilen, eine leere Zeile steht immer bereit.
-6. Der Satz zur Lesbarkeit in `onDeskSoft`, dann der Halteknopf „Zum Versiegeln halten“.
+**Schreiben.** Vollbild-Modal, `animation: 'fade'`, Hintergrund wie überall.
+1. Oben Schließen und „Neuer Brief“.
+2. Eine Karte über die ganze Breite: heutiges Datum, bei einer Antwort „Antwort auf deinen Brief vom …“, darunter das Textfeld, mindestens 8 Zeilen hoch, wächst mit dem Text, ohne Rahmen.
+3. Fotos in derselben Karte als gerundete Vorschaubilder mit Entfernen-Knopf (Ziel 48). „Foto hinzufügen“ verschwindet bei drei.
+4. Unter der Karte: „Wann darf er aufgehen?“, Chips, die umbrechen, gewählt in Akzentblau. Im Neujahrsfenster zuerst „1. Januar 2028“. Darunter das ausgerechnete Datum als Satz: „Öffnet am 22. Dezember 2027“.
+5. Zwei zugeklappte Karten „Vorhersagen“ und „Fragen an dich“ mit Anzahl. Aufgeklappt mit Zeilen, eine leere Zeile steht immer bereit.
+6. Der Satz zur Lesbarkeit, dann der Halteknopf „Zum Versiegeln halten“ im Verlauf der Hauptknöpfe.
 
-Auftritt, nur beim ersten Öffnen: Grund blendet über die Modal-Überblendung ein, Blatt bei 100 ms von unten (24 Punkte, 450 ms), Frist bei 300 ms, Rest bei 420 ms, je 350 ms. Der Cursor steht nicht von selbst im Feld, damit das Blatt zu sehen ist. Bei einem weitergeschriebenen Entwurf steht alles sofort da.
+Auftritt, nur beim ersten Öffnen: Karte bei 100 ms von unten (450 ms), Frist bei 300 ms, Rest bei 420 ms, je 350 ms. Der Cursor steht nicht von selbst im Feld, damit die Karte zu sehen ist. Bei einem weitergeschriebenen Entwurf steht alles sofort da.
 
-Leeres Blatt beim Halten: Das Blatt schüttelt sich wie beim Wendepunkt (300 ms), das Feld bekommt den Fokus, darunter „Schreib zuerst ein paar Worte“ in `alert`, vorgelesen. Verlassen mit Inhalt fragt nicht, der Entwurf bleibt; ein kurzer Hinweis in der Liste zeigt ihn. „Verwerfen“ gibt es dort, mit Rückfrage.
+Leeres Blatt beim Halten: Die Karte schüttelt sich wie beim Wendepunkt (300 ms), das Feld bekommt den Fokus, darunter „Schreib zuerst ein paar Worte“ in `danger`, vorgelesen. Das Fenster im Halteknopf bleibt ohne Sonne, der Knopf wird nicht durchsichtig, denn er bleibt bedienbar und sagt, was fehlt. Verlassen mit Inhalt fragt nicht, der Entwurf bleibt; ein kurzer Hinweis in der Liste zeigt ihn. „Verwerfen“ gibt es dort, mit Rückfrage.
 
-**Versiegelt.** Umschlag in der Mitte, darunter „Geschrieben am …“ und „Öffnet am …“. Tippen bewegt ihn kurz (1 zu 0,98 zu 1) und sagt nichts weiter. Kein Countdown.
+**Versiegelt.** Umschlag vor dem Himmel, darunter „Öffnet am …“ und „Geschrieben am …“. Tippen bewegt ihn kurz (1 zu 0,98 zu 1) und sagt nichts weiter. Kein Countdown.
 
-**Da.** Umschlag in der Mitte, darunter „Ein Brief vom 9. Dezember 2026“ und „Tippen zum Öffnen“. Er atmet: Maßstab 1 bis 1,015, 2.400 ms je Richtung.
+**Da.** Umschlag vor dem Himmel, darunter „Ein Brief vom 9. Dezember 2026“ und „Tippen zum Öffnen“. Er atmet: Maßstab 1 bis 1,015, 2.400 ms je Richtung.
 
-**Geöffnet.** Rollbar auf dem Grund: Blatt mit Poststempel oben rechts, Datum als Verweis, Text, Fotos als Abzüge in 120. Darunter je ein Blatt für Vorhersagen (drei Knöpfe je Zeile, bei großer Schrift untereinander) und Fragen. Unten „Antworten“ in `brass`. Der Text ist auswählbar.
+**Geöffnet.** Rollbar vor dem normalen Hintergrund: Karte mit Poststempel oben rechts, Datum als Verweis, Text, Fotos. Darunter je eine Karte für Vorhersagen (drei Knöpfe je Zeile, bei großer Schrift untereinander) und Fragen. Unten „Antworten“ als Hauptknopf. Der Text ist auswählbar.
 
-**Liste** im normalen Design der App (`Screen`, `Card`), damit „Mehr“ aus einem Guss bleibt; nur `MiniEnvelope` bringt die Farben mit. **„Post von dir“** ist die Ausnahme auf Heute: Karte in `desk` mit `MiniEnvelope`, Überschrift in `onDesk`, „Öffnen“ in `brass`, „Später lesen“ als Textknopf. Anlasskarten sind normale Karten mit `MiniEnvelope`.
+**Liste** im normalen Design der App (`Screen`, `Card`) mit `MiniEnvelope`. **„Post von dir“** und die Anlasskarten auf Heute sind ebenfalls normale Karten mit `MiniEnvelope`, „Öffnen“ ist der Hauptknopf, „Später lesen“ ein Textknopf.
 
-**Kalenderzeichen:** Kreis wie die übrigen, unten rechts, Grund `wax`, Symbol `email` oder `email-open` in `waxMark`.
+**Kalenderzeichen:** Kreis wie die übrigen, unten rechts, Grund `accent`, Symbol `email` oder `email-open` in `textOnAccent`.
 
 ### Drehbuch Versiegeln
 
-**Halten, 1.000 ms.** Ein eigener `SealButton` (E29) mit den Halteregeln aus „Technische Fallen“. Im Knopf wächst ein Klecks Lack von 0,4 auf 1, darum füllt sich der Ring in `brass`. Takt `haptics.hold()` alle 175 ms. Loslassen lässt beides in 320 ms zurücklaufen, erneutes Drücken beginnt immer wieder bei 0. Fertig: `haptics.landmark()`, Brief speichern, Tastatur schließen. Schlägt das Speichern fehl, kommt die Meldung, der Knopf ist wieder scharf und nichts bewegt sich.
+**Halten, 1.000 ms.** Ein eigener `SealButton` (E29) mit den Halteregeln aus „Technische Fallen“. Im runden Fenster des Knopfs geht die Sonne auf, darum füllt sich der Ring in `sun`. Takt `haptics.hold()` alle 175 ms. Loslassen lässt beides in 320 ms zurücklaufen, erneutes Drücken beginnt immer wieder bei 0. Fertig: `haptics.landmark()`, Brief speichern, Tastatur schließen. Schlägt das Speichern fehl, kommt die Meldung, der Knopf ist wieder scharf und nichts bewegt sich.
 
-**Szene, 2.000 ms ab Speichern.** Sie läuft auf einer eigenen Ebene über dem Bildschirm mit einem Stellvertreter des Blatts (Datum und bis zu 8 Zeilen Text), nie mit dem echten Textfeld. Der Stellvertreter hat immer dieselbe Größe (Blattbreite mal 0,8 der Breite) und erscheint in der Mitte des Bildschirms, egal wie lang der Brief ist und wohin die Seite gerollt war. Er besteht aus drei beschnittenen Dritteln (`overflow: hidden`), jedes zeigt denselben Inhalt um seine Höhe versetzt. Beim Öffnen dient derselbe Baustein rückwärts.
+**Szene, 2.000 ms ab Speichern.** Sie läuft auf einer eigenen Ebene über dem Bildschirm mit einem Stellvertreter der Karte (Datum und Anfang des Textes), nie mit dem echten Textfeld. Der Stellvertreter hat immer dieselbe Größe (Kartenbreite mal 0,8 der Breite) und erscheint in der Mitte des Bildschirms, egal wie lang der Brief ist und wohin die Seite gerollt war. Er besteht aus drei beschnittenen Dritteln (`overflow: hidden`), jedes zeigt denselben Inhalt um seine Höhe versetzt. Beim Öffnen dient derselbe Baustein rückwärts.
 
 | ms | Was | Kurve |
 |---|---|---|
 | 0 bis 200 | Die ganze Seite blendet aus, der Stellvertreter blendet ein und schrumpft auf Umschlagbreite minus 24 | out quad |
+| 80 bis 560 | Der Himmel kommt hinter dem Brief hervor | in-out quad |
+| 180 bis 640 | Der Brief steigt an seinen Platz über dem Umschlag | in-out cubic |
 | 200 bis 480 | Unteres Drittel klappt nach oben, `haptics.tick()` bei 200 | in-out cubic |
 | 420 bis 700 | Oberes Drittel klappt nach unten, `haptics.tick()` bei 420 | in-out cubic |
-| 550 bis 850 | Offener Umschlag kommt von unten (60 Punkte, Deckkraft 0 nach 1) | out cubic |
+| 550 bis 850 | Offener Umschlag kommt von unten (60 Punkte, Deckkraft 0 nach 1), mit ihm gut die Hälfte des Sonnenscheins | out cubic |
 | 850 bis 1.150 | Gefalteter Brief gleitet in die Tasche | in-out cubic |
 | 1.150 bis 1.420 | Klappe schließt sich | in-out quad |
 | 1.420 bis 1.560 | Siegel setzt auf, Maßstab 1,5 nach 0,94, Deckkraft 0 nach 1 | in quad |
 | 1.560 | `haptics.landmark()`, Umschlag gibt 2 Punkte nach | |
-| 1.560 bis 1.700 | Siegel federt auf 1 zurück, der geprägte Ring erscheint | out quad |
+| 1.560 bis 1.700 | Siegel federt auf 1 zurück, die Spirale erscheint, der Sonnenschein wird ganz hell | out quad |
 | 1.700 bis 2.000 | Öffnungsdatum auf dem Umschlag, darunter „Dein Brief ist unterwegs“ | out quad |
 
 Danach bleibt der Umschlag liegen, mit „Fertig“ und, falls nötig, der Frage nach Benachrichtigungen (E27). Kein automatischer Wechsel. „Fertig“ schließt das Modal.
@@ -265,16 +264,20 @@ Tippen speichert `opened_at` zuerst. Klappt das nicht, bleibt der Umschlag zu un
 | ms | Was | Kurve |
 |---|---|---|
 | 0 bis 140 | Atmen stoppt, Umschlag drückt sich auf 0,97, `haptics.on()` | out quad |
+| 0 bis 260 | Die Worte unter dem Umschlag gehen | out quad |
 | 140 | Riss im Siegel, `haptics.landmark()` | |
-| 140 bis 480 | Hälften kippen um -14 und 12 Grad, wandern 14 Punkte auseinander und 24 nach unten, blenden ab 300 aus | out quad |
+| 140 bis 480 | Hälften kippen um -14 und 12 Grad, wandern 18 Punkte auseinander und 24 nach unten, blenden ab 300 aus | out quad |
+| 140 bis 760 | Licht breitet sich aus dem Siegel aus und verblasst ab 260 | out cubic |
 | 400 bis 720 | Klappe geht auf | in-out quad |
 | 680 bis 1.120 | Gefalteter Brief steigt heraus, `haptics.tick()` bei 680 | out cubic |
-| 1.050 bis 1.350 | Umschlag sinkt weg und blendet aus, Brief rückt in die Mitte | in-out cubic |
+| 1.050 bis 1.350 | Umschlag sinkt weg und blendet aus, Brief rückt dorthin, wo gleich die Karte liegt | in-out cubic |
 | 1.250 bis 1.500 | Oberes Drittel klappt auf, `haptics.tick()` bei 1.250 | in-out cubic |
 | 1.420 bis 1.680 | Unteres Drittel klappt auf | in-out cubic |
-| 1.650 bis 1.950 | Stellvertreter wächst auf Blattbreite und blendet in das echte Blatt über | out quad |
+| 1.560 bis 1.900 | Der Himmel weicht dem normalen Hintergrund | in-out quad |
+| 1.650 bis 1.870 | Stellvertreter wächst auf Kartenbreite | out quad |
+| 1.860 bis 2.130 | Die echte Karte blendet darüber ein (bis 1.950), dann geht der Stellvertreter | linear |
 | 1.950 bis 2.130 | Poststempel schlägt auf, Maßstab 1,4 nach 1, `haptics.confirm()` bei 2.130 | in quad |
-| ab 2.150 | Fotos, Vorhersagen, Fragen, „Antworten“ nacheinander, je 80 ms Abstand, 300 ms, 12 Punkte von unten | out quad |
+| ab 2.130 | Fotos, Vorhersagen, Fragen, „Antworten“ nacheinander, je 80 ms Abstand, 300 ms, 12 Punkte von unten | out quad |
 
 Beim nächsten Mal liegt der Brief gleich offen da, ohne Szene. Der Stempel steht schon.
 
@@ -285,7 +288,7 @@ Ein Tipp irgendwo während einer Szene führt in 120 ms zum Endbild. Ausstehende
 ### Reduzierte Bewegung
 
 - `useReducedMotion()` entscheidet beim Öffnen des Bildschirms.
-- **Halten bleibt echt:** Der Ring läuft auch dann 1.000 ms, ausdrücklich mit `ReduceMotion.Never`. Er ist Rückmeldung, keine Dekoration. Der Klecks wächst nicht, er ist gleich ganz da.
+- **Halten bleibt echt:** Der Ring läuft auch dann 1.000 ms, ausdrücklich mit `ReduceMotion.Never`. Er ist Rückmeldung, keine Dekoration. Die Sonne geht nicht auf, sie ist gleich ganz da.
 - **Szenen:** Nur Überblenden in 200 ms vom Ausgangs- zum Endbild. Kein Falten, Atmen, Schütteln, Schlagen. Vibration: einmal `landmark` beim Versiegeln, einmal `confirm` beim Öffnen.
 - Auftritte entfallen. Der Endzustand ist mit und ohne Bewegung derselbe.
 
@@ -307,17 +310,17 @@ Ein Tipp irgendwo während einer Szene führt in 120 ms zum Endbild. Ausstehende
 
 ### Technische Fallen
 
-- **Eine Uhr je Szene:** ein einziger Shared Value `scene` von 0 bis 1, linear über die ganze Dauer. Jedes Teil rechnet seinen Abschnitt über `interpolate` und die Kurve daraus. Die Zeiten stehen als Daten in `components/capsules/script.ts` und sind ohne Gerät prüfbar. Überspringen heißt dann nur: Wert auf 1.
+- **Eine Uhr je Szene:** ein einziger Shared Value `clock` von 0 bis 1, linear über die ganze Dauer. `sealPose` und `openPose` rechnen daraus das Bild zu jedem Zeitpunkt. Die Zeiten stehen als Daten in `components/capsules/script.ts` und sind ohne Gerät prüfbar. Überspringen heißt dann nur: Wert auf 1.
 - **Vibration** hängt an `useAnimatedReaction` auf überschrittene Zeitpunkte, nicht an eigenen Timern. Beim Überspringen eine Sperre setzen.
 - **`SealButton` (E29):** Halten über `withTiming(..., { reduceMotion: ReduceMotion.Never })`. Jedes Ansetzen bricht einen Rücklauf ab, setzt den Ring auf 0 und läuft die vollen 1.000 ms, anders als `HoldButton`, der die Restdauer fortsetzt. Ein Ende zählt nur, wenn der Finger noch liegt und seit diesem `onPressIn` mindestens 950 ms vergangen sind. `components/turning/HoldButton.tsx` wird nicht angefasst; dass dort bei reduzierter Bewegung schon ein Antippen reicht, ist ein Restpunkt außerhalb dieses Plans.
-- **Klappen mit `rotateX`:** nutzt die App noch nicht, deshalb als Erstes am Emulator ansehen. `perspective: 900` steht als erster Eintrag im `transform`, Drehachse über `transformOrigin`. Auf `backfaceVisibility` nicht verlassen: Vorder- und Rückseite sind zwei Ansichten, die bei 90 Grad die Deckkraft tauschen. Sieht es schlecht aus, dieselbe Bewegung mit `scaleY` 1 nach 0 nach 1 bauen.
+- **Klappen mit `rotateX`:** `perspective` steht als erster Eintrag im `transform`. Die Drehachse ist die Mitte eines doppelt so hohen Kastens (`Hinge`), denn Android rechnet mit einem anderen `transformOrigin` die Tiefe falsch. Auf `backfaceVisibility` nicht verlassen: Vorder- und Rückseite sind zwei Ansichten, die bei 90 Grad die Deckkraft tauschen.
 - **Klappe zweimal zeichnen:** die offene hinter dem Brief, die geschlossene vor der Tasche, Wechsel bei 90 Grad. Den `zIndex` nicht animieren.
 - **Kein `elevation` auf bewegten Teilen:** Android zeichnet sonst Schatten durch durchscheinende Flächen und ändert die Reihenfolge.
 - **SVG ruht, Ansichten bewegen sich:** SVGs in `Animated.View`, nur Transform und Deckkraft ändern. Verläufe in SVG folgen auf Android der Animation nicht. `ClipPath`-ids je Instanz eindeutig.
 - **Shared Values** nicht in Hilfsfunktionen lesen, keine Layout-Übergänge (Issue #7).
 - **Speichern vor der Animation, nie danach.** Timer und Animationen beim Verlassen aufräumen.
 - **Modal:** in `app/_layout.tsx` wie `turning/new` eintragen. `capsule/[id]` kommt auch kalt aus einer Benachrichtigung: Zurück und Schließen führen dann auf Heute. Die App-Sperre liegt darüber, der Umschlag öffnet sich nicht darunter.
-- `serif` gilt auch für den Platzhalter im `TextInput`, sonst springt die Schrift beim ersten Zeichen.
+- **Vor dem ersten Bild messen:** Bis die Plätze bekannt sind, bleibt der Brief unsichtbar (`WAITING` in `script.ts`). In voller Größe ist er breiter als der Umschlag.
 
 ## Umsetzung in Phasen
 
@@ -406,7 +409,7 @@ adb shell dumpsys alarm | grep -A3 de.behla.daylight
 | 17 | Schrift 1,6 auf Polnisch und Deutsch, dazu 10.000 Zeichen | Nichts abgeschnitten, Schreiben ruckelt nicht |
 | 18 | Fälligen Brief mit stehender Benachrichtigung haben, „Alle Daten löschen“ | Benachrichtigung ist weg |
 | 19 | Berechtigung zweimal ablehnen, dann wieder „Ja, bitte“ | Hinweis auf Karte und Systemeinstellungen statt stiller Wirkungslosigkeit |
-| 20 | Schreiben, Szene und offenen Brief hell und dunkel neben einem Wendepunkt ansehen | Gleich sorgfältig, klar eine andere Welt |
+| 20 | Schreiben, Szene und offenen Brief hell und dunkel neben einem Wendepunkt ansehen | Gleich sorgfältig, klar der Tag zu dessen Nacht |
 
 Fall 14 braucht zwei APKs mit derselben Signatur, die erste aus `cbe09d2` lokal gebaut.
 
@@ -423,8 +426,14 @@ Fall 14 braucht zwei APKs mit derselben Signatur, die erste aus `cbe09d2` lokal 
 | 2 | „Alle Daten löschen“ nennt Briefe im Text. Nach einem Import ohne Einträge steht dort „Import abgeschlossen“. | Verluste vorher nennen. „0 Einträge importiert“ klänge nach einem Fehler. |
 | 4a | Liegt ein angefangener neuer Brief da, steht in der Liste statt „Neuer Brief“ seine Karte mit „Weiterschreiben“ und „Verwerfen“. | Es gibt nur einen Entwurf für neue Briefe. Zwei Knöpfe würden zum selben Blatt führen. |
 | 4a | Versiegeln wartet, solange ein gewähltes Foto noch übernommen wird, und sagt das. | Sonst ginge der Brief ohne das Foto auf die Reise. |
-| 4a | Eine Farbrolle mehr, `waxDisc`, für die vertiefte Scheibe im Siegel. | Im Dunkeln ist `waxRim` hell, die Scheibe muss aber rot bleiben, damit der Ring lesbar ist. |
 | 4a | Das zweite Datum im Poststempel wächst nicht mit der Schriftgröße. | Android ließ es bei großer Schrift zu einem Strich schrumpfen. Beide Daten stehen im Vorlesetext, das Schreibdatum auch als Text daneben. |
+| 4b | Neue Farbwelt nach dem Bau von 4a (E24 neu gefasst). „Gestaltung“ beschreibt nur noch den neuen Stand. | Die erste sah nicht nach Daylight aus. |
+| 4b | Beim Falten steigt der Brief zugleich nach oben. | Sonst käme der Umschlag durch ihn hindurch. |
+| 4b | Beim Öffnen entfaltet sich der Brief dort, wo danach die Karte liegt, nicht in der Bildschirmmitte. Die Karte ist mindestens so hoch wie der Stellvertreter. | So springt beim Übergang weder Text noch Rand. |
+| 4b | Eigene Zeitabschnitte für Himmel, Licht und das Ausblenden des Stellvertreters, die Teile unter dem Brief kommen ab 2.130 statt 2.150 ms. | Der Wechsel zwischen Seite und Himmel braucht sie, und es bleibt keine Lücke. |
+| 4b | Beim Versiegeln gibt es zwei `landmark`: am Ende des Haltens und wenn das Siegel aufsetzt. In der Szene selbst höchstens eins. | So stehen beide in den Drehbüchern. Wer überspringt, spürt nur das erste. |
+| 4b | `Button` nimmt eine `ref` an. | Der Vorlesefokus soll nach dem Versiegeln auf „Fertig“ gehen. |
+| 4b | Kommt während eines offenen Briefs ein anderer aus einer Benachrichtigung, beginnt der Bildschirm neu. | Sonst liefe dessen Szene mit der abgelaufenen Uhr des ersten. |
 
 ## Offene Fragen an Paul
 
