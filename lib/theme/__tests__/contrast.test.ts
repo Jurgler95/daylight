@@ -1,3 +1,4 @@
+import { CHIP_ALPHA, POST_DARK, POST_LIGHT } from '@/components/capsules/post';
 import { MOOD_LEVELS } from '@/db/schema';
 import { appearanceOf, colorsOf } from '@/lib/seasons/appearance';
 import { DESIGN_KEYS } from '@/lib/seasons/designs';
@@ -192,5 +193,33 @@ describe('type and touch targets', () => {
 
   it('keeps the minimum touch target at 44', () => {
     expect(TOUCH_TARGET).toBeGreaterThanOrEqual(44);
+  });
+});
+
+/** Every pair of the letter screens that carries text; what stands on the desk is checked at both ends of its gradient. */
+describe.each([
+  { scheme: 'light', post: POST_LIGHT },
+  { scheme: 'dark', post: POST_DARK },
+])('letters in the $scheme scheme', ({ post }) => {
+  const desk = [post.desk, post.deskLow];
+
+  it('reads on the desk and on the chips on it', () => {
+    for (const ground of [...desk, ...desk.map((tone) => over('#FFFFFF', CHIP_ALPHA, tone))]) {
+      for (const fg of [post.onDesk, post.onDeskSoft, post.brass]) expect(contrastRatio(fg, ground)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(post.chipLine, ground)).toBeGreaterThanOrEqual(3);
+    }
+    expect(contrastRatio(post.onBrass, post.brass)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('reads on the paper and on the envelope', () => {
+    for (const fg of [post.ink, post.inkSoft, post.stamp, post.alert, post.choice]) expect(contrastRatio(fg, post.paper)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(post.onChoice, post.choice)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(post.onEnvelope, post.envelope)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('shows the mark in the wax', () => {
+    for (const ground of [post.wax, post.waxDisc]) expect(contrastRatio(post.waxMark, ground)).toBeGreaterThanOrEqual(4.5);
+    // The seal stands out from the envelope by its rim at least.
+    expect(contrastRatio(post.waxRim, post.envelope)).toBeGreaterThanOrEqual(3);
   });
 });
