@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { index, integer, primaryKey, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import { type AnySQLiteColumn, index, integer, primaryKey, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
 
 /**
  * Calendar days are "YYYY-MM-DD", times of day "HH:mm", never timestamps.
@@ -22,6 +22,8 @@ export const ENTRY_SOURCES = ['app', 'daylio_csv', 'json'] as const;
  */
 export const SCALE_KINDS = ['rating', 'duration', 'number'] as const;
 export const MOOD_LEVELS = [1, 2, 3, 4, 5] as const;
+export const CAPSULE_ITEM_KINDS = ['prediction', 'question'] as const;
+export const CAPSULE_OUTCOMES = ['yes', 'different', 'no'] as const;
 
 /** Every mood hangs on a level 1 (worst) to 5 (best), so every analysis can do arithmetic on it. */
 export const moods = sqliteTable('moods', {
@@ -248,6 +250,8 @@ export const settings = sqliteTable('settings', {
    * One value is enough, the card only offers the latest period. Device-local, never exported.
    */
   summary_seen: text('summary_seen'),
+  /** The year last greeted by the card "Ein Brief ins neue Jahr?": put away, or a letter sealed around that new year. Part of the backup. */
+  capsule_new_year_done: integer('capsule_new_year_done'),
   ...timestamps,
 });
 
@@ -378,6 +382,57 @@ export const markedDays = sqliteTable('marked_days', {
   created_at: timestamps.created_at,
 });
 
+/**
+ * Letters to oneself ("Zeitkapseln"), sealed until `open_on`. The state is never stored, it follows
+ * from `opened_at`, `open_on` and today (`lib/capsules/rules.ts`). Screens read them only through
+ * `db/repositories/capsules.ts`, which gives out no content before a letter was opened.
+ */
+export const timeCapsules = sqliteTable('time_capsules', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  body: text('body').notNull(),
+  /** The day it was sealed. */
+  written_on: text('written_on').notNull(),
+  open_on: text('open_on').notNull(),
+  /** ISO timestamp; null until it was opened. */
+  opened_at: text('opened_at'),
+  /** "Später lesen": it waits in the list, without a card on "Heute". */
+  deferred: integer('deferred', { mode: 'boolean' }).notNull().default(false),
+  /** The letter this one answers; the answer stays when that one is deleted. */
+  reply_to: integer('reply_to').references((): AnySQLiteColumn => timeCapsules.id, { onDelete: 'set null' }),
+  ...timestamps,
+});
+
+/** Predictions (`outcome` once opened) and questions (`answer` once opened) of a letter. */
+export const timeCapsuleItems = sqliteTable(
+  'time_capsule_items',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    capsule_id: integer('capsule_id')
+      .notNull()
+      .references(() => timeCapsules.id, { onDelete: 'cascade' }),
+    kind: text('kind', { enum: CAPSULE_ITEM_KINDS }).notNull(),
+    text: text('text').notNull(),
+    sort_order: integer('sort_order').notNull().default(0),
+    outcome: text('outcome', { enum: CAPSULE_OUTCOMES }),
+    answer: text('answer'),
+  },
+  (t) => [index('time_capsule_items_capsule').on(t.capsule_id)],
+);
+
+/** Photos of a letter, files like those of `entryPhotos`. */
+export const timeCapsulePhotos = sqliteTable(
+  'time_capsule_photos',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    capsule_id: integer('capsule_id')
+      .notNull()
+      .references(() => timeCapsules.id, { onDelete: 'cascade' }),
+    file_name: text('file_name').notNull(),
+    sort_order: integer('sort_order').notNull().default(0),
+  },
+  (t) => [uniqueIndex('time_capsule_photos_file').on(t.file_name), index('time_capsule_photos_capsule').on(t.capsule_id)],
+);
+
 export type Mood = typeof moods.$inferSelect;
 export type NewMood = typeof moods.$inferInsert;
 export type ActivityGroup = typeof activityGroups.$inferSelect;
@@ -397,6 +452,11 @@ export type HiddenWord = typeof hiddenWords.$inferSelect;
 export type MarkedDay = typeof markedDays.$inferSelect;
 export type Experiment = typeof experiments.$inferSelect;
 export type ExperimentDay = typeof experimentDays.$inferSelect;
+export type TimeCapsuleRow = typeof timeCapsules.$inferSelect;
+export type TimeCapsuleItemRow = typeof timeCapsuleItems.$inferSelect;
+export type TimeCapsulePhotoRow = typeof timeCapsulePhotos.$inferSelect;
+export type CapsuleItemKind = (typeof CAPSULE_ITEM_KINDS)[number];
+export type CapsuleOutcome = (typeof CAPSULE_OUTCOMES)[number];
 export type EntrySource = (typeof ENTRY_SOURCES)[number];
 export type ScaleKind = (typeof SCALE_KINDS)[number];
 export type MoodLevel = (typeof MOOD_LEVELS)[number];

@@ -211,6 +211,13 @@
       "when": 1797262634235,
       "tag": "0029_marked_days",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "6",
+      "when": 1797945626947,
+      "tag": "0030_time_capsules",
+      "breakpoints": true
     }
   ]
 }

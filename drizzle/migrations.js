@@ -31,6 +31,7 @@ import m0026 from './0026_sleep_details.sql';
 import m0027 from './0027_reminder_card.sql';
 import m0028 from './0028_hidden_words.sql';
 import m0029 from './0029_marked_days.sql';
+import m0030 from './0030_time_capsules.sql';
 
   export default {
     journal,
@@ -64,7 +65,8 @@ m0025,
 m0026,
 m0027,
 m0028,
-m0029
+m0029,
+m0030
     }
   }
   
