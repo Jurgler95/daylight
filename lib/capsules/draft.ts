@@ -115,6 +115,17 @@ export function removeAllCapsuleDrafts(storage: DraftStorage): void {
   writeAll(storage, new Map());
 }
 
+/**
+ * The unsealed letters for the list, a new one first. Only which letter each one answers, nothing of
+ * its content. All of them without a letter to answer are one and the same draft to the reader: the
+ * one that opens as a new letter (`openCapsuleDraft`), so at most one of them is named.
+ */
+export function listCapsuleDrafts(storage: DraftStorage, db: Database): { key: CapsuleDraftKey; reply_to: number | null }[] {
+  const drafts = [...readAll(storage)].map(([key, draft]) => ({ key, reply_to: draft.reply_to && isReplyTarget(db, draft.reply_to) ? draft.reply_to.id : null }));
+  const plain = drafts.find((draft) => draft.key === 'new') ?? drafts.find((draft) => draft.reply_to === null);
+  return [...(plain ? [plain] : []), ...drafts.filter((draft) => draft !== plain && draft.reply_to !== null)];
+}
+
 /** Photos of every unsealed letter: in no row yet, so each cleanup must leave them. */
 export function capsuleDraftPhotos(storage: DraftStorage): Set<string> {
   return new Set([...readAll(storage).values()].flatMap((draft) => draft.photos));
