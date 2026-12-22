@@ -15,7 +15,7 @@ import { importWithUndo } from '@/lib/export/importWithUndo';
 import { UNDO_MAX_AGE_DAYS } from '@/lib/export/undo';
 import { fileUndoStorage, keptPhotoNames } from '@/lib/export/undoFile';
 import { useImportUndo } from '@/lib/export/useImportUndo';
-import { createdText, summaryText } from '@/lib/export/summary';
+import { createdText, lostText, summaryText } from '@/lib/export/summary';
 import { useImportPreview } from '@/lib/export/useImportPreview';
 import { haptics } from '@/lib/haptics';
 import { filePhotoStore } from '@/lib/photos/fileStore';
@@ -63,10 +63,11 @@ export default function ImportScreen() {
   const blocked = preview.errors.length > 0 && !skipErrors;
   // A Pixels file counts days, not rows.
   const errorKeys = file.kind === 'csv' && file.parsed.unit === 'day' ? 'import.dayError' : 'import.error';
-  // A replace deletes every stored experiment the file does not bring again (E16): said before, not after.
+  // A replace deletes every stored experiment and letter the file does not bring again: said before, not after.
   // A JSON merge has no mapping step, so the card says what it adds besides entries (CSV: the mapping below does).
   const created = file.kind === 'json' && mode === 'merge' ? createdText(t, preview.summary.created) : null;
-  const lost = preview.summary.experimentsLost > 0 ? t('experiments.import.lost', { count: preview.summary.experimentsLost }) : null;
+  const lost = lostText(t, preview.summary);
+  const { entries, capsules } = preview.summary;
   const run = async () => {
     setBusy(true);
     cancelled.current = false;
@@ -102,7 +103,8 @@ export default function ImportScreen() {
       setFile(null);
       router.back();
       Alert.alert(
-        t('import.done', { count: added }),
+        // Only letters in the file: "0 entries imported" would read like a failure.
+        entries === 0 ? t('capsules.import.done') : t('import.done', { count: added }),
         undoable ? t('importUndo.offer', { days: UNDO_MAX_AGE_DAYS }) : undefined,
         undoable
           ? [
@@ -179,7 +181,7 @@ export default function ImportScreen() {
             {lost}
           </AppText>
         ) : null}
-        <Button label={t('import.run')} disabled={blocked || busy || preview.summary.entries === 0} onPress={confirm} />
+        <Button label={t('import.run')} disabled={blocked || busy || (entries === 0 && capsules === 0)} onPress={confirm} />
         {progress ? <ImportProgress {...progress} /> : null}
       </Card>
     </Screen>

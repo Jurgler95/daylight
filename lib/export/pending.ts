@@ -13,7 +13,7 @@ import { isBackupArchive, readBackupArchive } from './archive';
 import { detectFormat } from './detect';
 import { applyImport, parseImport, parseImportValue } from './import';
 import { ImportFormatError, type ImportFormatCode } from './migrateFormat';
-import type { ExportPayload } from './schema';
+import { payloadPhotoNames, type ExportPayload } from './schema';
 import { memorySource, sourceIsZip, type ByteSource } from './zipReader';
 
 /**
@@ -117,7 +117,7 @@ export function photosToWrite(file: PendingImport, store: PhotoStore): string[] 
   const names =
     file.kind === 'csv'
       ? file.parsed.entries.flatMap((entry) => entry.photos).filter((name) => file.parsed.photoFiles?.has(name))
-      : file.payload.entry_photos.map((photo) => photo.file_name).filter((name) => file.photos?.has(name));
+      : payloadPhotoNames(file.payload).filter((name) => file.photos?.has(name));
   return [...new Set(names)].filter((name) => !store.has(name));
 }
 

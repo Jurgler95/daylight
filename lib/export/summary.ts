@@ -20,6 +20,9 @@ export function experimentsLost(stored: readonly ExperimentIdentity[], incoming:
 /** A CSV import plan in the same shape as a JSON preview. A CSV never holds experiments, so a replace loses every stored one. */
 export function summarizePlan(plan: ImportPlan, storedExperiments: readonly ExperimentIdentity[] = []): ImportSummary {
   return {
+    // A replace with a CSV keeps every letter (E17).
+    capsules: 0,
+    capsulesLost: { unread: 0, opened: 0 },
     entries: plan.entryCount,
     from: plan.from,
     to: plan.to,
@@ -47,7 +50,10 @@ export function summarizePlan(plan: ImportPlan, storedExperiments: readonly Expe
  * Zusammenführen fügt 120 Einträge hinzu, 0 sind schon vorhanden."
  */
 export function summaryText(t: TFunction, summary: ImportSummary): string {
-  if (!summary.from || !summary.to) return t('import.summaryEmpty');
+  const photos = summary.photos > 0 ? ` ${t('import.photoInfo', { count: summary.photos, fresh: summary.newPhotos })}` : '';
+  const capsules = summary.capsules > 0 ? ` ${t('capsules.import.inFile', { count: summary.capsules })}` : '';
+  // A backup can hold letters and no entry; they are worth importing all the same.
+  if (!summary.from || !summary.to) return `${t('import.summaryEmpty')}${capsules}${capsules ? photos : ''}`;
   const contents = t('import.summary', {
     entries: t('import.entries', { count: summary.entries }),
     from: formatNumeric(summary.from),
@@ -57,10 +63,33 @@ export function summaryText(t: TFunction, summary: ImportSummary): string {
     fresh: summary.newActivities,
   });
   const merge = t('import.mergeInfo', { count: summary.toAdd, duplicates: t('import.duplicates', { count: summary.duplicates }) });
-  const photos = summary.photos > 0 ? ` ${t('import.photoInfo', { count: summary.photos, fresh: summary.newPhotos })}` : '';
   const health = summary.healthDays > 0 ? ` ${t('import.healthInfo', { count: summary.healthDays })}` : '';
   const experiments = summary.experiments > 0 ? ` ${t('experiments.import.inFile', { count: summary.experiments })}` : '';
-  return `${contents} ${merge}${photos}${health}${experiments}`;
+  return `${contents} ${merge}${photos}${health}${experiments}${capsules}`;
+}
+
+/** What a replace takes away for good: experiments, then letters nobody has read yet, then opened ones. Numbers only. Null when nothing. */
+export function lostText(t: TFunction, summary: Pick<ImportSummary, 'experimentsLost' | 'capsulesLost'>): string | null {
+  const lines = (
+    [
+      ['experiments.import.lost', summary.experimentsLost],
+      ['capsules.import.lostUnread', summary.capsulesLost.unread],
+      ['capsules.import.lostOpened', summary.capsulesLost.opened],
+    ] as const
+  ).flatMap(([key, count]) => (count > 0 ? [t(key, { count })] : []));
+  return lines.length > 0 ? lines.join(' ') : null;
+}
+
+/** What an undo of the import loses, for the question before it: entries and letters since then. Numbers only. */
+export function undoLossText(t: TFunction, entries: number, capsules: { written: number; changed: number }): string {
+  const lines = (
+    [
+      ['importUndo.changed', entries],
+      ['capsules.undo.written', capsules.written],
+      ['capsules.undo.changed', capsules.changed],
+    ] as const
+  ).flatMap(([key, count]) => (count > 0 ? [t(key, { count })] : []));
+  return lines.length > 0 ? lines.join(' ') : t('importUndo.unchanged');
 }
 
 /** Names shown before "und 3 weitere". */

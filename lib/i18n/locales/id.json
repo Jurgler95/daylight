@@ -57,7 +57,7 @@
     },
     "invalidFile": "File tidak dapat dibaca",
     "deleteWord": "HAPUS",
-    "deleteBody": "Semua entri, foto, suasana hati, aktivitas, rencana, titik balik, hari yang ditandai, eksperimen pribadi, kata yang disembunyikan, data kesehatan, dan pengaturan akan dihapus dari perangkat ini.",
+    "deleteBody": "Semua entri, foto, suasana hati, aktivitas, rencana, titik balik, hari yang ditandai, eksperimen pribadi, surat untukmu, kata yang disembunyikan, data kesehatan, dan pengaturan akan dihapus dari perangkat ini.",
     "deleteBackupHint": "Untuk menyimpan datamu, bagikan cadangan terlebih dahulu.",
     "deleteConfirm": "Ketik {{word}} untuk mengonfirmasi",
     "deleted": "Semua data dihapus",
@@ -1866,7 +1866,7 @@
     "row": "Batalkan impor terakhir",
     "title": "Batalkan impor?",
     "body": "Daylight mengembalikan jurnalmu seperti sebelum impor pada {{date}} (file “{{file}}”).",
-    "unchanged": "Sejak itu kamu belum menambah atau mengubah entri apa pun.",
+    "unchanged": "Sejak itu kamu belum menambah atau mengubah entri maupun surat apa pun.",
     "keep": "Simpan impor",
     "run": "Batalkan",
     "done": "Impor dibatalkan",
@@ -1876,5 +1876,17 @@
     "ok": "Sudah benar",
     "changed_one": "{{count}} entri yang kamu tambah atau ubah sejak itu akan hilang.",
     "changed_other": "{{count}} entri yang kamu tambah atau ubah sejak itu akan hilang."
+  },
+  "capsules": {
+    "import": {
+      "inFile_other": "File ini berisi {{count}} surat untukmu.",
+      "lostUnread_other": "{{count}} surat tersegel akan hilang, kamu belum membacanya.",
+      "lostOpened_other": "{{count}} surat yang sudah dibuka akan hilang.",
+      "done": "Impor selesai"
+    },
+    "undo": {
+      "written_other": "{{count}} surat yang kamu tulis sejak itu akan hilang.",
+      "changed_other": "{{count}} surat yang kamu buka atau jawab sejak itu akan kembali seperti semula."
+    }
   }
 }

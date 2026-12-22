@@ -4,20 +4,35 @@ import { useTranslation } from 'react-i18next';
 import { Alert, StyleSheet, TextInput } from 'react-native';
 
 import { AppText, Button, Card, Screen } from '@/components/ui';
-import { dropDatabaseFile, runMigrations } from '@/db';
+import { dropDatabaseFile, getDb, runMigrations } from '@/db';
+import { listCapsules } from '@/db/repositories/capsules';
+import { removeAllCapsuleDrafts } from '@/lib/capsules/draft';
+import { capsuleDraftStorage } from '@/lib/capsules/draftFile';
+import { capsuleReminderKey, capsuleState } from '@/lib/capsules/rules';
+import { today } from '@/lib/dates';
 import { fileDraftStorage } from '@/lib/entry/draftFile';
 import { removeAllSavedDrafts } from '@/lib/entry/savedDrafts';
 import { deleteCachedCopies } from '@/lib/export/files';
 import { removeImportUndo } from '@/lib/export/undo';
 import { fileUndoStorage } from '@/lib/export/undoFile';
 import { revokeAccess } from '@/lib/health/client';
-import { cancelAll } from '@/lib/notifications';
+import { cancelAll, dismissReminders } from '@/lib/notifications';
 import { resetTomorrow } from '@/lib/outlook/useGoodTomorrow';
 import { resetBacktest } from '@/lib/outlook/useOutlook';
 import { deleteAllPhotoFiles } from '@/lib/photos/fileStore';
 import { mutate } from '@/lib/store/dataVersion';
 import { useSettingsStore } from '@/lib/store/settingsStore';
 import { MAX_FONT_SCALE, TOUCH_TARGET, radius, spacing, useTheme } from '@/lib/theme';
+
+/** Takes "Post von dir" off the screen, `cancelAll` only stops what is still to come. Afterwards nobody knows the letters any more. */
+async function dismissCapsuleReminders(): Promise<void> {
+  try {
+    const now = today();
+    await dismissReminders(listCapsules(getDb()).filter((capsule) => capsuleState(capsule, now) === 'due').map((capsule) => capsuleReminderKey(capsule.id)));
+  } catch {
+    // Must not stand in the way of deleting.
+  }
+}
 
 /** Deletes the database file itself and migrates a fresh one, after the word is typed. */
 export default function DeleteDataScreen() {
@@ -37,11 +52,13 @@ export default function DeleteDataScreen() {
       removeImportUndo(fileUndoStorage);
       // The settings that switched the reminder on are about to go; so are its scheduled dates.
       await cancelAll().catch(() => undefined);
+      await dismissCapsuleReminders();
       // Nothing is left that Health Connect access would be for.
       await revokeAccess().catch(() => undefined);
       dropDatabaseFile();
       deleteAllPhotoFiles();
       removeAllSavedDrafts(fileDraftStorage);
+      removeAllCapsuleDrafts(capsuleDraftStorage);
       deleteCachedCopies();
       // Outlook results computed from the old diary, in memory and on disk. Running computations
       // stop too, so none of them writes an old result back while the new database is set up.

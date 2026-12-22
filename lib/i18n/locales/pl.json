@@ -63,7 +63,7 @@
     },
     "invalidFile": "Nie można odczytać pliku",
     "deleteWord": "USUŃ",
-    "deleteBody": "Wszystkie wpisy, zdjęcia, nastroje, aktywności, plany, punkty zwrotne, oznaczone dni, eksperymenty na sobie, ukryte słowa, dane o zdrowiu i ustawienia zostaną usunięte z tego urządzenia.",
+    "deleteBody": "Wszystkie wpisy, zdjęcia, nastroje, aktywności, plany, punkty zwrotne, oznaczone dni, eksperymenty na sobie, listy do ciebie, ukryte słowa, dane o zdrowiu i ustawienia zostaną usunięte z tego urządzenia.",
     "deleteBackupHint": "Aby zachować swoje dane, najpierw udostępnij kopię zapasową.",
     "deleteConfirm": "Wpisz {{word}}, aby potwierdzić",
     "deleted": "Wszystkie dane usunięte",
@@ -2084,7 +2084,7 @@
     "row": "Cofnij ostatni import",
     "title": "Cofnąć import?",
     "body": "Daylight przywróci dziennik do stanu sprzed importu z {{date}} (plik „{{file}}”).",
-    "unchanged": "Od tego czasu nie dodano ani nie zmieniono żadnego wpisu.",
+    "unchanged": "Od tego czasu nie dodano ani nie zmieniono żadnego wpisu ani listu.",
     "keep": "Zachowaj import",
     "run": "Cofnij",
     "done": "Import cofnięty",
@@ -2096,5 +2096,32 @@
     "changed_few": "{{count}} wpisy dodane lub zmienione od tego czasu przepadną.",
     "changed_many": "{{count}} wpisów dodanych lub zmienionych od tego czasu przepadnie.",
     "changed_other": "{{count}} wpisu dodanego lub zmienionego od tego czasu przepadnie."
+  },
+  "capsules": {
+    "import": {
+      "inFile_one": "Plik zawiera {{count}} list do ciebie.",
+      "inFile_few": "Plik zawiera {{count}} listy do ciebie.",
+      "inFile_many": "Plik zawiera {{count}} listów do ciebie.",
+      "inFile_other": "Plik zawiera {{count}} listu do ciebie.",
+      "lostUnread_one": "{{count}} zapieczętowany, jeszcze nieprzeczytany list przepadnie.",
+      "lostUnread_few": "{{count}} zapieczętowane, jeszcze nieprzeczytane listy przepadną.",
+      "lostUnread_many": "{{count}} zapieczętowanych, jeszcze nieprzeczytanych listów przepadnie.",
+      "lostUnread_other": "{{count}} zapieczętowanego, jeszcze nieprzeczytanego listu przepadnie.",
+      "lostOpened_one": "{{count}} otwarty list przepadnie.",
+      "lostOpened_few": "{{count}} otwarte listy przepadną.",
+      "lostOpened_many": "{{count}} otwartych listów przepadnie.",
+      "lostOpened_other": "{{count}} otwartego listu przepadnie.",
+      "done": "Import zakończony"
+    },
+    "undo": {
+      "written_one": "{{count}} list napisany od tego czasu przepadnie.",
+      "written_few": "{{count}} listy napisane od tego czasu przepadną.",
+      "written_many": "{{count}} listów napisanych od tego czasu przepadnie.",
+      "written_other": "{{count}} listu napisanego od tego czasu przepadnie.",
+      "changed_one": "{{count}} list otwarty lub uzupełniony od tego czasu wróci do poprzedniego stanu.",
+      "changed_few": "{{count}} listy otwarte lub uzupełnione od tego czasu wrócą do poprzedniego stanu.",
+      "changed_many": "{{count}} listów otwartych lub uzupełnionych od tego czasu wróci do poprzedniego stanu.",
+      "changed_other": "{{count}} listu otwartego lub uzupełnionego od tego czasu wróci do poprzedniego stanu."
+    }
   }
 }

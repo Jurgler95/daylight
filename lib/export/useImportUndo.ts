@@ -10,7 +10,8 @@ import { sweepPhotos } from '@/lib/photos/store';
 import { mutate, useQuery } from '@/lib/store/dataVersion';
 import { useSettingsStore } from '@/lib/store/settingsStore';
 
-import { discardImportUndo, entriesChangedSince, readImportUndo, undoImport, type ImportUndoInfo } from './undo';
+import { undoLossText } from './summary';
+import { capsulesChangedSince, discardImportUndo, entriesChangedSince, readImportUndo, undoImport, type ImportUndoInfo } from './undo';
 import { fileUndoStorage, keptPhotoNames } from './undoFile';
 
 /** The day an import finished, as the app writes dates. */
@@ -51,10 +52,9 @@ export function useImportUndo() {
 
   const undo = useCallback(() => {
     if (!info) return;
-    const changed = entriesChangedSince(getDb(), info.doneAt);
     const body = [
       t('importUndo.body', { date: undoDay(info), file: info.fileName }),
-      changed > 0 ? t('importUndo.changed', { count: changed }) : t('importUndo.unchanged'),
+      undoLossText(t, entriesChangedSince(getDb(), info.doneAt), capsulesChangedSince(getDb(), info.doneAt)),
     ].join(' ');
     Alert.alert(t('importUndo.title'), body, [
       { text: t('common.cancel'), style: 'cancel' },

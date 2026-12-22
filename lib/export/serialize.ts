@@ -1,5 +1,6 @@
 import { asc } from 'drizzle-orm';
 
+import { readCapsuleRows } from '@/db/repositories/capsules';
 import { listExperimentDays } from '@/db/repositories/experiments';
 import { listHealthDays } from '@/db/repositories/health';
 import { getSettings } from '@/db/repositories/settings';
@@ -66,6 +67,7 @@ export function settingsForExport(row: ReturnType<typeof getSettings>): ExportSe
 export function buildExport(db: Database, appVersion: string, exportedAt = new Date().toISOString()): ExportPayload {
   const byId = <T extends { id: number }>(rows: T[]) => rows.sort((a, b) => a.id - b.id);
   const settings = getSettings(db);
+  const capsules = readCapsuleRows(db);
   return {
     app: EXPORT_APP,
     schema_version: EXPORT_SCHEMA_VERSION,
@@ -109,6 +111,11 @@ export function buildExport(db: Database, appVersion: string, exportedAt = new D
     summary_hidden_days: db.select().from(summaryHiddenDays).orderBy(asc(summaryHiddenDays.date)).all(),
     hidden_words: db.select().from(hiddenWords).orderBy(asc(hiddenWords.word)).all(),
     marked_days: db.select().from(markedDays).orderBy(asc(markedDays.date)).all(),
+    time_capsules: capsules.capsules,
+    time_capsule_items: capsules.items,
+    time_capsule_photos: capsules.photos
+      .sort((a, b) => a.capsule_id - b.capsule_id || a.sort_order - b.sort_order || a.id - b.id)
+      .map(({ capsule_id, file_name, sort_order }) => ({ capsule_id, file_name, sort_order })),
     ...(settings.health_in_backup ? { health_days: listHealthDays(db).map(({ restored: _r, ...day }) => day) } : {}),
   };
 }

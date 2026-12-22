@@ -416,6 +416,11 @@ Fall 14 braucht zwei APKs mit derselben Signatur, die erste aus `cbe09d2` lokal 
 
 | Phase | Abweichung | Grund |
 |---|---|---|
+| 2 | Beim Zusammenführen kommen auch fehlende Vorhersagen und Fragen eines schon vorhandenen Briefs dazu. Von zwei Briefen mit gleichem Text und gleichen Tagen bleibt jeder erhalten. | Der Plan nennt nur Fotos. Sonst ginge still etwas verloren, das in der Sicherung steht. |
+| 2 | Die Rückfrage beim Rückgängigmachen zählt „Später lesen“ nicht als Änderung. | Sie spricht von geöffneten und beantworteten Briefen, ein zurückgelegter ist keins von beidem. |
+| 2 | Liegt ein Antwort-Entwurf ohne seinen Brief da, übernimmt ihn der nächste neue Brief, wenn dort kein eigener Entwurf liegt. | Zu ihm führt sonst kein Bildschirm mehr, und Entwürfe verfallen nicht. |
+| 2 | Der Eintrag-Editor löscht keine Fotodatei mehr, auf die noch ein Brief, ein anderer Eintrag oder ein Entwurf zeigt. | Er löscht Dateien direkt, am Aufräumen vorbei. |
+| 2 | „Alle Daten löschen“ nennt Briefe im Text. Nach einem Import ohne Einträge steht dort „Import abgeschlossen“. | Verluste vorher nennen. „0 Einträge importiert“ klänge nach einem Fehler. |
 
 ## Offene Fragen an Paul
 

@@ -57,7 +57,7 @@
     },
     "invalidFile": "Bestand niet leesbaar",
     "deleteWord": "WISSEN",
-    "deleteBody": "Alle registraties, foto's, stemmingen, activiteiten, plannen, keerpunten, gemarkeerde dagen, zelfexperimenten, verborgen woorden, gezondheidsgegevens en instellingen worden van dit toestel gewist.",
+    "deleteBody": "Alle registraties, foto's, stemmingen, activiteiten, plannen, keerpunten, gemarkeerde dagen, zelfexperimenten, brieven aan jezelf, verborgen woorden, gezondheidsgegevens en instellingen worden van dit toestel gewist.",
     "deleteBackupHint": "Wil je je gegevens bewaren, deel dan eerst een back-up.",
     "deleteConfirm": "Typ {{word}} om te bevestigen",
     "deleted": "Alle gegevens gewist",
@@ -1884,7 +1884,7 @@
     "row": "Laatste import ongedaan maken",
     "title": "Import ongedaan maken?",
     "body": "Daylight zet je dagboek terug zoals het was vóór de import van {{date}} (bestand ‘{{file}}’).",
-    "unchanged": "Je hebt sindsdien geen registratie toegevoegd of gewijzigd.",
+    "unchanged": "Je hebt sindsdien geen registratie en geen brief toegevoegd of gewijzigd.",
     "keep": "Import houden",
     "run": "Ongedaan maken",
     "done": "Import ongedaan gemaakt",
@@ -1894,5 +1894,22 @@
     "ok": "Klopt",
     "changed_one": "{{count}} registratie die je sindsdien hebt toegevoegd of gewijzigd, gaat verloren.",
     "changed_other": "{{count}} registraties die je sindsdien hebt toegevoegd of gewijzigd, gaan verloren."
+  },
+  "capsules": {
+    "import": {
+      "inFile_one": "Het bestand bevat {{count}} brief aan jezelf.",
+      "inFile_other": "Het bestand bevat {{count}} brieven aan jezelf.",
+      "lostUnread_one": "{{count}} verzegelde brief gaat verloren, je hebt hem nog niet gelezen.",
+      "lostUnread_other": "{{count}} verzegelde brieven gaan verloren, je hebt ze nog niet gelezen.",
+      "lostOpened_one": "{{count}} geopende brief gaat verloren.",
+      "lostOpened_other": "{{count}} geopende brieven gaan verloren.",
+      "done": "Import voltooid"
+    },
+    "undo": {
+      "written_one": "{{count}} brief die je sindsdien hebt geschreven, gaat verloren.",
+      "written_other": "{{count}} brieven die je sindsdien hebt geschreven, gaan verloren.",
+      "changed_one": "{{count}} brief die je sindsdien hebt geopend of beantwoord, wordt weer zoals hij was.",
+      "changed_other": "{{count}} brieven die je sindsdien hebt geopend of beantwoord, worden weer zoals ze waren."
+    }
   }
 }

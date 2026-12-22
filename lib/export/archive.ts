@@ -4,7 +4,7 @@ import type { PhotoStore } from '@/lib/photos/store';
 
 import { parseImport } from './import';
 import { selectFiles } from './zipReader';
-import type { ExportPayload } from './schema';
+import { payloadPhotoNames, type ExportPayload } from './schema';
 
 /**
  * A backup with photos is a ZIP: the JSON as `daylight.json`, every photo under `photos/`. Without
@@ -37,7 +37,7 @@ export function readBackupArchive(files: ReadonlyMap<string, Uint8Array>): { pay
  * layout natively (`modules/daylight-backup`); this is the way where that module is missing.
  */
 export function writeBackupArchive(payload: ExportPayload, store: PhotoStore, write: (chunk: Uint8Array) => void): void {
-  const photos = payload.entry_photos.map((photo) => photo.file_name).filter((name) => store.has(name));
+  const photos = payloadPhotoNames(payload).filter((name) => store.has(name));
   writeArchiveParts(JSON.stringify(payload, null, 2), photos, store, write);
 }
 

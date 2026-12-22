@@ -57,7 +57,7 @@
     },
     "invalidFile": "Datei nicht lesbar",
     "deleteWord": "LÖSCHEN",
-    "deleteBody": "Alle Einträge, Fotos, Stimmungen, Aktivitäten, Pläne, Wendepunkte, markierten Tage, Selbstversuche, ausgeblendeten Wörter, Gesundheitsdaten und Einstellungen werden von diesem Gerät gelöscht.",
+    "deleteBody": "Alle Einträge, Fotos, Stimmungen, Aktivitäten, Pläne, Wendepunkte, markierten Tage, Selbstversuche, Briefe an dich, ausgeblendeten Wörter, Gesundheitsdaten und Einstellungen werden von diesem Gerät gelöscht.",
     "deleteBackupHint": "Wer die Daten behalten will, teilt vorher eine Sicherung.",
     "deleteConfirm": "Zum Bestätigen {{word}} eintippen",
     "deleted": "Alle Daten gelöscht",
@@ -1884,7 +1884,7 @@
     "row": "Letzten Import rückgängig machen",
     "title": "Import rückgängig machen?",
     "body": "Daylight stellt den Stand vor dem Import vom {{date}} wieder her (Datei „{{file}}“).",
-    "unchanged": "Seitdem hast du keinen Eintrag angelegt oder geändert.",
+    "unchanged": "Seitdem hast du keinen Eintrag und keinen Brief angelegt oder geändert.",
     "keep": "Import behalten",
     "run": "Rückgängig machen",
     "done": "Import rückgängig gemacht",
@@ -1894,5 +1894,22 @@
     "ok": "Passt",
     "changed_one": "{{count}} Eintrag, den du seitdem angelegt oder geändert hast, geht dabei verloren.",
     "changed_other": "{{count}} Einträge, die du seitdem angelegt oder geändert hast, gehen dabei verloren."
+  },
+  "capsules": {
+    "import": {
+      "inFile_one": "Die Datei enthält {{count}} Brief an dich.",
+      "inFile_other": "Die Datei enthält {{count}} Briefe an dich.",
+      "lostUnread_one": "{{count}} versiegelter Brief geht verloren, du hast ihn noch nicht gelesen.",
+      "lostUnread_other": "{{count}} versiegelte Briefe gehen verloren, du hast sie noch nicht gelesen.",
+      "lostOpened_one": "{{count}} geöffneter Brief geht verloren.",
+      "lostOpened_other": "{{count}} geöffnete Briefe gehen verloren.",
+      "done": "Import abgeschlossen"
+    },
+    "undo": {
+      "written_one": "{{count}} Brief, den du seitdem geschrieben hast, geht verloren.",
+      "written_other": "{{count}} Briefe, die du seitdem geschrieben hast, gehen verloren.",
+      "changed_one": "{{count}} Brief, den du seitdem geöffnet oder beantwortet hast, ist danach wieder auf dem alten Stand.",
+      "changed_other": "{{count}} Briefe, die du seitdem geöffnet oder beantwortet hast, sind danach wieder auf dem alten Stand."
+    }
   }
 }

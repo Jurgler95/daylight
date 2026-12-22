@@ -60,7 +60,7 @@
     },
     "invalidFile": "File non leggibile",
     "deleteWord": "ELIMINA",
-    "deleteBody": "Tutte le voci, le foto, gli umori, le attività, i piani, le svolte, i giorni segnati, gli autoesperimenti, le parole nascoste, i dati sulla salute e le impostazioni verranno eliminati da questo dispositivo.",
+    "deleteBody": "Tutte le voci, le foto, gli umori, le attività, i piani, le svolte, i giorni segnati, gli autoesperimenti, le lettere per te, le parole nascoste, i dati sulla salute e le impostazioni verranno eliminati da questo dispositivo.",
     "deleteBackupHint": "Per conservare i tuoi dati, condividi prima un backup.",
     "deleteConfirm": "Scrivi {{word}} per confermare",
     "deleted": "Tutti i dati eliminati",
@@ -1984,7 +1984,7 @@
     "row": "Annulla l'ultima importazione",
     "title": "Annullare l'importazione?",
     "body": "Daylight ripristina il diario com'era prima dell'importazione del {{date}} (file «{{file}}»).",
-    "unchanged": "Da allora non hai aggiunto né modificato nessuna voce.",
+    "unchanged": "Da allora non hai aggiunto né modificato nessuna voce e nessuna lettera.",
     "keep": "Mantieni l'importazione",
     "run": "Annulla",
     "done": "Importazione annullata",
@@ -1995,5 +1995,27 @@
     "changed_one": "{{count}} voce aggiunta o modificata da allora andrà persa.",
     "changed_many": "{{count}} voci aggiunte o modificate da allora andranno perse.",
     "changed_other": "{{count}} voci aggiunte o modificate da allora andranno perse."
+  },
+  "capsules": {
+    "import": {
+      "inFile_one": "Il file contiene {{count}} lettera per te.",
+      "inFile_many": "Il file contiene {{count}} lettere per te.",
+      "inFile_other": "Il file contiene {{count}} lettere per te.",
+      "lostUnread_one": "Andrà persa {{count}} lettera sigillata che non hai ancora letto.",
+      "lostUnread_many": "Andranno perse {{count}} lettere sigillate che non hai ancora letto.",
+      "lostUnread_other": "Andranno perse {{count}} lettere sigillate che non hai ancora letto.",
+      "lostOpened_one": "Andrà persa {{count}} lettera aperta.",
+      "lostOpened_many": "Andranno perse {{count}} lettere aperte.",
+      "lostOpened_other": "Andranno perse {{count}} lettere aperte.",
+      "done": "Importazione completata"
+    },
+    "undo": {
+      "written_one": "{{count}} lettera scritta da allora andrà persa.",
+      "written_many": "{{count}} lettere scritte da allora andranno perse.",
+      "written_other": "{{count}} lettere scritte da allora andranno perse.",
+      "changed_one": "{{count}} lettera a cui hai risposto o che hai aperto da allora tornerà com'era prima.",
+      "changed_many": "{{count}} lettere a cui hai risposto o che hai aperto da allora torneranno com'erano prima.",
+      "changed_other": "{{count}} lettere a cui hai risposto o che hai aperto da allora torneranno com'erano prima."
+    }
   }
 }

@@ -1,4 +1,5 @@
 import { chunked } from '@/db/chunks';
+import { clearCapsules, readCapsuleRows } from '@/db/repositories/capsules';
 import { ensureDefaults } from '@/db/repositories/defaults';
 import { restoreHealthDays } from '@/db/repositories/health';
 import { updateSettings } from '@/db/repositories/settings';
@@ -22,19 +23,22 @@ import {
   scales,
   settings,
   summaryHiddenDays,
+  timeCapsuleItems,
+  timeCapsulePhotos,
   turningPoints,
 } from '@/db/schema';
 import type { Database } from '@/db/types';
 import type { MoodLevel } from '@/db/schema';
+import { capsulesLost } from '@/lib/capsules/match';
 import { activityName, groupName, isStandardMood, standardActivityKey, standardGroupKey, standardMoodLabel } from '@/lib/daylio/known';
 import type { DateString } from '@/lib/dates';
 import type { ImportMode } from '@/lib/daylio/apply';
 import { sweepPhotos, writePhotos, type PhotoStore } from '@/lib/photos/store';
 import { onEntryDays } from '@/lib/turning/rules';
 
-import { matchPayload, mergeImport, payloadLanguages } from './merge';
+import { insertCapsules, matchPayload, mergeImport, payloadLanguages } from './merge';
 import { migrateExportFormat } from './migrateFormat';
-import { exportSchema, type ExportPayload } from './schema';
+import { exportSchema, payloadPhotoNames, type ExportPayload } from './schema';
 import { experimentsLost } from './summary';
 
 /** What the preview says about a file, the same shape for JSON and CSV. */
@@ -58,6 +62,10 @@ export interface ImportSummary {
   experiments: number;
   /** Stored experiments a replace would delete: those the file does not bring again. */
   experimentsLost: number;
+  /** Letters in the file (always 0 for a CSV). */
+  capsules: number;
+  /** Stored letters a replace would delete because the file does not bring them, by whether they were read. */
+  capsulesLost: { unread: number; opened: number };
   /** Names a merge would create, standard ones as they will be called here (in the app's language). */
   created: { moods: string[]; groups: string[]; activities: string[] };
 }
@@ -101,9 +109,10 @@ export interface PhotoTransfer {
   keep?: ReadonlySet<string>;
 }
 
-/** Photo rows whose file is actually there, in the ZIP or already on the device; the rest is dropped. */
-function usablePhotos(payload: ExportPayload, photos: PhotoTransfer): ExportPayload['entry_photos'] {
-  return payload.entry_photos.filter((photo) => photos.files?.has(photo.file_name) || photos.store?.has(photo.file_name));
+/** The photo rows whose file is actually there, in the ZIP or already on the device; the rest is dropped. */
+function usablePhotos(payload: ExportPayload, photos: PhotoTransfer): Pick<ExportPayload, 'entry_photos' | 'time_capsule_photos'> {
+  const there = (photo: { file_name: string }) => !!(photos.files?.has(photo.file_name) || photos.store?.has(photo.file_name));
+  return { entry_photos: payload.entry_photos.filter(there), time_capsule_photos: payload.time_capsule_photos?.filter(there) };
 }
 
 /** Parses and validates text. Throws ImportFormatError, SyntaxError or ZodError; never touches the database. */
@@ -119,7 +128,7 @@ export function parseImportValue(value: unknown): ExportPayload {
 export function previewImport(db: Database, payload: ExportPayload, photos: PhotoTransfer = {}): ImportSummary {
   const matches = matchPayload(db, payload);
   const stored = allPhotoFileNames(db);
-  const usable = usablePhotos(payload, photos);
+  const usable = payloadPhotoNames(usablePhotos(payload, photos));
   const dates = payload.entries.map((entry) => entry.date).sort();
   const isNew = (found: Map<number, number | null>) => [...found.values()].filter((id) => id === null).length;
   return {
@@ -133,10 +142,12 @@ export function previewImport(db: Database, payload: ExportPayload, photos: Phot
     toAdd: matches.newEntries.length,
     duplicates: matches.duplicates,
     photos: usable.length,
-    newPhotos: usable.filter((photo) => !stored.has(photo.file_name)).length,
+    newPhotos: usable.filter((name) => !stored.has(name)).length,
     healthDays: payload.health_days?.length ?? 0,
     experiments: payload.experiments?.length ?? 0,
     experimentsLost: experimentsLost(listExperiments(db), payload.experiments ?? []),
+    capsules: payload.time_capsules?.length ?? 0,
+    capsulesLost: capsulesLost(readCapsuleRows(db).capsules, payload.time_capsules ?? []),
     created: createdNames(payload, matches),
   };
 }
@@ -146,9 +157,9 @@ export function previewImport(db: Database, payload: ExportPayload, photos: Phot
  * before, and files nothing points to any more are removed after (also when it failed).
  */
 export function applyImport(db: Database, payload: ExportPayload, mode: ImportMode, photos: PhotoTransfer = {}): { added: number; duplicates: number } {
-  const usable = { ...payload, entry_photos: photos.store ? usablePhotos(payload, photos) : [] };
+  const usable = { ...payload, ...(photos.store ? usablePhotos(payload, photos) : { entry_photos: [], time_capsule_photos: [] }) };
   const { store, files } = photos;
-  if (store && files) writePhotos(store, files, usable.entry_photos.map((photo) => photo.file_name));
+  if (store && files) writePhotos(store, files, payloadPhotoNames(usable));
   try {
     return db.transaction((tx) => {
       const result = mode === 'replace' ? replaceAll(tx, usable) : mergeImport(tx, usable);
@@ -176,6 +187,8 @@ function restoreHealth(tx: Database, payload: ExportPayload): void {
 /** Restores the snapshot 1:1, ids included. The device-local `last_export_at` and `summary_seen` survive. */
 function replaceAll(tx: Database, payload: ExportPayload): { added: number; duplicates: number } {
   clearJournal(tx);
+  // A backup without letters leaves none (E17); the preview says so before.
+  clearCapsules(tx);
   tx.update(settings).set(payload.settings).run();
   const insert = <T>(rows: T[], write: (rows: T[]) => void) => {
     for (const chunk of chunked(rows)) write(chunk);
@@ -204,6 +217,9 @@ function replaceAll(tx: Database, payload: ExportPayload): { added: number; dupl
   }
   // Marked days belong to the journal, like turning points; one on a day without an entry is dropped.
   insert(onEntryDays(payload.marked_days ?? [], payload.entries), (rows) => tx.insert(markedDays).values(rows).run());
+  insertCapsules(tx, payload.time_capsules ?? []);
+  insert(payload.time_capsule_items ?? [], (rows) => tx.insert(timeCapsuleItems).values(rows).run());
+  insert(payload.time_capsule_photos ?? [], (rows) => tx.insert(timeCapsulePhotos).values(rows).run());
   ensureDefaults(tx);
   return { added: payload.entries.length, duplicates: 0 };
 }

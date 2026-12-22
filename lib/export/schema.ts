@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { ENTRY_SOURCES, SCALE_KINDS } from '@/db/schema';
+import { CAPSULE_ITEM_KINDS, CAPSULE_OUTCOMES, ENTRY_SOURCES, SCALE_KINDS } from '@/db/schema';
 import { describesMoodByName } from '@/lib/catalog/catalog';
 import { addDaysToDateString, daysBetween, isDateString, type DateString } from '@/lib/dates';
 import { MAX_EXPERIMENT_DAYS, TITLE_MAX_LENGTH } from '@/lib/experiments/rules';
@@ -28,6 +28,10 @@ import { countByYear, TURNING_POINTS_PER_YEAR } from '@/lib/turning/rules';
  * backup without it leaves the days hidden on this device as they are. `hidden_words` (words taken
  * out of the word lists) likewise. `marked_days` (days marked with "Tag markieren") is optional like
  * `turning_points`: they belong to the journal, so a replace with a backup without them leaves none.
+ * `time_capsules`, `time_capsule_items` and `time_capsule_photos` are optional the same way. The letters
+ * are in there in plain text, sealed ones too. Only what the database needs is checked: the limits of
+ * the app (time, length, number) are up to `sealCapsule`, or one letter would refuse the whole backup.
+ * Messages about them name field and reason, never a value.
  */
 
 export const EXPORT_SCHEMA_VERSION = 2;
@@ -38,6 +42,7 @@ const dateString = z.string().refine((value): boolean => isDateString(value), 'Y
 const timeString = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'HH:mm erwartet');
 const name = z.string().trim().min(1);
 const isoTimestamp = z.string().min(1);
+const photoName = z.string().refine((value): boolean => isPhotoName(value), 'Fotoname ungültig');
 
 export const moodSchema = z.object({
   id,
@@ -141,6 +146,30 @@ export const markedDaySchema = z.object({ date: dateString, created_at: isoTimes
 
 export const experimentDaySchema = z.object({ experiment_id: id, date: dateString, kept: z.boolean() });
 
+export const timeCapsuleSchema = z.object({
+  id,
+  body: z.string(),
+  written_on: dateString,
+  open_on: dateString,
+  opened_at: isoTimestamp.nullable(),
+  deferred: z.boolean(),
+  reply_to: id.nullable(),
+  created_at: isoTimestamp,
+  updated_at: isoTimestamp,
+});
+
+export const timeCapsuleItemSchema = z.object({
+  id,
+  capsule_id: id,
+  kind: z.enum(CAPSULE_ITEM_KINDS),
+  text: z.string(),
+  sort_order: z.number().int(),
+  outcome: z.enum(CAPSULE_OUTCOMES).nullable(),
+  answer: z.string().nullable(),
+});
+
+export const timeCapsulePhotoSchema = z.object({ capsule_id: id, file_name: photoName, sort_order: z.number().int() });
+
 export const settingsSchema = z
   .object({
     first_day_of_week: z.number().int().min(0).max(6),
@@ -166,6 +195,8 @@ export const settingsSchema = z
     // Optional for the same reason: backups from before the morning outlook leave it alone.
     outlook_notify_enabled: z.boolean().optional(),
     outlook_notify_time: timeString.optional(),
+    // Optional for the same reason: backups from before the time capsules know no greeted year.
+    capsule_new_year_done: z.number().int().nullable().optional(),
   })
   // The list as the app keeps it: valid times only, none twice, at most five, sorted. Without a
   // usable list (an older backup, a broken one) the single `reminder_time` is the list. Either way
@@ -194,7 +225,7 @@ export const exportSchema = z
     entry_photos: z.array(
       z.object({
         entry_id: id,
-        file_name: z.string().refine((value): boolean => isPhotoName(value), 'Fotoname ungültig'),
+        file_name: photoName,
         sort_order: z.number().int(),
         created_at: isoTimestamp,
       }),
@@ -206,6 +237,9 @@ export const exportSchema = z
     summary_hidden_days: z.array(summaryHiddenDaySchema).optional(),
     hidden_words: z.array(hiddenWordSchema).optional(),
     marked_days: z.array(markedDaySchema).optional(),
+    time_capsules: z.array(timeCapsuleSchema).optional(),
+    time_capsule_items: z.array(timeCapsuleItemSchema).optional(),
+    time_capsule_photos: z.array(timeCapsulePhotoSchema).optional(),
   })
   .superRefine((payload, ctx) => {
     const ids = (rows: readonly { id: number }[]) => new Set(rows.map((row) => row.id));
@@ -260,6 +294,17 @@ export const exportSchema = z
     check(new Set(words).size === words.length, 'doppelte Wörter in hidden_words');
     const marked = (payload.marked_days ?? []).map((day) => day.date);
     check(new Set(marked).size === marked.length, 'doppelte Tage in marked_days');
+    const capsules = payload.time_capsules ?? [];
+    const capsuleIds = ids(capsules);
+    check(capsuleIds.size === capsules.length, 'doppelte ids in time_capsules');
+    check(capsules.every((capsule) => capsule.open_on >= capsule.written_on), 'time_capsules: open_on vor written_on');
+    check(capsules.every((capsule) => capsule.reply_to === null || capsuleIds.has(capsule.reply_to)), 'Verweis reply_to in time_capsules ungültig');
+    const capsuleItems = payload.time_capsule_items ?? [];
+    check(ids(capsuleItems).size === capsuleItems.length, 'doppelte ids in time_capsule_items');
+    check(capsuleItems.every((item) => capsuleIds.has(item.capsule_id)), 'Verweis in time_capsule_items ungültig');
+    const capsulePhotos = payload.time_capsule_photos ?? [];
+    check(capsulePhotos.every((photo) => capsuleIds.has(photo.capsule_id)), 'Verweis in time_capsule_photos ungültig');
+    check(new Set(capsulePhotos.map((photo) => photo.file_name)).size === capsulePhotos.length, 'doppelte Fotonamen in time_capsule_photos');
   });
 
 export type ExportPayload = z.infer<typeof exportSchema>;
@@ -267,3 +312,8 @@ export type ExportSettings = z.infer<typeof settingsSchema>;
 export type ExportPhoto = ExportPayload['entry_photos'][number];
 export type ExportHealthDay = z.infer<typeof healthDaySchema>;
 export type ExportTurningPoint = z.infer<typeof turningPointSchema>;
+
+/** File names of every photo a backup points to, of entries and time capsules, each once. The one source for whoever packs, writes or spares them. */
+export function payloadPhotoNames(payload: Pick<ExportPayload, 'entry_photos' | 'time_capsule_photos'>): string[] {
+  return [...new Set([...payload.entry_photos, ...(payload.time_capsule_photos ?? [])].map((photo) => photo.file_name))];
+}

@@ -2,6 +2,7 @@ import { getSettings } from '@/db/repositories/settings';
 import type { Database } from '@/db/types';
 
 import { applyPendingImport, type ApplyOptions, type PendingImport } from './pending';
+import { payloadPhotoNames } from './schema';
 import { buildExport } from './serialize';
 import { discardImportUndo, saveImportUndo, type UndoStorage } from './undo';
 
@@ -19,7 +20,7 @@ export function importWithUndo(
 ): { added: number; undoable: boolean } {
   const before = buildExport(db, undo.appVersion);
   const healthInBackup = getSettings(db).health_in_backup;
-  const keep = new Set([...(options.keep ?? []), ...before.entry_photos.map((photo) => photo.file_name)]);
+  const keep = new Set([...(options.keep ?? []), ...payloadPhotoNames(before)]);
   const added = applyPendingImport(db, file, { ...options, keep });
   try {
     saveImportUndo(undo.storage, before, { doneAt: (undo.now?.() ?? new Date()).toISOString(), fileName: file.name, added, healthInBackup });

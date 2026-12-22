@@ -57,7 +57,7 @@
     },
     "invalidFile": "File not readable",
     "deleteWord": "DELETE",
-    "deleteBody": "All entries, photos, moods, activities, plans, turning points, marked days, self-experiments, hidden words, health data and settings will be deleted from this device.",
+    "deleteBody": "All entries, photos, moods, activities, plans, turning points, marked days, self-experiments, letters to yourself, hidden words, health data and settings will be deleted from this device.",
     "deleteBackupHint": "To keep your data, share a backup first.",
     "deleteConfirm": "Type {{word}} to confirm",
     "deleted": "All data deleted",
@@ -1884,7 +1884,7 @@
     "row": "Undo last import",
     "title": "Undo the import?",
     "body": "Daylight restores your journal as it was before the import on {{date}} (file “{{file}}”).",
-    "unchanged": "You haven't added or changed any entry since then.",
+    "unchanged": "You haven't added or changed any entry or letter since then.",
     "keep": "Keep import",
     "run": "Undo",
     "done": "Import undone",
@@ -1894,5 +1894,22 @@
     "ok": "Looks good",
     "changed_one": "{{count}} entry you added or changed since then will be lost.",
     "changed_other": "{{count}} entries you added or changed since then will be lost."
+  },
+  "capsules": {
+    "import": {
+      "inFile_one": "The file holds {{count}} letter to yourself.",
+      "inFile_other": "The file holds {{count}} letters to yourself.",
+      "lostUnread_one": "{{count}} sealed letter will be lost, you haven't read it yet.",
+      "lostUnread_other": "{{count}} sealed letters will be lost, you haven't read them yet.",
+      "lostOpened_one": "{{count}} opened letter will be lost.",
+      "lostOpened_other": "{{count}} opened letters will be lost.",
+      "done": "Import finished"
+    },
+    "undo": {
+      "written_one": "{{count}} letter you wrote since then will be lost.",
+      "written_other": "{{count}} letters you wrote since then will be lost.",
+      "changed_one": "{{count}} letter you opened or answered since then goes back to how it was.",
+      "changed_other": "{{count}} letters you opened or answered since then go back to how they were."
+    }
   }
 }

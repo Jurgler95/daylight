@@ -60,7 +60,7 @@
     },
     "invalidFile": "Arquivo ilegível",
     "deleteWord": "APAGAR",
-    "deleteBody": "Todos os registros, fotos, humores, atividades, planos, pontos de virada, dias marcados, autoexperimentos, palavras ocultas, dados de saúde e configurações serão apagados deste aparelho.",
+    "deleteBody": "Todos os registros, fotos, humores, atividades, planos, pontos de virada, dias marcados, autoexperimentos, cartas para você, palavras ocultas, dados de saúde e configurações serão apagados deste aparelho.",
     "deleteBackupHint": "Para manter seus dados, compartilhe um backup antes.",
     "deleteConfirm": "Digite {{word}} para confirmar",
     "deleted": "Todos os dados apagados",
@@ -1984,7 +1984,7 @@
     "row": "Desfazer a última importação",
     "title": "Desfazer a importação?",
     "body": "O Daylight restaura o diário como estava antes da importação de {{date}} (arquivo “{{file}}”).",
-    "unchanged": "Desde então você não adicionou nem alterou nenhum registro.",
+    "unchanged": "Desde então você não adicionou nem alterou nenhum registro ou carta.",
     "keep": "Manter a importação",
     "run": "Desfazer",
     "done": "Importação desfeita",
@@ -1995,5 +1995,27 @@
     "changed_one": "{{count}} registro adicionado ou alterado desde então será perdido.",
     "changed_many": "{{count}} registros adicionados ou alterados desde então serão perdidos.",
     "changed_other": "{{count}} registros adicionados ou alterados desde então serão perdidos."
+  },
+  "capsules": {
+    "import": {
+      "inFile_one": "O arquivo contém {{count}} carta para você.",
+      "inFile_many": "O arquivo contém {{count}} cartas para você.",
+      "inFile_other": "O arquivo contém {{count}} cartas para você.",
+      "lostUnread_one": "{{count}} carta lacrada será perdida, você ainda não a leu.",
+      "lostUnread_many": "{{count}} cartas lacradas serão perdidas, você ainda não as leu.",
+      "lostUnread_other": "{{count}} cartas lacradas serão perdidas, você ainda não as leu.",
+      "lostOpened_one": "{{count}} carta aberta será perdida.",
+      "lostOpened_many": "{{count}} cartas abertas serão perdidas.",
+      "lostOpened_other": "{{count}} cartas abertas serão perdidas.",
+      "done": "Importação concluída"
+    },
+    "undo": {
+      "written_one": "{{count}} carta escrita desde então será perdida.",
+      "written_many": "{{count}} cartas escritas desde então serão perdidas.",
+      "written_other": "{{count}} cartas escritas desde então serão perdidas.",
+      "changed_one": "{{count}} carta aberta ou respondida desde então voltará ao estado anterior.",
+      "changed_many": "{{count}} cartas abertas ou respondidas desde então voltarão ao estado anterior.",
+      "changed_other": "{{count}} cartas abertas ou respondidas desde então voltarão ao estado anterior."
+    }
   }
 }

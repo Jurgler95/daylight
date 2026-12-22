@@ -60,7 +60,7 @@
     },
     "invalidFile": "No se puede leer el archivo",
     "deleteWord": "BORRAR",
-    "deleteBody": "Se borrarán de este dispositivo todas las entradas, fotos, estados de ánimo, actividades, planes, puntos de inflexión, días marcados, autoexperimentos, palabras ocultas, datos de salud y ajustes.",
+    "deleteBody": "Se borrarán de este dispositivo todas las entradas, fotos, estados de ánimo, actividades, planes, puntos de inflexión, días marcados, autoexperimentos, cartas para ti, palabras ocultas, datos de salud y ajustes.",
     "deleteBackupHint": "Si quieres conservar tus datos, comparte antes una copia de seguridad.",
     "deleteConfirm": "Escribe {{word}} para confirmar",
     "deleted": "Todos los datos borrados",
@@ -1984,7 +1984,7 @@
     "row": "Deshacer la última importación",
     "title": "¿Deshacer la importación?",
     "body": "Daylight restaura tu diario como estaba antes de la importación del {{date}} (archivo «{{file}}»).",
-    "unchanged": "Desde entonces no has añadido ni cambiado ninguna entrada.",
+    "unchanged": "Desde entonces no has añadido ni cambiado ninguna entrada ni carta.",
     "keep": "Conservar la importación",
     "run": "Deshacer",
     "done": "Importación deshecha",
@@ -1995,5 +1995,27 @@
     "changed_one": "Se perderá {{count}} entrada que añadiste o cambiaste desde entonces.",
     "changed_many": "Se perderán {{count}} entradas que añadiste o cambiaste desde entonces.",
     "changed_other": "Se perderán {{count}} entradas que añadiste o cambiaste desde entonces."
+  },
+  "capsules": {
+    "import": {
+      "inFile_one": "El archivo contiene {{count}} carta para ti.",
+      "inFile_many": "El archivo contiene {{count}} cartas para ti.",
+      "inFile_other": "El archivo contiene {{count}} cartas para ti.",
+      "lostUnread_one": "Se perderá {{count}} carta sellada que aún no has leído.",
+      "lostUnread_many": "Se perderán {{count}} cartas selladas que aún no has leído.",
+      "lostUnread_other": "Se perderán {{count}} cartas selladas que aún no has leído.",
+      "lostOpened_one": "Se perderá {{count}} carta abierta.",
+      "lostOpened_many": "Se perderán {{count}} cartas abiertas.",
+      "lostOpened_other": "Se perderán {{count}} cartas abiertas.",
+      "done": "Importación terminada"
+    },
+    "undo": {
+      "written_one": "Se perderá {{count}} carta que escribiste desde entonces.",
+      "written_many": "Se perderán {{count}} cartas que escribiste desde entonces.",
+      "written_other": "Se perderán {{count}} cartas que escribiste desde entonces.",
+      "changed_one": "{{count}} carta que abriste o respondiste desde entonces volverá a su estado anterior.",
+      "changed_many": "{{count}} cartas que abriste o respondiste desde entonces volverán a su estado anterior.",
+      "changed_other": "{{count}} cartas que abriste o respondiste desde entonces volverán a su estado anterior."
+    }
   }
 }

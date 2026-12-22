@@ -1,13 +1,13 @@
-import { count, gt } from 'drizzle-orm';
+import { and, count, gt, isNotNull, lte } from 'drizzle-orm';
 
 import { updateSettings } from '@/db/repositories/settings';
-import { entries } from '@/db/schema';
+import { entries, timeCapsules } from '@/db/schema';
 import type { Database } from '@/db/types';
 import type { PhotoStore } from '@/lib/photos/store';
 
 import { applyImport } from './import';
 import { migrateExportFormat } from './migrateFormat';
-import { exportSchema, type ExportPayload } from './schema';
+import { exportSchema, payloadPhotoNames, type ExportPayload } from './schema';
 
 /**
  * Undo for the last import. Right before an import writes, the journal as it was is kept as a
@@ -57,7 +57,7 @@ export function saveImportUndo(storage: UndoStorage, snapshot: ExportPayload, in
   // undo, rather than an old info that spares the wrong photos next to a new snapshot.
   storage.remove('info');
   storage.write('snapshot', JSON.stringify(snapshot));
-  const full: ImportUndoInfo = { ...info, photos: [...new Set(snapshot.entry_photos.map((photo) => photo.file_name))] };
+  const full: ImportUndoInfo = { ...info, photos: payloadPhotoNames(snapshot) };
   storage.write('info', JSON.stringify({ version: VERSION, ...full }));
 }
 
@@ -134,6 +134,21 @@ export function tidyImportUndo(storage: UndoStorage, now = new Date()): void {
 /** Entries created or changed since the import finished: an undo loses them. */
 export function entriesChangedSince(db: Database, doneAt: string): number {
   return db.select({ n: count() }).from(entries).where(gt(entries.updated_at, doneAt)).get()?.n ?? 0;
+}
+
+/**
+ * Letters an undo touches: `written` ones were sealed since the import and are lost, `changed` ones
+ * were only opened or answered since and go back to how they were. Counted, never read.
+ */
+export function capsulesChangedSince(db: Database, doneAt: string): { written: number; changed: number } {
+  const written = db.select({ n: count() }).from(timeCapsules).where(gt(timeCapsules.created_at, doneAt)).get()?.n ?? 0;
+  const changed =
+    db
+      .select({ n: count() })
+      .from(timeCapsules)
+      .where(and(gt(timeCapsules.updated_at, doneAt), lte(timeCapsules.created_at, doneAt), isNotNull(timeCapsules.opened_at)))
+      .get()?.n ?? 0;
+  return { written, changed };
 }
 
 export class UndoUnavailableError extends Error {

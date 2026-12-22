@@ -3,7 +3,7 @@ import type { Database } from '@/db/types';
 import { toDateString } from '@/lib/dates';
 import type { PhotoStore } from '@/lib/photos/store';
 
-import type { ExportPayload } from './schema';
+import { payloadPhotoNames, type ExportPayload } from './schema';
 import { buildExport } from './serialize';
 import { Cancelled, nextTurn, slicer, SLICE_MS } from './slices';
 
@@ -184,8 +184,9 @@ export function pruneAutoBackups(folder: BackupFolder, written: string | null = 
 /** Without photos the JSON, with photos a ZIP of the JSON and the photo files still there. */
 export function backupContent(payload: ExportPayload, store: PhotoStore): BackupContent {
   const json = JSON.stringify(payload, null, 2);
-  if (payload.entry_photos.length === 0) return { kind: 'json', text: json };
-  return { kind: 'zip', json, photos: payload.entry_photos.map((photo) => photo.file_name).filter((name) => store.has(name)) };
+  const photos = payloadPhotoNames(payload);
+  if (photos.length === 0) return { kind: 'json', text: json };
+  return { kind: 'zip', json, photos: photos.filter((name) => store.has(name)) };
 }
 
 function removeQuietly(folder: BackupFolder, name: string): void {

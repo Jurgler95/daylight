@@ -57,7 +57,7 @@
     },
     "invalidFile": "Dosya okunamıyor",
     "deleteWord": "SIFIRLA",
-    "deleteBody": "Tüm kayıtlar, fotoğraflar, ruh halleri, aktiviteler, planlar, dönüm noktaları, işaretli günler, kişisel deneyler, gizlenen kelimeler, sağlık verileri ve ayarlar bu cihazdan silinir.",
+    "deleteBody": "Tüm kayıtlar, fotoğraflar, ruh halleri, aktiviteler, planlar, dönüm noktaları, işaretli günler, kişisel deneyler, kendine yazdığın mektuplar, gizlenen kelimeler, sağlık verileri ve ayarlar bu cihazdan silinir.",
     "deleteBackupHint": "Verilerini saklamak için önce bir yedek paylaş.",
     "deleteConfirm": "Onaylamak için {{word}} yaz",
     "deleted": "Tüm veriler silindi",
@@ -1884,7 +1884,7 @@
     "row": "Son içe aktarmayı geri al",
     "title": "İçe aktarma geri alınsın mı?",
     "body": "Daylight günlüğünü {{date}} tarihli içe aktarmadan önceki hâline döndürür (dosya “{{file}}”).",
-    "unchanged": "O zamandan beri hiçbir kayıt eklemedin veya değiştirmedin.",
+    "unchanged": "O zamandan beri hiçbir kayıt veya mektup eklemedin ya da değiştirmedin.",
     "keep": "İçe aktarmayı koru",
     "run": "Geri al",
     "done": "İçe aktarma geri alındı",
@@ -1894,5 +1894,22 @@
     "ok": "Tamam",
     "changed_one": "O zamandan beri eklediğin veya değiştirdiğin {{count}} kayıt kaybolacak.",
     "changed_other": "O zamandan beri eklediğin veya değiştirdiğin {{count}} kayıt kaybolacak."
+  },
+  "capsules": {
+    "import": {
+      "inFile_one": "Dosyada sana yazılmış {{count}} mektup var.",
+      "inFile_other": "Dosyada sana yazılmış {{count}} mektup var.",
+      "lostUnread_one": "Henüz okumadığın {{count}} mühürlü mektup kaybolacak.",
+      "lostUnread_other": "Henüz okumadığın {{count}} mühürlü mektup kaybolacak.",
+      "lostOpened_one": "Açılmış {{count}} mektup kaybolacak.",
+      "lostOpened_other": "Açılmış {{count}} mektup kaybolacak.",
+      "done": "İçe aktarma tamamlandı"
+    },
+    "undo": {
+      "written_one": "O zamandan beri yazdığın {{count}} mektup kaybolacak.",
+      "written_other": "O zamandan beri yazdığın {{count}} mektup kaybolacak.",
+      "changed_one": "O zamandan beri açtığın veya yanıtladığın {{count}} mektup eski hâline dönecek.",
+      "changed_other": "O zamandan beri açtığın veya yanıtladığın {{count}} mektup eski hâline dönecek."
+    }
   }
 }

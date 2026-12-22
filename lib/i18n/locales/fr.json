@@ -60,7 +60,7 @@
     },
     "invalidFile": "Fichier illisible",
     "deleteWord": "SUPPRIMER",
-    "deleteBody": "Toutes les entrées, photos, humeurs, activités, activités prévues, tournants, jours marqués, auto-expériences, mots masqués, données de santé et réglages seront supprimés de cet appareil.",
+    "deleteBody": "Toutes les entrées, photos, humeurs, activités, activités prévues, tournants, jours marqués, auto-expériences, lettres à toi-même, mots masqués, données de santé et réglages seront supprimés de cet appareil.",
     "deleteBackupHint": "Pour garder tes données, partage d'abord une sauvegarde.",
     "deleteConfirm": "Tape {{word}} pour confirmer",
     "deleted": "Toutes les données ont été supprimées",
@@ -1984,7 +1984,7 @@
     "row": "Annuler le dernier import",
     "title": "Annuler l'import ?",
     "body": "Daylight rétablit ton journal tel qu'il était avant l'import du {{date}} (fichier « {{file}} »).",
-    "unchanged": "Tu n'as ajouté ni modifié aucune entrée depuis.",
+    "unchanged": "Tu n'as ajouté ni modifié aucune entrée ni aucune lettre depuis.",
     "keep": "Garder l'import",
     "run": "Annuler l'import",
     "done": "Import annulé",
@@ -1995,5 +1995,27 @@
     "changed_one": "{{count}} entrée ajoutée ou modifiée depuis sera perdue.",
     "changed_many": "{{count}} entrées ajoutées ou modifiées depuis seront perdues.",
     "changed_other": "{{count}} entrées ajoutées ou modifiées depuis seront perdues."
+  },
+  "capsules": {
+    "import": {
+      "inFile_one": "Le fichier contient {{count}} lettre à toi-même.",
+      "inFile_many": "Le fichier contient {{count}} lettres à toi-même.",
+      "inFile_other": "Le fichier contient {{count}} lettres à toi-même.",
+      "lostUnread_one": "{{count}} lettre scellée sera perdue, tu ne l'as pas encore lue.",
+      "lostUnread_many": "{{count}} lettres scellées seront perdues, tu ne les as pas encore lues.",
+      "lostUnread_other": "{{count}} lettres scellées seront perdues, tu ne les as pas encore lues.",
+      "lostOpened_one": "{{count}} lettre ouverte sera perdue.",
+      "lostOpened_many": "{{count}} lettres ouvertes seront perdues.",
+      "lostOpened_other": "{{count}} lettres ouvertes seront perdues.",
+      "done": "Import terminé"
+    },
+    "undo": {
+      "written_one": "{{count}} lettre écrite depuis sera perdue.",
+      "written_many": "{{count}} lettres écrites depuis seront perdues.",
+      "written_other": "{{count}} lettres écrites depuis seront perdues.",
+      "changed_one": "{{count}} lettre ouverte ou complétée depuis reviendra à son état d'avant.",
+      "changed_many": "{{count}} lettres ouvertes ou complétées depuis reviendront à leur état d'avant.",
+      "changed_other": "{{count}} lettres ouvertes ou complétées depuis reviendront à leur état d'avant."
+    }
   }
 }

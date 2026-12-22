@@ -1,4 +1,7 @@
+import { eq } from 'drizzle-orm';
+
 import { chunked } from '@/db/chunks';
+import { readCapsuleRows } from '@/db/repositories/capsules';
 import { addPhotos } from '@/db/repositories/photos';
 import {
   activities,
@@ -14,9 +17,14 @@ import {
   plannedActivities,
   scales,
   summaryHiddenDays,
+  timeCapsuleItems,
+  timeCapsulePhotos,
+  timeCapsules,
   turningPoints,
 } from '@/db/schema';
 import type { Database } from '@/db/types';
+import { matchCapsules } from '@/lib/capsules/match';
+import { MAX_CAPSULE_PHOTOS } from '@/lib/capsules/rules';
 import { today as todayDate, type DateString } from '@/lib/dates';
 import { entryIdsByKey, readCatalog } from '@/lib/daylio/apply';
 import { guessJournalLanguage, isStandardMood, standardActivityKey, standardGroupKey, standardLanguages } from '@/lib/daylio/known';
@@ -258,6 +266,7 @@ export function mergeImport(tx: Database, payload: ExportPayload, today: DateStr
   mergeSummaryHiddenDays(tx, payload);
   mergeHiddenWords(tx, payload);
   mergeMarkedDays(tx, payload);
+  mergeCapsules(tx, payload);
 
   return { added: matches.newEntries.length, duplicates: matches.duplicates };
 }
@@ -336,4 +345,96 @@ function mergeMarkedDays(tx: Database, payload: ExportPayload): void {
   const days = new Set(tx.select({ date: entries.date }).from(entries).all().map((row) => row.date));
   const marks = (payload.marked_days ?? []).filter((day) => days.has(day.date));
   for (const chunk of chunked(marks)) tx.insert(markedDays).values(chunk).onConflictDoNothing().run();
+}
+
+type PayloadCapsule = NonNullable<ExportPayload['time_capsules']>[number];
+
+/** Writes letters with their ids. The links between them follow once all are there: one can point to a letter of a later chunk. */
+export function insertCapsules(tx: Database, rows: readonly PayloadCapsule[]): void {
+  for (const chunk of chunked(rows.map((row) => ({ ...row, reply_to: null })))) tx.insert(timeCapsules).values(chunk).run();
+  for (const { id, reply_to } of rows) if (reply_to !== null) tx.update(timeCapsules).set({ reply_to }).where(eq(timeCapsules.id, id)).run();
+}
+
+/**
+ * A letter with the same text and the same two days is already here (`matchCapsules`). Of the two the
+ * further one wins: opened over sealed, put away over not, an answer over none; where both say
+ * something, this device does. Missing predictions, questions and photos (up to the app's limit) are
+ * added, so nothing a backup holds is lost. New letters get fresh ids, their links follow. The
+ * timestamps of the letters stay what they were in either journal, so an undo does not count the
+ * merge itself as a change (`capsulesChangedSince`).
+ */
+function mergeCapsules(tx: Database, payload: ExportPayload): void {
+  const incoming = payload.time_capsules ?? [];
+  if (incoming.length === 0) return;
+  const here = readCapsuleRows(tx);
+  const matches = matchCapsules(here.capsules, incoming);
+  const byCapsule = <T extends { capsule_id: number; sort_order: number }>(rows: readonly T[]) => {
+    const groups = new Map<number, T[]>();
+    for (const row of rows) {
+      const own = groups.get(row.capsule_id);
+      if (own) own.push(row);
+      else groups.set(row.capsule_id, [row]);
+    }
+    for (const own of groups.values()) own.sort((a, b) => a.sort_order - b.sort_order);
+    return groups;
+  };
+  const storedItems = byCapsule(here.items);
+  const storedPhotos = byCapsule(here.photos);
+  const newItems = byCapsule(payload.time_capsule_items ?? []);
+  const newPhotos = byCapsule(payload.time_capsule_photos ?? []);
+  const takenPhotos = new Set(here.photos.map((photo) => photo.file_name));
+  const ids = new Map<number, number>();
+  const itemsToAdd: (typeof timeCapsuleItems.$inferInsert)[] = [];
+  const photosToAdd: (typeof timeCapsulePhotos.$inferInsert)[] = [];
+
+  for (const capsule of incoming) {
+    const { id, reply_to: _reply, ...rest } = capsule;
+    const stored = matches.get(id);
+    const capsuleId = stored?.id ?? tx.insert(timeCapsules).values(rest).returning({ id: timeCapsules.id }).get().id;
+    ids.set(id, capsuleId);
+
+    const ownItems = [...(storedItems.get(capsuleId) ?? [])];
+    let itemOrder = nextOrder(ownItems);
+    let answered = false;
+    for (const { id: _id, capsule_id: _capsule, ...item } of newItems.get(id) ?? []) {
+      const at = ownItems.findIndex((own) => own.kind === item.kind && own.text === item.text);
+      if (at < 0) {
+        itemsToAdd.push({ ...item, capsule_id: capsuleId, sort_order: stored ? itemOrder++ : item.sort_order });
+        continue;
+      }
+      // Each stored one is met once: two predictions may read the same.
+      const [own] = ownItems.splice(at, 1) as [(typeof ownItems)[number]];
+      const outcome = own.outcome ?? item.outcome;
+      const answer = own.answer ?? item.answer;
+      if (outcome === own.outcome && answer === own.answer) continue;
+      tx.update(timeCapsuleItems).set({ outcome, answer }).where(eq(timeCapsuleItems.id, own.id)).run();
+      answered = true;
+    }
+
+    const ownPhotos = storedPhotos.get(capsuleId) ?? [];
+    let photoOrder = nextOrder(ownPhotos);
+    let room = stored ? MAX_CAPSULE_PHOTOS - ownPhotos.length : Infinity;
+    for (const { file_name } of newPhotos.get(id) ?? []) {
+      if (room <= 0 || takenPhotos.has(file_name)) continue;
+      takenPhotos.add(file_name);
+      photosToAdd.push({ capsule_id: capsuleId, file_name, sort_order: photoOrder++ });
+      room--;
+    }
+
+    if (!stored) continue;
+    const opened_at = stored.opened_at ?? capsule.opened_at;
+    const deferred = stored.deferred || capsule.deferred;
+    if (!answered && opened_at === stored.opened_at && deferred === stored.deferred) continue;
+    const updated_at = stored.updated_at > capsule.updated_at ? stored.updated_at : capsule.updated_at;
+    tx.update(timeCapsules).set({ opened_at, deferred, updated_at }).where(eq(timeCapsules.id, stored.id)).run();
+  }
+  for (const chunk of chunked(itemsToAdd)) tx.insert(timeCapsuleItems).values(chunk).run();
+  for (const chunk of chunked(photosToAdd)) tx.insert(timeCapsulePhotos).values(chunk).run();
+
+  // Last, when every letter has its id here. A link this device has already stays.
+  for (const { id, reply_to } of incoming) {
+    const target = reply_to === null ? undefined : ids.get(reply_to);
+    if (target === undefined || matches.get(id)?.reply_to) continue;
+    tx.update(timeCapsules).set({ reply_to: target }).where(eq(timeCapsules.id, ids.get(id) as number)).run();
+  }
 }
