@@ -13,12 +13,12 @@ Gebaut am 2026-12-22 auf dem Branch `feature/zeitkapseln` nach `docs/plans/zeitk
 | Datei | Inhalt |
 | --- | --- |
 | `db/schema.ts`, `drizzle/0030_time_capsules.sql` | Tabellen `time_capsules`, `time_capsule_items` (Vorhersagen und Fragen) und `time_capsule_photos`, dazu `settings.capsule_new_year_done` (das begrüßte Jahr) |
-| `db/repositories/capsules.ts` | Versiegeln, Öffnen, Zurücklegen, Abhaken, Beantworten, Löschen. Zwei Typen: `ClosedCapsule` ohne Inhalt, `OpenedCapsule` mit Inhalt |
+| `db/repositories/capsules.ts` | Versiegeln, Öffnen, Zurücklegen, Abhaken, Beantworten, Löschen. Typen: `ClosedCapsule` ohne Inhalt, `OpenedCapsule` mit Inhalt, `CapsuleHead` für Listen, nie mit Inhalt |
 | `lib/capsules/` | Regeln und Fristen (`rules.ts`), Wiedererkennen beim Import (`match.ts`), Umschläge je Tag (`marks.ts`), Entwürfe (`draft.ts`, `draftFile.ts`, `useCapsuleDraft.ts`), Brücke (`useCapsules.ts`) |
 | `app/capsule/new.tsx`, `app/capsule/[id].tsx`, `app/more/capsules.tsx` | Schreiben und Versiegeln, Umschlag und offener Brief, Liste |
-| `components/capsules/` | Umschlag, Siegel, Poststempel, Himmel (`sky.ts`), Halteknopf (`SealButton.tsx`), Drehbuch der Szenen (`script.ts`, `useScene.ts`) |
+| `components/capsules/` | Umschlag, Karte auf Heute (`EnvelopeCard.tsx`), Siegel, Poststempel, Himmel (`sky.ts`), Halteknopf (`SealButton.tsx`), Drehbuch der Szenen (`script.ts`, `useScene.ts`) |
 | `components/today/CapsulePostCard.tsx`, `NewYearCard.tsx`, `components/capsules/CapsuleDayCard.tsx`, `WriteCapsuleRow.tsx` | „Post von dir“, Brief ins neue Jahr, Umschlag am Tag, leise Zeile „Einen Brief an dich schreiben“ |
-| `lib/notifications/` | Art `capsule` mit eigenem Kanal, Berechtigung als Zustand (`permission.ts`) |
+| `lib/notifications/` | Art `capsule` mit eigenem Kanal, Berechtigung als Zustand (`permission.ts`), Meldungen verschwundener Briefe (`goneCapsuleKeys`) |
 | `lib/export/` | Briefe in Sicherung, Import, Zusammenführen und Rückgängig |
 
 ## Entscheidungen
@@ -36,36 +36,39 @@ Gebaut am 2026-12-22 auf dem Branch `feature/zeitkapseln` nach `docs/plans/zeitk
 ### Entwurf und Fotos
 
 8. **Entwürfe verfallen nicht** und stehen in keiner Sicherung. Einen neuen Brief gibt es nur einmal als Entwurf, dazu je beantworteten Brief einen. Gespeichert ist die Wahl („1 Jahr“), nicht das Datum. Ein unlesbarer Entwurf wird still verworfen.
-9. **Eine Antwort merkt sich `id` und `created_at` des alten Briefs.** Nach Ersetzen oder Rückgängig kann dieselbe id ein anderer Brief sein. Passt es nicht mehr, wird daraus ein normaler neuer Brief.
+9. **Eine Antwort merkt sich `id` und `created_at` des alten Briefs.** Nach Ersetzen oder Rückgängig kann dieselbe id ein anderer Brief sein. Passt es nicht mehr, wird daraus ein normaler neuer Brief. Auch der Schlüssel des Entwurfs nennt beides, sonst fände eine Antwort auf den fremden Brief die alten Worte vor. Ist der beantwortete Brief nach Rückgängig wieder zu, geht der begonnene Entwurf trotzdem weiter.
 10. **Fotos überstehen jedes Aufräumen.** `allPhotoFileNames` zählt die Fotos der Briefe, `keptPhotoNames` die der Entwürfe und des Rückgängig-Stands. Wer Fotodateien löscht, muss beide fragen, auch der Eintrag-Editor.
 
 ### Benachrichtigung
 
 11. **Eigener Kanal „Post von dir“,** damit eine stummgeschaltete tägliche Erinnerung die Briefe nicht mitnimmt. Er entsteht erst mit dem ersten Brief.
-12. **Uhrzeit:** die späteste der täglichen Erinnerung, wenn sie an ist, sonst 18:00. Briefe werden unabhängig von der täglichen Erinnerung und beliebig weit voraus gestellt.
+12. **Uhrzeit:** die späteste der täglichen Erinnerung, wenn sie an ist, sonst 18:00. Briefe werden unabhängig von der täglichen Erinnerung und beliebig weit voraus gestellt. **War das Handy zu dieser Zeit aus, kommt die Post beim Einschalten nach,** anders als die tägliche Erinnerung: Ein Brief meldet sich nur einmal. Gezeigte, geöffnete und zurückgelegte Briefe melden sich nicht noch einmal, weil sie nicht mehr gespeichert sind.
 13. **Der Text nennt nur, wann der Brief geschrieben wurde.** Ein Tipp führt zum geschlossenen Umschlag.
-14. **Nach der Berechtigung fragt die App erst nach dem Versiegeln,** dann ist der Brief schon sicher. Nur „Ja, bitte“ fragt das System. Die Berechtigung steht in der Signatur des Plans, deshalb werden die Briefe auch gestellt, wenn jemand sie erst später in den Systemeinstellungen erlaubt. Ohne sie kommt der Brief als Karte auf Heute.
+14. **Nach der Berechtigung fragt die App erst nach dem Versiegeln,** dann ist der Brief schon sicher. Nur „Ja, bitte“ fragt das System. Die Berechtigung steht in der Signatur des Plans, deshalb werden die Briefe auch gestellt, wenn jemand sie erst später in den Systemeinstellungen erlaubt. Ohne sie kommt der Brief als Karte auf Heute. Nach einem Gerätewechsel sind Briefe da, aber keine Berechtigung. Dann fragt eine ruhige Karte in der Liste, solange Briefe unterwegs sind. „Nein“ gilt bis zum nächsten Besuch der Liste.
+15. **Verschwindet ein Brief, verschwindet seine Meldung.** `useReminderSync` vergleicht `id` und `created_at` mit dem letzten Stand. Das gilt fürs Löschen ebenso wie für Ersetzen und Rückgängig, auch wenn dieselbe id danach ein anderer Brief ist.
 
 ### Kalender und Heute
 
-15. **Umschläge laufen getrennt von den Kalendermarkern** (`useCapsuleMarks`), weil sich Kalender und Tagesleiste die Marker teilen und die Leiste frei bleiben soll. Der Kalender reicht für einen Brief nicht weiter voraus als sonst.
-16. **„Später lesen“ ist endgültig still:** keine Karte und keine Benachrichtigung mehr, der Brief liegt unter „Zeitkapseln“. Er kann in eine schlechte Zeit fallen und soll nicht drängen.
-17. **Einladungen bleiben leise** und erscheinen nicht in der ersten Woche: die Karte rund um Neujahr (einmal je Jahr, wegtippbar) und je eine Zeile im Rückblick mit einem Eintrag vor einem Jahr, direkt nach einem neuen Wendepunkt und am Ende der Jahreszusammenfassung. Steht die Neujahrskarte da, entfällt die Zeile im Rückblick.
+16. **Umschläge laufen getrennt von den Kalendermarkern** (`useCapsuleMarks`), weil sich Kalender und Tagesleiste die Marker teilen und die Leiste frei bleiben soll. Der Kalender reicht für einen Brief nicht weiter voraus als sonst.
+17. **„Später lesen“ ist endgültig still:** keine Karte und keine Benachrichtigung mehr, der Brief liegt unter „Zeitkapseln“. Er kann in eine schlechte Zeit fallen und soll nicht drängen.
+18. **Einladungen bleiben leise** und erscheinen nicht in der ersten Woche: die Karte rund um Neujahr (einmal je Jahr, wegtippbar) und je eine Zeile im Rückblick mit einem Eintrag vor einem Jahr, direkt nach einem neuen Wendepunkt und am Ende der Jahreszusammenfassung. Steht die Neujahrskarte da, entfällt die Zeile im Rückblick.
 
 ### Sicherung, Import, Rückgängig
 
-18. **Klartext in der Sicherung, auch für versiegelte Briefe.** Der Schlüssel läge in der App, eine Verschlüsselung wäre also Schein. Ohne Briefe in der Sicherung gingen sie beim Gerätewechsel verloren. Kein Text der App verspricht Geheimhaltung, die Seite „Datenschutz“ nennt es ausdrücklich.
-19. **Ersetzen mit einer Daylight-Sicherung heißt: Danach gilt die Sicherung.** Bringt sie einen Brief nicht mit, ist er weg, auch wenn sie aus einer Version ohne Zeitkapseln stammt. Die Vorschau nennt vorher die Anzahl, getrennt nach ungelesen und geöffnet. Ein geöffneter Brief kann durch eine ältere Sicherung wieder versiegelt sein, davor warnt die Vorschau nicht eigens. Eine CSV beschreibt nur Einträge und lässt die Briefe stehen.
-20. **Zusammenführen:** Gleicher Text und gleiche Tage bedeuten denselben Brief. Der weiter fortgeschrittene Stand gewinnt, bei Widerspruch das Gerät. Fehlende Fotos (bis zur Grenze), Vorhersagen und Fragen kommen dazu.
-21. **Rückgängig stellt genau den alten Stand her,** ohne Ausnahme für Briefe. Seit dem Import geschriebene gehen verloren, seitdem geöffnete sind wieder zu. Die Rückfrage nennt beide Zahlen.
-22. **Verweise zwischen Briefen** (`reply_to`) werden erst gesetzt, wenn alle eingefügt sind. Sonst scheitert der Fremdschlüssel, sobald ein Verweis über einen Einfügeblock hinausreicht.
+19. **Klartext in der Sicherung, auch für versiegelte Briefe.** Der Schlüssel läge in der App, eine Verschlüsselung wäre also Schein. Ohne Briefe in der Sicherung gingen sie beim Gerätewechsel verloren. Kein Text der App verspricht Geheimhaltung, die Seite „Datenschutz“ nennt es ausdrücklich.
+20. **Ersetzen mit einer Daylight-Sicherung heißt: Danach gilt die Sicherung.** Bringt sie einen Brief nicht mit, ist er weg, auch wenn sie aus einer Version ohne Zeitkapseln stammt. Die Vorschau nennt vorher die Anzahl, getrennt nach ungelesen und geöffnet. Ein geöffneter Brief kann durch eine ältere Sicherung wieder versiegelt sein, davor warnt die Vorschau nicht eigens. Eine CSV beschreibt nur Einträge und lässt die Briefe stehen.
+21. **Zusammenführen:** Gleicher Text und gleiche Tage bedeuten denselben Brief. Der weiter fortgeschrittene Stand gewinnt, bei Widerspruch das Gerät. Fehlende Fotos (bis zur Grenze), Vorhersagen und Fragen kommen dazu.
+22. **Rückgängig stellt genau den alten Stand her,** ohne Ausnahme für Briefe. Seit dem Import geschriebene gehen verloren, seitdem geöffnete sind wieder zu. Stammt der Stand aus einer Version ohne Zeitkapseln, darf auch die Neujahrskarte wieder kommen. Die Rückfrage nennt beide Zahlen.
+23. **Verweise zwischen Briefen** (`reply_to`) werden erst gesetzt, wenn alle eingefügt sind. Sonst scheitert der Fremdschlüssel, sobald ein Verweis über einen Einfügeblock hinausreicht.
 
 ### Gestaltung und Bedienung
 
-23. **Schreiben, Lesen und Liste sehen aus wie der Rest der App.** Eine erste Fassung in Briefpapier-Optik mit Tannengrün, Serifenschrift und rotem Siegellack wurde verworfen, weil sie nicht nach Daylight aussah. Eigene Farben gibt es nur für Himmel, Umschlag und Siegel: der helle Tag als Gegenstück zur Nacht des Wendepunkts, das Siegel als kleine Sonne mit der Spirale des Logos.
-24. **Versiegeln verlangt echtes Halten von einer Sekunde,** auch bei reduzierter Bewegung. Mit TalkBack, Schalterzugriff oder Tastatur kommt stattdessen eine Rückfrage. Nie versiegelt ein einzelner Tipp. Deshalb ein eigener `SealButton` statt des `HoldButton` der Wendepunkte.
-25. **Erst speichern, dann bewegen.** Versiegeln und Öffnen sind geschrieben, bevor die Szene beginnt. Überspringen, Zurück oder das Verlassen der App führen immer zum selben Endbild.
-26. **Eine Uhr je Szene.** `script.ts` rechnet aus einem Wert von 0 bis 1 das ganze Bild, deshalb sind die Szenen ohne Gerät prüfbar. Bei reduzierter Bewegung gibt es statt der Szene eine Überblendung.
+24. **Schreiben, Lesen und Liste sehen aus wie der Rest der App.** Eine erste Fassung in Briefpapier-Optik mit Tannengrün, Serifenschrift und rotem Siegellack wurde verworfen, weil sie nicht nach Daylight aussah. Eigene Farben gibt es nur für Himmel, Umschlag und Siegel: der helle Tag als Gegenstück zur Nacht des Wendepunkts, das Siegel als kleine Sonne mit der Spirale des Logos.
+25. **Versiegeln verlangt echtes Halten von einer Sekunde,** auch bei reduzierter Bewegung. Mit TalkBack, Schalterzugriff oder Tastatur kommt stattdessen eine Rückfrage. Nie versiegelt ein einzelner Tipp. Deshalb ein eigener `SealButton` statt des `HoldButton` der Wendepunkte.
+26. **Erst speichern, dann bewegen.** Versiegeln und Öffnen sind geschrieben, bevor die Szene beginnt. Überspringen, Zurück oder das Verlassen der App führen immer zum selben Endbild.
+27. **Eine Uhr je Szene.** `script.ts` rechnet aus einem Wert von 0 bis 1 das ganze Bild, deshalb sind die Szenen ohne Gerät prüfbar. Bei reduzierter Bewegung gibt es statt der Szene eine Überblendung.
+28. **Karten auf Heute sind so groß wie die anderen dort.** Beide Briefkarten kommen aus `EnvelopeCard`. „Post von dir“ ist eine Nachricht wie der Selbstversuch (`headline` und `caption`), die Neujahrskarte ein Angebot wie Erinnerung und Sicherung (`tone="muted"`, `label` und `caption`).
+29. **Eine Antwort wird beim Tippen gespeichert, der Rest der App erfährt es erst beim Verlassen von Feld, Brief oder App.** Jede neue Datenversion liest sonst das halbe Tagebuch neu. Aus demselben Grund lesen Liste, Kalender und Heute nur `listCapsuleHeads`, ohne Inhalt.
 
 ## Bewusst nicht gebaut
 
@@ -73,7 +76,7 @@ Gebaut am 2026-12-22 auf dem Branch `feature/zeitkapseln` nach `docs/plans/zeitk
 | --- | --- |
 | Versiegelte Notiz an einem Eintrag | Eine Zeitkapsel ist ein eigener Brief. Einträge bleiben immer lesbar. |
 | Vorzeitiges Öffnen, auch als Notausgang | Dann verliert der Brief seinen Reiz. |
-| Verschlüsselung oder Kodierung in der Sicherung | Brächte keinen echten Schutz (siehe 18), müsste aber in Import, Zusammenführen und Rückgängig mitgeführt werden. |
+| Verschlüsselung oder Kodierung in der Sicherung | Brächte keinen echten Schutz (siehe 19), müsste aber in Import, Zusammenführen und Rückgängig mitgeführt werden. |
 | Sperre gegen eine vorgestellte Uhr | Schadet niemandem außer der eigenen Vorfreude. |
 | Schnappschuss von damals, Auswertung „Seitdem“ | Rückblick, Zusammenfassungen und Wendepunkte zeigen das schon. Der offene Brief verweist nur auf den Tag, an dem er geschrieben wurde. |
 | Countdown auf Heute, Umschläge in der Tagesleiste | Der Brief soll überraschen, nicht täglich erinnern. |
@@ -89,5 +92,4 @@ Gebaut am 2026-12-22 auf dem Branch `feature/zeitkapseln` nach `docs/plans/zeitk
 
 - **Am Handy:** Wie sich die Vibration anfühlt und ob das allererste Versiegeln nach einem Neustart flüssig läuft, lässt sich am Emulator nicht beurteilen. TalkBack einmal anhören: Ansage und Fokus nach dem Versiegeln und nach dem Öffnen.
 - **Alarme über ein Jahr:** Ob der Ruhezustand unbenutzter Apps oder ein Akkusparer sie löscht, ist nicht geprüft. Die Karte auf Heute fängt das ab.
-- **Stehende Meldung nach dem Ersetzen:** Verschwindet ein fälliger Brief durch einen Import, bleibt seine Benachrichtigung stehen. Ein Tipp darauf führt zu „Diesen Brief gibt es nicht mehr“ oder, wenn die Sicherung dieselbe id anders vergibt, zum Umschlag eines anderen Briefs.
 - **Wendepunkte:** Dort reicht bei reduzierter Bewegung laut Code schon ein Antippen zum Setzen. Das ist ein eigener kleiner Fix.

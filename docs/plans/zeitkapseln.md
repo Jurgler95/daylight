@@ -10,7 +10,7 @@ Man schreibt sich selbst einen Brief, versiegelt ihn und kann ihn erst an einem 
 
 ## Ausgangslage
 
-- **Erinnerungen:** eigenes Modul `modules/daylight-reminders` (kein Firebase), braucht keine Änderung. `schedule(id, at, channelId, title, body, url, local, moodUrl)` stellt einmalige Alarme und stellt sie nach Neustart, Update und Zeitzonenwechsel wieder. `lib/notifications/useReminderSync.ts` baut den ganzen Plan neu (`planReminders` in `plan.ts`, `REMINDER_DAYS = 14` Tage voraus) und ersetzt alles, aber nur wenn sich die Signatur ändert. Die Rückkehr in die App plant schon neu (`tick`), stellt bei gleicher Signatur aber nichts. `hasPermission` ist asynchron und liegt nirgends im Zustand.
+- **Erinnerungen:** eigenes Modul `modules/daylight-reminders` (kein Firebase), braucht nur eine kleine Änderung (siehe „Abweichungen beim Bau“). `schedule(id, at, channelId, title, body, url, local, moodUrl)` stellt einmalige Alarme und stellt sie nach Neustart, Update und Zeitzonenwechsel wieder. `lib/notifications/useReminderSync.ts` baut den ganzen Plan neu (`planReminders` in `plan.ts`, `REMINDER_DAYS = 14` Tage voraus) und ersetzt alles, aber nur wenn sich die Signatur ändert. Die Rückkehr in die App plant schon neu (`tick`), stellt bei gleicher Signatur aber nichts. `hasPermission` ist asynchron und liegt nirgends im Zustand.
 - **Fest auf heutige Arten verdrahtet:** `syncReminders` und `requestPermission` (`client.ts`) kennen nur den Kanal `reminders`, `reminderLink` nur Eintrag oder Heute, `moodLink` nimmt nur `outlook` aus, `doneReminderKeys` kennt nur Eintragstage.
 - **Kalender:** `MONTHS_AHEAD = 3` (`app/(tabs)/calendar.tsx`). `CalendarMarker` teilen sich Kalender und Tagesleiste (`useCalendarMarkers`), `isAhead` prüft auf das Feld `planned`, `sameMarker` vergleicht nur bekannte Felder. Ein Tipp auf einen Tag öffnet ihn auf Heute. `WeekRow` zeichnet nur neu, wenn sich ein Marker ändert (`sameWeek`), `MonthList` gibt nur `markers` als `extraData` weiter. In `DayGlyph` ist oben rechts (Wendepunkt, Ausblick) und unten links (Tag markieren) belegt, und künftige Tage mit Plan oder Ausblick haben einen eigenen `return`-Zweig.
 - **Heute** (`app/(tabs)/index.tsx`): Künftige Tage haben einen eigenen Zweig `isFuture`. Wegtipp-Zustände von Karten liegen als Spalten in `settings`. `firstWeek` sagt, ob das Tagebuch jünger als eine Woche ist.
@@ -113,7 +113,7 @@ Der Zustand wird abgeleitet, nicht gespeichert: **versiegelt** (`opened_at` leer
 
 ### Entwurf (`lib/capsules/draft.ts`)
 
-- Eigener Speicher über `DraftStorage`, eigene Datei `capsule-draft.json` im privaten Ordner, ohne Verfallsdatum. Schlüssel `new` und `reply:<id>`. Ein Entwurf hält Text, Punkte, Fotonamen und die Wahl der Frist, bei „1 Jahr“ also den Vorschlag und nicht das Datum. Der Neujahrsvorschlag wird dagegen als festes Datum gespeichert und erscheint außerhalb des Fensters als Wunschdatum.
+- Eigener Speicher über `DraftStorage`, eigene Datei `capsule-draft.json` im privaten Ordner, ohne Verfallsdatum. Schlüssel `new` und `reply:<id>@<created_at>`. Ein Entwurf hält Text, Punkte, Fotonamen und die Wahl der Frist, bei „1 Jahr“ also den Vorschlag und nicht das Datum. Der Neujahrsvorschlag wird dagegen als festes Datum gespeichert und erscheint außerhalb des Fensters als Wunschdatum.
 - Geschrieben wird 500 ms nach der letzten Änderung, sofort nach einem gewählten Foto und beim Verlassen. Er geht beim Versiegeln und beim Verwerfen.
 - Ein Antwort-Entwurf merkt sich auch `created_at` des beantworteten Briefs. Fehlt der Brief oder passt der Zeitstempel nicht (gelöscht, oder dieselbe id nach Ersetzen und Rückgängig ein anderer Brief), wird daraus ein normaler neuer Brief ohne `reply_to`. Geprüft wird beim Öffnen des Entwurfs und noch einmal beim Versiegeln.
 - `keptPhotoNames()` nimmt seine Fotos auf. Ohne das löscht der nächste Start sie.
@@ -183,7 +183,7 @@ Schreiben, geöffneter Brief und Liste nehmen alle Farben aus dem Theme (`useThe
 |---|---|---|---|
 | `sky` | `#74B4F6`, `#A9D3FB`, `#DCEEFF`, `#FFF3CF` | `#14284C`, `#1C3560`, `#264470`, `#2C4972` | Verlauf von oben nach unten |
 | `cloud` | `#FFFFFF`, höchstens 70 Prozent | `#7C9CCB`, höchstens 16 Prozent | Wolken, nach unten auslaufend |
-| `glow` | `#FFFAE6`, 95 Prozent | `#F3E3C4`, 20 Prozent | Sonnenschein hinter dem Umschlag, zum Rand hin nach 0 |
+| `glow` | `#FFFAE6`, 95 Prozent | `#F3E3C4`, 20 Prozent | Sonnenschein hinter dem Umschlag, zum Rand hin nach 0. Hell wird er dabei weiß (`glowEdge`), sonst entsteht über dem Blau ein grünlicher Rand |
 | `text`, `textSoft` | `#13213A`, `#263A5C` | `#E9EFF9`, `#DFE6F3` | Text direkt auf dem Himmel |
 | `envelope`, `envelopeFold`, `envelopeInside`, `envelopeEdge` | `#FFFFFF`, `#F1F7FF`, `#CFE2FA`, `#9CC0EE` | `#BFD0E8`, `#CBD9ED`, `#8CA5C9`, `#7F9AC2` | Umschlag außen, Klappe und untere Falte, innen, Kanten |
 | `onEnvelope` | `#13213A` | gleich | Datum auf dem Umschlag |
@@ -438,6 +438,12 @@ Fall 14 braucht zwei APKs mit derselben Signatur, die erste aus `cbe09d2` lokal 
 | 5 | Ab seinem Tag heißt ein ungeöffneter Brief im Vorlesetext „Brief ist da“. | „Brief öffnet“ wäre an einem vergangenen Tag falsch. |
 | 5 | Steht die Neujahrskarte auf Heute, entfällt die leise Zeile im Rückblick. | Sonst lädt dieselbe Seite zweimal zum Schreiben ein. |
 | 6 | Die Seite „Datenschutz“ nennt jetzt Briefe, auch dass versiegelte unverschlüsselt in der Sicherung liegen. | Sie zählt auf, was gespeichert wird, und Briefe fehlten dort. |
+| Fix | War das Handy zur Zeit der Post aus, kommt sie beim Einschalten nach. Dafür ändert sich `restore` in `Reminders.kt`, nur für Briefe. | Ein Brief meldet sich nur einmal, oft nach einem Jahr. |
+| Fix | Die Frage nach der Berechtigung steht auch in der Liste, solange Briefe unterwegs sind und sie fehlt. | Auf einem neuen Handy fragt sonst niemand. |
+| Fix | „Post von dir“ und Neujahrskarte haben die Schriftgrößen der anderen Karten auf Heute, die Neujahrskarte ist gedämpft. | Entscheidung von Paul (T15). |
+| Fix | Antworten werden beim Tippen gespeichert, die Datenversion steigt erst beim Verlassen von Feld, Brief oder App. | Sonst liest jede Tipppause das halbe Tagebuch neu. |
+| Fix | Die Karte „Ein Brief ins neue Jahr?“ stellt auch einen schon begonnenen Brief auf den 1. Januar. | Sie nennt diesen Tag. |
+| Fix | Nach dem Rückgängigmachen eines Imports steht im Dialog ein zweiter Satz. | Der Titel allein ließ offen, was jetzt gilt. |
 
 ## Offene Fragen an Paul
 
