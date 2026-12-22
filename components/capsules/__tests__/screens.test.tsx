@@ -87,7 +87,7 @@ afterEach(() => alert.mockRestore());
 describe('writing', () => {
   it('insists on words, then seals after the question and offers a notification', async () => {
     await render(<WriteCapsuleScreen />);
-    expect(screen.getByText('22. Dezember 2026')).toBeTruthy();
+    expect(screen.getByText('22. DEZEMBER 2026')).toBeTruthy();
     expect(screen.getByText('Öffnet am 22. März 2027')).toBeTruthy();
     const seal = screen.getByLabelText('Brief versiegeln, öffnet am 22. März 2027');
     await press(seal);
@@ -136,7 +136,7 @@ describe('writing', () => {
     mockParams = { reply: String(old.id) };
     await render(<WriteCapsuleScreen />);
     expect(screen.getByText('Antwort auf deinen Brief vom 20. Dezember 2025')).toBeTruthy();
-    expect(screen.getByLabelText('1 Jahr').props.accessibilityState).toMatchObject({ checked: true });
+    expect(screen.getByLabelText('1 Jahr').props.accessibilityState).toMatchObject({ selected: true });
   });
 });
 

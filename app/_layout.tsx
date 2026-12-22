@@ -9,7 +9,6 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { StarToast } from '@/components/achievements/StarToast';
-import { postOf } from '@/components/capsules/post';
 import { WhatsNewPrompt } from '@/components/changelog/WhatsNewPrompt';
 import { DraftPrompt } from '@/components/entry/DraftPrompt';
 import { HealthSyncIndicator } from '@/components/health/HealthSyncIndicator';
@@ -122,7 +121,7 @@ function Root() {
  * is worked out once here for every screen (`DesignProvider`).
  */
 function AppShell() {
-  const { colors, scheme } = useTheme();
+  const { colors } = useTheme();
   const { locked } = useAppLock();
 
   return (
@@ -145,9 +144,9 @@ function AppShell() {
           <Stack.Screen name="entry/[id]" options={{ presentation: 'modal' }} />
           {/* The one screen that leaves the daylight palette: setting a turning point happens at dawn. */}
           <Stack.Screen name="turning/new" options={{ presentation: 'fullScreenModal', animation: 'fade', contentStyle: { backgroundColor: '#0B1433' } }} />
-          {/* Letters to oneself, in a world of their own too: paper and wax on a dark desk. */}
-          <Stack.Screen name="capsule/new" options={{ presentation: 'fullScreenModal', animation: 'fade', contentStyle: { backgroundColor: postOf(scheme).desk } }} />
-          <Stack.Screen name="capsule/[id]" options={{ presentation: 'fullScreenModal', animation: 'fade', contentStyle: { backgroundColor: postOf(scheme).desk } }} />
+          {/* Letters to oneself: written and read on an ordinary page, sealed and opened in the open sky. */}
+          <Stack.Screen name="capsule/new" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
+          <Stack.Screen name="capsule/[id]" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
           <Stack.Screen name="photo/[name]" options={{ presentation: 'fullScreenModal', contentStyle: { backgroundColor: '#000000' } }} />
         </Stack>
       </View>

@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useRef } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
@@ -15,11 +16,11 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { AppText } from '@/components/ui';
 import { haptics } from '@/lib/haptics';
-import { radius, spacing } from '@/lib/theme';
+import { radius, spacing, useTheme, withAlpha } from '@/lib/theme';
 import { useScreenReader } from '@/lib/useScreenReader';
 
-import { CHIP_FILL, usePost } from './post';
-import { WaxSeal } from './WaxSeal';
+import { useSky } from './sky';
+import { SunSeal } from './SunSeal';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
@@ -29,10 +30,14 @@ export const SEAL_HOLD_MS = 1000;
 export const SEAL_MIN_MS = 950;
 const BEAT_MS = 175;
 const RETURN_MS = 320;
-const RING = 32;
+const RING = 28;
 const STROKE = 3;
 const CIRCUMFERENCE = 2 * Math.PI * (RING - STROKE);
-const SEAL = 46;
+const SEAL = 40;
+/** The window the sun rises in, inside the ring. */
+const WINDOW = (RING - STROKE * 2) * 2;
+/** How far below it starts: a rim of it already shows. */
+const BELOW = WINDOW * 0.74;
 
 interface Props {
   label: string;
@@ -55,7 +60,8 @@ interface Props {
  * keyboard cannot hold, so any activation without a touch asks first. A single tap never seals.
  */
 export function SealButton({ label, accessibilityLabel, blocked, onBlocked, onHint, ask, onSeal }: Props) {
-  const post = usePost();
+  const { colors, gradients } = useTheme();
+  const sky = useSky();
   const reduceMotion = useReducedMotion();
   const screenReader = useScreenReader();
   const progress = useSharedValue(0);
@@ -138,26 +144,20 @@ export function SealButton({ label, accessibilityLabel, blocked, onBlocked, onHi
   };
 
   const ring = useAnimatedProps(() => ({ strokeDashoffset: CIRCUMFERENCE * (1 - progress.value) }));
-  // With reduced motion the wax does not grow, it is there at once.
-  const wax = useAnimatedStyle(() => ({ transform: [{ scale: reduceMotion ? 1 : 0.4 + 0.6 * progress.value }] }));
+  // With reduced motion the sun does not rise, it is there at once.
+  const sun = useAnimatedStyle(() => ({ transform: [{ translateY: reduceMotion ? 0 : BELOW * (1 - progress.value) }] }));
 
   return (
-    <Pressable
-      onPressIn={start}
-      onPressOut={release}
-      onPress={press}
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
-      style={[styles.button, { borderColor: post.chipLine }]}
-    >
+    <Pressable onPressIn={start} onPressOut={release} onPress={press} accessibilityRole="button" accessibilityLabel={accessibilityLabel} style={styles.button}>
+      <LinearGradient colors={gradients.sunny} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
       <View style={styles.ring}>
         <Svg width={RING * 2} height={RING * 2} style={StyleSheet.absoluteFill}>
-          <Circle cx={RING} cy={RING} r={RING - STROKE} stroke={post.chipLine} strokeOpacity={0.45} strokeWidth={STROKE} fill="none" />
+          <Circle cx={RING} cy={RING} r={RING - STROKE} stroke={colors.textOnGradient} strokeOpacity={0.35} strokeWidth={STROKE} fill="none" />
           <AnimatedCircle
             cx={RING}
             cy={RING}
             r={RING - STROKE}
-            stroke={post.brass}
+            stroke={sky.sun}
             strokeWidth={STROKE}
             fill="none"
             strokeDasharray={CIRCUMFERENCE}
@@ -165,14 +165,16 @@ export function SealButton({ label, accessibilityLabel, blocked, onBlocked, onHi
             transform={`rotate(-90 ${RING} ${RING})`}
           />
         </Svg>
-        {/* An empty sheet has nothing to seal: the ring stays without wax. */}
-        {blocked ? null : (
-          <Animated.View style={wax}>
-            <WaxSeal size={SEAL} />
-          </Animated.View>
-        )}
+        {/* An empty sheet has nothing to seal: the window stays without a sun. */}
+        <View style={[styles.window, { backgroundColor: withAlpha(colors.textOnGradient, 0.14) }]}>
+          {blocked ? null : (
+            <Animated.View style={sun}>
+              <SunSeal size={SEAL} />
+            </Animated.View>
+          )}
+        </View>
       </View>
-      <AppText variant="label" color={post.onDesk} style={styles.label}>
+      <AppText variant="label" color={colors.textOnGradient} style={styles.label}>
         {label}
       </AppText>
     </Pressable>
@@ -183,14 +185,15 @@ const styles = StyleSheet.create({
   button: {
     flexDirection: 'row',
     alignItems: 'center',
-    alignSelf: 'center',
+    alignSelf: 'stretch',
+    justifyContent: 'center',
     gap: spacing.md,
     padding: spacing.sm,
     paddingRight: spacing.xl,
     borderRadius: radius.pill,
-    borderWidth: 1,
-    backgroundColor: CHIP_FILL,
+    overflow: 'hidden',
   },
   ring: { width: RING * 2, height: RING * 2, alignItems: 'center', justifyContent: 'center' },
+  window: { width: WINDOW, height: WINDOW, borderRadius: WINDOW / 2, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   label: { flexShrink: 1, fontSize: 16, lineHeight: 22 },
 });

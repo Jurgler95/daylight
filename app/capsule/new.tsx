@@ -1,23 +1,21 @@
-import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams, useNavigation } from 'expo-router';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AccessibilityInfo, Alert, Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { AccessibilityInfo, Alert, Keyboard, StyleSheet, TextInput, View } from 'react-native';
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import Animated, { FadeIn, FadeInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Crossfade } from '@/components/capsules/Crossfade';
-import { Desk } from '@/components/capsules/Desk';
-import { DeskIconButton } from '@/components/capsules/DeskIconButton';
 import { ItemsField } from '@/components/capsules/ItemsField';
-import { LetterSheet } from '@/components/capsules/LetterSheet';
-import { PhotoPrints } from '@/components/capsules/PhotoPrints';
-import { LETTER_DATE, LETTER_TEXT, usePost } from '@/components/capsules/post';
+import { LetterBar, LetterGround, RoundButton } from '@/components/capsules/LetterBar';
+import { LetterPhotos } from '@/components/capsules/LetterPhotos';
 import { SealButton } from '@/components/capsules/SealButton';
 import { SealedView } from '@/components/capsules/SealedView';
+import { LETTER_TEXT } from '@/components/capsules/sky';
+import { SkyBackdrop } from '@/components/capsules/SkyBackdrop';
 import { TermPicker } from '@/components/capsules/TermPicker';
-import { AppText } from '@/components/ui';
+import { AppText, Button, Card } from '@/components/ui';
 import { getDb } from '@/db';
 import { sealCapsule, type ClosedCapsule } from '@/db/repositories/capsules';
 import { BODY_MAX_LENGTH, MAX_CAPSULE_PHOTOS, openOnOf, openOnProblem } from '@/lib/capsules/rules';
@@ -26,27 +24,28 @@ import { useCapsuleDraft } from '@/lib/capsules/useCapsuleDraft';
 import { formatDayMonthYear } from '@/lib/dates';
 import { useToday } from '@/lib/dates/useToday';
 import { haptics } from '@/lib/haptics';
+import { upper } from '@/lib/i18n/language';
 import { pickPhotos } from '@/lib/photos/pick';
 import { mutate } from '@/lib/store/dataVersion';
 import { useSettingsStore } from '@/lib/store/settingsStore';
-import { MAX_FONT_SCALE, spacing, withAlpha } from '@/lib/theme';
+import { MAX_FONT_SCALE, spacing, useTheme } from '@/lib/theme';
 
 /** From here on the letter says how much room is left. */
 const COUNTER_FROM = 9_500;
-/** When the parts lie down on the desk, after it has faded in. */
+/** When the parts arrive on the page, after it has faded in. */
 const ENTER = { sheet: 100, term: 300, rest: 420 };
 
 /** What keeps a letter from being sealed, said where it is missing. */
 type Missing = 'body' | 'term' | 'photo';
 
 /**
- * `/capsule/new`, or `?reply=<id>` to answer a letter: a sheet of paper, the day it may open, and the
+ * `/capsule/new`, or `?reply=<id>` to answer a letter: a card to write on, the day it may open, and the
  * seal. Two sentences are a whole letter; everything else is folded away. Leaving never asks, the
  * draft stays. Sealing saves first and only then changes the picture.
  */
 export default function WriteCapsuleScreen() {
   const { t } = useTranslation();
-  const post = usePost();
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
   const reduceMotion = useReducedMotion();
@@ -126,164 +125,161 @@ export default function WriteCapsuleScreen() {
   const left = BODY_MAX_LENGTH - draft.body.length;
 
   const page = (
-    <KeyboardAwareScrollView
-      bottomOffset={spacing.xxl}
-      keyboardShouldPersistTaps="handled"
-      contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.sm, paddingBottom: insets.bottom + spacing.xxl }]}
-    >
-      <DeskIconButton icon="close" label={t('common.close')} onPress={close} />
-
-      <Animated.View entering={still ? undefined : FadeInDown.delay(ENTER.sheet).duration(450)}>
-        <Animated.View style={shakeStyle}>
-          <LetterSheet>
-            <View style={styles.head}>
+    <View style={styles.page}>
+      <LetterBar title={t('capsules.list.new')} />
+      <View style={[styles.close, { top: insets.top + spacing.sm }]}>
+        <RoundButton icon="close" label={t('common.close')} onPress={close} />
+      </View>
+      <KeyboardAwareScrollView
+        bottomOffset={spacing.xxl}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xxl }]}
+      >
+        <Animated.View entering={still ? undefined : FadeInDown.delay(ENTER.sheet).duration(450)}>
+          <Animated.View style={shakeStyle}>
+            <Card style={styles.sheet}>
+              <AppText variant="caption" color={colors.accent}>
+                {upper(formatDayMonthYear(today))}
+              </AppText>
               {draft.reply_to && answered ? (
-                <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[LETTER_DATE, styles.reply, { color: post.inkSoft }]}>
+                <AppText variant="label" muted>
                   {t('capsules.replyTo', { date: formatDayMonthYear(answered.written_on) })}
-                </Text>
-              ) : null}
-              <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[LETTER_DATE, styles.date, { color: post.inkSoft }]}>
-                {formatDayMonthYear(today)}
-              </Text>
-            </View>
-            <TextInput
-              ref={bodyRef}
-              value={draft.body}
-              onChangeText={(body) => {
-                update({ body });
-                if (body.trim()) setNudged(null);
-              }}
-              placeholder={t('capsules.write.placeholder')}
-              placeholderTextColor={post.inkSoft}
-              cursorColor={post.stamp}
-              selectionColor={withAlpha(post.stamp, 0.4)}
-              accessibilityLabel={t('capsules.write.bodyLabel')}
-              accessibilityHint={t('capsules.write.placeholder')}
-              maxLength={BODY_MAX_LENGTH}
-              maxFontSizeMultiplier={MAX_FONT_SCALE}
-              multiline
-              scrollEnabled={false}
-              style={[LETTER_TEXT, styles.body, { color: post.ink }]}
-            />
-            {nudged === 'body' && missing === 'body' ? (
-              <AppText variant="label" color={post.alert} style={styles.alert}>
-                {t('capsules.write.empty')}
-              </AppText>
-            ) : null}
-            {draft.body.length >= COUNTER_FROM ? (
-              <AppText variant="caption" color={left === 0 ? post.alert : post.inkSoft} style={styles.counter}>
-                {t('capsules.write.left', { count: left })}
-              </AppText>
-            ) : null}
-            {draft.photos.length > 0 ? (
-              <View style={styles.prints}>
-                <PhotoPrints photos={draft.photos} size={84} onRemove={(name) => updatePhotos((photos) => photos.filter((other) => other !== name))} />
-              </View>
-            ) : null}
-            {draft.photos.length < MAX_CAPSULE_PHOTOS ? (
-              <Pressable
-                onPress={() => void addPhoto()}
-                disabled={picking}
-                accessibilityRole="button"
-                accessibilityLabel={t('photo.add')}
-                accessibilityState={{ disabled: picking }}
-                style={({ pressed }) => [styles.addPhoto, { borderTopColor: post.paperLine, opacity: pressed ? 0.6 : 1 }]}
-              >
-                <Ionicons name="image-outline" size={20} color={post.inkSoft} />
-                <AppText variant="label" color={post.ink} style={styles.addPhotoText}>
-                  {t('photo.add')}
                 </AppText>
-              </Pressable>
-            ) : null}
-          </LetterSheet>
+              ) : null}
+              <TextInput
+                ref={bodyRef}
+                value={draft.body}
+                onChangeText={(body) => {
+                  update({ body });
+                  if (body.trim()) setNudged(null);
+                }}
+                placeholder={t('capsules.write.placeholder')}
+                placeholderTextColor={colors.textMuted}
+                accessibilityLabel={t('capsules.write.bodyLabel')}
+                accessibilityHint={t('capsules.write.placeholder')}
+                maxLength={BODY_MAX_LENGTH}
+                maxFontSizeMultiplier={MAX_FONT_SCALE}
+                multiline
+                scrollEnabled={false}
+                style={[LETTER_TEXT, styles.body, { color: colors.text }]}
+              />
+              {nudged === 'body' && missing === 'body' ? (
+                <AppText variant="label" color={colors.danger}>
+                  {t('capsules.write.empty')}
+                </AppText>
+              ) : null}
+              {draft.body.length >= COUNTER_FROM ? (
+                <AppText variant="caption" color={left === 0 ? colors.danger : colors.textMuted} style={styles.counter}>
+                  {t('capsules.write.left', { count: left })}
+                </AppText>
+              ) : null}
+              {draft.photos.length > 0 ? (
+                <View style={styles.photos}>
+                  <LetterPhotos photos={draft.photos} onRemove={(name) => updatePhotos((photos) => photos.filter((other) => other !== name))} />
+                </View>
+              ) : null}
+              {draft.photos.length < MAX_CAPSULE_PHOTOS ? (
+                <Button label={t('photo.add')} variant="secondary" disabled={picking} onPress={() => void addPhoto()} />
+              ) : null}
+            </Card>
+          </Animated.View>
         </Animated.View>
-      </Animated.View>
 
-      <Animated.View entering={still ? undefined : FadeIn.delay(ENTER.term).duration(350)} style={styles.term}>
-        <TermPicker
-          term={draft.term}
-          today={today}
-          onChange={(term) => {
-            update({ term });
-            setNudged(null);
-          }}
-        />
-      </Animated.View>
+        <Animated.View entering={still ? undefined : FadeIn.delay(ENTER.term).duration(350)} style={styles.term}>
+          <TermPicker
+            term={draft.term}
+            today={today}
+            onChange={(term) => {
+              update({ term });
+              setNudged(null);
+            }}
+          />
+        </Animated.View>
 
-      <Animated.View entering={still ? undefined : FadeIn.delay(ENTER.rest).duration(350)} style={styles.rest}>
-        <View style={styles.items}>
-          <ItemsField
-            title={t('capsules.predictions')}
-            hint={t('capsules.write.predictionsHint')}
-            placeholder={t('capsules.write.predictionPlaceholder')}
-            lineLabel={(index) => t('capsules.write.predictionLabel', { index })}
-            items={draft.predictions}
-            onChange={(predictions) => update({ predictions })}
-          />
-          <ItemsField
-            title={t('capsules.questions')}
-            hint={t('capsules.write.questionsHint')}
-            placeholder={t('capsules.write.questionPlaceholder')}
-            lineLabel={(index) => t('capsules.write.questionLabel', { index })}
-            items={draft.questions}
-            onChange={(questions) => update({ questions })}
-          />
-        </View>
-        <AppText variant="caption" color={post.onDeskSoft} style={styles.explain}>
-          {t('capsules.write.explain')}
-        </AppText>
-        <View style={styles.seal}>
-          <SealButton
-            label={t('capsules.seal.hold')}
-            accessibilityLabel={date ? t('capsules.seal.a11y', { date }) : t('capsules.seal.a11yNoDate')}
-            blocked={missing !== null}
-            onBlocked={nudge}
-            onHint={() => {
-              setHinted(true);
-              AccessibilityInfo.announceForAccessibility(t('capsules.seal.hint'));
-            }}
-            ask={{
-              title: t('capsules.seal.askTitle'),
-              text: t('capsules.seal.askText', { date }),
-              confirm: t('capsules.seal.confirm'),
-              cancel: t('common.cancel'),
-            }}
-            onSeal={seal}
-          />
-          {/* Always takes its line, so nothing moves under the finger when it appears. */}
-          <AppText variant="label" color={post.brass} style={styles.hint}>
-            {missing && nudged === missing ? t(MISSING_TEXT[missing]) : hinted && !missing ? t('capsules.seal.hint') : ' '}
+        <Animated.View entering={still ? undefined : FadeIn.delay(ENTER.rest).duration(350)} style={styles.rest}>
+          <View style={styles.items}>
+            <ItemsField
+              title={t('capsules.predictions')}
+              hint={t('capsules.write.predictionsHint')}
+              placeholder={t('capsules.write.predictionPlaceholder')}
+              lineLabel={(index) => t('capsules.write.predictionLabel', { index })}
+              items={draft.predictions}
+              onChange={(predictions) => update({ predictions })}
+            />
+            <ItemsField
+              title={t('capsules.questions')}
+              hint={t('capsules.write.questionsHint')}
+              placeholder={t('capsules.write.questionPlaceholder')}
+              lineLabel={(index) => t('capsules.write.questionLabel', { index })}
+              items={draft.questions}
+              onChange={(questions) => update({ questions })}
+            />
+          </View>
+          <AppText variant="caption" muted style={styles.explain}>
+            {t('capsules.write.explain')}
           </AppText>
-        </View>
-      </Animated.View>
-    </KeyboardAwareScrollView>
+          <View style={styles.seal}>
+            <SealButton
+              label={t('capsules.seal.hold')}
+              accessibilityLabel={date ? t('capsules.seal.a11y', { date }) : t('capsules.seal.a11yNoDate')}
+              blocked={missing !== null}
+              onBlocked={nudge}
+              onHint={() => {
+                setHinted(true);
+                AccessibilityInfo.announceForAccessibility(t('capsules.seal.hint'));
+              }}
+              ask={{
+                title: t('capsules.seal.askTitle'),
+                text: t('capsules.seal.askText', { date }),
+                confirm: t('capsules.seal.confirm'),
+                cancel: t('common.cancel'),
+              }}
+              onSeal={seal}
+            />
+            {/* Always takes its line, so nothing moves under the finger when it appears. */}
+            <AppText variant="label" color={missing && nudged === missing ? colors.danger : colors.accent} style={styles.hint}>
+              {missing && nudged === missing ? t(MISSING_TEXT[missing]) : hinted && !missing ? t('capsules.seal.hint') : ' '}
+            </AppText>
+          </View>
+        </Animated.View>
+      </KeyboardAwareScrollView>
+    </View>
   );
 
   return (
-    <Desk>
-      <Crossfade done={sealed !== null} from={page} to={sealed ? <SealedView capsule={sealed} onDone={close} /> : null} />
-    </Desk>
+    <View style={styles.page}>
+      <LetterGround />
+      <Crossfade
+        done={sealed !== null}
+        from={page}
+        to={
+          sealed ? (
+            <>
+              <SkyBackdrop />
+              <SealedView capsule={sealed} onDone={close} />
+            </>
+          ) : null
+        }
+      />
+    </View>
   );
 }
 
 const MISSING_TEXT = { body: 'capsules.write.empty', term: 'capsules.write.missingTerm', photo: 'capsules.write.photoBusy' } as const;
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: spacing.lg, gap: spacing.xl },
-  head: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: spacing.lg, marginBottom: spacing.md },
-  reply: { flexGrow: 1, flexShrink: 1, flexBasis: 150 },
-  date: { marginLeft: 'auto', textAlign: 'right' },
-  // Eight lines of paper, however little is written.
+  page: { flex: 1 },
+  close: { position: 'absolute', left: spacing.lg },
+  content: { padding: spacing.lg, gap: spacing.lg },
+  sheet: { padding: spacing.xl, gap: spacing.md },
+  // Eight lines to write on, however little is written.
   body: { minHeight: LETTER_TEXT.lineHeight * 8, padding: 0, textAlignVertical: 'top' },
-  alert: { marginTop: spacing.sm },
-  counter: { marginTop: spacing.sm, textAlign: 'right' },
-  prints: { marginTop: spacing.xl, marginBottom: spacing.lg },
-  addPhoto: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 48, marginTop: spacing.md, marginBottom: -spacing.md, borderTopWidth: 1 },
-  addPhotoText: { flexShrink: 1 },
-  term: { paddingHorizontal: spacing.sm },
-  rest: { gap: spacing.xl },
-  items: { gap: spacing.md },
+  counter: { textAlign: 'right' },
+  photos: { marginVertical: spacing.sm },
+  term: { paddingHorizontal: spacing.sm, marginTop: spacing.sm },
+  rest: { gap: spacing.lg },
+  items: { gap: spacing.lg },
   explain: { paddingHorizontal: spacing.sm },
-  seal: { gap: spacing.md, alignItems: 'center' },
+  seal: { gap: spacing.md },
   hint: { textAlign: 'center' },
 });

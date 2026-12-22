@@ -1,17 +1,23 @@
+import { useId, type ReactNode } from 'react';
 import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
-import { useId } from 'react';
 
-import { DRAWN_FONT_SCALE, usePost } from './post';
-import { WaxSeal } from './WaxSeal';
+import { typography, withAlpha } from '@/lib/theme';
+
+import { DRAWN_FONT_SCALE, useSky } from './sky';
+import { Glow } from './SkyBackdrop';
+import { SunSeal } from './SunSeal';
 
 /** Drawn on this grid, wide to high 1.45 to 1, and scaled to the width asked for. */
 const W = 290;
 const H = 200;
 export const ENVELOPE_RATIO = W / H;
 /** How far down the closed flap reaches. */
-const FLAP = 0.58;
-export const SEAL_SIZE = 64;
+export const FLAP = 0.58;
+export const SEAL_SIZE = 72;
+/** Radius of the corners and width of the blue edges, on the grid. */
+const R = 16;
+const EDGE = 2;
 
 /** Width of the envelope on this screen: never higher than 38 percent of it, so a low screen still shows what stands below. */
 export function useEnvelopeWidth(): number {
@@ -22,123 +28,153 @@ export function useEnvelopeWidth(): number {
 /** Where the seal sits, on the tip of the flap; from the top left corner of an envelope of `width`. */
 export function sealPosition(width: number): { left: number; top: number } {
   const tip = (width / ENVELOPE_RATIO) * FLAP;
-  return { left: (width - SEAL_SIZE) / 2, top: tip - SEAL_SIZE * 0.62 };
+  return { left: (width - SEAL_SIZE) / 2, top: tip - SEAL_SIZE * 0.6 };
 }
 
-const FLAP_PATH = `M10 0 H${W - 10} Q${W} 0 ${W} 9 L${W / 2 + 13} ${H * FLAP - 8} Q${W / 2} ${H * FLAP + 5} ${W / 2 - 13} ${H * FLAP - 8} L0 9 Q0 0 10 0 Z`;
+// Every outline runs along the middle of its edge, half a line inside the box.
+const L = EDGE / 2;
+const RIGHT = W - L;
+const BOTTOM = H - L;
+const TIP = H * FLAP;
+const FLAP_PATH = `M${R} ${L} H${W - R} Q${RIGHT} ${L} ${RIGHT - 1} ${R * 0.8} L${W / 2 + 14} ${TIP - 9} Q${W / 2} ${TIP + 3} ${W / 2 - 14} ${TIP - 9} L${L + 1} ${R * 0.8} Q${L} ${L} ${R} ${L} Z`;
 /** The same flap turned up, above the envelope: its tip points away from it. */
-const OPEN_FLAP_PATH = `M10 ${H * FLAP} H${W - 10} Q${W} ${H * FLAP} ${W} ${H * FLAP - 9} L${W / 2 + 13} 8 Q${W / 2} -5 ${W / 2 - 13} 8 L0 ${H * FLAP - 9} Q0 ${H * FLAP} 10 ${H * FLAP} Z`;
+const OPEN_FLAP_PATH = `M${R * 0.4} ${TIP} H${W - R * 0.4} Q${RIGHT} ${TIP - 2} ${RIGHT - 1} ${TIP - R * 0.8} L${W / 2 + 14} 9 Q${W / 2} -3 ${W / 2 - 14} 9 L${L + 1} ${TIP - R * 0.8} Q${L} ${TIP - 2} ${R * 0.4} ${TIP} Z`;
 const NOTCH = H * 0.5;
-const POCKET_PATH = `M0 8 Q0 2 6 6 L${W / 2 - 8} ${NOTCH} Q${W / 2} ${NOTCH + 5} ${W / 2 + 8} ${NOTCH} L${W - 6} 6 Q${W} 2 ${W} 8 V${H - 10} Q${W} ${H} ${W - 10} ${H} H10 Q0 ${H} 0 ${H - 10} Z`;
-/** The lower flap, folded over the two at the sides. */
-const LOWER_PATH = `M4 ${H - 3} L${W / 2 - 14} ${H * 0.55} Q${W / 2} ${H * 0.5} ${W / 2 + 14} ${H * 0.55} L${W - 4} ${H - 3} Q${W - 7} ${H} ${W - 10} ${H} H10 Q7 ${H} 4 ${H - 3} Z`;
+const POCKET_PATH = `M${L} ${R * 0.7} L${W / 2 - 10} ${NOTCH} Q${W / 2} ${NOTCH + 6} ${W / 2 + 10} ${NOTCH} L${RIGHT} ${R * 0.7} V${H - R} Q${RIGHT} ${BOTTOM} ${W - R} ${BOTTOM} H${R} Q${L} ${BOTTOM} ${L} ${H - R} Z`;
+/** The lower fold over the two at the sides; its edges run to the corners. */
+const LOWER_PATH = `M${R * 0.34} ${H - R * 0.36} L${W / 2 - 15} ${H * 0.565} Q${W / 2} ${H * 0.5} ${W / 2 + 15} ${H * 0.565} L${W - R * 0.34} ${H - R * 0.36}`;
 
-function Layer({ width, children }: { width: number; children: React.ReactNode }) {
+/** Lies behind everything the envelope is drawn of: `Animated` parts sit above and below each other in this order. */
+function Layer({ width, children }: { width: number; children: ReactNode }) {
   return (
-    <Svg width={width} height={width / ENVELOPE_RATIO} viewBox={`0 0 ${W} ${H}`} style={StyleSheet.absoluteFill}>
+    <Svg width={width} height={width / ENVELOPE_RATIO} viewBox={`0 0 ${W} ${H}`} style={styles.layer}>
       {children}
     </Svg>
   );
 }
 
+const useGradientId = (name: string) => `${name}${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+
+/** The shadow below the envelope, on its own so it can fade with it. */
+export function EnvelopeShadow({ width }: { width: number }) {
+  const sky = useSky();
+  return (
+    <View
+      style={[styles.layer, { width, height: width / ENVELOPE_RATIO, borderRadius: (R * width) / W, boxShadow: `0px 12px 28px ${withAlpha(sky.shade, 0.26)}` }]}
+    />
+  );
+}
+
 /** The inside, behind the letter. */
 export function EnvelopeInside({ width }: { width: number }) {
-  const post = usePost();
+  const sky = useSky();
   return (
     <Layer width={width}>
-      <Rect width={W} height={H} rx={10} fill={post.envelopeInside} />
-      <Path d={`M0 10 Q0 0 10 0 H${W - 10} Q${W} 0 ${W} 10 V26 H0 Z`} fill="#000000" fillOpacity={0.07} />
+      <Rect x={L} y={L} width={W - EDGE} height={H - EDGE} rx={R - L} fill={sky.envelopeInside} stroke={sky.envelopeEdge} strokeWidth={EDGE} />
     </Layer>
   );
 }
 
 /** The front the letter slides into, with its notch and folds. */
 export function EnvelopePocket({ width }: { width: number }) {
-  const post = usePost();
-  const id = `pocket${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const sky = useSky();
+  const id = useGradientId('pocket');
   return (
     <Layer width={width}>
       <Defs>
         <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.14} />
-          <Stop offset="1" stopColor="#FFFFFF" stopOpacity={0} />
+          <Stop offset="0" stopColor={sky.envelopeFold} />
+          <Stop offset="1" stopColor={sky.envelope} />
         </LinearGradient>
       </Defs>
-      <Path d={POCKET_PATH} fill={post.envelope} />
-      <Path d={POCKET_PATH} fill="#000000" fillOpacity={0.05} />
-      {/* The edge of the lower flap casts a hint of shadow on the sides. */}
-      <Path d={LOWER_PATH} fill="#000000" fillOpacity={0.07} transform="translate(0 -2.5)" />
-      <Path d={LOWER_PATH} fill={post.envelope} />
-      <Path d={LOWER_PATH} fill={`url(#${id})`} />
+      <Path d={POCKET_PATH} fill={sky.envelope} stroke={sky.envelopeEdge} strokeWidth={EDGE} strokeLinejoin="round" />
+      <Path d={LOWER_PATH} fill={`url(#${id})`} stroke={sky.envelopeEdge} strokeWidth={EDGE} strokeLinejoin="round" strokeLinecap="round" />
     </Layer>
   );
 }
 
 /** The flap, closed over the pocket. */
 export function EnvelopeFlap({ width }: { width: number }) {
-  const post = usePost();
-  const id = `flap${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const sky = useSky();
+  const id = useGradientId('flap');
   return (
     <Layer width={width}>
       <Defs>
         <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0} />
-          <Stop offset="1" stopColor="#FFFFFF" stopOpacity={0.2} />
+          <Stop offset="0" stopColor={sky.envelopeFold} />
+          <Stop offset="1" stopColor={sky.envelope} />
         </LinearGradient>
       </Defs>
-      <Path d={FLAP_PATH} fill="#000000" fillOpacity={0.06} transform="translate(0 6)" />
-      <Path d={FLAP_PATH} fill="#000000" fillOpacity={0.1} transform="translate(0 2.5)" />
-      <Path d={FLAP_PATH} fill={post.envelope} />
-      <Path d={FLAP_PATH} fill={`url(#${id})`} />
+      <Path d={FLAP_PATH} fill={sky.shade} fillOpacity={0.05} transform="translate(0 5)" />
+      <Path d={FLAP_PATH} fill={sky.shade} fillOpacity={0.07} transform="translate(0 2.5)" />
+      <Path d={FLAP_PATH} fill={`url(#${id})`} stroke={sky.envelopeEdge} strokeWidth={EDGE} strokeLinejoin="round" />
     </Layer>
   );
 }
 
-/** The flap turned up; stands above the envelope, its lower edge on the upper edge of the envelope. */
+/** The flap turned up, seen from inside; its lower edge is the fold, `FLAP` of the height down. */
 export function EnvelopeOpenFlap({ width }: { width: number }) {
-  const post = usePost();
+  const sky = useSky();
   return (
     <Layer width={width}>
-      <Path d={OPEN_FLAP_PATH} fill={post.envelopeInside} />
+      <Path d={OPEN_FLAP_PATH} fill={sky.envelopeInside} stroke={sky.envelopeEdge} strokeWidth={EDGE} strokeLinejoin="round" />
+    </Layer>
+  );
+}
+
+/** Only the outline of the flap in the colour of a shadow, laid over it while it turns away from the light. */
+export function FlapShade({ width, open }: { width: number; open: boolean }) {
+  const sky = useSky();
+  return (
+    <Layer width={width}>
+      <Path d={open ? OPEN_FLAP_PATH : FLAP_PATH} fill={sky.shade} />
     </Layer>
   );
 }
 
 /** The day it opens, written low on the pocket. The same date stands as normal text below the envelope. */
 export function EnvelopeDate({ width, text }: { width: number; text: string }) {
-  const post = usePost();
+  const sky = useSky();
   return (
-    <View style={[styles.date, { bottom: (width / ENVELOPE_RATIO) * 0.09, left: width * 0.16, right: width * 0.16 }]}>
-      <Text numberOfLines={2} adjustsFontSizeToFit maxFontSizeMultiplier={DRAWN_FONT_SCALE} style={[styles.dateText, { color: post.onEnvelope }]}>
+    <View style={[styles.date, { bottom: (width / ENVELOPE_RATIO) * 0.085, left: width * 0.18, right: width * 0.18 }]}>
+      <Text numberOfLines={2} adjustsFontSizeToFit maxFontSizeMultiplier={DRAWN_FONT_SCALE} style={[styles.dateText, { color: sky.onEnvelope }]}>
         {text}
       </Text>
     </View>
   );
 }
 
-/** A closed envelope with its seal. A picture: whoever shows it says in words what it is. */
+/** The sunshine behind the envelope, its middle on the seal. */
+export function EnvelopeGlow({ width }: { width: number }) {
+  const size = width * GLOW_WIDTH;
+  return (
+    <View style={[styles.layer, { left: (width - size) / 2, top: (width / ENVELOPE_RATIO - size) / 2 }]} pointerEvents="none">
+      <Glow size={size} />
+    </View>
+  );
+}
+/** How wide the sunshine is, in widths of the envelope. */
+export const GLOW_WIDTH = 2.1;
+
+/** A closed envelope with its seal in the sunshine. A picture: whoever shows it says in words what it is. */
 export function Envelope({ width, date }: { width: number; date?: string }) {
   return (
-    <View
-      style={[styles.envelope, { width, height: width / ENVELOPE_RATIO }]}
-      importantForAccessibility="no-hide-descendants"
-      accessibilityElementsHidden
-    >
+    <View style={{ width, height: width / ENVELOPE_RATIO }} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+      <EnvelopeGlow width={width} />
+      <EnvelopeShadow width={width} />
       <EnvelopeInside width={width} />
       <EnvelopePocket width={width} />
       <EnvelopeFlap width={width} />
       {date ? <EnvelopeDate width={width} text={date} /> : null}
-      <View style={[styles.seal, sealPosition(width)]}>
-        <WaxSeal size={SEAL_SIZE} />
+      <View style={[styles.layer, sealPosition(width)]}>
+        <SunSeal size={SEAL_SIZE} />
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  // A drawn shadow instead of `elevation`, which Android would show through while something fades.
-  envelope: { borderRadius: 10, boxShadow: '0px 14px 28px rgba(0, 0, 0, 0.32)' },
-  seal: { position: 'absolute' },
+  layer: { position: 'absolute', top: 0, left: 0 },
   date: { position: 'absolute', alignItems: 'center' },
-  dateText: { fontFamily: 'serif', fontSize: 16, lineHeight: 21, textAlign: 'center' },
+  dateText: { ...typography.label, fontSize: 15, lineHeight: 20, textAlign: 'center' },
 });

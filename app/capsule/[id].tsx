@@ -6,12 +6,12 @@ import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSeque
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Crossfade } from '@/components/capsules/Crossfade';
-import { Desk } from '@/components/capsules/Desk';
-import { DeskIconButton } from '@/components/capsules/DeskIconButton';
 import { Envelope, useEnvelopeWidth } from '@/components/capsules/Envelope';
 import { EnvelopeStage } from '@/components/capsules/EnvelopeStage';
+import { LetterGround, RoundButton } from '@/components/capsules/LetterBar';
 import { OpenedLetter } from '@/components/capsules/OpenedLetter';
-import { usePost } from '@/components/capsules/post';
+import { useSky } from '@/components/capsules/sky';
+import { SkyBackdrop } from '@/components/capsules/SkyBackdrop';
 import { AppText, PressableScale } from '@/components/ui';
 import { getDb } from '@/db';
 import { deleteCapsule, openCapsule, type ClosedCapsule } from '@/db/repositories/capsules';
@@ -33,13 +33,12 @@ import { spacing } from '@/lib/theme';
  */
 export default function CapsuleScreen() {
   const { t } = useTranslation();
-  const post = usePost();
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
   const today = useToday();
   const { id } = useLocalSearchParams<{ id: string }>();
   const capsule = useCapsule(Number(id));
-  // The page fades out over an empty desk, not over "Diesen Brief gibt es nicht mehr".
+  // The page fades out over an empty page, not over "Diesen Brief gibt es nicht mehr".
   const [deleted, setDeleted] = useState(false);
 
   // A cold start from the notification has "Heute" below (`unstable_settings`), but better safe.
@@ -82,32 +81,40 @@ export default function CapsuleScreen() {
   };
 
   return (
-    <Desk>
+    <View style={styles.page}>
+      <LetterGround />
       {deleted ? null : !capsule ? (
         <View style={styles.gone}>
-          <AppText variant="headline" color={post.onDesk} style={styles.centered}>
+          <AppText variant="headline" style={styles.centered}>
             {t('capsules.letter.gone')}
           </AppText>
         </View>
       ) : (
         <Crossfade
           done={capsule.opened_at !== null}
-          from={capsule.opened_at === null ? <ClosedLetter capsule={capsule} due={capsuleState(capsule, today) === 'due'} onOpen={() => open(capsule)} /> : null}
+          from={
+            capsule.opened_at === null ? (
+              <>
+                <SkyBackdrop />
+                <ClosedLetter capsule={capsule} due={capsuleState(capsule, today) === 'due'} onOpen={() => open(capsule)} />
+              </>
+            ) : null
+          }
           to={capsule.opened_at !== null ? <OpenedLetter capsule={capsule} today={today} /> : null}
         />
       )}
       <View style={[styles.bar, { top: insets.top + spacing.sm }]} pointerEvents="box-none">
-        <DeskIconButton icon="close" label={t('common.close')} onPress={close} />
-        {capsule && !deleted ? <DeskIconButton icon="trash-outline" label={t('capsules.delete.label')} onPress={remove} /> : null}
+        <RoundButton icon="close" label={t('common.close')} onPress={close} />
+        {capsule && !deleted ? <RoundButton icon="trash-outline" label={t('capsules.delete.label')} onPress={remove} /> : null}
       </View>
-    </Desk>
+    </View>
   );
 }
 
 /** The envelope: a picture while it is sealed, a button once its day has come. */
 function ClosedLetter({ capsule, due, onOpen }: { capsule: ClosedCapsule; due: boolean; onOpen: () => void }) {
   const { t } = useTranslation();
-  const post = usePost();
+  const sky = useSky();
   const width = useEnvelopeWidth();
   const reduceMotion = useReducedMotion();
   const scale = useSharedValue(1);
@@ -132,10 +139,10 @@ function ClosedLetter({ capsule, due, onOpen }: { capsule: ClosedCapsule; due: b
           </PressableScale>
         }
       >
-        <AppText variant="headline" color={post.onDesk} style={styles.centered}>
+        <AppText variant="headline" color={sky.text} style={styles.centered}>
           {t('capsules.letter.from', { date: written })}
         </AppText>
-        <AppText color={post.onDeskSoft} style={styles.centered}>
+        <AppText color={sky.textSoft} style={styles.centered}>
           {t('capsules.letter.tap')}
         </AppText>
       </EnvelopeStage>
@@ -159,10 +166,10 @@ function ClosedLetter({ capsule, due, onOpen }: { capsule: ClosedCapsule; due: b
         </Animated.View>
       }
     >
-      <AppText variant="headline" color={post.onDesk} style={styles.centered}>
+      <AppText variant="headline" color={sky.text} style={styles.centered}>
         {t('capsules.opensOn', { date: opens })}
       </AppText>
-      <AppText color={post.onDeskSoft} style={styles.centered}>
+      <AppText color={sky.textSoft} style={styles.centered}>
         {t('capsules.writtenOn', { date: written })}
       </AppText>
     </EnvelopeStage>
@@ -170,7 +177,9 @@ function ClosedLetter({ capsule, due, onOpen }: { capsule: ClosedCapsule; due: b
 }
 
 const styles = StyleSheet.create({
+  page: { flex: 1 },
   bar: { position: 'absolute', left: spacing.lg, right: spacing.lg, flexDirection: 'row', justifyContent: 'space-between' },
   gone: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xl },
-  centered: { textAlign: 'center' },
+  // As wide as there is room: Android drops the last word of a bold line it measured to fit.
+  centered: { alignSelf: 'stretch', textAlign: 'center' },
 });

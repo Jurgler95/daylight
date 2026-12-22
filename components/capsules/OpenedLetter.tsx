@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, Text, TextInput, useWindowDimensions, View } fro
 import { KeyboardAwareScrollView } from 'react-native-keyboard-controller';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppText } from '@/components/ui';
+import { AppText, Button, Card } from '@/components/ui';
 import { getDb } from '@/db';
 import { setAnswer, setOutcome, type CapsulePrediction, type CapsuleQuestion, type OpenedCapsule } from '@/db/repositories/capsules';
 import { hasEntryOn } from '@/db/repositories/entries';
@@ -17,13 +17,12 @@ import { debounce, DRAFT_SAVE_DELAY_MS } from '@/lib/entry/savedDrafts';
 import { haptics } from '@/lib/haptics';
 import { mutate, useQuery } from '@/lib/store/dataVersion';
 import { useSelectedDayStore } from '@/lib/store/selectedDay';
-import { MAX_FONT_SCALE, radius, spacing, withAlpha } from '@/lib/theme';
+import { MAX_FONT_SCALE, radius, spacing, TOUCH_TARGET, useTheme } from '@/lib/theme';
 
-import { DeskButton } from './DeskButton';
-import { LetterSheet } from './LetterSheet';
-import { PhotoPrints } from './PhotoPrints';
-import { LARGE_FONT_SCALE, LETTER_DATE, LETTER_TEXT, usePost } from './post';
+import { LetterBar } from './LetterBar';
+import { LetterPhotos } from './LetterPhotos';
 import { Postmark } from './Postmark';
+import { LARGE_FONT_SCALE, LETTER_TEXT } from './sky';
 
 /** The day a letter was opened, on this phone's calendar. */
 export function openedOn(capsule: OpenedCapsule): DateString {
@@ -33,11 +32,10 @@ export function openedOn(capsule: OpenedCapsule): DateString {
 /** A date that stays on one line: "Geschrieben am" may break off, "22." may not. */
 const unbroken = (date: DateString) => formatDayMonthYear(date).replace(/ /g, '\u00A0');
 
-/** An opened letter to read, with everything to tick off and answer, and "Antworten" at the end. */
-export function OpenedLetter({ capsule, today }: { capsule: OpenedCapsule; today: DateString }) {
+/** The top of an opened letter: when it was written, which leads to that day, and the postmark. */
+export function LetterHead({ capsule, today }: { capsule: OpenedCapsule; today: DateString }) {
   const { t } = useTranslation();
-  const post = usePost();
-  const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
   const { fontScale } = useWindowDimensions();
   const large = fontScale >= LARGE_FONT_SCALE;
   const answered = useCapsule(capsule.reply_to ?? -1);
@@ -51,80 +49,92 @@ export function OpenedLetter({ capsule, today }: { capsule: OpenedCapsule; today
   };
 
   return (
-    <KeyboardAwareScrollView
-      bottomOffset={spacing.xxl}
-      keyboardShouldPersistTaps="handled"
-      contentContainerStyle={[styles.content, { paddingTop: insets.top + spacing.sm + 48 + spacing.lg, paddingBottom: insets.bottom + spacing.xxl }]}
-    >
-      <LetterSheet>
-        <View style={[styles.head, large && styles.headLarge]}>
-          <View style={large ? null : styles.headText}>
-            {answered ? (
-              <Link
-                text={t('capsules.replyTo', { date: unbroken(answered.written_on) })}
-                onPress={() => router.push({ pathname: '/capsule/[id]', params: { id: String(answered.id) } })}
-              />
-            ) : null}
-            {hasDay ? (
-              <Link text={written} hint={t('capsules.letter.openDay')} onPress={openDay} />
-            ) : (
-              <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[LETTER_DATE, styles.plain, { color: post.inkSoft }]}>
-                {written}
-              </Text>
-            )}
+    <View style={[styles.head, large && styles.headLarge]}>
+      <View style={large ? null : styles.headText}>
+        {hasDay ? (
+          <Link text={written} hint={t('capsules.letter.openDay')} onPress={openDay} />
+        ) : (
+          <View style={styles.link}>
+            <AppText variant="label" color={colors.textMuted}>
+              {written}
+            </AppText>
           </View>
-          <View style={styles.postmark}>
-            <Postmark
-              written={formatShortWithYear(capsule.written_on)}
-              opened={formatShortWithYear(opened)}
-              label={t('capsules.letter.stamp', { written: formatDayMonthYear(capsule.written_on), opened: formatDayMonthYear(opened) })}
-            />
-          </View>
-        </View>
-        <Text selectable maxFontSizeMultiplier={MAX_FONT_SCALE} style={[LETTER_TEXT, { color: post.ink }]}>
-          {capsule.body}
-        </Text>
-        {capsule.photos.length > 0 ? (
-          <View style={styles.prints}>
-            <PhotoPrints photos={capsule.photos} size={120} />
-          </View>
+        )}
+        {answered ? (
+          <Link
+            text={t('capsules.replyTo', { date: unbroken(answered.written_on) })}
+            onPress={() => router.push({ pathname: '/capsule/[id]', params: { id: String(answered.id) } })}
+          />
         ) : null}
-      </LetterSheet>
-
-      {capsule.predictions.length > 0 ? (
-        <LetterSheet style={styles.items}>
-          <AppText variant="headline" color={post.ink} accessibilityRole="header">
-            {t('capsules.predictions')}
-          </AppText>
-          {capsule.predictions.map((prediction) => (
-            <Prediction key={prediction.id} prediction={prediction} stacked={large} />
-          ))}
-        </LetterSheet>
-      ) : null}
-
-      {capsule.questions.length > 0 ? (
-        <LetterSheet style={styles.items}>
-          <AppText variant="headline" color={post.ink} accessibilityRole="header">
-            {t('capsules.questions')}
-          </AppText>
-          {capsule.questions.map((question) => (
-            <Question key={question.id} question={question} />
-          ))}
-        </LetterSheet>
-      ) : null}
-
-      <DeskButton
-        label={t('capsules.letter.reply')}
-        onPress={() => router.push({ pathname: '/capsule/new', params: { reply: String(capsule.id) } })}
-        style={styles.reply}
-      />
-    </KeyboardAwareScrollView>
+      </View>
+      <View style={styles.postmark}>
+        <Postmark
+          written={formatShortWithYear(capsule.written_on)}
+          opened={formatShortWithYear(opened)}
+          label={t('capsules.letter.stamp', { written: formatDayMonthYear(capsule.written_on), opened: formatDayMonthYear(opened) })}
+        />
+      </View>
+    </View>
   );
 }
 
-/** A line at the head of the letter that leads somewhere, underlined like in a printed text. */
+/** An opened letter to read, with everything to tick off and answer, and "Antworten" at the end. */
+export function OpenedLetter({ capsule, today }: { capsule: OpenedCapsule; today: DateString }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+
+  return (
+    <View style={styles.page}>
+      <LetterBar title={t('capsules.list.letter', { date: formatDayMonthYear(capsule.written_on) })} buttons={2} />
+      <KeyboardAwareScrollView
+        bottomOffset={spacing.xxl}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xxl }]}
+      >
+        <Card style={styles.sheet}>
+          <LetterHead capsule={capsule} today={today} />
+          <Text selectable maxFontSizeMultiplier={MAX_FONT_SCALE} style={[LETTER_TEXT, { color: colors.text }]}>
+            {capsule.body}
+          </Text>
+          {capsule.photos.length > 0 ? (
+            <View style={styles.photos}>
+              <LetterPhotos photos={capsule.photos} />
+            </View>
+          ) : null}
+        </Card>
+
+        {capsule.predictions.length > 0 ? (
+          <Card style={styles.items}>
+            <AppText variant="headline" accessibilityRole="header">
+              {t('capsules.predictions')}
+            </AppText>
+            {capsule.predictions.map((prediction) => (
+              <Prediction key={prediction.id} prediction={prediction} />
+            ))}
+          </Card>
+        ) : null}
+
+        {capsule.questions.length > 0 ? (
+          <Card style={styles.items}>
+            <AppText variant="headline" accessibilityRole="header">
+              {t('capsules.questions')}
+            </AppText>
+            {capsule.questions.map((question) => (
+              <Question key={question.id} question={question} />
+            ))}
+          </Card>
+        ) : null}
+
+        <Button label={t('capsules.letter.reply')} onPress={() => router.push({ pathname: '/capsule/new', params: { reply: String(capsule.id) } })} />
+      </KeyboardAwareScrollView>
+    </View>
+  );
+}
+
+/** A line at the head of the letter that leads somewhere. */
 function Link({ text, hint, onPress }: { text: string; hint?: string; onPress: () => void }) {
-  const post = usePost();
+  const { colors } = useTheme();
   return (
     <Pressable
       onPress={() => {
@@ -135,23 +145,23 @@ function Link({ text, hint, onPress }: { text: string; hint?: string; onPress: (
       accessibilityHint={hint}
       style={({ pressed }) => [styles.link, { opacity: pressed ? 0.6 : 1 }]}
     >
-      <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[LETTER_DATE, styles.linkText, { color: post.inkSoft, textDecorationColor: post.inkSoft }]}>
+      <AppText variant="label" color={colors.accent}>
         {text}
-      </Text>
+      </AppText>
     </Pressable>
   );
 }
 
 /** How a prediction turned out, one of three; a second tap takes it back. */
-function Prediction({ prediction, stacked }: { prediction: CapsulePrediction; stacked: boolean }) {
+function Prediction({ prediction }: { prediction: CapsulePrediction }) {
   const { t } = useTranslation();
-  const post = usePost();
+  const { colors } = useTheme();
   return (
     <View style={styles.item}>
-      <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.itemText, { color: post.ink }]}>
+      <AppText>
         {prediction.text}
-      </Text>
-      <View style={[styles.outcomes, stacked && styles.stacked]} accessibilityRole="radiogroup" accessibilityLabel={prediction.text}>
+      </AppText>
+      <View style={styles.outcomes} accessibilityRole="radiogroup" accessibilityLabel={prediction.text}>
         {CAPSULE_OUTCOMES.map((outcome) => {
           const selected = prediction.outcome === outcome;
           const label = t(`capsules.outcome.${outcome}`);
@@ -165,13 +175,9 @@ function Prediction({ prediction, stacked }: { prediction: CapsulePrediction; st
               accessibilityRole="radio"
               accessibilityLabel={`${prediction.text}: ${label}`}
               accessibilityState={{ checked: selected, selected }}
-              style={({ pressed }) => [
-                styles.outcome,
-                stacked ? null : styles.outcomeShare,
-                { borderColor: selected ? post.choice : post.inkSoft, backgroundColor: selected ? post.choice : 'transparent', opacity: pressed ? 0.7 : 1 },
-              ]}
+              style={({ pressed }) => [styles.outcome, { backgroundColor: selected ? colors.accent : colors.surfaceMuted, opacity: pressed ? 0.7 : 1 }]}
             >
-              <AppText variant="label" color={selected ? post.onChoice : post.ink} style={styles.outcomeText}>
+              <AppText variant="label" color={selected ? colors.textOnAccent : colors.text}>
                 {label}
               </AppText>
             </Pressable>
@@ -185,7 +191,7 @@ function Prediction({ prediction, stacked }: { prediction: CapsulePrediction; st
 /** A question to the later self and its answer, kept shortly after the last key and when the letter is left. */
 function Question({ question }: { question: CapsuleQuestion }) {
   const { t } = useTranslation();
-  const post = usePost();
+  const { colors } = useTheme();
   const [text, setText] = useState(question.answer ?? '');
   const latest = useRef(text);
   const [saver] = useState(() => {
@@ -202,9 +208,9 @@ function Question({ question }: { question: CapsuleQuestion }) {
 
   return (
     <View style={styles.item}>
-      <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.itemText, { color: post.ink }]}>
+      <AppText>
         {question.text}
-      </Text>
+      </AppText>
       <TextInput
         value={text}
         onChangeText={(next) => {
@@ -214,40 +220,33 @@ function Question({ question }: { question: CapsuleQuestion }) {
         }}
         onBlur={() => saver.flush()}
         placeholder={t('capsules.letter.answerPlaceholder')}
-        placeholderTextColor={post.inkSoft}
-        cursorColor={post.stamp}
-        selectionColor={withAlpha(post.stamp, 0.4)}
+        placeholderTextColor={colors.textMuted}
         accessibilityLabel={t('capsules.letter.answerLabel', { question: question.text })}
         maxLength={ANSWER_MAX_LENGTH}
         maxFontSizeMultiplier={MAX_FONT_SCALE}
         multiline
         scrollEnabled={false}
-        style={[styles.answer, { color: post.ink, borderColor: post.inkSoft }]}
+        style={[styles.answer, { color: colors.text, backgroundColor: colors.surfaceMuted }]}
       />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: spacing.lg, gap: spacing.xl },
-  head: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: spacing.xl },
+  page: { flex: 1 },
+  content: { padding: spacing.lg, gap: spacing.lg },
+  sheet: { padding: spacing.xl, gap: 0 },
+  head: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: spacing.lg },
   // The postmark above the text instead of beside it.
-  headLarge: { flexDirection: 'column-reverse', gap: spacing.lg },
+  headLarge: { flexDirection: 'column-reverse', gap: spacing.md },
   headText: { flex: 1 },
   // Out into the margin a little, as a stamp never sits straight.
   postmark: { alignSelf: 'flex-start', marginLeft: 'auto', marginTop: -spacing.sm, marginRight: -spacing.md },
-  link: { minHeight: 48, justifyContent: 'center' },
-  linkText: { textDecorationLine: 'underline' },
-  plain: { paddingVertical: spacing.md },
-  prints: { marginTop: spacing.xl },
-  items: { gap: spacing.xl },
+  link: { minHeight: TOUCH_TARGET, justifyContent: 'center' },
+  photos: { marginTop: spacing.xl },
+  items: { gap: spacing.lg },
   item: { gap: spacing.md },
-  itemText: { fontFamily: 'serif', fontSize: 17, lineHeight: 25 },
-  outcomes: { flexDirection: 'row', gap: spacing.sm },
-  stacked: { flexDirection: 'column' },
-  outcome: { minHeight: 48, paddingHorizontal: spacing.sm, paddingVertical: spacing.sm, borderRadius: radius.sm, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
-  outcomeShare: { flex: 1 },
-  outcomeText: { textAlign: 'center' },
-  answer: { ...LETTER_TEXT, fontSize: 17, lineHeight: 25, minHeight: 56, padding: spacing.md, borderWidth: 1, borderRadius: radius.sm, textAlignVertical: 'top' },
-  reply: { alignSelf: 'center', minWidth: 200 },
+  outcomes: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  outcome: { minHeight: TOUCH_TARGET, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: radius.pill, justifyContent: 'center' },
+  answer: { fontSize: 16, minHeight: 56, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, borderRadius: radius.sm, textAlignVertical: 'top' },
 });

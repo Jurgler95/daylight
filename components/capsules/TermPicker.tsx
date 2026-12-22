@@ -4,13 +4,10 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Platform, StyleSheet, View } from 'react-native';
 
-import { AppText, PressableScale } from '@/components/ui';
+import { AppText, Chip } from '@/components/ui';
 import { earliestOpenOn, latestOpenOn, openOnOf, suggestedTerms, type CapsuleTerm } from '@/lib/capsules/rules';
 import { formatDayMonthYear, toDateString, toLocalDate, type DateString } from '@/lib/dates';
-import { haptics } from '@/lib/haptics';
-import { radius, spacing } from '@/lib/theme';
-
-import { CHIP_FILL, usePost } from './post';
+import { spacing, useTheme } from '@/lib/theme';
 
 const sameTerm = (a: CapsuleTerm | null, b: CapsuleTerm) =>
   a !== null && (a.kind === 'months' ? b.kind === 'months' && a.months === b.months : b.kind === 'date' && a.date === b.date);
@@ -29,7 +26,7 @@ interface Props {
 /** "Wann darf er aufgehen?": the suggested times, any other day, and the day that comes out of it. */
 export function TermPicker({ term, today, onChange }: Props) {
   const { t } = useTranslation();
-  const post = usePost();
+  const { colors } = useTheme();
   const [iosOpen, setIosOpen] = useState(false);
   const suggested = suggestedTerms(today);
   const custom = term !== null && !suggested.some((choice) => sameTerm(term, choice));
@@ -55,35 +52,24 @@ export function TermPicker({ term, today, onChange }: Props) {
     });
   };
 
-  const chip = (key: string, label: string, selected: boolean, onPress: () => void) => (
-    <PressableScale
-      key={key}
-      onPress={() => {
-        haptics.on();
-        onPress();
-      }}
-      accessibilityRole="radio"
-      accessibilityLabel={label}
-      accessibilityState={{ checked: selected }}
-      style={[styles.chip, selected ? { backgroundColor: post.brass, borderColor: post.brass } : { backgroundColor: CHIP_FILL, borderColor: post.chipLine }]}
-    >
-      <AppText variant="label" color={selected ? post.onBrass : post.onDesk}>
-        {label}
-      </AppText>
-    </PressableScale>
-  );
-
   return (
     <View style={styles.root}>
-      <AppText variant="headline" color={post.onDesk} accessibilityRole="header">
+      <AppText variant="headline" accessibilityRole="header">
         {t('capsules.write.when')}
       </AppText>
-      <View style={styles.chips} accessibilityRole="radiogroup">
-        {suggested.map((choice) => chip(choice.kind === 'date' ? choice.date : String(choice.months), termLabel(t, choice), sameTerm(term, choice), () => onChange(choice)))}
-        {chip('custom', t('capsules.write.custom'), custom, openCalendar)}
+      <View style={styles.chips}>
+        {suggested.map((choice) => (
+          <Chip
+            key={choice.kind === 'date' ? choice.date : choice.months}
+            label={termLabel(t, choice)}
+            selected={sameTerm(term, choice)}
+            onPress={() => onChange(choice)}
+          />
+        ))}
+        <Chip label={t('capsules.write.custom')} selected={custom} onPress={openCalendar} />
       </View>
       {iosOpen ? <DateTimePicker value={value} mode="date" minimumDate={toLocalDate(min)} maximumDate={toLocalDate(max)} onChange={(_, date) => commit(date)} /> : null}
-      <AppText color={term ? post.onDeskSoft : post.brass} accessibilityLiveRegion="polite">
+      <AppText color={term ? colors.textMuted : colors.danger} accessibilityLiveRegion="polite">
         {term ? t('capsules.opensOn', { date: formatDayMonthYear(openOnOf(term, today)) }) : t('capsules.write.missingTerm')}
       </AppText>
     </View>
@@ -93,5 +79,4 @@ export function TermPicker({ term, today, onChange }: Props) {
 const styles = StyleSheet.create({
   root: { gap: spacing.md },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  chip: { minHeight: 48, justifyContent: 'center', paddingHorizontal: spacing.lg, paddingVertical: spacing.sm, borderRadius: radius.pill, borderWidth: 1 },
 });
