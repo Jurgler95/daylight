@@ -421,6 +421,10 @@ Fall 14 braucht zwei APKs mit derselben Signatur, die erste aus `cbe09d2` lokal 
 | 2 | Liegt ein Antwort-Entwurf ohne seinen Brief da, übernimmt ihn der nächste neue Brief, wenn dort kein eigener Entwurf liegt. | Zu ihm führt sonst kein Bildschirm mehr, und Entwürfe verfallen nicht. |
 | 2 | Der Eintrag-Editor löscht keine Fotodatei mehr, auf die noch ein Brief, ein anderer Eintrag oder ein Entwurf zeigt. | Er löscht Dateien direkt, am Aufräumen vorbei. |
 | 2 | „Alle Daten löschen“ nennt Briefe im Text. Nach einem Import ohne Einträge steht dort „Import abgeschlossen“. | Verluste vorher nennen. „0 Einträge importiert“ klänge nach einem Fehler. |
+| 4a | Liegt ein angefangener neuer Brief da, steht in der Liste statt „Neuer Brief“ seine Karte mit „Weiterschreiben“ und „Verwerfen“. | Es gibt nur einen Entwurf für neue Briefe. Zwei Knöpfe würden zum selben Blatt führen. |
+| 4a | Versiegeln wartet, solange ein gewähltes Foto noch übernommen wird, und sagt das. | Sonst ginge der Brief ohne das Foto auf die Reise. |
+| 4a | Eine Farbrolle mehr, `waxDisc`, für die vertiefte Scheibe im Siegel. | Im Dunkeln ist `waxRim` hell, die Scheibe muss aber rot bleiben, damit der Ring lesbar ist. |
+| 4a | Das zweite Datum im Poststempel wächst nicht mit der Schriftgröße. | Android ließ es bei großer Schrift zu einem Strich schrumpfen. Beide Daten stehen im Vorlesetext, das Schreibdatum auch als Text daneben. |
 
 ## Offene Fragen an Paul
 
