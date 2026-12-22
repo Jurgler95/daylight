@@ -1,6 +1,6 @@
 # Zeitkapseln
 
-Stand: 2026-12-22, Status: freigegeben, im Bau. Grundlage: 1.7.0 (`cbe09d2`), Branch `feature/zeitkapseln`. Fachlich geprüft am 2026-12-09, am 2026-12-22 mit dem heutigen Code abgeglichen, um die Gestaltung ergänzt und noch einmal unabhängig geprüft. Der Brief für schwere Tage gehört nicht dazu (E11).
+Stand: 2026-12-22, Status: freigegeben, gebaut. Grundlage: 1.7.0 (`cbe09d2`), Branch `feature/zeitkapseln`. Fachlich geprüft am 2026-12-09, am 2026-12-22 mit dem heutigen Code abgeglichen, um die Gestaltung ergänzt und noch einmal unabhängig geprüft. Der Brief für schwere Tage gehört nicht dazu (E11).
 
 ## Kurzfassung
 

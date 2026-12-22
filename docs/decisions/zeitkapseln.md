@@ -6,7 +6,7 @@ Man schreibt sich selbst einen Brief, versiegelt ihn und kann ihn erst an einem 
 
 ## Status
 
-Gebaut am 2026-12-22 auf dem Branch `feature/zeitkapseln` nach `docs/plans/zeitkapseln.md`. Nicht gepusht, keine Version gehoben, keine Updatehistorie, das macht `/deploy`. Der Plan ist die Spezifikation mit Drehbuch der Szenen, Farben und Abnahmeliste, Abweichungen stehen dort unter „Abweichungen beim Bau“. Hier steht, was für spätere Arbeit wichtig ist.
+Gebaut am 2026-12-22 auf dem Branch `feature/zeitkapseln` nach `docs/plans/zeitkapseln.md`. Version und Updatehistorie hebt erst `/deploy`. Der Plan ist die Spezifikation mit Drehbuch der Szenen, Farben und Abnahmeliste, Abweichungen stehen dort unter „Abweichungen beim Bau“. Hier steht, was für spätere Arbeit wichtig ist.
 
 ## Was existiert
 
