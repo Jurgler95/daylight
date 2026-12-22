@@ -26,6 +26,7 @@ import { useCapsule } from '@/lib/capsules/useCapsules';
 import { useCapsuleDraft } from '@/lib/capsules/useCapsuleDraft';
 import { formatDayMonthYear } from '@/lib/dates';
 import { useToday } from '@/lib/dates/useToday';
+import { useBackupStatus } from '@/lib/export/useBackupStatus';
 import { haptics } from '@/lib/haptics';
 import { upper } from '@/lib/i18n/language';
 import { pickPhotos } from '@/lib/photos/pick';
@@ -56,6 +57,9 @@ export default function WriteCapsuleScreen() {
   const { reply, newYear } = useLocalSearchParams<{ reply?: string; newYear?: string }>();
   const { draft, resumed, current, update, updatePhotos, finish } = useCapsuleDraft(reply && /^\d+$/.test(reply) ? Number(reply) : null, today, newYear === '1');
   const answered = useCapsule(draft.reply_to?.id ?? -1);
+  // A sealed letter lives for years; nobody can write it again if the phone is lost.
+  const { everExported } = useBackupStatus();
+  const noBackup = useSettingsStore((s) => !s.settings?.auto_backup_dir) && !everExported;
   const scene = useScene(SEAL_SCRIPT);
   const [sealed, setSealed] = useState<ClosedCapsule | null>(null);
   const [picking, setPicking] = useState(false);
@@ -211,7 +215,7 @@ export default function WriteCapsuleScreen() {
             term={draft.term}
             today={today}
             onChange={(term) => {
-              update({ term });
+              update({ term, term_chosen: true });
               setNudged(null);
             }}
           />
@@ -238,6 +242,7 @@ export default function WriteCapsuleScreen() {
           </View>
           <AppText variant="caption" muted style={styles.explain}>
             {t('capsules.write.explain')}
+            {noBackup ? ` ${t('capsules.write.noBackup')}` : ''}
           </AppText>
           <View style={styles.seal}>
             <SealButton

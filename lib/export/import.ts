@@ -29,7 +29,7 @@ import {
 } from '@/db/schema';
 import type { Database } from '@/db/types';
 import type { MoodLevel } from '@/db/schema';
-import { capsulesLost } from '@/lib/capsules/match';
+import { capsulesLost, capsulesReset } from '@/lib/capsules/match';
 import { activityName, groupName, isStandardMood, standardActivityKey, standardGroupKey, standardMoodLabel } from '@/lib/daylio/known';
 import type { DateString } from '@/lib/dates';
 import type { ImportMode } from '@/lib/daylio/apply';
@@ -56,6 +56,8 @@ export interface ImportSummary {
   /** Photos the file brings, and how many of them are not stored yet. */
   photos: number;
   newPhotos: number;
+  /** Photos the file names but does not bring, and this device does not have either. */
+  missingPhotos: number;
   /** Days with health data in the file (only when it was saved with them). */
   healthDays: number;
   /** Experiments in the file (always 0 for a CSV). */
@@ -66,6 +68,8 @@ export interface ImportSummary {
   capsules: number;
   /** Stored letters a replace would delete because the file does not bring them, by whether they were read. */
   capsulesLost: { unread: number; opened: number };
+  /** Stored letters the file brings in an older state: a replace closes them again or drops answers. */
+  capsulesReset: number;
   /** Names a merge would create, standard ones as they will be called here (in the app's language). */
   created: { moods: string[]; groups: string[]; activities: string[] };
 }
@@ -129,6 +133,7 @@ export function previewImport(db: Database, payload: ExportPayload, photos: Phot
   const matches = matchPayload(db, payload);
   const stored = allPhotoFileNames(db);
   const usable = payloadPhotoNames(usablePhotos(payload, photos));
+  const letters = readCapsuleRows(db);
   const dates = payload.entries.map((entry) => entry.date).sort();
   const isNew = (found: Map<number, number | null>) => [...found.values()].filter((id) => id === null).length;
   return {
@@ -143,11 +148,13 @@ export function previewImport(db: Database, payload: ExportPayload, photos: Phot
     duplicates: matches.duplicates,
     photos: usable.length,
     newPhotos: usable.filter((name) => !stored.has(name)).length,
+    missingPhotos: payloadPhotoNames(payload).length - usable.length,
     healthDays: payload.health_days?.length ?? 0,
     experiments: payload.experiments?.length ?? 0,
     experimentsLost: experimentsLost(listExperiments(db), payload.experiments ?? []),
     capsules: payload.time_capsules?.length ?? 0,
-    capsulesLost: capsulesLost(readCapsuleRows(db).capsules, payload.time_capsules ?? []),
+    capsulesLost: capsulesLost(letters.capsules, payload.time_capsules ?? []),
+    capsulesReset: capsulesReset(letters, { capsules: payload.time_capsules ?? [], items: payload.time_capsule_items ?? [] }),
     created: createdNames(payload, matches),
   };
 }

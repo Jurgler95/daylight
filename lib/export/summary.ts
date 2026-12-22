@@ -23,6 +23,7 @@ export function summarizePlan(plan: ImportPlan, storedExperiments: readonly Expe
     // A replace with a CSV keeps every letter (E17).
     capsules: 0,
     capsulesLost: { unread: 0, opened: 0 },
+    capsulesReset: 0,
     entries: plan.entryCount,
     from: plan.from,
     to: plan.to,
@@ -34,6 +35,8 @@ export function summarizePlan(plan: ImportPlan, storedExperiments: readonly Expe
     duplicates: plan.duplicates,
     photos: plan.photos,
     newPhotos: plan.newPhotos,
+    // A CSV import names each one as a warning.
+    missingPhotos: 0,
     healthDays: 0,
     experiments: 0,
     experimentsLost: experimentsLost(storedExperiments, []),
@@ -50,7 +53,8 @@ export function summarizePlan(plan: ImportPlan, storedExperiments: readonly Expe
  * Zusammenführen fügt 120 Einträge hinzu, 0 sind schon vorhanden."
  */
 export function summaryText(t: TFunction, summary: ImportSummary): string {
-  const photos = summary.photos > 0 ? ` ${t('import.photoInfo', { count: summary.photos, fresh: summary.newPhotos })}` : '';
+  const found = summary.photos > 0 ? ` ${t('import.photoInfo', { count: summary.photos, fresh: summary.newPhotos })}` : '';
+  const photos = `${found}${summary.missingPhotos > 0 ? ` ${t('import.photosMissing', { count: summary.missingPhotos })}` : ''}`;
   const capsules = summary.capsules > 0 ? ` ${t('capsules.import.inFile', { count: summary.capsules })}` : '';
   // A backup can hold letters and no entry; they are worth importing all the same.
   if (!summary.from || !summary.to) return `${t('import.summaryEmpty')}${capsules}${capsules ? photos : ''}`;
@@ -68,13 +72,14 @@ export function summaryText(t: TFunction, summary: ImportSummary): string {
   return `${contents} ${merge}${photos}${health}${experiments}${capsules}`;
 }
 
-/** What a replace takes away for good: experiments, then letters nobody has read yet, then opened ones. Numbers only. Null when nothing. */
-export function lostText(t: TFunction, summary: Pick<ImportSummary, 'experimentsLost' | 'capsulesLost'>): string | null {
+/** What a replace takes away for good: experiments, then letters nobody has read yet, then opened ones, then letters that go back to an older state. Numbers only. Null when nothing. */
+export function lostText(t: TFunction, summary: Pick<ImportSummary, 'experimentsLost' | 'capsulesLost' | 'capsulesReset'>): string | null {
   const lines = (
     [
       ['experiments.import.lost', summary.experimentsLost],
       ['capsules.import.lostUnread', summary.capsulesLost.unread],
       ['capsules.import.lostOpened', summary.capsulesLost.opened],
+      ['capsules.import.reset', summary.capsulesReset],
     ] as const
   ).flatMap(([key, count]) => (count > 0 ? [t(key, { count })] : []));
   return lines.length > 0 ? lines.join(' ') : null;

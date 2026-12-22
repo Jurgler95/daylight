@@ -26,10 +26,11 @@ export function CapsulePostCard({ today }: { today: DateString }) {
   return (
     <EnvelopeCard
       title={several ? t('capsules.today.several', { count: waiting.length }) : t('capsules.notify.title')}
+      note={t('capsules.today.laterHint')}
       body={several ? t('capsules.today.severalBody') : t('capsules.notify.body', { date: formatDayMonthYear(first.written_on) })}
     >
       <Button label={t('capsules.letter.openAction')} onPress={open} />
-      <Button label={t('capsules.today.later')} accessibilityHint={t('capsules.today.laterHint')} variant="ghost" onPress={later} />
+      <Button label={t('capsules.today.later')} variant="ghost" onPress={later} />
     </EnvelopeCard>
   );
 }

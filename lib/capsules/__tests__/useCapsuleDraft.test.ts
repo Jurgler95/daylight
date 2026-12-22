@@ -105,6 +105,25 @@ describe('writing a letter', () => {
     expect(startCapsuleDraft(storage, db, null, later, all, true).draft).toMatchObject({ body: 'Vorsätze', term: { kind: 'date', date: '2028-01-01' } });
   });
 
+  it('leaves a time picked by hand alone even where it equals the suggestion', () => {
+    const db = createTestDb();
+    const storage = memoryDraftStorage();
+    const later = '2026-12-28' as DateString;
+    const keeper = createDraftKeeper(storage, startCapsuleDraft(storage, db, null, later, all, true));
+    keeper.update(() => ({ body: 'Vorsätze', term: { kind: 'months', months: 3 }, term_chosen: true }), true);
+    expect(startCapsuleDraft(storage, db, null, later, all, true).draft.term).toEqual({ kind: 'months', months: 3 });
+  });
+
+  it('leaves a time chosen by hand alone when coming from that card', () => {
+    const db = createTestDb();
+    const later = '2026-12-28' as DateString;
+    for (const term of [{ kind: 'date', date: '2030-05-01' as DateString }, { kind: 'months', months: 24 }] as const) {
+      const storage = memoryDraftStorage();
+      createDraftKeeper(storage, startCapsuleDraft(storage, db, null, TODAY, all)).update(() => ({ body: 'Zum Geburtstag', term, term_chosen: true }), true);
+      expect(startCapsuleDraft(storage, db, null, later, all, true).draft.term).toEqual(term);
+    }
+  });
+
   it('keeps the new year day of December as a day of its own in February', () => {
     const db = createTestDb();
     const storage = memoryDraftStorage();

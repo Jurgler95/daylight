@@ -20,8 +20,18 @@ export interface DraftStart {
 }
 
 /**
+ * Nothing chosen by hand: no time at all (its date has come too close), or still the suggested one.
+ * A draft from 1.7.1 does not say, there the time itself has to match the suggestion.
+ */
+function isSuggested({ term, term_chosen: chosen }: CapsuleDraft, isFirst: boolean): boolean {
+  if (term !== null && chosen !== undefined) return !chosen;
+  return term === null || (term.kind === 'months' && term.months === (isFirst ? 3 : 12));
+}
+
+/**
  * What the writing screen opens on: the kept draft, or an empty sheet with the time that fits.
- * `forNewYear`: it comes from the card that promises the new year's day, so a kept draft of a new letter takes it over.
+ * `forNewYear`: it comes from the card that promises the new year's day. A kept draft of a new letter
+ * takes it over as long as its time is still the one suggested at first, a time chosen since stays.
  */
 export function startCapsuleDraft(
   storage: DraftStorage,
@@ -43,7 +53,7 @@ export function startCapsuleDraft(
   const key = capsuleDraftKey(target);
   const kept = openCapsuleDraft(storage, db, key, today, hasPhoto);
   const greeting = forNewYear ? newYearGreeting(today) : null;
-  if (kept) return { key, draft: greeting ? { ...kept, term: { kind: 'date', date: greeting.openOn } } : kept, resumed: true };
+  if (kept) return { key, draft: greeting && isSuggested(kept, !hasCapsules(db)) ? { ...kept, term: { kind: 'date', date: greeting.openOn }, term_chosen: false } : kept, resumed: true };
   return {
     key,
     resumed: false,
@@ -53,6 +63,7 @@ export function startCapsuleDraft(
       questions: [],
       photos: [],
       term: target ? replyTerm(target, today) : defaultTerm(today, !hasCapsules(db)),
+      term_chosen: false,
       reply_to: target ? { id: target.id, created_at: target.created_at } : null,
     },
   };

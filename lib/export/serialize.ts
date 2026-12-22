@@ -22,7 +22,7 @@ import {
 } from '@/db/schema';
 import type { Database } from '@/db/types';
 
-import { EXPORT_APP, EXPORT_SCHEMA_VERSION, type ExportPayload, type ExportSettings } from './schema';
+import { EXPORT_APP, EXPORT_SCHEMA_VERSION, EXPORT_SCHEMA_VERSION_LETTERS, type ExportPayload, type ExportSettings } from './schema';
 
 /**
  * last_export_at, low_mood_dismissed_on, the announced stars, the number of app opens, the language, light or dark, the Health Connect state,
@@ -70,7 +70,7 @@ export function buildExport(db: Database, appVersion: string, exportedAt = new D
   const capsules = readCapsuleRows(db);
   return {
     app: EXPORT_APP,
-    schema_version: EXPORT_SCHEMA_VERSION,
+    schema_version: capsules.capsules.length > 0 ? EXPORT_SCHEMA_VERSION_LETTERS : EXPORT_SCHEMA_VERSION,
     app_version: appVersion,
     exported_at: exportedAt,
     settings: settingsForExport(settings),

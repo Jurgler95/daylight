@@ -1,4 +1,4 @@
-import { EXPORT_APP, EXPORT_SCHEMA_VERSION } from './schema';
+import { EXPORT_APP, EXPORT_SCHEMA_VERSION, EXPORT_SCHEMA_VERSION_LETTERS } from './schema';
 
 /**
  * Why a JSON file cannot be read, as a key under `settings.importError` in the locales: not a
@@ -21,7 +21,7 @@ type Step = (payload: Record<string, unknown>) => Record<string, unknown>;
 
 /**
  * Chain of format upgrades keyed by the version they upgrade FROM.
- * Adding schema_version 2 means: bump EXPORT_SCHEMA_VERSION and add `1: (p) => ...` here.
+ * Versions 2 and 3 are the same format (see `EXPORT_SCHEMA_VERSION_LETTERS`), so neither needs a step.
  */
 const STEPS: Record<number, Step> = {
   // Version 2 knows photos; a version 1 backup has none.
@@ -39,8 +39,8 @@ export function migrateExportFormat(raw: unknown): Record<string, unknown> {
   if (typeof version !== 'number' || !Number.isInteger(version) || version < 1) {
     throw new ImportFormatError('damaged', 'schema_version missing');
   }
-  if (version > EXPORT_SCHEMA_VERSION) {
-    throw new ImportFormatError('newer', `schema_version ${version} is newer than this app (${EXPORT_SCHEMA_VERSION})`);
+  if (version > EXPORT_SCHEMA_VERSION_LETTERS) {
+    throw new ImportFormatError('newer', `schema_version ${version} is newer than this app (${EXPORT_SCHEMA_VERSION_LETTERS})`);
   }
   for (let v = version; v < EXPORT_SCHEMA_VERSION; v++) {
     const step = STEPS[v];

@@ -103,7 +103,6 @@ export function Screen({ title, eyebrow, scroll = true, back, backLabel, sticky,
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  glow: { position: 'absolute', top: 0, left: 0, right: 0 },
   statusBar: { position: 'absolute', top: 0, left: 0, right: 0, overflow: 'hidden' },
   content: { paddingHorizontal: spacing.lg, gap: spacing.md },
   // Outside the scroll view, so it keeps its place while the content below moves.

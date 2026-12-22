@@ -3,6 +3,7 @@ import { create } from 'zustand';
 
 import { getDb } from '@/db';
 import { listHealthDays } from '@/db/repositories/health';
+import { runInSlices } from '@/lib/backgroundWork';
 import { activityDescribesMood, type Catalog } from '@/lib/catalog/catalog';
 import type { DateString } from '@/lib/dates';
 import { cached, useQuery } from '@/lib/store/dataVersion';
@@ -27,7 +28,6 @@ interface LinksState {
  * is still going.
  */
 const useLinksStore = create<LinksState>(() => ({ finished: null }));
-const SLICE_MS = 12;
 let running: { signature: string; cancelled: boolean } | null = null;
 
 function run(input: LinksInput, signature: string): void {
@@ -41,19 +41,13 @@ function run(input: LinksInput, signature: string): void {
   running = current;
   const steps = linksSteps(input);
   const step = () => {
-    if (current.cancelled) return;
-    const started = Date.now();
-    while (Date.now() - started < SLICE_MS) {
-      const next = steps.next();
-      if (next.done) {
-        running = null;
-        useLinksStore.setState({ finished: { signature, links: next.value } });
-        return;
-      }
-    }
-    setTimeout(step, 0);
+    const next = steps.next();
+    if (!next.done) return false;
+    running = null;
+    useLinksStore.setState({ finished: { signature, links: next.value } });
+    return true;
   };
-  setTimeout(step, 0);
+  runInSlices(step, () => current.cancelled);
 }
 
 /** Tests: a clean slate between diaries. */

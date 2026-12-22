@@ -443,6 +443,9 @@ Fall 14 braucht zwei APKs mit derselben Signatur, die erste aus `cbe09d2` lokal 
 | Fix | „Post von dir“ und Neujahrskarte haben die Schriftgrößen der anderen Karten auf Heute, die Neujahrskarte ist gedämpft. | Entscheidung von Paul (T15). |
 | Fix | Antworten werden beim Tippen gespeichert, die Datenversion steigt erst beim Verlassen von Feld, Brief oder App. | Sonst liest jede Tipppause das halbe Tagebuch neu. |
 | Fix | Die Karte „Ein Brief ins neue Jahr?“ stellt auch einen schon begonnenen Brief auf den 1. Januar. | Sie nennt diesen Tag. |
+| Fach-Review | Die Neujahrskarte lässt eine selbst gewählte Frist eines begonnenen Briefs stehen. | Sonst überschreibt ein Tipp still den Tag, den jemand mit Absicht gewählt hat. |
+| Fach-Review | Sicherungen mit Briefen haben `schema_version` 3, der Plan sah keinen Versionssprung vor. | Ältere Versionen hätten die Briefe still weggelassen. |
+| Fach-Review | Die Vorschau zählt auch Briefe, die durch das Ersetzen auf einen älteren Stand zurückfallen. | Antworten gingen sonst ohne Ankündigung verloren. |
 | Fix | Nach dem Rückgängigmachen eines Imports steht im Dialog ein zweiter Satz. | Der Titel allein ließ offen, was jetzt gilt. |
 
 ## Offene Fragen an Paul

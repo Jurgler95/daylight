@@ -35,6 +35,12 @@ import { countByYear, TURNING_POINTS_PER_YEAR } from '@/lib/turning/rules';
  */
 
 export const EXPORT_SCHEMA_VERSION = 2;
+/**
+ * The same format, written as soon as a backup holds letters: an app from before the letters would
+ * read version 2 and drop them without a word, this one it refuses as too new. Files of version 2 may
+ * hold letters as well (1.7.1 wrote them).
+ */
+export const EXPORT_SCHEMA_VERSION_LETTERS = 3;
 export const EXPORT_APP = 'daylight';
 
 const id = z.number().int().positive();
@@ -211,7 +217,7 @@ export const settingsSchema = z
 export const exportSchema = z
   .object({
     app: z.literal(EXPORT_APP),
-    schema_version: z.literal(EXPORT_SCHEMA_VERSION),
+    schema_version: z.union([z.literal(EXPORT_SCHEMA_VERSION), z.literal(EXPORT_SCHEMA_VERSION_LETTERS)]),
     app_version: z.string(),
     exported_at: isoTimestamp,
     settings: settingsSchema,

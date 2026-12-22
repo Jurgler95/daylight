@@ -4,6 +4,7 @@ import { create } from 'zustand';
 import { getDb } from '@/db';
 import { listHealthDays } from '@/db/repositories/health';
 import { clearTomorrowHint, listTomorrowHints, listTomorrowSnapshots, markTomorrowHint } from '@/db/repositories/tomorrowHints';
+import { runInSlices } from '@/lib/backgroundWork';
 import { addDaysToDateString, type DateString } from '@/lib/dates';
 import type { InsightDay, ScaleFacts } from '@/lib/insights';
 import { readInsightDays } from '@/lib/insights/useInsights';
@@ -46,7 +47,6 @@ interface TomorrowState {
  * too (`persist.ts`), so a start with nothing changed does not fit the model again.
  */
 const useTomorrowStore = create<TomorrowState>(() => ({ byDay: {} }));
-const SLICE_MS = 12;
 interface Job {
   signature: string;
   input: Parameters<typeof tomorrowSteps>[0];
@@ -61,24 +61,18 @@ function startNext(): void {
   running = current;
   const steps = tomorrowSteps(job.input);
   const step = () => {
-    if (current.cancelled) return;
-    const started = Date.now();
-    while (Date.now() - started < SLICE_MS) {
-      const next = steps.next();
-      if (next.done) {
-        running = null;
-        const { byDay } = useTomorrowStore.getState();
-        // Only the day the app looks at and the day before it are ever asked for.
-        const kept = Object.fromEntries(Object.entries(byDay).filter(([day]) => day >= addDaysToDateString(job.input.today, -1)));
-        writeResult(RESULT_KIND, job.signature, next.value, 2);
-        useTomorrowStore.setState({ byDay: { ...kept, [job.input.today]: { signature: job.signature, result: next.value } } });
-        startNext();
-        return;
-      }
-    }
-    setTimeout(step, 0);
+    const next = steps.next();
+    if (!next.done) return false;
+    running = null;
+    const { byDay } = useTomorrowStore.getState();
+    // Only the day the app looks at and the day before it are ever asked for.
+    const kept = Object.fromEntries(Object.entries(byDay).filter(([day]) => day >= addDaysToDateString(job.input.today, -1)));
+    writeResult(RESULT_KIND, job.signature, next.value, 2);
+    useTomorrowStore.setState({ byDay: { ...kept, [job.input.today]: { signature: job.signature, result: next.value } } });
+    startNext();
+    return true;
   };
-  setTimeout(step, 0);
+  runInSlices(step, () => current.cancelled);
 }
 
 /** Under this name finished hints outlive the app (`persist.ts`). */
@@ -86,25 +80,22 @@ const RESULT_KIND = 'tomorrow';
 
 function run(input: Parameters<typeof tomorrowSteps>[0], signature: string): void {
   if (running?.job.signature === signature || queue.some((job) => job.signature === signature)) return;
-  if (useTomorrowStore.getState().byDay[input.today]?.signature === signature) return;
-  // The same diary, day and hint days as at the last start: the result is on disk.
-  const stored = readResult<TomorrowResult>(RESULT_KIND, signature);
-  if (stored) {
-    queue = queue.filter((job) => job.input.today !== input.today);
-    if (running && running.job.input.today === input.today) {
-      running.cancelled = true;
-      running = null;
-      startNext();
-    }
-    const { byDay } = useTomorrowStore.getState();
-    useTomorrowStore.setState({ byDay: { ...byDay, [input.today]: { signature, result: stored } } });
-    return;
-  }
-  // A newer diary for the same day makes the older run pointless.
+  // Another diary for the same day makes an older run pointless. Cancel first: going back to a diary
+  // whose result is already there must still stop the run in between.
   queue = queue.filter((job) => job.input.today !== input.today);
   if (running && running.job.input.today === input.today) {
     running.cancelled = true;
     running = null;
+  }
+  const finished = useTomorrowStore.getState().byDay[input.today]?.signature === signature;
+  // The same diary, day and hint days as at the last start: the result is on disk.
+  const stored = finished ? null : readResult<TomorrowResult>(RESULT_KIND, signature);
+  if (finished || stored) {
+    if (!running) startNext();
+    if (!stored) return;
+    const { byDay } = useTomorrowStore.getState();
+    useTomorrowStore.setState({ byDay: { ...byDay, [input.today]: { signature, result: stored } } });
+    return;
   }
   queue.push({ signature, input });
   if (!running) startNext();

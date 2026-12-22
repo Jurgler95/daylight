@@ -13,6 +13,7 @@ import { useBackupStatus } from '@/lib/export/useBackupStatus';
 import { useDataTransfer, useManualBackup } from '@/lib/export/useDataTransfer';
 import { keptPhotoNames } from '@/lib/export/undoFile';
 import { undoDay, useImportUndo } from '@/lib/export/useImportUndo';
+import { haptics } from '@/lib/haptics';
 import { useHiddenWords } from '@/lib/insights/hiddenWords';
 import { filePhotoStore } from '@/lib/photos/fileStore';
 import { sweepPhotos } from '@/lib/photos/store';
@@ -34,7 +35,12 @@ export default function MoreScreen() {
 
   // Until the first own entry exists, any build may load the sample data once.
   const entries = useQuery(() => countRows(getDb()).entries, []);
-  const loadSample = () => mutate(() => loadSampleData(getDb()));
+  // The row is gone afterwards, so "Heute" shows that it worked.
+  const loadSample = () => {
+    mutate(() => loadSampleData(getDb()));
+    haptics.confirm();
+    router.navigate('/');
+  };
 
   const updateSettings = useSettingsStore((s) => s.update);
   const firstDayOfWeek = useSettingsStore((s) => s.settings?.first_day_of_week ?? 1);

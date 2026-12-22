@@ -1,0 +1,4 @@
+• Napisz do siebie list ze zdjęciami, pytaniami i przewidywaniami, zamknij go w kapsule czasu i wybierz datę otwarcia
+• Odkryj swoje rekordy w podsumowaniu roku i dotknij rekordu, by wrócić do tego dnia
+• Pytanie o eksperyment na sobie we wpisie pokazuje, który to dzień, i prowadzi do stanu pośredniego
+• Wymagające obliczenia działają w mniejszych krokach i mniej spowalniają aplikację

@@ -7,7 +7,7 @@ import type { Database } from '@/db';
 import { createActivity, createEntry, createGroup, createTurningPoint, listMoods, listSummaryHiddenDays } from '@/db/repositories';
 import { createTestDb } from '@/db/testDb';
 import { addDaysToDateString, type DateString } from '@/lib/dates';
-import { useDataVersion } from '@/lib/store/dataVersion';
+import { peekCached, useDataVersion } from '@/lib/store/dataVersion';
 import { useSelectedDayStore } from '@/lib/store/selectedDay';
 import { useSettingsStore } from '@/lib/store/settingsStore';
 import { hideFromSummaries } from '@/lib/summary/stored';
@@ -106,6 +106,31 @@ beforeEach(() => {
 });
 
 describe('the list', () => {
+  it('opens a full year after cache invalidation without loading the journal details', async () => {
+    const db = createTestDb();
+    mockDb = db;
+    mockToday = '2026-01-03';
+    const mood_id = listMoods(db)[0]!.id;
+    const note = 'Sommer '.repeat(500);
+    for (let i = 0; i < 365; i++) {
+      const date = addDaysToDateString('2025-01-01' as DateString, i);
+      for (const time of ['08:00', '20:00']) createEntry(db, { date, time, mood_id, note });
+    }
+    useDataVersion.getState().bump();
+    await render(<SummariesScreen />);
+    expect(screen.getByLabelText('2025, 365 Tage')).toBeTruthy();
+    expect(screen.getByLabelText('Dezember 2025, 31 Tage')).toBeTruthy();
+    expect(peekCached('insightEntries') === undefined).toBe(true);
+    await act(async () => {
+      createEntry(db, { date: '2024-12-01', time: '10:00', mood_id });
+      useDataVersion.getState().bump();
+    });
+    expect(peekCached<Set<string>>('entryDays')?.size).toBe(366);
+    expect(peekCached('insightEntries') === undefined).toBe(true);
+    await act(async () => fireEvent.press(screen.getByText('2025')));
+    expect(router().push).toHaveBeenCalledWith({ pathname: '/summary/[key]', params: { key: '2025' } });
+  });
+
   it('shows years on top, then months, newest first, and opens one', async () => {
     diary();
     mockToday = '2026-12-21';

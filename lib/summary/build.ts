@@ -673,7 +673,7 @@ function yearSummary(source: SummarySource, allDays: readonly InsightDay[], rang
     ...baseOf(source, data, allDays, ranges, period, yearPeriod(period.year - 1)),
     pixels: yearPixels(data.days, period.year),
     chapters,
-    records: yearRecords(source, allDays, data.shown, data.entriesByDate, period.from, data.end, MIN_YEAR_HEALTH_DAYS),
+    records: yearRecords(source, allDays, ranges, data.shown, data.entriesByDate, period.from, data.end, MIN_YEAR_HEALTH_DAYS),
     timeline,
     cardDays: bestDays(data, scored),
     bestPhase,

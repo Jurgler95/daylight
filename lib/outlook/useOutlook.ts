@@ -3,6 +3,7 @@ import { create } from 'zustand';
 
 import { getDb } from '@/db';
 import { listPlannedActivities } from '@/db/repositories/plans';
+import { runInSlices } from '@/lib/backgroundWork';
 import { addDaysToDateString, type DateString } from '@/lib/dates';
 import type { MoodLevel } from '@/db/schema';
 import { byDate, type InsightDay } from '@/lib/insights';
@@ -36,8 +37,6 @@ interface BacktestState {
  */
 const useBacktestStore = create<BacktestState>(() => ({ signature: null, result: null }));
 
-/** Longest stretch the backtest may hold the JavaScript thread before it yields. */
-const SLICE_MS = 12;
 const caseCache = new Map<string, BacktestCase[]>();
 let job: { signature: string; cancelled: boolean } | null = null;
 
@@ -45,12 +44,14 @@ let job: { signature: string; cancelled: boolean } | null = null;
 const RESULT_KIND = 'backtest';
 
 function runBacktest(days: readonly InsightDay[], signature: string): void {
-  if (job?.signature === signature || useBacktestStore.getState().signature === signature) return;
+  if (job?.signature === signature) return;
+  // Cancel first: going back to a diary whose result is already there must still stop the run in between.
   if (job) job.cancelled = true;
+  job = null;
+  if (useBacktestStore.getState().signature === signature) return;
   // The same diary as at the last start: its result is on disk, nothing to fit again.
   const stored = readResult<BacktestResult>(RESULT_KIND, signature);
   if (stored) {
-    job = null;
     useBacktestStore.setState({ signature, result: stored });
     return;
   }
@@ -62,9 +63,7 @@ function runBacktest(days: readonly InsightDay[], signature: string): void {
   const collected: BacktestCase[][] = [];
   let index = 0;
   const step = () => {
-    if (current.cancelled) return;
-    const started = Date.now();
-    while (index < origins.length && Date.now() - started < SLICE_MS) {
+    if (index < origins.length) {
       const key = keys[index]!;
       let cases = caseCache.get(key);
       if (!cases) {
@@ -73,10 +72,7 @@ function runBacktest(days: readonly InsightDay[], signature: string): void {
       }
       collected.push(cases);
       index += 1;
-    }
-    if (index < origins.length) {
-      setTimeout(step, 0);
-      return;
+      return false;
     }
     const used = new Set(keys);
     for (const key of caseCache.keys()) if (!used.has(key)) caseCache.delete(key);
@@ -84,8 +80,9 @@ function runBacktest(days: readonly InsightDay[], signature: string): void {
     const result = scoreBacktest(collected.flat());
     writeResult(RESULT_KIND, signature, result, 1);
     useBacktestStore.setState({ signature, result });
+    return true;
   };
-  setTimeout(step, 0);
+  runInSlices(step, () => current.cancelled);
 }
 
 /** Tests: whether no backtest is running, and a clean slate between diaries. */

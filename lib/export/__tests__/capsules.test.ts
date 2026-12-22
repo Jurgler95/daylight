@@ -63,7 +63,18 @@ function withoutCapsules(payload: ExportPayload): ExportPayload {
   return { ...rest, settings };
 }
 
+const openCapsuleItems = (db: Db, id: number) => ({ question: readCapsuleRows(db).items.find((item) => item.capsule_id === id && item.kind === 'question')!.id });
+
 describe('time capsules in the backup', () => {
+  it('make the file version 3, which an app without letters refuses instead of dropping them', () => {
+    expect(buildExport(createTestDb(), '1').schema_version).toBe(2);
+    const payload = buildExport(journal().db, '1');
+    expect(payload.schema_version).toBe(3);
+    expect(parseImport(JSON.stringify(payload)).time_capsules).toHaveLength(3);
+    // 1.7.1 wrote letters under version 2.
+    expect(parseImport(JSON.stringify({ ...payload, schema_version: 2 })).time_capsules).toHaveLength(3);
+  });
+
   it('survive a ZIP backup and restoring it on another phone, files included, and stay sealed', () => {
     const { db, store, sealed } = journal();
     updateSettings(db, { capsule_new_year_done: 2027 });
@@ -294,6 +305,33 @@ describe('replacing', () => {
     expect(previewImport(db, payload, { store }).capsulesLost).toEqual({ unread: 0, opened: 0 });
     seal(db, { body: 'Danach' });
     expect(previewImport(db, payload, { store })).toMatchObject({ capsules: 3, capsulesLost: { unread: 1, opened: 0 }, photos: 3, newPhotos: 0 });
+  });
+
+  it('says before which letters go back to an older state, by number only', () => {
+    const { db, store, sealed, old } = journal();
+    const payload = parseImport(JSON.stringify(buildExport(db, '1')));
+    expect(previewImport(db, payload, { store }).capsulesReset).toBe(0);
+    // Opened here since the backup: a replace seals it again.
+    const opened = openCapsule(db, sealed.id, DUE, OPENED_AT);
+    expect(previewImport(db, payload, { store })).toMatchObject({ capsulesLost: { unread: 0, opened: 0 }, capsulesReset: 1 });
+    // Changed answers count too, and a letter only once.
+    setOutcome(db, opened.predictions[0]!.id, 'yes', OPENED_AT);
+    setAnswer(db, openCapsuleItems(db, old.id).question, 'Besser', OPENED_AT);
+    const summary = previewImport(db, payload, { store });
+    expect(summary.capsulesReset).toBe(2);
+    expect(lostText(i18n.t, summary)).toBe('2 Briefe, die du hier schon geöffnet oder beantwortet hast, sind danach wieder auf dem Stand der Sicherung.');
+    // The other way round the file knows more. Only the answer it words differently is replaced.
+    const newer = parseImport(JSON.stringify(buildExport(db, '1')));
+    applyImport(db, payload, 'replace', { store });
+    expect(previewImport(db, newer, { store }).capsulesReset).toBe(1);
+  });
+
+  it('names the photos a file mentions but does not bring', () => {
+    const { db } = journal();
+    const payload = parseImport(JSON.stringify(buildExport(db, '1')));
+    const summary = previewImport(createTestDb(), payload, { store: memoryPhotoStore({ 'photo-a.jpg': PHOTOS['photo-a.jpg'] }) });
+    expect(summary).toMatchObject({ photos: 1, missingPhotos: 2 });
+    expect(summaryText(i18n.t, summary)).toContain('2 Fotos fehlen in der Datei und werden nicht übernommen.');
   });
 
   it('previews a backup that holds letters and no entry, without their words', () => {

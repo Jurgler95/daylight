@@ -25,6 +25,8 @@ export interface CapsuleDraft {
   photos: string[];
   /** The choice, not the day it leads to; null while it is missing. */
   term: CapsuleTerm | null;
+  /** Whether the time was picked by hand; missing in drafts from 1.7.1. */
+  term_chosen?: boolean;
   /** The answered letter; null for a new one and once that letter is gone. */
   reply_to: ReplyTarget | null;
 }
@@ -62,6 +64,7 @@ function parseDraft(value: unknown): CapsuleDraft | null {
     questions: texts(value.questions),
     photos: [...new Set(texts(value.photos).filter(isPhotoName))],
     term: parseTerm(value.term),
+    ...(typeof value.term_chosen === 'boolean' ? { term_chosen: value.term_chosen } : {}),
     reply_to: parseTarget(value.reply_to),
   };
 }

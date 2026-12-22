@@ -378,12 +378,59 @@ describe('personal year records', () => {
       { kind: 'photos', value: 3, typical: 1 },
       { kind: 'activities', value: 4, typical: 1 },
       { kind: 'entries', value: 3, typical: 1 },
-      { kind: 'moods', value: 3 },
+      // No roller coaster beside it: from 1 to 5 is the same story. No "back" either: the diary itself paused.
       { kind: 'rise', from: 1, to: 5 },
-      { kind: 'rare', ids: [2, 3, 4] },
       { kind: 'first', ids: [2, 3] },
-      { kind: 'return', value: 365, ids: [4] },
     ]);
+  });
+
+  const kinds = (entries: SummaryEntry[], kind: string) =>
+    year(source(entries)).records.flatMap((day) => day.records.filter((record) => record.kind === kind).map((record) => ({ ...record, date: day.date })));
+
+  it('calls the widest spread the roller coaster, not the number of levels touched', () => {
+    const wide = [e('2026-02-01', 1, { time: '08:00' }), e('2026-02-01', 5, { time: '12:00' }), e('2026-02-01', 3, { time: '20:00' })];
+    const steps = [e('2026-02-03', 3, { time: '08:00' }), e('2026-02-03', 4, { time: '12:00' }), e('2026-02-03', 5, { time: '20:00' })];
+    expect(kinds([...ordinary, ...wide, ...steps], 'moods')).toMatchObject([{ date: '2026-02-01', value: 4, from: 1, to: 5 }]);
+    // Two days as wide: the one that touched more levels.
+    const plain = [e('2026-02-05', 5, { time: '08:00' }), e('2026-02-05', 1, { time: '20:00' })];
+    expect(kinds([...ordinary, ...wide, ...plain], 'moods')).toMatchObject([{ date: '2026-02-01' }]);
+  });
+
+  it('gives an equal lift to the quicker one', () => {
+    const slow = [e('2026-02-01', 2, { time: '08:00' }), e('2026-02-01', 5, { time: '22:00' })];
+    const quick = [e('2026-02-03', 2, { time: '08:00' }), e('2026-02-03', 5, { time: '11:00' })];
+    expect(kinds([...ordinary, ...slow, ...quick], 'rise')).toMatchObject([{ date: '2026-02-03', from: 2, to: 5 }]);
+  });
+
+  it('names activities that come back together, but not after a silence of the diary or on a low day', () => {
+    const daily = days('2026-01-01', times(120, 3), () => ({ activity_ids: [1] }));
+    const at = (index: number) => daily[index]!.date;
+    const withTrip = (level: number) =>
+      daily.map((entry, i) => (i === 5 ? { ...entry, activity_ids: [1, 7, 8] } : i === 100 ? { ...entry, level, activity_ids: [1, 7, 8] } : entry));
+    expect(kinds(withTrip(3), 'return')).toMatchObject([{ date: at(100), value: 95, ids: [7, 8] }]);
+    expect(kinds(withTrip(1), 'return')).toEqual([]);
+    // Nothing written for more than a month in between: the diary was away, not the activity.
+    expect(kinds(withTrip(3).filter((_, i) => i < 20 || i > 60), 'return')).toEqual([]);
+  });
+
+  it('counts an activity as rare only by the days since it came up', () => {
+    const daily = days('2026-01-01', times(120, 3), () => ({ activity_ids: [1] }));
+    const late = (at: number[]) => daily.map((entry, i) => (at.includes(i) ? { ...entry, activity_ids: [1, 7, 8] } : entry));
+    // Two of 120 days, known from the start.
+    expect(kinds(late([2]), 'rare')).toMatchObject([{ ids: [7, 8] }]);
+    // The same one day, but new ten days before the end.
+    expect(kinds(late([110]), 'rare')).toEqual([]);
+  });
+
+  it('celebrates no activity on the two lowest levels, also where they are the norm, and names none twice', () => {
+    const at = (usual: number, level: number) =>
+      days('2026-01-01', times(120, usual), () => ({ activity_ids: [1] })).map((entry, i) => (i === 60 ? { ...entry, level, activity_ids: [1, 7, 8] } : entry));
+    for (const kind of ['first', 'rare']) {
+      expect(kinds(at(1, 1), kind)).toEqual([]);
+      expect(kinds(at(2, 2), kind)).toEqual([]);
+    }
+    expect(kinds(at(3, 3), 'first')).toMatchObject([{ ids: [7, 8] }]);
+    expect(kinds(at(3, 3), 'rare')).toEqual([]);
   });
 
   it('leaves out hidden days, ties, sparse data and ambiguous times', () => {
@@ -392,7 +439,8 @@ describe('personal year records', () => {
     const tied = year(source([...ordinary, ...standout, ...again]));
     expect(tied.records.flatMap((day) => day.records.map((r) => r.kind))).toEqual(['first']);
     const sameTime = [...history, e('2026-11-01', 1, { photos: ['a', 'b', 'c'] }), e('2026-11-01', 5)];
-    expect(year(source(sameTime)).records).toEqual([]);
+    // Which of the two came last is unknown, so no lift; that the day held both is certain.
+    expect(year(source(sameTime)).records.flatMap((day) => day.records)).toMatchObject([{ kind: 'moods', from: 1, to: 5 }]);
   });
 
   it('requires 30 settled observations per metric and ignores hidden and unfinished readings', () => {

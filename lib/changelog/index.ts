@@ -41,6 +41,23 @@ export function changesIn(release: Release, language: Language): string[] {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.8.0',
+    store: true,
+    date: '2026-12-22',
+    changes: {
+      de: ['Schreib dir in einer Zeitkapsel einen Brief mit Fotos, Fragen und Vorhersagen und wähle, wann du ihn öffnen kannst', 'Entdecke im Jahresrückblick persönliche Rekorde und tippe dich direkt zum jeweiligen Tag', 'Im Eintrag siehst du bei der Frage zu deinem Selbstversuch, wie weit du schon bist, und kommst mit einem Tipp zum Zwischenstand', 'Aufwendige Auswertungen rechnen in kleineren Schritten und bremsen die App weniger'],
+      en: ['Seal a letter to yourself with photos, questions and predictions in a time capsule and choose when to open it', 'Explore personal records in your year in review and tap to revisit each day', 'The self-experiment question in your entry now shows how far along you are and takes you to the interim result', 'Heavy calculations now run in smaller steps and slow the app down less'],
+      es: ['Escríbete una carta con fotos, preguntas y predicciones en una cápsula del tiempo y elige cuándo abrirla', 'Descubre tus récords personales en el resumen anual y toca cada uno para volver a ese día', 'La pregunta sobre tu autoexperimento en la entrada muestra cuánto llevas y te lleva al resultado parcial', 'Los cálculos pesados se hacen en pasos más pequeños y frenan menos la app'],
+      pt: ['Escreva uma carta para você com fotos, perguntas e previsões em uma cápsula do tempo e escolha quando abrir', 'Descubra seus recordes pessoais no resumo anual e toque em cada um para rever aquele dia', 'A pergunta sobre seu autoexperimento no registro mostra em que dia você está e leva ao resultado parcial', 'Os cálculos pesados rodam em etapas menores e deixam o app menos lento'],
+      fr: ['Glisse une lettre pour toi avec des photos, des questions et des prédictions dans une capsule temporelle et choisis sa date d’ouverture', 'Découvre tes records personnels dans le bilan annuel et touche un record pour revoir la journée', 'Dans l’entrée, la question sur ton auto-expérience montre où tu en es et ouvre le point d’étape', 'Les calculs lourds avancent par petites étapes et ralentissent moins l’app'],
+      it: ['Scriviti una lettera con foto, domande e previsioni in una capsula del tempo e scegli quando aprirla', 'Scopri i tuoi record personali nel riepilogo annuale e toccali per rivedere quei giorni', 'Nella voce, la domanda sul tuo autoesperimento mostra a che punto sei e porta al risultato parziale', 'I calcoli più pesanti procedono a piccoli passi e rallentano meno l’app'],
+      nl: ['Schrijf jezelf een brief met foto’s, vragen en voorspellingen in een tijdcapsule en kies wanneer je die mag openen', 'Ontdek je persoonlijke records in het jaaroverzicht en tik erop om die dag terug te zien', 'Bij de vraag over je zelfexperiment in de registratie zie je hoe ver je bent en tik je door naar de tussenstand', 'Zware berekeningen lopen in kleinere stappen en vertragen de app minder'],
+      pl: ['Napisz do siebie list ze zdjęciami, pytaniami i przewidywaniami, zamknij go w kapsule czasu i wybierz datę otwarcia', 'Odkryj swoje rekordy w podsumowaniu roku i dotknij rekordu, by wrócić do tego dnia', 'Pytanie o eksperyment na sobie we wpisie pokazuje, który to dzień, i prowadzi do stanu pośredniego', 'Wymagające obliczenia działają w mniejszych krokach i mniej spowalniają aplikację'],
+      tr: ['Zaman kapsülünde kendine fotoğraflar, sorular ve tahminler içeren bir mektup yaz ve ne zaman açacağını seç', 'Yıl özetinde kişisel rekorlarını keşfet ve o güne dönmek için rekora dokun', 'Kayıttaki kişisel deney sorusu artık kaçıncı günde olduğunu gösterir ve seni ara duruma götürür', 'Ağır hesaplamalar daha küçük adımlarla çalışır ve uygulamayı daha az yavaşlatır'],
+      id: ['Tulis surat untuk dirimu dengan foto, pertanyaan, dan prediksi dalam kapsul waktu lalu pilih kapan kamu bisa membukanya', 'Temukan rekor pribadimu di ringkasan tahunan dan ketuk untuk kembali ke hari itu', 'Pertanyaan eksperimen pribadi di entri kini menunjukkan sudah hari ke berapa dan membuka hasil sementara', 'Perhitungan berat berjalan dalam langkah lebih kecil sehingga aplikasi tidak terlalu melambat'],
+    },
+  },
+  {
     version: '1.7.1',
     date: '2026-12-22',
     changes: {

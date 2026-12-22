@@ -1,0 +1,4 @@
+• Escreva uma carta para você com fotos, perguntas e previsões em uma cápsula do tempo e escolha quando abrir
+• Descubra seus recordes pessoais no resumo anual e toque em cada um para rever aquele dia
+• A pergunta sobre seu autoexperimento no registro mostra em que dia você está e leva ao resultado parcial
+• Os cálculos pesados rodam em etapas menores e deixam o app menos lento

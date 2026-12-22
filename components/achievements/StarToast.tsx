@@ -92,7 +92,8 @@ function Toast({ news, acknowledge }: { news: StarNews; acknowledge: () => void 
     // Runs once per message; `close` only reads a ref.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const bar = useAnimatedStyle(() => ({ width: `${timer.value * 100}%` }));
+  // Scaled, not resized: a new width would lay out the whole app again on every frame for eight seconds.
+  const bar = useAnimatedStyle(() => ({ transform: [{ scaleX: timer.value }] }));
 
   const text = describe(news, t);
 
@@ -323,5 +324,5 @@ const styles = StyleSheet.create({
   rest: { marginLeft: spacing.md },
   open: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.pill },
   track: { height: 4, marginHorizontal: -spacing.lg },
-  bar: { height: '100%' },
+  bar: { height: '100%', transformOrigin: 'left' },
 });

@@ -284,6 +284,11 @@ export function listEntryMoods(db: Database): { date: DateString; time: string; 
     .all() as { date: DateString; time: string; mood_id: number; level: number }[];
 }
 
+/* The entries_date index covers this query, even for large notes and many entries per day. */
+export function listEntryDates(db: Database): string[] {
+  return db.selectDistinct({ date: entries.date }).from(entries).orderBy(asc(entries.date)).all().map((row) => row.date);
+}
+
 export function firstEntryDate(db: Database): DateString | null {
   const row = db.select({ value: min(entries.date) }).from(entries).get();
   return (row?.value as DateString | null | undefined) ?? null;

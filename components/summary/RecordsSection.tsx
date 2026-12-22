@@ -14,18 +14,19 @@ export function RecordsSection({ days, context }: { days: RecordDay[]; context: 
 
   function describe(record: RecordDay['records'][number]): string {
     const { kind, value } = record;
-    if (kind === 'return') {
-      return t('summary.records.return', { days: t('insights.days', { count: value }) }) + ' · ' + context.names.label(record.ids[0]!);
-    }
+    const names = (ids: readonly number[]) => ids.slice(0, 3).map(context.names.label).join(', ') + (ids.length > 3 ? '…' : '');
+    if (record.kind === 'return') return `${t('summary.records.return', { count: value })} · ${names(record.ids)}`;
     const label = t(`summary.records.${kind}`);
     if (record.kind === 'rise') {
       return `${label} · ${levelMood(context.catalog, record.from).label} → ${levelMood(context.catalog, record.to).label}`;
     }
-    if ('ids' in record) {
-      const names = record.ids.slice(0, 3).map(context.names.label).join(', ');
-      return `${label} · ${value} (${names}${value > 3 ? '…' : ''})`;
+    // Both ways: the day touched both ends, in whatever order.
+    if (record.kind === 'moods') {
+      return `${label} · ${levelMood(context.catalog, record.from).label} ↔ ${levelMood(context.catalog, record.to).label}`;
     }
-    if (record.kind === 'moods') return `${label} · ${value}/5`;
+    if ('ids' in record) {
+      return `${label} · ${value} (${names(record.ids)})`;
+    }
     const format = (n: number) => kind === 'sleep' || kind === 'restingHr' ? formatMetric(kind, n) : formatSteps(n);
     return `${label} · ${format(value)} (${t('summary.records.typical', { value: format(record.typical!) })})`;
   }

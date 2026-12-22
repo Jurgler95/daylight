@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import { Alert } from 'react-native';
 
 import '@/lib/i18n';
@@ -84,6 +85,17 @@ describe('the question in the entry editor', () => {
 
     await render(<EntryEditor target={newOn('2026-09-14')} />);
     expect(screen.queryByText(/eingehalten\?/)).toBeNull();
+  });
+
+  it('shows how far it is on the day of the entry and opens it without losing the draft', async () => {
+    const running = experiment('Kein Kaffee', '2026-09-15');
+    await render(<EntryEditor target={newOn('2026-09-20')} />);
+    await act(async () => fireEvent.press(screen.getByText('Ja')));
+    // Day 6 on the entry's day, although today is day 12.
+    await act(async () => fireEvent.press(screen.getByText('Tag 6 von 28')));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/experiments/[id]', params: { id: String(running.id) } });
+    expect(screen.getByLabelText('Ja').props.accessibilityState).toMatchObject({ selected: true });
+    expect(answers(running.id)).toEqual([]);
   });
 
   it('asks no more in an old entry once the experiment is over (E17)', async () => {

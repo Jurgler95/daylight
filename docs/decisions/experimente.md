@@ -58,6 +58,8 @@ Die Wege aus dem Abschnitt „Abnahme“ im Plan sind in der Abschlussprüfung a
 
 In der App heißt die Funktion „Selbstversuche“ (englisch „Self-experiments“), weil „Experimente“ unter „Mehr“ nach Beta-Funktionen klingt. Code, Tabellen und Schlüssel heißen weiter `experiments`. Einstiege: Auf Heute eine Karte je laufendem Selbstversuch mit Fortschritt (`ExperimentTodayCard`), und solange keiner läuft oder geplant ist, die Zeile „Selbstversuch starten“ in der grauen Karte unter „Wendepunkt setzen“ (`extra` von `TurningDayCard`). Dazu die Zeile unter „Mehr“ direkt unter „Wendepunkte“ und die Karte in Einblicke. Über der Frage im Editor steht „Selbstversuch“.
 
+Seit 2026-12-22 steht unter der Frage im Editor auch der Fortschritt („Tag 6 von 28“ mit Balken, `ExperimentProgressBar`). Gezählt wird bis zum Tag des Eintrags, nicht bis heute. Ein Tipp öffnet den Selbstversuch über dem Editor, der Entwurf bleibt dabei offen. Selbstversuche ohne „Täglich fragen“ erscheinen weiterhin nicht im Editor.
+
 ## Wendepunkt-Urteil, Danach und Wiederholen (2026-11-30)
 
 Gebaut auf `integration/2026-11-27`, nicht committet. E1 bis E17 gelten weiter.

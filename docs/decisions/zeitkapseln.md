@@ -35,7 +35,7 @@ Gebaut am 2026-12-22 auf dem Branch `feature/zeitkapseln` nach `docs/plans/zeitk
 
 ### Entwurf und Fotos
 
-8. **Entwürfe verfallen nicht** und stehen in keiner Sicherung. Einen neuen Brief gibt es nur einmal als Entwurf, dazu je beantworteten Brief einen. Gespeichert ist die Wahl („1 Jahr“), nicht das Datum. Ein unlesbarer Entwurf wird still verworfen.
+8. **Entwürfe verfallen nicht** und stehen in keiner Sicherung. Einen neuen Brief gibt es nur einmal als Entwurf, dazu je beantworteten Brief einen. Gespeichert ist die Wahl („1 Jahr“), nicht das Datum. Ein unlesbarer Entwurf wird still verworfen. Von der Neujahrskarte aus wechselt ein begonnener Brief nur dann auf den 1. Januar, wenn seine Frist noch die Vorwahl ist oder fehlt. Eine selbst gewählte bleibt, auch wenn sie zufällig der Vorwahl gleicht (`term_chosen` im Entwurf). Dass Entwürfe in keiner Sicherung stehen, sagen die Liste und „Alle Daten löschen“.
 9. **Eine Antwort merkt sich `id` und `created_at` des alten Briefs.** Nach Ersetzen oder Rückgängig kann dieselbe id ein anderer Brief sein. Passt es nicht mehr, wird daraus ein normaler neuer Brief. Auch der Schlüssel des Entwurfs nennt beides, sonst fände eine Antwort auf den fremden Brief die alten Worte vor. Ist der beantwortete Brief nach Rückgängig wieder zu, geht der begonnene Entwurf trotzdem weiter.
 10. **Fotos überstehen jedes Aufräumen.** `allPhotoFileNames` zählt die Fotos der Briefe, `keptPhotoNames` die der Entwürfe und des Rückgängig-Stands. Wer Fotodateien löscht, muss beide fragen, auch der Eintrag-Editor.
 
@@ -50,13 +50,13 @@ Gebaut am 2026-12-22 auf dem Branch `feature/zeitkapseln` nach `docs/plans/zeitk
 ### Kalender und Heute
 
 16. **Umschläge laufen getrennt von den Kalendermarkern** (`useCapsuleMarks`), weil sich Kalender und Tagesleiste die Marker teilen und die Leiste frei bleiben soll. Der Kalender reicht für einen Brief nicht weiter voraus als sonst.
-17. **„Später lesen“ ist endgültig still:** keine Karte und keine Benachrichtigung mehr, der Brief liegt unter „Zeitkapseln“. Er kann in eine schlechte Zeit fallen und soll nicht drängen.
+17. **„Später lesen“ ist endgültig still:** keine Karte und keine Benachrichtigung mehr, der Brief liegt unter „Zeitkapseln“. Er kann in eine schlechte Zeit fallen und soll nicht drängen. Weil es endgültig ist, steht der Hinweis sichtbar unter den Knöpfen, nicht nur im Vorlesetext.
 18. **Einladungen bleiben leise** und erscheinen nicht in der ersten Woche: die Karte rund um Neujahr (einmal je Jahr, wegtippbar) und je eine Zeile im Rückblick mit einem Eintrag vor einem Jahr, direkt nach einem neuen Wendepunkt und am Ende der Jahreszusammenfassung. Steht die Neujahrskarte da, entfällt die Zeile im Rückblick.
 
 ### Sicherung, Import, Rückgängig
 
-19. **Klartext in der Sicherung, auch für versiegelte Briefe.** Der Schlüssel läge in der App, eine Verschlüsselung wäre also Schein. Ohne Briefe in der Sicherung gingen sie beim Gerätewechsel verloren. Kein Text der App verspricht Geheimhaltung, die Seite „Datenschutz“ nennt es ausdrücklich.
-20. **Ersetzen mit einer Daylight-Sicherung heißt: Danach gilt die Sicherung.** Bringt sie einen Brief nicht mit, ist er weg, auch wenn sie aus einer Version ohne Zeitkapseln stammt. Die Vorschau nennt vorher die Anzahl, getrennt nach ungelesen und geöffnet. Ein geöffneter Brief kann durch eine ältere Sicherung wieder versiegelt sein, davor warnt die Vorschau nicht eigens. Eine CSV beschreibt nur Einträge und lässt die Briefe stehen.
+19. **Klartext in der Sicherung, auch für versiegelte Briefe.** Der Schlüssel läge in der App, eine Verschlüsselung wäre also Schein. Ohne Briefe in der Sicherung gingen sie beim Gerätewechsel verloren. Gibt es auf dem Gerät noch keine Sicherung und ist die automatische aus, sagt das der Schreibbildschirm. Kein Text der App verspricht Geheimhaltung, die Seite „Datenschutz“ nennt es ausdrücklich.
+20. **Ersetzen mit einer Daylight-Sicherung heißt: Danach gilt die Sicherung.** Bringt sie einen Brief nicht mit, ist er weg, auch wenn sie aus einer Version ohne Zeitkapseln stammt. Die Vorschau nennt vorher die Anzahl, getrennt nach ungelesen und geöffnet. Als eigene Zahl nennt sie Briefe, die danach auf einem älteren Stand sind: wieder versiegelt oder mit anderen Haken und Antworten (`capsulesReset`). Eine CSV beschreibt nur Einträge und lässt die Briefe stehen.
 21. **Zusammenführen:** Gleicher Text und gleiche Tage bedeuten denselben Brief. Der weiter fortgeschrittene Stand gewinnt, bei Widerspruch das Gerät. Fehlende Fotos (bis zur Grenze), Vorhersagen und Fragen kommen dazu.
 22. **Rückgängig stellt genau den alten Stand her,** ohne Ausnahme für Briefe. Seit dem Import geschriebene gehen verloren, seitdem geöffnete sind wieder zu. Stammt der Stand aus einer Version ohne Zeitkapseln, darf auch die Neujahrskarte wieder kommen. Die Rückfrage nennt beide Zahlen.
 23. **Verweise zwischen Briefen** (`reply_to`) werden erst gesetzt, wenn alle eingefügt sind. Sonst scheitert der Fremdschlüssel, sobald ein Verweis über einen Einfügeblock hinausreicht.
@@ -87,6 +87,10 @@ Gebaut am 2026-12-22 auf dem Branch `feature/zeitkapseln` nach `docs/plans/zeitk
 | Karte „Ein Jahr Daylight“ | Die App ist erst seit Ende September 2026 öffentlich, vor Herbst 2027 sähe sie niemand. Bis Sommer 2027 bauen, mit eigener Spalte in `settings`. |
 | Verlauf der Antworten über die Jahre | Lohnt sich erst, wenn es lange Briefwechsel gibt. Der Verweis `reply_to` ist dafür schon da. |
 | Neue Berechtigung für exakte Alarme | Die Post darf ein paar Minuten später kommen. |
+
+## Format der Sicherung
+
+Sobald eine Sicherung Briefe enthält, trägt sie `schema_version` 3, sonst weiter 2. Das Format ist dasselbe. Versionen vor 1.7.1 kennen keine Briefe und ließen sie aus einer Datei der Version 2 still weg, Version 3 lehnen sie als zu neu ab. Auch 1.7.1 selbst liest Version 3 nicht und braucht das Update. Gelesen werden 1, 2 und 3, auch Version 2 mit Briefen, denn so hat 1.7.1 sie geschrieben.
 
 ## Offene Punkte
 

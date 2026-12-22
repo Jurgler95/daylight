@@ -9,12 +9,14 @@ import { MiniEnvelope } from './MiniEnvelope';
 interface Props extends PropsWithChildren {
   title: string;
   body: string;
+  /** A quiet line under the buttons, for what one of them means. */
+  note?: string;
   /** An offer rather than news: as quiet as the cards for the reminder and the backup. */
   quiet?: boolean;
 }
 
 /** A card on "Heute" about letters: a small envelope, two lines and the buttons, which stack once the text is large. */
-export function EnvelopeCard({ title, body, quiet = false, children }: Props) {
+export function EnvelopeCard({ title, body, note, quiet = false, children }: Props) {
   const { fontScale } = useWindowDimensions();
   return (
     <Card tone={quiet ? 'muted' : 'surface'}>
@@ -30,6 +32,11 @@ export function EnvelopeCard({ title, body, quiet = false, children }: Props) {
         </View>
       </View>
       <View style={[styles.actions, fontScale >= LARGE_FONT_SCALE && styles.stacked]}>{children}</View>
+      {note ? (
+        <AppText variant="caption" muted>
+          {note}
+        </AppText>
+      ) : null}
     </Card>
   );
 }

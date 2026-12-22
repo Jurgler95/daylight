@@ -10,7 +10,9 @@ import { useExperiments } from '@/lib/experiments/useExperiments';
 import { experimentSections } from '@/lib/experiments/view';
 import { haptics } from '@/lib/haptics';
 import { upper } from '@/lib/i18n/language';
-import { TOUCH_TARGET, radius, spacing, useTheme } from '@/lib/theme';
+import { TOUCH_TARGET, spacing, useTheme } from '@/lib/theme';
+
+import { ExperimentProgressBar } from './ExperimentProgressBar';
 
 /**
  * On "Heute", one card per running self-experiment: its title, "Tag 5 von 14" with a thin bar, and
@@ -50,8 +52,8 @@ export function ExperimentTodayCard({ today }: { today: DateString }) {
                 <AppText variant="caption" muted>
                   {t('experiments.progress', { day, total })}
                 </AppText>
-                <View style={[styles.track, { backgroundColor: colors.surface }]}>
-                  <View style={[styles.fill, { backgroundColor: colors.accent, width: `${Math.round((day / total) * 100)}%` }]} />
+                <View style={styles.bar}>
+                  <ExperimentProgressBar day={day} total={total} trackColor={colors.surface} />
                 </View>
               </View>
               <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
@@ -100,7 +102,6 @@ const styles = StyleSheet.create({
   icon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   text: { flex: 1, gap: 2 },
   eyebrow: { letterSpacing: 2 },
-  track: { height: 6, borderRadius: radius.sm, overflow: 'hidden', marginTop: spacing.xs },
-  fill: { height: '100%', borderRadius: radius.sm },
+  bar: { marginTop: spacing.xs },
   startRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: TOUCH_TARGET },
 });

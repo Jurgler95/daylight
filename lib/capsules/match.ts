@@ -39,3 +39,41 @@ export function capsulesLost(stored: readonly (CapsuleIdentity & { opened_at: st
   const opened = lost.filter((capsule) => capsule.opened_at !== null).length;
   return { unread: lost.length - opened, opened };
 }
+
+interface AnsweredItem {
+  capsule_id: number;
+  kind: string;
+  text: string;
+  outcome: string | null;
+  answer: string | null;
+}
+
+/**
+ * Stored letters a replace takes back a step: the file brings them, but closed again, or without a
+ * tick or an answer given here since. What the file knows more of is no loss.
+ */
+export function capsulesReset<T extends CapsuleIdentity & { opened_at: string | null }>(
+  stored: { capsules: readonly T[]; items: readonly AnsweredItem[] },
+  incoming: { capsules: readonly (CapsuleIdentity & { opened_at: string | null })[]; items: readonly AnsweredItem[] },
+): number {
+  const matches = matchCapsules(stored.capsules, incoming.capsules);
+  /** What was ticked and answered in one letter; two lines that read the same stay apart by their order. */
+  const given = (items: readonly AnsweredItem[], id: number) => {
+    const seen = new Map<string, number>();
+    return items
+      .filter((item) => item.capsule_id === id)
+      .map((item) => {
+        const line = JSON.stringify([item.kind, item.text]);
+        const nth = seen.get(line) ?? 0;
+        seen.set(line, nth + 1);
+        return { line: `${line}${nth}`, value: item.outcome || item.answer ? JSON.stringify([item.outcome ?? '', item.answer ?? '']) : null };
+      });
+  };
+  return incoming.capsules.filter((capsule) => {
+    const own = matches.get(capsule.id);
+    if (!own || own.opened_at === null) return false;
+    if (capsule.opened_at === null) return true;
+    const brought = new Map(given(incoming.items, capsule.id).map((item) => [item.line, item.value]));
+    return given(stored.items, own.id).some((item) => item.value !== null && item.value !== brought.get(item.line));
+  }).length;
+}

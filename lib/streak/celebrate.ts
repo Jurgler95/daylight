@@ -1,7 +1,9 @@
+import { getDb } from '@/db';
+import { listEntryDates } from '@/db/repositories/entries';
 import { today as currentDay, type DateString } from '@/lib/dates';
 import { readInsightEntries } from '@/lib/insights/useInsights';
 import { writtenAt } from '@/lib/notifications/plan';
-import { cached } from '@/lib/store/dataVersion';
+import { cached, peekCached } from '@/lib/store/dataVersion';
 import { useOverlayStore } from '@/lib/store/overlays';
 import { useSettingsStore } from '@/lib/store/settingsStore';
 
@@ -9,9 +11,12 @@ import { celebrationFor, parseCelebrated, type StreakCelebration } from './celeb
 import { streaksEnabled } from './enabled';
 import { entryStreak, type StreakState } from './streak';
 
-/** Every day with an entry, taken once per data version from the entries the insights read anyway. */
+/** Reuse loaded entries, but never load the whole journal just to get its dates. */
 export function readEntryDays(): ReadonlySet<string> {
-  return cached('entryDays', () => new Set(readInsightEntries().map((entry) => entry.date)));
+  return cached('entryDays', () => {
+    const loaded = peekCached<ReturnType<typeof readInsightEntries>>('insightEntries');
+    return new Set(loaded ? loaded.map((entry) => entry.date) : listEntryDates(getDb()));
+  });
 }
 
 /** The times of every day's entries (each entry's own `time`), for the reminders that come several times a day. */
