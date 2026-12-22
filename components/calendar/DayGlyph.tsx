@@ -1,13 +1,16 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { StyleSheet, View } from 'react-native';
 
+import { MiniEnvelope } from '@/components/capsules/MiniEnvelope';
 import { DAWN } from '@/components/turning/dawn';
 import { AppText } from '@/components/ui';
-import { isAhead, type CalendarMarker } from '@/lib/calendar/dayLabel';
+import { isAhead, type CalendarMarker, type CapsuleMark } from '@/lib/calendar/dayLabel';
 import { useTheme } from '@/lib/theme';
 
 interface Props {
   marker: CalendarMarker | undefined;
+  /** Letters to oneself that open on this day. Only the calendar passes them, never the day strip. */
+  letters?: CapsuleMark;
   isToday: boolean;
   isFuture: boolean;
   dayOfMonth: number;
@@ -25,15 +28,22 @@ export const DAY_GLYPH_HEIGHT = 58;
  * small dark badge with a flag = turning point (top right),
  * accent badge with an arrow = the day the hint for a good next day points at (top right),
  * violet badge with a bookmark = a day marked with "Tag markieren" (bottom left, so it never covers the flag).
+ * small envelope = a letter to oneself opens on this day (bottom right, in the middle of an otherwise empty day
+ * ahead), closed before open when the day has both.
  * Each badge has its own symbol, so none rests on its colour; the spoken label names them too.
  * A future day may carry a hollow ring in the colour of the outlook's level, with the level's icon
  * inside, faint; planned activities take the place of that icon (two at most, a dot for more).
  */
-export function DayGlyph({ marker, isToday, isFuture, dayOfMonth, promising = false }: Props) {
+export function DayGlyph({ marker, letters, isToday, isFuture, dayOfMonth, promising = false }: Props) {
   const { colors, mood: moodColors } = useTheme();
   const arrow = promising ? (
     <View style={[styles.flag, { backgroundColor: colors.accent, borderColor: colors.background }]}>
       <MaterialCommunityIcons name="arrow-up" size={10} color={colors.textOnAccent} />
+    </View>
+  ) : null;
+  const envelope = letters ? (
+    <View style={isFuture && !marker ? null : styles.letter}>
+      <MiniEnvelope open={!letters.closed} width={isFuture && !marker ? 26 : 20} />
     </View>
   ) : null;
   if (isAhead(marker)) {
@@ -54,6 +64,7 @@ export function DayGlyph({ marker, isToday, isFuture, dayOfMonth, promising = fa
             )}
           </View>
           {arrow}
+          {envelope}
         </View>
         <View style={styles.footer}>
           {marker.planned.length > 2 ? <View style={[styles.dot, { backgroundColor: colors.textMuted }]} /> : null}
@@ -86,6 +97,7 @@ export function DayGlyph({ marker, isToday, isFuture, dayOfMonth, promising = fa
           </View>
         ) : null}
         {arrow}
+        {envelope}
       </View>
       <View style={styles.footer}>
         {marker && mood && marker.count > 1 ? <View style={[styles.dot, { backgroundColor: mood.strong }]} /> : null}
@@ -104,6 +116,7 @@ const styles = StyleSheet.create({
   dot: { width: 5, height: 5, borderRadius: 3 },
   // Pinned to the top right of the circle, like a badge.
   flag: { position: 'absolute', top: -3, right: -4, width: 16, height: 16, borderRadius: 8, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },
+  letter: { position: 'absolute', bottom: -4, right: -7 },
   // The same badge, pinned to the bottom left instead.
   bookmark: { top: undefined, right: undefined, bottom: -3, left: -4 },
 });

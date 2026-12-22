@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { SectionList, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui';
-import type { CalendarMarker } from '@/lib/calendar/dayLabel';
+import type { CalendarMarker, CapsuleMark } from '@/lib/calendar/dayLabel';
 import { buildMonthGrid, monthsBetween, type DayCell as Cell, type WeekStart } from '@/lib/calendar/monthGrid';
 import { formatMonthYear, weekdayLabels, type DateString } from '@/lib/dates';
 import { spacing, useTheme } from '@/lib/theme';
@@ -29,7 +29,9 @@ interface Props {
   weekStartsOn: WeekStart;
   today: DateString;
   markers: ReadonlyMap<string, CalendarMarker>;
-  label: (date: DateString, marker: CalendarMarker | undefined) => string;
+  /** The days letters to oneself open on; only here, never in the day strip. */
+  letters: ReadonlyMap<string, CapsuleMark>;
+  label: (date: DateString, marker: CalendarMarker | undefined, letters: CapsuleMark | undefined) => string;
   onSelectDay: (date: DateString) => void;
   contentPaddingBottom: number;
   ref?: Ref<MonthListHandle>;
@@ -45,6 +47,7 @@ export function MonthList({
   weekStartsOn,
   today,
   markers,
+  letters,
   label,
   onSelectDay,
   contentPaddingBottom,
@@ -60,6 +63,8 @@ export function MonthList({
     () => months.map((month) => ({ month, data: buildMonthGrid(month, weekStartsOn) })),
     [months, weekStartsOn],
   );
+  // The list redraws its rows only when this changes, so both maps have to be in it.
+  const extraData = useMemo(() => ({ markers, letters }), [markers, letters]);
   const currentIndex = Math.max(0, months.indexOf(current));
 
   // A section flattens to a header, its weeks, and a zero-height footer, in that order.
@@ -119,9 +124,9 @@ export function MonthList({
       ref={list}
       sections={sections}
       keyExtractor={(week, index) => `${week[0]?.date ?? index}`}
-      extraData={markers}
+      extraData={extraData}
       renderItem={({ item }) => (
-        <WeekRow week={item} markers={markers} today={today} label={label} onSelectDay={onSelectDay} />
+        <WeekRow week={item} markers={markers} letters={letters} today={today} label={label} onSelectDay={onSelectDay} />
       )}
       renderSectionHeader={({ section }) => (
         // Opaque, because rows scroll underneath it while it is pinned; the same white as the calendar panel.

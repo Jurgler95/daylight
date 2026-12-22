@@ -195,7 +195,11 @@
     "planned": "planned: {{names}}",
     "marked": "marked",
     "legendOutlook": "Outlook",
-    "legendMarked": "Marked"
+    "legendMarked": "Marked",
+    "capsuleOpens": "letter opens",
+    "capsuleDue": "letter is here",
+    "capsuleOpened": "letter opened",
+    "legendCapsule": "Letter to you"
   },
   "hiddenWords": {
     "title": "Hidden words",
@@ -2006,6 +2010,21 @@
       "title": "Mail from you",
       "channel": "Mail from you",
       "body": "A letter from {{date}} is here."
+    },
+    "today": {
+      "several_one": "{{count}} letter from you is here",
+      "several_other": "{{count}} letters from you are here",
+      "severalBody": "You wrote them to yourself.",
+      "later": "Read later",
+      "laterHint": "The card won't come back. You'll find your mail under More, Time capsules.",
+      "write": "Write a letter to yourself"
+    },
+    "newYear": {
+      "title": "A letter into the new year?",
+      "body": "What do you wish for in {{year}}? Write it down and read it again on {{date}}.",
+      "write": "Write a letter",
+      "dismiss": "Hide",
+      "dismissHint": "The card won't come back for this year."
     }
   }
 }

@@ -3,6 +3,7 @@ import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { WriteCapsuleRow } from '@/components/capsules/WriteCapsuleRow';
 import { ActivityLine, InfoLine, InsightLine } from '@/components/insights/ActivityLine';
 import { METRIC_ICONS } from '@/components/insights/health/metrics';
 import { InsightCard } from '@/components/insights/InsightCard';
@@ -14,6 +15,7 @@ import { Photo } from '@/components/photo/Photo';
 import { AppText, Card } from '@/components/ui';
 import { CARD_FRAME, cardOutline } from '@/components/ui/Card';
 import type { MoodLevel } from '@/db/schema';
+import { useOffersCapsule } from '@/lib/capsules/useCapsules';
 import { levelMood, type Catalog } from '@/lib/catalog/catalog';
 import { formatMonthLong, formatShortWithYear, type DateString } from '@/lib/dates';
 import { upper } from '@/lib/i18n/language';
@@ -364,9 +366,10 @@ export function LinksSection({ links, context }: { links: LinkFinding[]; context
   );
 }
 
-/** The end of every summary, with the place for sharing it as a whole. */
+/** The end of every summary, with the place for sharing it as a whole. A year also offers to write a letter to oneself. */
 export function ClosingCard({ summary, today }: { summary: Summary; today: DateString }) {
   const { t } = useTranslation();
+  const offersCapsule = useOffersCapsule();
   return (
     <Card tone="accent">
       <View style={styles.headingRow}>
@@ -380,6 +383,7 @@ export function ClosingCard({ summary, today }: { summary: Summary; today: DateS
         </View>
         <ShareButton />
       </View>
+      {summary.kind === 'year' && offersCapsule ? <WriteCapsuleRow /> : null}
     </Card>
   );
 }

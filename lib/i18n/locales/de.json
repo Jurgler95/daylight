@@ -195,7 +195,11 @@
     "planned": "geplant: {{names}}",
     "marked": "markiert",
     "legendOutlook": "Ausblick",
-    "legendMarked": "Markiert"
+    "legendMarked": "Markiert",
+    "capsuleOpens": "Brief öffnet",
+    "capsuleDue": "Brief ist da",
+    "capsuleOpened": "Brief geöffnet",
+    "legendCapsule": "Brief an dich"
   },
   "hiddenWords": {
     "title": "Ausgeblendete Wörter",
@@ -2006,6 +2010,21 @@
       "title": "Post von dir",
       "channel": "Post von dir",
       "body": "Ein Brief vom {{date}} ist da."
+    },
+    "today": {
+      "several_one": "{{count}} Brief von dir ist da",
+      "several_other": "{{count}} Briefe von dir sind da",
+      "severalBody": "Du hast sie dir selbst geschrieben.",
+      "later": "Später lesen",
+      "laterHint": "Die Karte kommt nicht wieder. Du findest deine Post unter Mehr, Zeitkapseln.",
+      "write": "Einen Brief an dich schreiben"
+    },
+    "newYear": {
+      "title": "Ein Brief ins neue Jahr?",
+      "body": "Was wünschst du dir für {{year}}? Schreib es dir auf und lies es am {{date}} wieder.",
+      "write": "Brief schreiben",
+      "dismiss": "Ausblenden",
+      "dismissHint": "Die Karte kommt für dieses Jahr nicht wieder."
     }
   }
 }

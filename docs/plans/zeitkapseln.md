@@ -135,11 +135,11 @@ Der Zustand wird abgeleitet, nicht gespeichert: **versiegelt** (`opened_at` leer
 - **Mehr, Zeitkapseln** (`app/more/capsules.tsx`): oben „Neuer Brief“ und ein angefangener Entwurf, dann „Da“ (auch zurückgelegte), „Unterwegs“ (geschrieben am, öffnet am), „Geöffnet“ (neueste zuerst). Leerer Zustand mit einem Satz, wofür das gut ist.
 - **Schreiben** (`app/capsule/new.tsx`, optional `?reply=<id>`), schlank nach E19: Textfeld mit einem Anstoß („Was soll dein späteres Ich über heute wissen?“), darunter die Frist, „Foto hinzufügen“, zugeklappt „Vorhersagen“ („In einem Jahr …“) und „Fragen an dich“ („Hast du …?“). Ein Satz, dass der Brief bis dahin in der App nicht lesbar ist und mit der Sicherung umzieht.
 - **Öffnen** (`app/capsule/[id].tsx`): „versiegelt“ zeigt nur den Umschlag mit Öffnungsdatum. „Da“ zeigt den Umschlag und „Tippen zum Öffnen“, dann die Szene. „Geöffnet“ zeigt gleich den Brief: Poststempel, „Geschrieben am 9. Dezember 2026“ (Tipp öffnet den Tag, wenn er Einträge hat), Text, Fotos, Vorhersagen mit drei Antworten (E22), Fragen mit Antwortfeld, unten „Antworten“. Ein fehlender Brief zeigt „Diesen Brief gibt es nicht mehr“. Löschen liegt oben rechts.
-- **Kalender:** Briefe kommen als eigene Map `Datum → { closed, opened }` nur an `MonthList`, nicht in `CalendarMarker`. So bleibt die Tagesleiste von selbst frei (E6). `DayGlyph` zeichnet das Zeichen unten rechts, auch ohne Eintrag und ohne Marker, geschlossen vor geöffnet, wenn beides auf einen Tag fällt. Ein geöffneter Brief bleibt auf `open_on` stehen, egal wann man ihn geöffnet hat. Die Map läuft durch `MonthList` (auch in `extraData`), `WeekRow` (auch in `sameWeek`, mit stabilen Objekten je Tag wie bei den Markern) und `DayCell` bis in **beide** Zweige von `DayGlyph`. `useDayLabel` nutzt auch Heute, der Zusatz für Briefe kommt deshalb als optionaler Wert nur vom Kalender. Vorlesetext („Brief öffnet“, „Brief geöffnet“) und Legende kommen dazu.
+- **Kalender:** Briefe kommen als eigene Map `Datum → { closed, opened }` nur an `MonthList`, nicht in `CalendarMarker`. So bleibt die Tagesleiste von selbst frei (E6). `DayGlyph` zeichnet das Zeichen unten rechts, auch ohne Eintrag und ohne Marker, geschlossen vor geöffnet, wenn beides auf einen Tag fällt. Ein geöffneter Brief bleibt auf `open_on` stehen, egal wann man ihn geöffnet hat. Die Map läuft durch `MonthList` (auch in `extraData`), `WeekRow` (auch in `sameWeek`, mit stabilen Objekten je Tag wie bei den Markern) und `DayCell` bis in **beide** Zweige von `DayGlyph`. `useDayLabel` nutzt auch Heute, der Zusatz für Briefe kommt deshalb als optionaler Wert nur vom Kalender. Vorlesetext („Brief öffnet“, ab seinem Tag „Brief ist da“, dann „Brief geöffnet“) und Legende kommen dazu.
 - **Heute, Tag eines Briefs:** Ein Tipp im Kalender öffnet wie bisher den Tag. Dort steht eine kleine Umschlagkarte, auch auf künftigen Tagen (Zweig `isFuture`): „Brief vom 9. Dezember 2026, öffnet am 9. Dezember 2027“, ohne Inhalt. Ist er geöffnet: „Brief vom …, geöffnet“. Ein Tipp öffnet `/capsule/[id]`. Am heutigen Tag entfällt sie, solange die Karte „Post von dir“ denselben Brief zeigt.
 - **Heute, „Post von dir“:** weit oben, direkt nach den Einträgen oder der Stimmungsauswahl und vor allen anderen Karten, sobald ein Brief da, nicht geöffnet und nicht zurückgelegt ist. „Öffnen“ und „Später lesen“ (E21). Bei mehreren eine Karte „3 Briefe von dir sind da“, „Öffnen“ führt zur Liste, „Später lesen“ legt alle zurück.
 - **Anlässe:** Karte „Ein Brief ins neue Jahr?“ auf Heute, wegtippbar, unterhalb der Tagesinhalte. Dazu je eine leise Zeile „Einen Brief an dich schreiben“:
-  - in `LookbackCard`, nur wenn der Tag vor einem Jahr einen Eintrag hat,
+  - in `LookbackCard`, nur wenn der Tag vor einem Jahr einen Eintrag hat und die Neujahrskarte nicht da ist,
   - auf `/turning/[id]`, nur direkt nach dem Setzen, über einen Routenparameter, den `turning/new` mitgibt,
   - am Ende der Jahreszusammenfassung, nicht bei Monaten.
   In der ersten Woche (`firstWeek`) erscheint nichts davon.
@@ -232,7 +232,7 @@ Leeres Blatt beim Halten: Die Karte schüttelt sich wie beim Wendepunkt (300 ms)
 
 **Liste** im normalen Design der App (`Screen`, `Card`) mit `MiniEnvelope`. **„Post von dir“** und die Anlasskarten auf Heute sind ebenfalls normale Karten mit `MiniEnvelope`, „Öffnen“ ist der Hauptknopf, „Später lesen“ ein Textknopf.
 
-**Kalenderzeichen:** Kreis wie die übrigen, unten rechts, Grund `accent`, Symbol `email` oder `email-open` in `textOnAccent`.
+**Kalenderzeichen:** `MiniEnvelope`, geschlossen oder offen, 20 breit unten rechts am Kreis, auf einem sonst leeren künftigen Tag 26 breit in der Mitte. In der Legende derselbe Umschlag.
 
 ### Drehbuch Versiegeln
 
@@ -434,6 +434,9 @@ Fall 14 braucht zwei APKs mit derselben Signatur, die erste aus `cbe09d2` lokal 
 | 4b | Beim Versiegeln gibt es zwei `landmark`: am Ende des Haltens und wenn das Siegel aufsetzt. In der Szene selbst höchstens eins. | So stehen beide in den Drehbüchern. Wer überspringt, spürt nur das erste. |
 | 4b | `Button` nimmt eine `ref` an. | Der Vorlesefokus soll nach dem Versiegeln auf „Fertig“ gehen. |
 | 4b | Kommt während eines offenen Briefs ein anderer aus einer Benachrichtigung, beginnt der Bildschirm neu. | Sonst liefe dessen Szene mit der abgelaufenen Uhr des ersten. |
+| 5 | Das Kalenderzeichen ist der kleine Umschlag statt eines blauen Kreises mit Symbol. Auf einem leeren künftigen Tag steht er in der Mitte. | Derselbe Umschlag wie in Liste und Karten. Am Rand eines leeren Tages hinge er in der Luft. |
+| 5 | Ab seinem Tag heißt ein ungeöffneter Brief im Vorlesetext „Brief ist da“. | „Brief öffnet“ wäre an einem vergangenen Tag falsch. |
+| 5 | Steht die Neujahrskarte auf Heute, entfällt die leise Zeile im Rückblick. | Sonst lädt dieselbe Seite zweimal zum Schreiben ein. |
 
 ## Offene Fragen an Paul
 

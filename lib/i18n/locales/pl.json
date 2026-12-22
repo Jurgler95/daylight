@@ -225,7 +225,11 @@
     "planned": "zaplanowane: {{names}}",
     "marked": "oznaczony",
     "legendOutlook": "Prognoza",
-    "legendMarked": "Oznaczony"
+    "legendMarked": "Oznaczony",
+    "capsuleOpens": "otworzy się list",
+    "capsuleDue": "czeka list",
+    "capsuleOpened": "list otwarty",
+    "legendCapsule": "List do ciebie"
   },
   "hiddenWords": {
     "title": "Ukryte słowa",
@@ -2224,6 +2228,23 @@
       "title": "Poczta od ciebie",
       "channel": "Poczta od ciebie",
       "body": "Dotarł list z dnia {{date}}."
+    },
+    "today": {
+      "several_one": "Czeka {{count}} list od ciebie",
+      "several_few": "Czekają {{count}} listy od ciebie",
+      "several_many": "Czeka {{count}} listów od ciebie",
+      "several_other": "Czeka {{count}} listu od ciebie",
+      "severalBody": "To listy od ciebie dla ciebie.",
+      "later": "Przeczytaj później",
+      "laterHint": "Ta karta już nie wróci. Swoją pocztę znajdziesz w Więcej, Kapsuły czasu.",
+      "write": "Napisz list do siebie"
+    },
+    "newYear": {
+      "title": "List na nowy rok?",
+      "body": "Czego sobie życzysz na {{year}} rok? Zapisz to i przeczytaj znowu {{date}}.",
+      "write": "Napisz list",
+      "dismiss": "Ukryj",
+      "dismissHint": "Karta nie wróci w tym roku."
     }
   }
 }

@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
+import { CapsuleDayCard } from '@/components/capsules/CapsuleDayCard';
 import { EntryCard } from '@/components/entry/EntryCard';
 import { ExperimentDoneCard } from '@/components/experiments/ExperimentDoneCard';
 import { ExperimentStartRow, ExperimentTodayCard, useOffersExperimentStart } from '@/components/experiments/ExperimentTodayCard';
@@ -14,11 +15,13 @@ import { GoodTomorrowCard } from '@/components/outlook/GoodTomorrowCard';
 import { OutlookDayCard } from '@/components/outlook/OutlookDayCard';
 import { PlanCards } from '@/components/outlook/PlanCards';
 import { BackupCard } from '@/components/today/BackupCard';
+import { CapsulePostCard } from '@/components/today/CapsulePostCard';
 import { DayStrip, type DayStripHandle } from '@/components/today/DayStrip';
 import { FirstWeekCard } from '@/components/today/FirstWeekCard';
 import { ImportOfferCard } from '@/components/today/ImportOfferCard';
 import { LookbackCard } from '@/components/today/LookbackCard';
 import { LowMoodCard } from '@/components/today/LowMoodCard';
+import { NewYearCard } from '@/components/today/NewYearCard';
 import { ReminderCard } from '@/components/today/ReminderCard';
 import { ReviewCard } from '@/components/today/ReviewCard';
 import { StreakChip } from '@/components/today/StreakChip';
@@ -168,6 +171,7 @@ export default function TodayScreen() {
         {isFuture ? (
           <>
             {offset === 1 && hint && !morning ? <GoodTomorrowCard hint={hint} catalog={catalog} /> : null}
+            <CapsuleDayCard date={date} today={now} />
             {outlookDay ? <OutlookDayCard day={outlookDay} catalog={catalog} /> : <EmptyState icon="sparkles-outline" label={t('today.future')} />}
             <PlanCards date={date} catalog={catalog} />
           </>
@@ -186,7 +190,6 @@ export default function TodayScreen() {
             ) : null}
             {offset === 0 && hint && morning ? <GoodTomorrowCard hint={hint} catalog={catalog} morning /> : null}
             {entries.length === 0 ? picker : null}
-            {offset === 0 && entries.length === 0 ? <ImportOfferCard /> : null}
             {entries.map((entry) => (
               <EntryCard
                 key={entry.id}
@@ -201,6 +204,10 @@ export default function TodayScreen() {
               />
             ))}
             {entries.length > 0 ? <Button label={t('today.another')} variant="secondary" onPress={() => newEntry()} /> : null}
+            {/* Post before every other card, right below what the day itself is about. */}
+            {offset === 0 ? <CapsulePostCard today={now} /> : null}
+            {offset === 0 && entries.length === 0 ? <ImportOfferCard /> : null}
+            <CapsuleDayCard date={date} today={now} />
             {health ? <HealthDayCard day={health} /> : null}
             {offset === 0 && review.show ? <ReviewCard onRate={review.rate} onDismiss={review.dismiss} /> : null}
             {offset === 0 ? <ReminderCard /> : null}
@@ -213,6 +220,7 @@ export default function TodayScreen() {
             {offset === 0 && entries.length > 0 && firstWeek ? <FirstWeekCard days={entryDays} /> : null}
             {offset === 0 ? <LookbackCard date={date} catalog={catalog} onOpenDay={setDate} /> : null}
             {offset === 0 ? <SummaryCard today={now} /> : null}
+            {offset === 0 ? <NewYearCard today={now} /> : null}
             {offset === 0 && lowMood.show ? <LowMoodCard onDismiss={lowMood.dismiss} /> : null}
             {offset === 0 ? <BackupCard /> : null}
           </>

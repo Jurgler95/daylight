@@ -34,6 +34,8 @@ jest.mock('@/lib/export/files', () => ({
   exportErrorMessage: (error: unknown) => String(error),
 }));
 // The photo stands in for the scaled JPEG; the test looks for it in every card.
+// The end of a year asks the diary whether it may offer to write a letter; there is none here.
+jest.mock('@/lib/capsules/useCapsules', () => ({ useOffersCapsule: () => false }));
 jest.mock('../share/photo', () => ({ loadSharePhoto: jest.fn(async () => ({ base64: 'U0VDUkVUUEhPVE8=', width: 1080, height: 720 })) }));
 
 const SECRET_PHOTO = 'U0VDUkVUUEhPVE8=';

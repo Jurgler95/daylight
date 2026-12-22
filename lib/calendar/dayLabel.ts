@@ -28,6 +28,16 @@ export interface AheadMarker {
 
 export type CalendarMarker = DayMarker | AheadMarker;
 
+/**
+ * The letters to oneself that open on a day. Kept apart from the markers, because only the calendar
+ * shows them: the day strip on "Heute" shares the markers and stays free of letters.
+ */
+export interface CapsuleMark {
+  /** Not opened yet: on its way, or there and waiting. */
+  closed: boolean;
+  opened: boolean;
+}
+
 export function isAhead(marker: CalendarMarker | undefined): marker is AheadMarker {
   return marker !== undefined && 'planned' in marker;
 }
@@ -48,12 +58,19 @@ export interface DayLabelTexts {
   turning: string;
   /** "markiert". */
   marked: string;
+  /** "Brief öffnet", on a day ahead. */
+  capsuleOpens: string;
+  /** "Brief ist da", from its day on until it is opened. */
+  capsuleDue: string;
+  /** "Brief geöffnet". */
+  capsuleOpened: string;
 }
 
 /**
  * Screen readers get the same information the drawing carries, in reading order.
  * Example: "Freitag, 25. September, Heute, Gut, 2 Einträge, Wendepunkt, markiert". Future days never say "kein Eintrag";
  * they name the outlook and the plans instead: "Samstag, 3. Oktober, Ausblick Gut, geplant: Familie".
+ * Letters come last and only from the calendar: "Samstag, 3. Oktober, Brief öffnet".
  */
 export function dayAccessibilityLabel(
   date: DateString,
@@ -61,6 +78,7 @@ export function dayAccessibilityLabel(
   isToday: boolean,
   isFuture: boolean,
   texts: DayLabelTexts,
+  letters?: CapsuleMark,
 ): string {
   const parts = [texts.formatDate(date)];
   if (isToday) parts.push(texts.today);
@@ -73,5 +91,7 @@ export function dayAccessibilityLabel(
     if (marker.turning) parts.push(texts.turning);
     if (marker.marked) parts.push(texts.marked);
   } else if (!isFuture) parts.push(texts.noEntry);
+  if (letters?.closed) parts.push(isFuture ? texts.capsuleOpens : texts.capsuleDue);
+  if (letters?.opened) parts.push(texts.capsuleOpened);
   return parts.join(', ');
 }

@@ -6,14 +6,16 @@ import { useTranslation } from 'react-i18next';
 import { Platform, StyleSheet, View } from 'react-native';
 
 import { MonthList, type MonthListHandle } from '@/components/calendar/MonthList';
+import { MiniEnvelope } from '@/components/capsules/MiniEnvelope';
 import { AppText, Button, Screen } from '@/components/ui';
 import { getDb } from '@/db';
 import { MOOD_LEVELS } from '@/db/schema';
 import { firstEntryDate } from '@/db/repositories/entries';
-import { isAhead, type CalendarMarker } from '@/lib/calendar/dayLabel';
+import { isAhead, type CalendarMarker, type CapsuleMark } from '@/lib/calendar/dayLabel';
 import { firstOfMonth, monthsBetween, shiftMonth, type WeekStart } from '@/lib/calendar/monthGrid';
 import { useDayLabel } from '@/lib/calendar/useDayLabel';
 import { useCalendarMarkers } from '@/lib/calendar/useDayMarkers';
+import { useCapsuleMarks } from '@/lib/capsules/useCapsules';
 import { levelMood } from '@/lib/catalog/catalog';
 import { useCatalog } from '@/lib/catalog/useCatalog';
 import { toDateString, toLocalDate, type DateString } from '@/lib/dates';
@@ -44,6 +46,7 @@ export default function CalendarScreen() {
   const hasRing = useMemo(() => [...markers.values()].some((marker) => isAhead(marker) && marker.outlook !== null), [markers]);
   // Like the ring: the bookmark is only explained once a day carries it.
   const hasMarked = useMemo(() => [...markers.values()].some((marker) => !isAhead(marker) && marker.marked), [markers]);
+  const letters = useCapsuleMarks();
   const dayLabel = useDayLabel(now);
   const pick = useSelectedDayStore((s) => s.pick);
 
@@ -55,7 +58,13 @@ export default function CalendarScreen() {
   }, [thisMonth]);
   const months = useMemo(() => monthsBetween(from, shiftMonth(thisMonth, MONTHS_AHEAD)), [from, thisMonth]);
 
-  const label = (date: DateString, marker: CalendarMarker | undefined) => dayLabel(date, marker);
+  // Explained once an envelope can be scrolled to; most letters open long after the last month shown.
+  const hasLetter = useMemo(() => {
+    const end = shiftMonth(thisMonth, MONTHS_AHEAD + 1);
+    return [...letters.keys()].some((date) => date >= from && date < end);
+  }, [letters, from, thisMonth]);
+
+  const label = (date: DateString, marker: CalendarMarker | undefined, letter: CapsuleMark | undefined) => dayLabel(date, marker, letter);
   // A day opens on "Heute", which shows all its entries and can add one.
   const open = (date: DateString) => {
     pick(date === now ? null : date);
@@ -121,6 +130,14 @@ export default function CalendarScreen() {
           </AppText>
         </View>
       ) : null}
+      {hasLetter ? (
+        <View style={styles.legendItem}>
+          <MiniEnvelope width={18} />
+          <AppText variant="caption" muted>
+            {t('calendar.legendCapsule')}
+          </AppText>
+        </View>
+      ) : null}
     </View>
   );
 
@@ -135,6 +152,7 @@ export default function CalendarScreen() {
           weekStartsOn={weekStartsOn}
           today={now}
           markers={markers}
+          letters={letters}
           label={label}
           onSelectDay={open}
           contentPaddingBottom={spacing.lg}

@@ -195,7 +195,11 @@
     "planned": "direncanakan: {{names}}",
     "marked": "ditandai",
     "legendOutlook": "Perkiraan",
-    "legendMarked": "Ditandai"
+    "legendMarked": "Ditandai",
+    "capsuleOpens": "surat terbuka",
+    "capsuleDue": "surat sudah tiba",
+    "capsuleOpened": "surat sudah dibuka",
+    "legendCapsule": "Surat untukmu"
   },
   "hiddenWords": {
     "title": "Kata yang disembunyikan",
@@ -1980,6 +1984,20 @@
       "title": "Surat darimu",
       "channel": "Surat darimu",
       "body": "Surat tertanggal {{date}} sudah tiba."
+    },
+    "today": {
+      "several_other": "{{count}} surat darimu sudah tiba",
+      "severalBody": "Kamu menulisnya untuk dirimu sendiri.",
+      "later": "Baca nanti",
+      "laterHint": "Kartu ini tidak akan muncul lagi. Suratmu ada di Lainnya, Kapsul waktu.",
+      "write": "Tulis surat untuk dirimu"
+    },
+    "newYear": {
+      "title": "Surat untuk tahun baru?",
+      "body": "Apa harapanmu untuk {{year}}? Tuliskan dan baca lagi pada {{date}}.",
+      "write": "Tulis surat",
+      "dismiss": "Sembunyikan",
+      "dismissHint": "Kartu ini tidak akan muncul lagi untuk tahun ini."
     }
   }
 }

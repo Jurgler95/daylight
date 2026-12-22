@@ -210,7 +210,11 @@
     "planned": "planejado: {{names}}",
     "marked": "marcado",
     "legendOutlook": "Previsão",
-    "legendMarked": "Marcado"
+    "legendMarked": "Marcado",
+    "capsuleOpens": "uma carta se abre",
+    "capsuleDue": "chegou uma carta",
+    "capsuleOpened": "carta aberta",
+    "legendCapsule": "Carta para você"
   },
   "hiddenWords": {
     "title": "Palavras ocultas",
@@ -2115,6 +2119,22 @@
       "title": "Uma carta sua",
       "channel": "Uma carta sua",
       "body": "Chegou uma carta de {{date}}."
+    },
+    "today": {
+      "several_one": "Chegou {{count}} carta sua",
+      "several_other": "Chegaram {{count}} cartas suas",
+      "several_many": "Chegaram {{count}} cartas suas",
+      "severalBody": "Você as escreveu para si.",
+      "later": "Ler depois",
+      "laterHint": "O cartão não volta. Você encontra suas cartas em Mais, Cápsulas do tempo.",
+      "write": "Escrever uma carta para você"
+    },
+    "newYear": {
+      "title": "Uma carta para o ano novo?",
+      "body": "O que você deseja para {{year}}? Escreva e leia de novo em {{date}}.",
+      "write": "Escrever carta",
+      "dismiss": "Ocultar",
+      "dismissHint": "O cartão não volta para este ano."
     }
   }
 }

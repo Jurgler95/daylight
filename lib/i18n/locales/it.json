@@ -210,7 +210,11 @@
     "planned": "in programma: {{names}}",
     "marked": "segnato",
     "legendOutlook": "Previsione",
-    "legendMarked": "Segnato"
+    "legendMarked": "Segnato",
+    "capsuleOpens": "si apre una lettera",
+    "capsuleDue": "è arrivata una lettera",
+    "capsuleOpened": "lettera aperta",
+    "legendCapsule": "Lettera per te"
   },
   "hiddenWords": {
     "title": "Parole nascoste",
@@ -2115,6 +2119,22 @@
       "title": "Posta da te",
       "channel": "Posta da te",
       "body": "È arrivata una lettera del {{date}}."
+    },
+    "today": {
+      "several_one": "È arrivata {{count}} tua lettera",
+      "several_other": "Sono arrivate {{count}} tue lettere",
+      "several_many": "Sono arrivate {{count}} tue lettere",
+      "severalBody": "Le hai scritte a te.",
+      "later": "Leggi più tardi",
+      "laterHint": "La scheda non tornerà. Trovi la tua posta in Altro, Capsule del tempo.",
+      "write": "Scriverti una lettera"
+    },
+    "newYear": {
+      "title": "Una lettera per l’anno nuovo?",
+      "body": "Che cosa desideri per il {{year}}? Scrivilo e rileggilo il {{date}}.",
+      "write": "Scrivi una lettera",
+      "dismiss": "Nascondi",
+      "dismissHint": "La scheda non tornerà per quest’anno."
     }
   }
 }

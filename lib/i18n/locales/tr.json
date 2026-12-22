@@ -195,7 +195,11 @@
     "planned": "planlanan: {{names}}",
     "marked": "işaretli",
     "legendOutlook": "Öngörü",
-    "legendMarked": "İşaretli"
+    "legendMarked": "İşaretli",
+    "capsuleOpens": "mektup açılacak",
+    "capsuleDue": "mektup geldi",
+    "capsuleOpened": "mektup açıldı",
+    "legendCapsule": "Sana mektup"
   },
   "hiddenWords": {
     "title": "Gizlenen kelimeler",
@@ -2006,6 +2010,21 @@
       "title": "Senden mektup var",
       "channel": "Senden mektup var",
       "body": "{{date}} tarihli mektubun geldi."
+    },
+    "today": {
+      "several_one": "Senden {{count}} mektup var",
+      "several_other": "Senden {{count}} mektup var",
+      "severalBody": "Onları kendine sen yazdın.",
+      "later": "Sonra oku",
+      "laterHint": "Bu kart tekrar gelmez. Mektuplarını Diğer, Zaman kapsülleri bölümünde bulursun.",
+      "write": "Kendine bir mektup yaz"
+    },
+    "newYear": {
+      "title": "Yeni yıla bir mektup?",
+      "body": "{{year}} için ne diliyorsun? Yaz ve şu gün yeniden oku: {{date}}.",
+      "write": "Mektup yaz",
+      "dismiss": "Gizle",
+      "dismissHint": "Bu kart bu yıl için tekrar gelmez."
     }
   }
 }

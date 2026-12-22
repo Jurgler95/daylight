@@ -194,7 +194,7 @@ export default function TurningPointScreen() {
       setSet(true);
       flash.value = withSequence(withTiming(0.5, { duration: 120 }), withTiming(0, { duration: 700, easing: Easing.out(Easing.quad) }));
       burst.value = withTiming(1, { duration: BURST_MS, easing: Easing.out(Easing.cubic) });
-      linger.current = setTimeout(() => router.replace({ pathname: '/turning/[id]', params: { id: String(created.id) } }), LINGER_MS);
+      linger.current = setTimeout(() => router.replace({ pathname: '/turning/[id]', params: { id: String(created.id), fresh: '1' } }), LINGER_MS);
       return true;
     } catch (error) {
       progress.value = 0;

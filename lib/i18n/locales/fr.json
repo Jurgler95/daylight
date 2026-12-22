@@ -210,7 +210,11 @@
     "planned": "prévu : {{names}}",
     "marked": "marqué",
     "legendOutlook": "Prévision",
-    "legendMarked": "Marqué"
+    "legendMarked": "Marqué",
+    "capsuleOpens": "une lettre s’ouvre",
+    "capsuleDue": "une lettre est arrivée",
+    "capsuleOpened": "lettre ouverte",
+    "legendCapsule": "Lettre à toi-même"
   },
   "hiddenWords": {
     "title": "Mots masqués",
@@ -2115,6 +2119,22 @@
       "title": "Courrier de ta part",
       "channel": "Courrier de ta part",
       "body": "Une lettre du {{date}} est arrivée."
+    },
+    "today": {
+      "several_one": "{{count}} lettre de ta part est arrivée",
+      "several_other": "{{count}} lettres de ta part sont arrivées",
+      "several_many": "{{count}} lettres de ta part sont arrivées",
+      "severalBody": "Tu te les es écrites.",
+      "later": "Lire plus tard",
+      "laterHint": "La carte ne reviendra pas. Tu trouveras ton courrier dans Plus, Capsules temporelles.",
+      "write": "T’écrire une lettre"
+    },
+    "newYear": {
+      "title": "Une lettre pour la nouvelle année ?",
+      "body": "Que souhaites-tu pour {{year}} ? Écris-le et relis-le le {{date}}.",
+      "write": "Écrire une lettre",
+      "dismiss": "Masquer",
+      "dismissHint": "La carte ne reviendra pas pour cette année."
     }
   }
 }

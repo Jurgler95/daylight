@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, StyleSheet, View } from 'react-native';
 
+import { WriteCapsuleRow } from '@/components/capsules/WriteCapsuleRow';
 import { ActivityLine } from '@/components/insights/ActivityLine';
 import { InsightCard } from '@/components/insights/InsightCard';
 import { LevelBar } from '@/components/insights/LevelBar';
@@ -14,6 +15,7 @@ import { TurningHero } from '@/components/turning/TurningHero';
 import { AppText, Button, Card, EmptyState, ListRow, Screen, Segmented } from '@/components/ui';
 import { getDb } from '@/db';
 import { deleteTurningPoint, getTurningPoint } from '@/db/repositories/turningPoints';
+import { useOffersCapsule } from '@/lib/capsules/useCapsules';
 import { activityLabel, levelMood } from '@/lib/catalog/catalog';
 import { useCatalog } from '@/lib/catalog/useCatalog';
 import { formatLong, formatShortWithYear, type DateString } from '@/lib/dates';
@@ -29,10 +31,14 @@ import { spacing } from '@/lib/theme';
 import { MIN_SIDE_DAYS, TURNING_SPANS, type TurningSpan } from '@/lib/turning/compare';
 import { useTurningComparison } from '@/lib/turning/useTurningPoints';
 
-/** One turning point on its own: the days before it against the same number of days after it. */
+/**
+ * One turning point on its own: the days before it against the same number of days after it. Right
+ * after it was set (`fresh`) a quiet row offers to write a letter to oneself.
+ */
 export default function TurningPointDetailScreen() {
   const { t } = useTranslation();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, fresh } = useLocalSearchParams<{ id: string; fresh?: string }>();
+  const offersCapsule = useOffersCapsule();
   const today = useToday();
   const catalog = useCatalog();
   const point = useQuery(() => getTurningPoint(getDb(), Number(id)), [id]);
@@ -75,6 +81,11 @@ export default function TurningPointDetailScreen() {
         {point.note ? <AppText>{point.note}</AppText> : null}
         <Button variant="secondary" label={t('turning.edit')} onPress={() => router.push({ pathname: '/turning/new', params: { id: String(point.id) } })} />
       </Card>
+      {fresh && offersCapsule ? (
+        <Card tone="muted">
+          <WriteCapsuleRow />
+        </Card>
+      ) : null}
 
       <Segmented
         label={t('turning.span.label')}

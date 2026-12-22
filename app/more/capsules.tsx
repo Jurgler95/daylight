@@ -1,26 +1,24 @@
-import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, StyleSheet, View } from 'react-native';
 
+import { CapsuleRow } from '@/components/capsules/CapsuleRow';
 import { MiniEnvelope } from '@/components/capsules/MiniEnvelope';
-import { openedOn } from '@/components/capsules/OpenedLetter';
-import { AppText, Button, Card, PressableScale, Screen } from '@/components/ui';
+import { AppText, Button, Card, Screen } from '@/components/ui';
 import { getDb } from '@/db';
 import type { Capsule, OpenedCapsule } from '@/db/repositories/capsules';
 import { listCapsuleDrafts, removeCapsuleDraft, type CapsuleDraftKey } from '@/lib/capsules/draft';
 import { capsuleDraftStorage } from '@/lib/capsules/draftFile';
 import { capsuleState } from '@/lib/capsules/rules';
 import { useCapsules } from '@/lib/capsules/useCapsules';
-import { formatDayMonthYear } from '@/lib/dates';
+import { formatDayMonthYear, type DateString } from '@/lib/dates';
 import { useToday } from '@/lib/dates/useToday';
 import { keptPhotoNames } from '@/lib/export/undoFile';
-import { haptics } from '@/lib/haptics';
 import { upper } from '@/lib/i18n/language';
 import { filePhotoStore } from '@/lib/photos/fileStore';
 import { sweepPhotos } from '@/lib/photos/store';
-import { TOUCH_TARGET, spacing, useTheme } from '@/lib/theme';
+import { spacing } from '@/lib/theme';
 
 const write = (reply: number | null) => router.push(reply === null ? '/capsule/new' : { pathname: '/capsule/new', params: { reply: String(reply) } });
 const readDrafts = () => listCapsuleDrafts(capsuleDraftStorage, getDb());
@@ -80,52 +78,23 @@ export default function CapsulesScreen() {
           </Card>
         );
       })}
-      <Section title={t('capsules.list.due')} capsules={due} line={() => t('capsules.letter.tapHere')} />
-      <Section title={t('capsules.list.sealed')} capsules={sealed} line={(capsule) => t('capsules.opensOn', { date: formatDayMonthYear(capsule.open_on) })} />
-      <Section
-        title={t('capsules.list.opened')}
-        capsules={opened}
-        line={(capsule) => (capsule.opened_at === null ? '' : t('capsules.list.openedOn', { date: formatDayMonthYear(openedOn(capsule)) }))}
-      />
+      <Section title={t('capsules.list.due')} capsules={due} today={today} />
+      <Section title={t('capsules.list.sealed')} capsules={sealed} today={today} />
+      <Section title={t('capsules.list.opened')} capsules={opened} today={today} />
     </Screen>
   );
 }
 
-function Section({ title, capsules, line }: { title: string; capsules: readonly Capsule[]; line: (capsule: Capsule) => string }) {
-  const { t } = useTranslation();
-  const { colors } = useTheme();
+function Section({ title, capsules, today }: { title: string; capsules: readonly Capsule[]; today: DateString }) {
   if (capsules.length === 0) return null;
   return (
     <Card>
       <AppText variant="caption" muted accessibilityRole="header">
         {upper(title)}
       </AppText>
-      {capsules.map((capsule) => {
-        const label = t('capsules.list.letter', { date: formatDayMonthYear(capsule.written_on) });
-        const second = line(capsule);
-        return (
-          <PressableScale
-            key={capsule.id}
-            pressedScale={0.98}
-            onPress={() => {
-              haptics.tap();
-              router.push({ pathname: '/capsule/[id]', params: { id: String(capsule.id) } });
-            }}
-            accessibilityRole="button"
-            accessibilityLabel={`${label}, ${second}`}
-            style={styles.row}
-          >
-            <MiniEnvelope open={capsule.opened_at !== null} />
-            <View style={styles.text}>
-              <AppText>{label}</AppText>
-              <AppText variant="caption" muted>
-                {second}
-              </AppText>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color={colors.textMuted} />
-          </PressableScale>
-        );
-      })}
+      {capsules.map((capsule) => (
+        <CapsuleRow key={capsule.id} capsule={capsule} today={today} />
+      ))}
     </Card>
   );
 }
@@ -135,6 +104,4 @@ const styles = StyleSheet.create({
   emptyText: { textAlign: 'center' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.sm },
   action: { flexGrow: 1 },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, minHeight: TOUCH_TARGET + 16, paddingVertical: spacing.xs },
-  text: { flex: 1, gap: 2 },
 });

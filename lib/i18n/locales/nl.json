@@ -195,7 +195,11 @@
     "planned": "gepland: {{names}}",
     "marked": "gemarkeerd",
     "legendOutlook": "Vooruitblik",
-    "legendMarked": "Gemarkeerd"
+    "legendMarked": "Gemarkeerd",
+    "capsuleOpens": "brief gaat open",
+    "capsuleDue": "brief is er",
+    "capsuleOpened": "brief geopend",
+    "legendCapsule": "Brief aan jezelf"
   },
   "hiddenWords": {
     "title": "Verborgen woorden",
@@ -2006,6 +2010,21 @@
       "title": "Post van jezelf",
       "channel": "Post van jezelf",
       "body": "Een brief van {{date}} is er."
+    },
+    "today": {
+      "several_one": "Er is {{count}} brief van jezelf",
+      "several_other": "Er zijn {{count}} brieven van jezelf",
+      "severalBody": "Je hebt ze aan jezelf geschreven.",
+      "later": "Later lezen",
+      "laterHint": "De kaart komt niet terug. Je vindt je post onder Meer, Tijdcapsules.",
+      "write": "Een brief aan jezelf schrijven"
+    },
+    "newYear": {
+      "title": "Een brief voor het nieuwe jaar?",
+      "body": "Wat wens je jezelf voor {{year}}? Schrijf het op en lees het weer op {{date}}.",
+      "write": "Brief schrijven",
+      "dismiss": "Verbergen",
+      "dismissHint": "De kaart komt dit jaar niet terug."
     }
   }
 }

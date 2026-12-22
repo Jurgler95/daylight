@@ -15,6 +15,9 @@ const texts = {
   planned: (names: string) => `geplant: ${names}`,
   turning: 'Wendepunkt',
   marked: 'markiert',
+  capsuleOpens: 'Brief öffnet',
+  capsuleDue: 'Brief ist da',
+  capsuleOpened: 'Brief geöffnet',
 };
 
 const date = '2026-03-14' as DateString;
@@ -44,6 +47,13 @@ describe('dayAccessibilityLabel', () => {
   it('names a marked day last, also next to a turning point', () => {
     expect(dayAccessibilityLabel(date, marker({ marked: true }), false, false, texts)).toBe('2026-03-14, Gut, markiert');
     expect(dayAccessibilityLabel(date, marker({ count: 2, turning: true, marked: true }), true, false, texts)).toBe('2026-03-14, Heute, Gut, 2 Einträge, Wendepunkt, markiert');
+  });
+
+  it('names letters last, by whether their day has come', () => {
+    const closed = { closed: true, opened: false };
+    expect(dayAccessibilityLabel(date, undefined, false, true, texts, closed)).toBe('2026-03-14, Brief öffnet');
+    expect(dayAccessibilityLabel(date, { outlook: { level: 4, icon: 'emoticon-happy-outline' }, planned: [] }, false, true, texts, closed)).toBe('2026-03-14, Ausblick Gut, Brief öffnet');
+    expect(dayAccessibilityLabel(date, marker(), true, false, texts, { closed: true, opened: true })).toBe('2026-03-14, Heute, Gut, Brief ist da, Brief geöffnet');
   });
 
   it('marks today without an entry', () => {
