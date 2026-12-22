@@ -1232,11 +1232,11 @@
   "privacy": {
     "title": "Privacidad",
     "intro": "Daylight guarda todo solo en este dispositivo.",
-    "stored": "Se guardan: entradas con estado de ánimo, actividades, escalas, notas y fotos, tus estados de ánimo, actividades, grupos y escalas, actividades planeadas, puntos de inflexión, días marcados, palabras ocultas y tus ajustes.",
+    "stored": "Se guardan: entradas con estado de ánimo, actividades, escalas, notas y fotos, tus estados de ánimo, actividades, grupos y escalas, actividades planeadas, puntos de inflexión, días marcados, cartas para ti, palabras ocultas y tus ajustes.",
     "network": "Sin cuentas, sin servidores, sin analíticas, sin publicidad. La app no pide permiso de internet y no puede enviar nada.",
     "leave": "Los datos solo salen del dispositivo cuando tú compartes o guardas una copia de seguridad o una exportación CSV.",
     "noCloudBackup": "La app está excluida de la copia de seguridad automática de Android y de la transferencia a un teléfono nuevo. Así, tus entradas no acaban en tu cuenta de Google ni se copian al configurar un dispositivo nuevo. El precio: si desinstalas la app o cambias de dispositivo, se pierden si no tienes tu propia copia de seguridad. Tras 60 días sin copia de seguridad, Hoy te lo recuerda.",
-    "backup": "Una copia de seguridad es un archivo sin cifrar con todas las entradas, notas y fotos. Guárdala en un lugar de confianza.",
+    "backup": "Una copia de seguridad es un archivo sin cifrar con todas las entradas, notas, fotos y cartas para ti, también las selladas. Guárdala en un lugar de confianza.",
     "computed": "Los análisis y la previsión se calculan en el dispositivo a partir de tus entradas. Describen tus datos y no son una valoración médica.",
     "reminders": "Los recordatorios son notificaciones locales del dispositivo: el recordatorio diario a las horas que elijas y otro por la mañana si a ayer aún le falta una entrada. Su texto dice como mucho cuánto dura tu racha o que falta ayer, nunca nada del diario. Así que quien tenga el dispositivo en la mano puede ver que escribes y con qué regularidad.",
     "lockNote": "El bloqueo opcional de la app usa el desbloqueo del dispositivo. Mientras está activo, las capturas de pantalla están bloqueadas.",
@@ -2049,10 +2049,10 @@
       "left_many": "Quedan {{count}} caracteres"
     },
     "seal": {
-      "hold": "Mantén pulsado para sellar",
+      "hold": "Mantén presionado para sellar",
       "a11y": "Sellar la carta, se abre el {{date}}",
       "a11yNoDate": "Sellar la carta",
-      "hint": "Mantén pulsado hasta que el sello quede puesto",
+      "hint": "Mantén presionado hasta que el sello quede puesto",
       "askTitle": "¿Sellar la carta?",
       "askText": "No podrás leerla ni cambiarla hasta el {{date}}.",
       "confirm": "Sellar",
@@ -2065,7 +2065,7 @@
       "yes": "Sí, por favor",
       "no": "No",
       "granted": "Bien, Daylight te avisará.",
-      "denied": "Entonces la carta te esperará en su día como tarjeta en «Hoy». Puedes permitir las notificaciones en los ajustes del sistema."
+      "denied": "Entonces la carta te esperará ese día como tarjeta en «Hoy». Puedes permitir las notificaciones en los ajustes del sistema."
     },
     "letter": {
       "from": "Una carta del {{date}}",

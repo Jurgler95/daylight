@@ -1180,11 +1180,11 @@
   "privacy": {
     "title": "Privacy",
     "intro": "Daylight bewaart alles alleen op dit toestel.",
-    "stored": "Bewaard worden: registraties met stemming, activiteiten, schalen, notities en foto's, je stemmingen, activiteiten, groepen en schalen, geplande activiteiten, keerpunten, gemarkeerde dagen, verborgen woorden en je instellingen.",
+    "stored": "Bewaard worden: registraties met stemming, activiteiten, schalen, notities en foto's, je stemmingen, activiteiten, groepen en schalen, geplande activiteiten, keerpunten, gemarkeerde dagen, brieven aan jezelf, verborgen woorden en je instellingen.",
     "network": "Geen accounts, geen servers, geen analytics, geen reclame. De app vraagt geen internettoestemming en kan niets versturen.",
     "leave": "Gegevens verlaten het toestel alleen als je zelf een back-up of een CSV-export deelt of opslaat.",
     "noCloudBackup": "De app is uitgesloten van de automatische Android-back-up en van overdracht naar een nieuwe telefoon. Je registraties komen dus niet in je Google-account terecht en worden ook niet gekopieerd als je een nieuw toestel instelt. De keerzijde: verwijder je de app of wissel je van toestel, dan zijn ze weg, tenzij je een eigen back-up hebt. Na 60 dagen zonder back-up herinnert Vandaag je eraan.",
-    "backup": "Een back-up is een onversleuteld bestand met alle registraties, notities en foto's. Bewaar het op een plek die je vertrouwt.",
+    "backup": "Een back-up is een onversleuteld bestand met alle registraties, notities, foto's en brieven aan jezelf, ook de verzegelde. Bewaar het op een plek die je vertrouwt.",
     "computed": "Inzichten en vooruitblik worden op het toestel berekend uit je registraties. Ze beschrijven je gegevens en zijn geen medische uitspraak.",
     "reminders": "Herinneringen zijn lokale meldingen van het toestel: de dagelijkse op de tijdstippen die je kiest, en een 's ochtends als gisteren nog een registratie mist. De tekst noemt hooguit hoe lang je reeks loopt of dat gisteren ontbreekt, nooit iets uit het dagboek. Wie het toestel in handen heeft, kan er dus wel aan zien dat, en hoe regelmatig, je schrijft.",
     "lockNote": "De optionele app-vergrendeling gebruikt de ontgrendeling van het toestel. Zolang die aan staat, zijn screenshots geblokkeerd.",
@@ -1926,7 +1926,7 @@
       "empty": "Schrijf eerst een paar woorden",
       "when": "Wanneer mag hij open?",
       "custom": "Andere dag",
-      "missingTerm": "Kies nog een dag, op zijn vroegst over een week",
+      "missingTerm": "Kies een dag, op zijn vroegst over een week",
       "predictionsHint": "Bij het openen leg je vast wat is uitgekomen.",
       "predictionPlaceholder": "Over een jaar …",
       "predictionLabel": "Voorspelling {{index}}",
@@ -1957,11 +1957,11 @@
       "finish": "Klaar"
     },
     "ask": {
-      "question": "Zal Daylight het je laten weten als hij er is?",
+      "question": "Wil je dat Daylight het laat weten als hij er is?",
       "yes": "Ja, graag",
       "no": "Nee",
       "granted": "Goed, Daylight laat het je weten.",
-      "denied": "Dan ligt de brief op zijn dag als kaart op ‘Vandaag’. Meldingen kun je toestaan in de systeeminstellingen."
+      "denied": "Dan ligt de brief op de gekozen dag als kaart op ‘Vandaag’. Meldingen kun je toestaan in de systeeminstellingen."
     },
     "letter": {
       "from": "Een brief van {{date}}",
@@ -2024,7 +2024,7 @@
       "body": "Wat wens je jezelf voor {{year}}? Schrijf het op en lees het weer op {{date}}.",
       "write": "Brief schrijven",
       "dismiss": "Verbergen",
-      "dismissHint": "De kaart komt dit jaar niet terug."
+      "dismissHint": "De kaart komt voor dit jaar niet terug."
     }
   }
 }

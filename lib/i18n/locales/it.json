@@ -1232,11 +1232,11 @@
   "privacy": {
     "title": "Privacy",
     "intro": "Daylight salva tutto esclusivamente su questo dispositivo.",
-    "stored": "Vengono salvati: le voci con umore, attività, scale, note e foto, i tuoi umori, attività, gruppi e scale, le attività in programma, le svolte, i giorni segnati, le parole nascoste e le tue impostazioni.",
+    "stored": "Vengono salvati: le voci con umore, attività, scale, note e foto, i tuoi umori, attività, gruppi e scale, le attività in programma, le svolte, i giorni segnati, le lettere per te, le parole nascoste e le tue impostazioni.",
     "network": "Nessun account, nessun server, nessun tracciamento, nessuna pubblicità. L'app non chiede l'autorizzazione per Internet e non può inviare nulla.",
     "leave": "I dati lasciano il dispositivo solo quando sei tu a condividere o salvare un backup o un'esportazione CSV.",
     "noCloudBackup": "L'app è esclusa dal backup automatico di Android e dal trasferimento su un nuovo telefono. Così le tue voci non finiscono nel tuo account Google e non vengono copiate quando configuri un nuovo dispositivo. Il prezzo: se disinstalli l'app o cambi dispositivo, spariscono, a meno che tu non abbia un backup tuo. Dopo 60 giorni senza backup, Oggi te lo ricorda.",
-    "backup": "Un backup è un file non crittografato con tutte le voci, le note e le foto. Conservalo in un posto di cui ti fidi.",
+    "backup": "Un backup è un file non crittografato con tutte le voci, le note, le foto e le lettere per te, anche quelle sigillate. Conservalo in un posto di cui ti fidi.",
     "computed": "Analisi e previsione vengono calcolate sul dispositivo a partire dalle tue voci. Descrivono i tuoi dati e non sono un'indicazione medica.",
     "reminders": "I promemoria sono notifiche locali del dispositivo: quello giornaliero agli orari che scegli, e uno la mattina se manca ancora la voce di ieri. Il loro testo dice al massimo da quanto dura la tua serie, o che manca ieri, mai contenuti del diario. Chi ha in mano il dispositivo può quindi capire che scrivi e con quale regolarità.",
     "lockNote": "Il blocco app opzionale usa lo sblocco del dispositivo. Finché è attivo, gli screenshot sono bloccati.",
@@ -2027,7 +2027,7 @@
       "empty": "Scrivi prima qualche parola",
       "when": "Quando si potrà aprire?",
       "custom": "Un altro giorno",
-      "missingTerm": "Scegli ancora un giorno, non prima di una settimana",
+      "missingTerm": "Scegli un giorno, non prima di una settimana",
       "predictionsHint": "All’apertura annoti che cosa si è avverato.",
       "predictionPlaceholder": "Tra un anno…",
       "predictionLabel": "Previsione {{index}}",
@@ -2065,7 +2065,7 @@
       "yes": "Sì, grazie",
       "no": "No",
       "granted": "Bene, Daylight ti avviserà.",
-      "denied": "Allora la lettera ti aspetterà nel suo giorno come scheda in “Oggi”. Puoi consentire le notifiche nelle impostazioni di sistema."
+      "denied": "Allora la lettera ti aspetterà quel giorno come scheda in “Oggi”. Puoi consentire le notifiche nelle impostazioni di sistema."
     },
     "letter": {
       "from": "Una lettera del {{date}}",
@@ -2111,22 +2111,22 @@
       "written_one": "{{count}} lettera scritta da allora andrà persa.",
       "written_many": "{{count}} lettere scritte da allora andranno perse.",
       "written_other": "{{count}} lettere scritte da allora andranno perse.",
-      "changed_one": "{{count}} lettera a cui hai risposto o che hai aperto da allora tornerà com'era prima.",
-      "changed_many": "{{count}} lettere a cui hai risposto o che hai aperto da allora torneranno com'erano prima.",
-      "changed_other": "{{count}} lettere a cui hai risposto o che hai aperto da allora torneranno com'erano prima."
+      "changed_one": "{{count}} lettera a cui hai risposto o che hai aperto da allora tornerà com’era prima.",
+      "changed_many": "{{count}} lettere a cui hai risposto o che hai aperto da allora torneranno com’erano prima.",
+      "changed_other": "{{count}} lettere a cui hai risposto o che hai aperto da allora torneranno com’erano prima."
     },
     "notify": {
-      "title": "Posta da te",
-      "channel": "Posta da te",
+      "title": "Una lettera da te",
+      "channel": "Una lettera da te",
       "body": "È arrivata una lettera del {{date}}."
     },
     "today": {
-      "several_one": "È arrivata {{count}} tua lettera",
-      "several_other": "Sono arrivate {{count}} tue lettere",
-      "several_many": "Sono arrivate {{count}} tue lettere",
-      "severalBody": "Le hai scritte a te.",
+      "several_one": "È arrivata {{count}} lettera da te",
+      "several_other": "Sono arrivate {{count}} lettere da te",
+      "several_many": "Sono arrivate {{count}} lettere da te",
+      "severalBody": "Te le sei scritte tu.",
       "later": "Leggi più tardi",
-      "laterHint": "La scheda non tornerà. Trovi la tua posta in Altro, Capsule del tempo.",
+      "laterHint": "La scheda non tornerà. Trovi le tue lettere in Altro, Capsule del tempo.",
       "write": "Scriverti una lettera"
     },
     "newYear": {

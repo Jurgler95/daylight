@@ -199,7 +199,7 @@
     "capsuleOpens": "letter opens",
     "capsuleDue": "letter is here",
     "capsuleOpened": "letter opened",
-    "legendCapsule": "Letter to you"
+    "legendCapsule": "Letter to yourself"
   },
   "hiddenWords": {
     "title": "Hidden words",
@@ -1180,11 +1180,11 @@
   "privacy": {
     "title": "Privacy",
     "intro": "Daylight stores everything only on this device.",
-    "stored": "Stored are: entries with mood, activities, scales, notes and photos, your moods, activities, groups and scales, planned activities, turning points, marked days, hidden words and your settings.",
+    "stored": "Stored are: entries with mood, activities, scales, notes and photos, your moods, activities, groups and scales, planned activities, turning points, marked days, letters to yourself, hidden words and your settings.",
     "network": "No accounts, no servers, no analytics, no ads. The app requests no internet permission and cannot send anything.",
     "leave": "Data only leaves the device when you share or save a backup or a CSV export yourself.",
     "noCloudBackup": "The app is excluded from the automatic Android backup and from transfers to a new phone. So your entries neither end up in your Google account nor get copied when you set up a new device. The price: if you uninstall or switch devices, they are gone unless you have your own backup. After 60 days without a backup, Today reminds you.",
-    "backup": "A backup is an unencrypted file with all entries, notes and photos. Keep it in a place you trust.",
+    "backup": "A backup is an unencrypted file with all entries, notes, photos and letters to yourself, sealed ones included. Keep it in a place you trust.",
     "computed": "Insights and outlook are calculated on the device from your entries. They describe your data and are not a medical statement.",
     "reminders": "Reminders are local notifications of the device: the daily one at the times you choose, and one in the morning when yesterday is still missing an entry. Their text names at most how long your streak runs, or that yesterday is missing, never anything from the journal. So whoever holds the device can tell from them that, and how regularly, you write.",
     "lockNote": "The optional app lock uses the device's unlock. While it is on, screenshots are blocked.",
@@ -1903,7 +1903,7 @@
     "title": "Time capsules",
     "predictions": "Predictions",
     "questions": "Questions for you",
-    "replyTo": "Reply to your letter of {{date}}",
+    "replyTo": "Reply to your letter from {{date}}",
     "writtenOn": "Written on {{date}}",
     "opensOn": "Opens on {{date}}",
     "list": {
@@ -1916,7 +1916,7 @@
       "due": "Arrived",
       "sealed": "On their way",
       "opened": "Opened",
-      "letter": "Letter of {{date}}",
+      "letter": "Letter from {{date}}",
       "openedOn": "Opened on {{date}}",
       "empty": "Write yourself a letter, seal it, and read it again only on the day you choose."
     },
@@ -1924,7 +1924,7 @@
       "placeholder": "What should your future self know about today?",
       "bodyLabel": "Your letter",
       "empty": "Write a few words first",
-      "when": "When may it open?",
+      "when": "When should it open?",
       "custom": "Another day",
       "missingTerm": "Pick a day, at least a week from now",
       "predictionsHint": "When you open it, you note what came true.",
@@ -1964,13 +1964,13 @@
       "denied": "Then the letter will be waiting as a card on “Today” when its day comes. You can allow notifications in the system settings."
     },
     "letter": {
-      "from": "A letter of {{date}}",
+      "from": "A letter from {{date}}",
       "tap": "Tap to open",
       "tapHere": "Ready to open",
-      "sealedA11y": "Letter of {{written}}, sealed, opens on {{date}}",
-      "dueA11y": "Letter of {{date}}, arrived",
+      "sealedA11y": "Letter from {{written}}, sealed, opens on {{date}}",
+      "dueA11y": "Letter from {{date}}, arrived",
       "openAction": "Open",
-      "isOpen": "Your letter of {{date}} is open",
+      "isOpen": "Your letter from {{date}} is open",
       "stamp": "Written on {{written}}, opened on {{opened}}",
       "openDay": "Opens this day",
       "openFailed": "The letter could not be opened. Please try again.",
@@ -2020,7 +2020,7 @@
       "write": "Write a letter to yourself"
     },
     "newYear": {
-      "title": "A letter into the new year?",
+      "title": "A letter for the new year?",
       "body": "What do you wish for in {{year}}? Write it down and read it again on {{date}}.",
       "write": "Write a letter",
       "dismiss": "Hide",

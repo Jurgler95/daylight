@@ -63,7 +63,7 @@
     },
     "invalidFile": "Nie można odczytać pliku",
     "deleteWord": "USUŃ",
-    "deleteBody": "Wszystkie wpisy, zdjęcia, nastroje, aktywności, plany, punkty zwrotne, oznaczone dni, eksperymenty na sobie, listy do ciebie, ukryte słowa, dane o zdrowiu i ustawienia zostaną usunięte z tego urządzenia.",
+    "deleteBody": "Wszystkie wpisy, zdjęcia, nastroje, aktywności, plany, punkty zwrotne, oznaczone dni, eksperymenty na sobie, listy do siebie, ukryte słowa, dane o zdrowiu i ustawienia zostaną usunięte z tego urządzenia.",
     "deleteBackupHint": "Aby zachować swoje dane, najpierw udostępnij kopię zapasową.",
     "deleteConfirm": "Wpisz {{word}}, aby potwierdzić",
     "deleted": "Wszystkie dane usunięte",
@@ -229,7 +229,7 @@
     "capsuleOpens": "otworzy się list",
     "capsuleDue": "czeka list",
     "capsuleOpened": "list otwarty",
-    "legendCapsule": "List do ciebie"
+    "legendCapsule": "List do siebie"
   },
   "hiddenWords": {
     "title": "Ukryte słowa",
@@ -1284,11 +1284,11 @@
   "privacy": {
     "title": "Prywatność",
     "intro": "Daylight zapisuje wszystko wyłącznie na tym urządzeniu.",
-    "stored": "Zapisywane są: wpisy z nastrojem, aktywnościami, skalami, notatkami i zdjęciami, Twoje nastroje, aktywności, grupy i skale, zaplanowane aktywności, punkty zwrotne, oznaczone dni, ukryte słowa i Twoje ustawienia.",
+    "stored": "Zapisywane są: wpisy z nastrojem, aktywnościami, skalami, notatkami i zdjęciami, Twoje nastroje, aktywności, grupy i skale, zaplanowane aktywności, punkty zwrotne, oznaczone dni, listy do siebie, ukryte słowa i Twoje ustawienia.",
     "network": "Bez kont, bez serwerów, bez analityki, bez reklam. Aplikacja nie prosi o uprawnienie do internetu i nie może niczego wysłać.",
     "leave": "Dane opuszczają urządzenie tylko wtedy, gdy samodzielnie udostępnisz lub zapiszesz kopię zapasową albo eksport CSV.",
     "noCloudBackup": "Aplikacja jest wyłączona z automatycznej kopii zapasowej Androida i z przenoszenia na nowy telefon. Twoje wpisy nie trafiają więc na konto Google ani nie są kopiowane przy konfiguracji nowego urządzenia. Cena: po odinstalowaniu lub zmianie urządzenia znikną, jeśli nie masz własnej kopii zapasowej. Po 60 dniach bez kopii zapasowej zakładka Dziś Ci o tym przypomni.",
-    "backup": "Kopia zapasowa to niezaszyfrowany plik ze wszystkimi wpisami, notatkami i zdjęciami. Przechowuj ją w miejscu, któremu ufasz.",
+    "backup": "Kopia zapasowa to niezaszyfrowany plik ze wszystkimi wpisami, notatkami, zdjęciami i listami do siebie, także zapieczętowanymi. Przechowuj ją w miejscu, któremu ufasz.",
     "computed": "Wgląd i prognoza są obliczane na urządzeniu z Twoich wpisów. Opisują Twoje dane i nie są stwierdzeniem medycznym.",
     "reminders": "Przypomnienia to lokalne powiadomienia urządzenia: codzienne o wybranych przez Ciebie godzinach i jedno rano, gdy brakuje wczorajszego wpisu. Ich tekst podaje najwyżej długość Twojej serii albo to, że brakuje wczoraj, nigdy nic z dziennika. Kto ma urządzenie w ręku, może więc z nich wywnioskować, że piszesz i jak regularnie.",
     "lockNote": "Opcjonalna blokada aplikacji korzysta z odblokowania urządzenia. Gdy jest włączona, zrzuty ekranu są zablokowane.",
@@ -2104,8 +2104,8 @@
   "capsules": {
     "title": "Kapsuły czasu",
     "predictions": "Przewidywania",
-    "questions": "Pytania do ciebie",
-    "replyTo": "Odpowiedź na twój list z {{date}}",
+    "questions": "Pytania do Ciebie",
+    "replyTo": "Odpowiedź na Twój list z {{date}}",
     "writtenOn": "Napisany {{date}}",
     "opensOn": "Otworzy się {{date}}",
     "list": {
@@ -2115,7 +2115,7 @@
       "draftHint": "Czeka tutaj, aż go zapieczętujesz.",
       "discardTitle": "Odrzucić rozpoczęty list?",
       "discardText": "Tekst i zdjęcia przepadną.",
-      "due": "Czekają na ciebie",
+      "due": "Czekają na Ciebie",
       "sealed": "W drodze",
       "opened": "Otwarte",
       "letter": "List z {{date}}",
@@ -2123,12 +2123,12 @@
       "empty": "Napisz do siebie list, zapieczętuj go i przeczytaj dopiero w dniu, który wybierzesz."
     },
     "write": {
-      "placeholder": "Co przyszły ty powinien wiedzieć o dzisiejszym dniu?",
+      "placeholder": "Co Twoje przyszłe ja powinno wiedzieć o dzisiejszym dniu?",
       "bodyLabel": "Twój list",
       "empty": "Napisz najpierw kilka słów",
       "when": "Kiedy można go otworzyć?",
       "custom": "Inny dzień",
-      "missingTerm": "Wybierz jeszcze dzień, najwcześniej za tydzień",
+      "missingTerm": "Wybierz dzień, najwcześniej za tydzień",
       "predictionsHint": "Przy otwarciu zaznaczysz, co się spełniło.",
       "predictionPlaceholder": "Za rok…",
       "predictionLabel": "Przewidywanie {{index}}",
@@ -2165,11 +2165,11 @@
       "finish": "Gotowe"
     },
     "ask": {
-      "question": "Czy Daylight ma dać ci znać, gdy list dotrze?",
+      "question": "Czy Daylight ma dać Ci znać, gdy list dotrze?",
       "yes": "Tak, proszę",
       "no": "Nie",
-      "granted": "Dobrze, Daylight da ci znać.",
-      "denied": "W takim razie list będzie czekał w swoim dniu jako karta w sekcji „Dziś”. Powiadomienia możesz włączyć w ustawieniach systemu."
+      "granted": "Dobrze, Daylight da Ci znać.",
+      "denied": "W takim razie list będzie czekał w wybranym dniu jako karta w sekcji „Dziś”. Powiadomienia możesz włączyć w ustawieniach systemu."
     },
     "letter": {
       "from": "List z {{date}}",
@@ -2200,10 +2200,10 @@
       "confirm": "Usuń"
     },
     "import": {
-      "inFile_one": "Plik zawiera {{count}} list do ciebie.",
-      "inFile_few": "Plik zawiera {{count}} listy do ciebie.",
-      "inFile_many": "Plik zawiera {{count}} listów do ciebie.",
-      "inFile_other": "Plik zawiera {{count}} listu do ciebie.",
+      "inFile_one": "Plik zawiera {{count}} list do Ciebie.",
+      "inFile_few": "Plik zawiera {{count}} listy do Ciebie.",
+      "inFile_many": "Plik zawiera {{count}} listów do Ciebie.",
+      "inFile_other": "Plik zawiera {{count}} listu do Ciebie.",
       "lostUnread_one": "{{count}} zapieczętowany, jeszcze nieprzeczytany list przepadnie.",
       "lostUnread_few": "{{count}} zapieczętowane, jeszcze nieprzeczytane listy przepadną.",
       "lostUnread_many": "{{count}} zapieczętowanych, jeszcze nieprzeczytanych listów przepadnie.",
@@ -2225,16 +2225,16 @@
       "changed_other": "{{count}} listu otwartego lub uzupełnionego od tego czasu wróci do poprzedniego stanu."
     },
     "notify": {
-      "title": "Poczta od ciebie",
-      "channel": "Poczta od ciebie",
+      "title": "Poczta od Ciebie",
+      "channel": "Poczta od Ciebie",
       "body": "Dotarł list z dnia {{date}}."
     },
     "today": {
-      "several_one": "Czeka {{count}} list od ciebie",
-      "several_few": "Czekają {{count}} listy od ciebie",
-      "several_many": "Czeka {{count}} listów od ciebie",
-      "several_other": "Czeka {{count}} listu od ciebie",
-      "severalBody": "To listy od ciebie dla ciebie.",
+      "several_one": "Czeka {{count}} list od Ciebie",
+      "several_few": "Czekają {{count}} listy od Ciebie",
+      "several_many": "Czeka {{count}} listów od Ciebie",
+      "several_other": "Czeka {{count}} listu od Ciebie",
+      "severalBody": "To listy od Ciebie dla Ciebie.",
       "later": "Przeczytaj później",
       "laterHint": "Ta karta już nie wróci. Swoją pocztę znajdziesz w Więcej, Kapsuły czasu.",
       "write": "Napisz list do siebie"
@@ -2244,7 +2244,7 @@
       "body": "Czego sobie życzysz na {{year}} rok? Zapisz to i przeczytaj znowu {{date}}.",
       "write": "Napisz list",
       "dismiss": "Ukryj",
-      "dismissHint": "Karta nie wróci w tym roku."
+      "dismissHint": "Karta na ten rok już nie wróci."
     }
   }
 }

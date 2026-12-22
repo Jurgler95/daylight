@@ -199,7 +199,7 @@
     "capsuleOpens": "mektup açılacak",
     "capsuleDue": "mektup geldi",
     "capsuleOpened": "mektup açıldı",
-    "legendCapsule": "Sana mektup"
+    "legendCapsule": "Kendine mektup"
   },
   "hiddenWords": {
     "title": "Gizlenen kelimeler",
@@ -1180,11 +1180,11 @@
   "privacy": {
     "title": "Gizlilik",
     "intro": "Daylight her şeyi yalnızca bu cihazda saklar.",
-    "stored": "Saklananlar: ruh hali, aktiviteler, ölçekler, notlar ve fotoğraflarla kayıtlar; ruh hallerin, aktivitelerin, grupların ve ölçeklerin; planlanan aktiviteler, dönüm noktaları, işaretli günler, gizlenen kelimeler ve ayarların.",
+    "stored": "Saklananlar: ruh hali, aktiviteler, ölçekler, notlar ve fotoğraflarla kayıtlar; ruh hallerin, aktivitelerin, grupların ve ölçeklerin; planlanan aktiviteler, dönüm noktaları, işaretli günler, kendine yazdığın mektuplar, gizlenen kelimeler ve ayarların.",
     "network": "Hesap yok, sunucu yok, analiz yok, reklam yok. Uygulama internet izni istemez ve hiçbir şey gönderemez.",
     "leave": "Veriler yalnızca bir yedeği ya da CSV dışa aktarımını kendin paylaştığında veya kaydettiğinde cihazdan çıkar.",
     "noCloudBackup": "Uygulama, otomatik Android yedeğinin ve yeni telefona aktarımın dışında tutulur. Böylece kayıtların ne Google hesabına gider ne de yeni bir cihaz kurarken kopyalanır. Bunun bedeli: uygulamayı kaldırırsan ya da cihaz değiştirirsen, kendi yedeğin yoksa kayıtlar kaybolur. 60 gün yedeksiz geçince “Bugün” ekranı sana hatırlatır.",
-    "backup": "Yedek, tüm kayıtları, notları ve fotoğrafları içeren şifrelenmemiş bir dosyadır. Güvendiğin bir yerde sakla.",
+    "backup": "Yedek, tüm kayıtları, notları, fotoğrafları ve mühürlü olanlar dahil kendine yazdığın mektupları içeren şifrelenmemiş bir dosyadır. Güvendiğin bir yerde sakla.",
     "computed": "İçgörüler ve öngörü, kayıtlarından cihazda hesaplanır. Verilerini betimler, tıbbi bir değerlendirme değildir.",
     "reminders": "Hatırlatıcılar cihazın yerel bildirimleridir: günlük olanı seçtiğin saatlerde gelir, dünün kaydı eksikse bir tane de sabah. Metinleri en fazla serinin ne kadar sürdüğünü ya da dünün eksik olduğunu söyler, günlükten asla bir şey göstermez. Yine de cihazı elinde tutan biri bunlardan günlük tuttuğunu ve ne kadar düzenli yazdığını anlayabilir.",
     "lockNote": "İsteğe bağlı uygulama kilidi cihazın kendi kilit açma yöntemini kullanır. Etkinken ekran görüntüleri engellenir.",

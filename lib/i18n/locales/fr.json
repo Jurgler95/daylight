@@ -1232,11 +1232,11 @@
   "privacy": {
     "title": "Confidentialité",
     "intro": "Daylight enregistre tout uniquement sur cet appareil.",
-    "stored": "Sont enregistrés : les entrées avec humeur, activités, échelles, notes et photos, tes humeurs, activités, groupes et échelles, les activités prévues, les tournants, les jours marqués, les mots masqués et tes réglages.",
+    "stored": "Sont enregistrés : les entrées avec humeur, activités, échelles, notes et photos, tes humeurs, activités, groupes et échelles, les activités prévues, les tournants, les jours marqués, les lettres à toi-même, les mots masqués et tes réglages.",
     "network": "Pas de compte, pas de serveur, pas de statistiques d'usage, pas de publicité. L'app ne demande pas l'autorisation Internet et ne peut rien envoyer.",
     "leave": "Les données ne quittent l'appareil que si tu partages ou enregistres toi-même une sauvegarde ou un export CSV.",
     "noCloudBackup": "L'app est exclue de la sauvegarde automatique d'Android et du transfert vers un nouveau téléphone. Tes entrées ne finissent donc pas dans ton compte Google et ne sont pas copiées quand tu configures un nouvel appareil. Le revers : si tu désinstalles l'app ou changes d'appareil, elles sont perdues si tu n'as pas ta propre sauvegarde. Après 60 jours sans sauvegarde, Aujourd'hui te le rappelle.",
-    "backup": "Une sauvegarde est un fichier non chiffré avec toutes les entrées, notes et photos. Range-la dans un endroit de confiance.",
+    "backup": "Une sauvegarde est un fichier non chiffré avec toutes les entrées, notes, photos et lettres à toi-même, même scellées. Range-la dans un endroit de confiance.",
     "computed": "Les aperçus et la prévision sont calculés sur l'appareil à partir de tes entrées. Ils décrivent tes données et ne constituent pas un avis médical.",
     "reminders": "Les rappels sont des notifications locales de l'appareil : le rappel quotidien aux heures que tu choisis, et un rappel le matin s'il manque encore l'entrée d'hier. Leur texte indique au plus depuis combien de temps dure ta série, ou qu'il manque hier, jamais le contenu du journal. Quiconque a l'appareil en main peut donc y voir que tu écris, et avec quelle régularité.",
     "lockNote": "Le verrouillage facultatif utilise le déverrouillage de l'appareil. Tant qu'il est actif, les captures d'écran sont bloquées.",
@@ -2022,12 +2022,12 @@
       "empty": "Écris-toi une lettre, scelle-la et ne la relis que le jour que tu auras choisi."
     },
     "write": {
-      "placeholder": "Que devrait savoir ton futur toi sur aujourd’hui ?",
+      "placeholder": "Que devrait savoir ton futur toi à propos d’aujourd’hui ?",
       "bodyLabel": "Ta lettre",
       "empty": "Écris d’abord quelques mots",
       "when": "Quand pourra-t-elle s’ouvrir ?",
       "custom": "Un autre jour",
-      "missingTerm": "Choisis encore un jour, au plus tôt dans une semaine",
+      "missingTerm": "Choisis un jour, au plus tôt dans une semaine",
       "predictionsHint": "À l’ouverture, tu notes ce qui s’est réalisé.",
       "predictionPlaceholder": "Dans un an…",
       "predictionLabel": "Prédiction {{index}}",
@@ -2099,7 +2099,7 @@
       "inFile_one": "Le fichier contient {{count}} lettre à toi-même.",
       "inFile_many": "Le fichier contient {{count}} lettres à toi-même.",
       "inFile_other": "Le fichier contient {{count}} lettres à toi-même.",
-      "lostUnread_one": "{{count}} lettre scellée sera perdue, tu ne l'as pas encore lue.",
+      "lostUnread_one": "{{count}} lettre scellée sera perdue, tu ne l’as pas encore lue.",
       "lostUnread_many": "{{count}} lettres scellées seront perdues, tu ne les as pas encore lues.",
       "lostUnread_other": "{{count}} lettres scellées seront perdues, tu ne les as pas encore lues.",
       "lostOpened_one": "{{count}} lettre ouverte sera perdue.",
@@ -2111,9 +2111,9 @@
       "written_one": "{{count}} lettre écrite depuis sera perdue.",
       "written_many": "{{count}} lettres écrites depuis seront perdues.",
       "written_other": "{{count}} lettres écrites depuis seront perdues.",
-      "changed_one": "{{count}} lettre ouverte ou complétée depuis reviendra à son état d'avant.",
-      "changed_many": "{{count}} lettres ouvertes ou complétées depuis reviendront à leur état d'avant.",
-      "changed_other": "{{count}} lettres ouvertes ou complétées depuis reviendront à leur état d'avant."
+      "changed_one": "{{count}} lettre ouverte ou complétée depuis reviendra à son état d’avant.",
+      "changed_many": "{{count}} lettres ouvertes ou complétées depuis reviendront à leur état d’avant.",
+      "changed_other": "{{count}} lettres ouvertes ou complétées depuis reviendront à leur état d’avant."
     },
     "notify": {
       "title": "Courrier de ta part",

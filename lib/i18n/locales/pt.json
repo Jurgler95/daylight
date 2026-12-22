@@ -1232,11 +1232,11 @@
   "privacy": {
     "title": "Privacidade",
     "intro": "O Daylight guarda tudo apenas neste aparelho.",
-    "stored": "O que é guardado: registros com humor, atividades, escalas, anotações e fotos, seus humores, atividades, grupos e escalas, atividades planejadas, pontos de virada, dias marcados, palavras ocultas e suas configurações.",
+    "stored": "O que é guardado: registros com humor, atividades, escalas, anotações e fotos, seus humores, atividades, grupos e escalas, atividades planejadas, pontos de virada, dias marcados, cartas para você, palavras ocultas e suas configurações.",
     "network": "Sem contas, sem servidores, sem estatísticas de uso, sem anúncios. O app não pede permissão de internet e não consegue enviar nada.",
     "leave": "Os dados só saem do aparelho quando você mesmo compartilha ou salva um backup ou uma exportação CSV.",
     "noCloudBackup": "O app fica de fora do backup automático do Android e da transferência para um celular novo. Assim, seus registros não vão parar na sua Conta do Google nem são copiados quando você configura um aparelho novo. O preço disso: se você desinstalar o app ou trocar de aparelho, eles somem, a menos que você tenha seu próprio backup. Depois de 60 dias sem backup, a tela Hoje avisa você.",
-    "backup": "Um backup é um arquivo sem criptografia com todos os registros, anotações e fotos. Guarde-o em um lugar de confiança.",
+    "backup": "Um backup é um arquivo sem criptografia com todos os registros, anotações, fotos e cartas para você, inclusive as lacradas. Guarde-o em um lugar de confiança.",
     "computed": "Análises e previsão são calculadas no aparelho a partir dos seus registros. Elas descrevem seus dados e não são uma afirmação médica.",
     "reminders": "Lembretes são notificações locais do aparelho: o diário nos horários que você escolher e um de manhã quando ainda falta o registro de ontem. O texto diz no máximo quantos dias sua sequência tem, ou que falta ontem, nunca nada do diário. Então quem estiver com o aparelho na mão pode ver por eles que você escreve, e com que regularidade.",
     "lockNote": "O bloqueio opcional do app usa o desbloqueio do aparelho. Enquanto ele estiver ativo, capturas de tela ficam bloqueadas.",
@@ -2065,7 +2065,7 @@
       "yes": "Sim, por favor",
       "no": "Não",
       "granted": "Certo, o Daylight vai avisar.",
-      "denied": "Então a carta vai esperar por você no dia dela como um cartão em “Hoje”. Você pode permitir as notificações nas configurações do sistema."
+      "denied": "Então a carta vai esperar por você no dia marcado como um cartão em “Hoje”. Você pode permitir as notificações nas configurações do sistema."
     },
     "letter": {
       "from": "Uma carta de {{date}}",
@@ -2124,7 +2124,7 @@
       "several_one": "Chegou {{count}} carta sua",
       "several_other": "Chegaram {{count}} cartas suas",
       "several_many": "Chegaram {{count}} cartas suas",
-      "severalBody": "Você as escreveu para si.",
+      "severalBody": "Foi você quem as escreveu.",
       "later": "Ler depois",
       "laterHint": "O cartão não volta. Você encontra suas cartas em Mais, Cápsulas do tempo.",
       "write": "Escrever uma carta para você"
