@@ -5,14 +5,14 @@ import { getDb } from '@/db';
 import { carriedScaleValues, deleteEntry, entryIdOnDate, getEntryDetails, saveEntry, turningPointLostBy } from '@/db/repositories/entries';
 import { setExperimentDays } from '@/db/repositories/experiments';
 import { isDayMarked, setDayMarked } from '@/db/repositories/markedDays';
+import { allPhotoFileNames } from '@/db/repositories/photos';
 import type { Experiment, TurningPoint } from '@/db/schema';
 import { useCatalog } from '@/lib/catalog/useCatalog';
 import { nowTime, today, type DateString } from '@/lib/dates';
 import { useToday } from '@/lib/dates/useToday';
 import { askingOn, endOnDayBefore } from '@/lib/experiments/rules';
 import { useExperimentAnswers, useExperiments } from '@/lib/experiments/useExperiments';
-import { undoPhotoNames } from '@/lib/export/undo';
-import { fileUndoStorage } from '@/lib/export/undoFile';
+import { keptPhotoNames } from '@/lib/export/undoFile';
 import { haptics } from '@/lib/haptics';
 import { filePhotoStore } from '@/lib/photos/fileStore';
 import { noteSaveForReview } from '@/lib/review/useReviewPrompt';
@@ -71,8 +71,9 @@ export interface EntryEditor {
 
 /** Files of photos that are gone from the database; failing to delete one only leaves it for the next sweep. */
 function removePhotoFiles(names: readonly string[]): void {
-  // Photos the last import's undo would bring back stay; the sweep takes them once the undo is gone.
-  const spared = undoPhotoNames(fileUndoStorage);
+  // Photos the last import's undo would bring back stay, like those of a draft; the sweep takes them
+  // later. So does a file another entry or a letter still points to (an import can bring that about).
+  const spared = new Set([...keptPhotoNames(), ...allPhotoFileNames(getDb())]);
   for (const name of names) {
     if (spared.has(name)) continue;
     try {

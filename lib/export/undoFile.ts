@@ -1,5 +1,7 @@
 import { File, Paths } from 'expo-file-system';
 
+import { capsuleDraftPhotos } from '@/lib/capsules/draft';
+import { capsuleDraftStorage } from '@/lib/capsules/draftFile';
 import { fileDraftStorage } from '@/lib/entry/draftFile';
 import { savedDraftPhotos } from '@/lib/entry/savedDrafts';
 
@@ -29,7 +31,7 @@ export const fileUndoStorage: UndoStorage = {
   },
 };
 
-/** Photo files every cleanup must leave: those of saved drafts and those an import undo would bring back. */
+/** Photo files every cleanup must leave: those of saved drafts, of entries and of letters, and those an import undo would bring back. */
 export function keptPhotoNames(): Set<string> {
-  return new Set([...savedDraftPhotos(fileDraftStorage), ...undoPhotoNames(fileUndoStorage)]);
+  return new Set([...savedDraftPhotos(fileDraftStorage), ...capsuleDraftPhotos(capsuleDraftStorage), ...undoPhotoNames(fileUndoStorage)]);
 }

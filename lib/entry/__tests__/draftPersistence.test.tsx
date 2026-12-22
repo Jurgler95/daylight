@@ -18,7 +18,10 @@ let mockDb: Database | null = null;
 jest.mock('@/db/client', () => ({ getDb: () => mockDb, DATABASE_NAME: 'test.db' }));
 jest.mock('@/lib/dates/useToday', () => ({ useToday: () => '2026-09-26' }));
 // Created inside the factory: it runs while the imports above load, before any const of this file.
-jest.mock('@/lib/entry/draftFile', () => ({ fileDraftStorage: jest.requireActual('../savedDrafts').memoryDraftStorage() }));
+jest.mock('@/lib/entry/draftFile', () => {
+  const { memoryDraftStorage } = jest.requireActual('../savedDrafts');
+  return { fileDraftStorage: memoryDraftStorage(), draftFileStorage: () => memoryDraftStorage() };
+});
 const mockStorage = jest.requireMock('@/lib/entry/draftFile').fileDraftStorage as ReturnType<typeof memoryDraftStorage>;
 
 const day = '2026-09-20' as DateString;

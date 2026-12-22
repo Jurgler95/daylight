@@ -34,6 +34,11 @@ export function isWaiting(capsule: { opened_at: string | null; open_on: string; 
   return capsuleState(capsule, today) === 'due' && !capsule.deferred;
 }
 
+/** Identity of the notification that announces a letter. */
+export function capsuleReminderKey(id: number): string {
+  return `capsule:${id}`;
+}
+
 /** The day a letter sealed today opens. */
 export function openOnOf(term: CapsuleTerm, today: DateString): DateString {
   return term.kind === 'date' ? term.date : addMonthsToDateString(today, term.months);
