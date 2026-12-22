@@ -1992,6 +1992,7 @@
     "keep": "Garder l'import",
     "run": "Annuler l'import",
     "done": "Import annulé",
+    "restored": "Ton journal est de nouveau tel qu'il était avant l'import.",
     "failed": "Échec de l'annulation",
     "offer": "Si quelque chose ne va pas, tu peux annuler l'import dans « Plus » pendant {{days}} jours.",
     "now": "Annuler",
@@ -2062,6 +2063,7 @@
     },
     "ask": {
       "question": "Daylight doit-il te prévenir quand elle arrivera ?",
+      "anyLetter": "Daylight doit-il te prévenir quand une lettre arrivera ?",
       "yes": "Oui, merci",
       "no": "Non",
       "granted": "Très bien, Daylight te préviendra.",
@@ -2093,7 +2095,8 @@
       "title": "Supprimer la lettre ?",
       "unread": "Tu ne l’as pas encore lue. Une fois supprimée, elle est perdue.",
       "read": "Une fois supprimée, elle est perdue, avec ses photos et tes réponses.",
-      "confirm": "Supprimer"
+      "confirm": "Supprimer",
+      "failed": "La lettre n’a pas pu être supprimée. Réessaie."
     },
     "import": {
       "inFile_one": "Le fichier contient {{count}} lettre à toi-même.",

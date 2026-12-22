@@ -1992,6 +1992,7 @@
     "keep": "Mantieni l'importazione",
     "run": "Annulla",
     "done": "Importazione annullata",
+    "restored": "Il tuo diario è di nuovo com'era prima dell'importazione.",
     "failed": "Annullamento non riuscito",
     "offer": "Se qualcosa non va, puoi annullare l'importazione in «Altro» per {{days}} giorni.",
     "now": "Annulla",
@@ -2062,6 +2063,7 @@
     },
     "ask": {
       "question": "Vuoi che Daylight ti avvisi quando arriva?",
+      "anyLetter": "Vuoi che Daylight ti avvisi quando arriva una lettera?",
       "yes": "Sì, grazie",
       "no": "No",
       "granted": "Bene, Daylight ti avviserà.",
@@ -2093,7 +2095,8 @@
       "title": "Eliminare la lettera?",
       "unread": "Non l’hai ancora letta. Se la elimini, è persa.",
       "read": "Se la elimini, è persa insieme a foto e risposte.",
-      "confirm": "Elimina"
+      "confirm": "Elimina",
+      "failed": "Non è stato possibile eliminare la lettera. Riprova."
     },
     "import": {
       "inFile_one": "Il file contiene {{count}} lettera per te.",

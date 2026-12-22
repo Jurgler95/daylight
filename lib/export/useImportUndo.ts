@@ -33,7 +33,7 @@ export function useImportUndo() {
       mutate(() => undoImport(getDb(), fileUndoStorage, { store: filePhotoStore, keep: keptPhotoNames() }));
       reloadSettings();
       haptics.confirm();
-      Alert.alert(t('importUndo.done'));
+      Alert.alert(t('importUndo.done'), t('importUndo.restored'));
     } catch (error) {
       Alert.alert(t('importUndo.failed'), error instanceof Error ? error.message.slice(0, 300) : String(error));
     }

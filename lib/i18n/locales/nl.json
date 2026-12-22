@@ -1892,6 +1892,7 @@
     "keep": "Import houden",
     "run": "Ongedaan maken",
     "done": "Import ongedaan gemaakt",
+    "restored": "Je dagboek is weer zoals het was vóór de import.",
     "failed": "Ongedaan maken mislukt",
     "offer": "Klopt er iets niet, dan kun je de import {{days}} dagen lang onder ‘Meer’ ongedaan maken.",
     "now": "Ongedaan maken",
@@ -1958,6 +1959,7 @@
     },
     "ask": {
       "question": "Wil je dat Daylight het laat weten als hij er is?",
+      "anyLetter": "Wil je dat Daylight het laat weten als er een brief is?",
       "yes": "Ja, graag",
       "no": "Nee",
       "granted": "Goed, Daylight laat het je weten.",
@@ -1989,7 +1991,8 @@
       "title": "Brief verwijderen?",
       "unread": "Je hebt hem nog niet gelezen. Verwijderd is hij weg.",
       "read": "Verwijderd is hij weg, met foto’s en antwoorden.",
-      "confirm": "Verwijderen"
+      "confirm": "Verwijderen",
+      "failed": "De brief kon niet worden verwijderd. Probeer het opnieuw."
     },
     "import": {
       "inFile_one": "Het bestand bevat {{count}} brief aan jezelf.",

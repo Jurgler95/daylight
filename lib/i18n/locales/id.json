@@ -1874,6 +1874,7 @@
     "keep": "Simpan impor",
     "run": "Batalkan",
     "done": "Impor dibatalkan",
+    "restored": "Jurnalmu sudah kembali seperti sebelum impor.",
     "failed": "Gagal membatalkan",
     "offer": "Jika ada yang salah, kamu bisa membatalkan impor di “Lainnya” selama {{days}} hari.",
     "now": "Batalkan",
@@ -1937,6 +1938,7 @@
     },
     "ask": {
       "question": "Mau diberi tahu Daylight saat surat ini tiba?",
+      "anyLetter": "Mau diberi tahu Daylight saat ada surat yang tiba?",
       "yes": "Ya",
       "no": "Tidak",
       "granted": "Baik, Daylight akan memberi tahu.",
@@ -1968,7 +1970,8 @@
       "title": "Hapus surat?",
       "unread": "Kamu belum membacanya. Kalau dihapus, surat ini hilang.",
       "read": "Kalau dihapus, surat ini hilang bersama foto dan jawabannya.",
-      "confirm": "Hapus"
+      "confirm": "Hapus",
+      "failed": "Surat tidak bisa dihapus. Coba lagi."
     },
     "import": {
       "inFile_other": "File ini berisi {{count}} surat untukmu.",

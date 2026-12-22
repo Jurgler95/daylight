@@ -1892,6 +1892,7 @@
     "keep": "Import behalten",
     "run": "Rückgängig machen",
     "done": "Import rückgängig gemacht",
+    "restored": "Dein Tagebuch ist wieder auf dem Stand vor dem Import.",
     "failed": "Rückgängig machen fehlgeschlagen",
     "offer": "Stimmt etwas nicht, kannst du den Import {{days}} Tage lang unter „Mehr“ rückgängig machen.",
     "now": "Rückgängig",
@@ -1958,6 +1959,7 @@
     },
     "ask": {
       "question": "Soll Daylight dir Bescheid geben, wenn er da ist?",
+      "anyLetter": "Soll Daylight dir Bescheid geben, wenn ein Brief da ist?",
       "yes": "Ja, bitte",
       "no": "Nein",
       "granted": "Gut, Daylight gibt dir Bescheid.",
@@ -1989,7 +1991,8 @@
       "title": "Brief löschen?",
       "unread": "Du hast ihn noch nicht gelesen. Gelöscht ist er weg.",
       "read": "Gelöscht ist er weg, mit Fotos und Antworten.",
-      "confirm": "Löschen"
+      "confirm": "Löschen",
+      "failed": "Der Brief ließ sich nicht löschen. Versuch es noch einmal."
     },
     "import": {
       "inFile_one": "Die Datei enthält {{count}} Brief an dich.",

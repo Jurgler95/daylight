@@ -162,6 +162,7 @@ describe('time capsules in the backup', () => {
       (p) => (p.time_capsules[0].body = { text: WORD }),
       (p) => (p.time_capsules[0].written_on = WORD),
       (p) => (p.time_capsules[0].open_on = '2020-01-01'),
+      (p) => (p.time_capsules[1].opened_at = `2026-06-02T99:99:99 ${WORD}`),
       (p) => (p.time_capsules[0].reply_to = 99),
       (p) => (p.time_capsules[1].id = p.time_capsules[0].id),
       (p) => (p.time_capsule_items[0].kind = WORD),
@@ -365,6 +366,7 @@ describe('undoing an import', () => {
     deleteAllData(db);
     seal(db, { photos: ['photo-a.jpg'] });
     seal(db, { body: 'Zweiter' });
+    updateSettings(db, { capsule_new_year_done: 2027 });
     const lost = capsulesChangedSince(db, doneAt);
     expect(lost).toEqual({ written: 2, changed: 0 });
     expect(undoLossText(i18n.t, 0, lost)).toBe('2 Briefe, die du seitdem geschrieben hast, gehen verloren.');
@@ -373,5 +375,7 @@ describe('undoing an import', () => {
     expect(readCapsuleRows(db)).toEqual({ capsules: [], items: [], photos: [] });
     expect(countRows(db).entries).toBe(1);
     expect(store.list()).toEqual(['photo-e.jpg']);
+    // The letter that settled the card of the new year is gone, so the card may come again.
+    expect(getSettings(db).capsule_new_year_done).toBeNull();
   });
 });

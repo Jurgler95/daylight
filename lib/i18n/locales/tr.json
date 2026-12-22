@@ -1892,6 +1892,7 @@
     "keep": "İçe aktarmayı koru",
     "run": "Geri al",
     "done": "İçe aktarma geri alındı",
+    "restored": "Günlüğün içe aktarmadan önceki hâline döndü.",
     "failed": "Geri alınamadı",
     "offer": "Bir şey yanlış görünüyorsa içe aktarmayı {{days}} gün boyunca “Diğer” altında geri alabilirsin.",
     "now": "Geri al",
@@ -1958,6 +1959,7 @@
     },
     "ask": {
       "question": "Geldiğinde Daylight sana haber versin mi?",
+      "anyLetter": "Bir mektup geldiğinde Daylight sana haber versin mi?",
       "yes": "Evet, lütfen",
       "no": "Hayır",
       "granted": "Tamam, Daylight sana haber verecek.",
@@ -1989,7 +1991,8 @@
       "title": "Mektup silinsin mi?",
       "unread": "Onu henüz okumadın. Silersen kaybolur.",
       "read": "Silersen fotoğrafları ve yanıtlarıyla birlikte kaybolur.",
-      "confirm": "Sil"
+      "confirm": "Sil",
+      "failed": "Mektup silinemedi. Tekrar dene."
     },
     "import": {
       "inFile_one": "Dosyada sana yazılmış {{count}} mektup var.",

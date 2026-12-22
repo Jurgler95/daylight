@@ -1992,6 +1992,7 @@
     "keep": "Manter a importação",
     "run": "Desfazer",
     "done": "Importação desfeita",
+    "restored": "Seu diário voltou a ser como era antes da importação.",
     "failed": "Não foi possível desfazer",
     "offer": "Se algo estiver errado, você pode desfazer a importação em “Mais” durante {{days}} dias.",
     "now": "Desfazer",
@@ -2062,6 +2063,7 @@
     },
     "ask": {
       "question": "Quer que o Daylight avise quando ela chegar?",
+      "anyLetter": "Quer que o Daylight avise quando uma carta chegar?",
       "yes": "Sim, por favor",
       "no": "Não",
       "granted": "Certo, o Daylight vai avisar.",
@@ -2093,7 +2095,8 @@
       "title": "Excluir a carta?",
       "unread": "Você ainda não leu esta carta. Se excluir, ela se perde.",
       "read": "Se excluir, ela se perde com as fotos e respostas.",
-      "confirm": "Excluir"
+      "confirm": "Excluir",
+      "failed": "Não foi possível excluir a carta. Tente de novo."
     },
     "import": {
       "inFile_one": "O arquivo contém {{count}} carta para você.",

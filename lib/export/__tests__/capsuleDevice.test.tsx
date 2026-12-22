@@ -234,6 +234,7 @@ it('a replace names the letters it deletes, spares the draft, and undoing brings
   await act(async () => result.current.undo());
   expect(lastAlert()[1]).toContain('1 Brief, den du seitdem geschrieben hast, geht verloren.');
   await act(async () => lastAlert()[2]!.find((button) => button.text === 'Rückgängig machen')!.onPress!());
+  expect(lastAlert()).toEqual(['Import rückgängig gemacht', 'Dein Tagebuch ist wieder auf dem Stand vor dem Import.']);
   expect(buildExport(mockDb, '1', 'X')).toEqual(before);
   await start();
   expect(photosOnDisk()).toEqual(['draft.jpg', 'sealed.jpg']);

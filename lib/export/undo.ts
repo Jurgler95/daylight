@@ -169,6 +169,11 @@ export function undoImport(db: Database, storage: UndoStorage, photos: { store?:
   applyImport(db, snapshot, 'replace', photos);
   // Health days the import added stay (they are not part of the journal), but backups carry them
   // again only if they did before.
-  updateSettings(db, { health_in_backup: info.healthInBackup });
+  updateSettings(db, {
+    health_in_backup: info.healthInBackup,
+    // A snapshot from before the time capsules does not know the field. A replace leaves it as it is
+    // here, but an undo also takes the letters sealed since, so their year is open again.
+    ...(snapshot.settings.capsule_new_year_done === undefined ? { capsule_new_year_done: null } : null),
+  });
   discardImportUndo(storage);
 }

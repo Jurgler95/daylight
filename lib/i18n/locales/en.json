@@ -1892,6 +1892,7 @@
     "keep": "Keep import",
     "run": "Undo",
     "done": "Import undone",
+    "restored": "Your journal is back to how it was before the import.",
     "failed": "Undo failed",
     "offer": "If something looks wrong, you can undo the import under “More” for {{days}} days.",
     "now": "Undo",
@@ -1958,6 +1959,7 @@
     },
     "ask": {
       "question": "Should Daylight let you know when it arrives?",
+      "anyLetter": "Should Daylight let you know when a letter arrives?",
       "yes": "Yes, please",
       "no": "No",
       "granted": "Good, Daylight will let you know.",
@@ -1989,7 +1991,8 @@
       "title": "Delete letter?",
       "unread": "You have not read it yet. Once deleted, it is gone.",
       "read": "Once deleted, it is gone, along with its photos and answers.",
-      "confirm": "Delete"
+      "confirm": "Delete",
+      "failed": "The letter could not be deleted. Please try again."
     },
     "import": {
       "inFile_one": "The file holds {{count}} letter to yourself.",

@@ -42,6 +42,8 @@ const dateString = z.string().refine((value): boolean => isDateString(value), 'Y
 const timeString = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'HH:mm erwartet');
 const name = z.string().trim().min(1);
 const isoTimestamp = z.string().min(1);
+/** Turned into a date by the app, so it has to be one. The message never names the value. */
+const readableTimestamp = isoTimestamp.refine((value) => !Number.isNaN(Date.parse(value)), 'Zeitstempel ungültig');
 const photoName = z.string().refine((value): boolean => isPhotoName(value), 'Fotoname ungültig');
 
 export const moodSchema = z.object({
@@ -151,7 +153,7 @@ export const timeCapsuleSchema = z.object({
   body: z.string(),
   written_on: dateString,
   open_on: dateString,
-  opened_at: isoTimestamp.nullable(),
+  opened_at: readableTimestamp.nullable(),
   deferred: z.boolean(),
   reply_to: id.nullable(),
   created_at: isoTimestamp,
