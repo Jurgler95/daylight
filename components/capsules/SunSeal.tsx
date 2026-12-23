@@ -1,7 +1,7 @@
 import { useId } from 'react';
-import Svg, { ClipPath, Defs, G, Path } from 'react-native-svg';
+import Svg, { Circle, ClipPath, Defs, G, LinearGradient, Path, Stop } from 'react-native-svg';
 
-import { LOGO_CENTER, RING, SPIRAL } from '@/components/ui/logoPaths';
+import { HOURS, LOGO_CENTER, RING, SPIRAL } from '@/components/ui/logoPaths';
 
 import { crackPath } from './crack';
 import { useSky } from './sky';
@@ -26,22 +26,31 @@ export function SunSeal({ size, half, part }: Props) {
   const id = `seal${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   return (
     <Svg width={size} height={size} viewBox={`${FROM} ${FROM} ${BOX} ${BOX}`} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-      {half ? (
-        <Defs>
+      <Defs>
+        {half ? (
           <ClipPath id={id}>
             <Path d={crackPath(BOX, half)} transform={toBox} />
           </ClipPath>
-        </Defs>
-      ) : null}
+        ) : null}
+        <LinearGradient id={`${id}Wax`} x1="25%" y1="0%" x2="75%" y2="100%">
+          <Stop offset="0" stopColor={sky.light} />
+          <Stop offset="0.52" stopColor={sky.sun} />
+          <Stop offset="1" stopColor={sky.sunEdge} />
+        </LinearGradient>
+      </Defs>
       <G clipPath={half ? `url(#${id})` : undefined}>
         {part === 'mark' ? null : (
           <>
             <Path d={RING.d} fill={sky.shade} fillOpacity={0.16} transform="translate(0 1.8)" />
-            <Path d={RING.d} fill={sky.sun} stroke={sky.sunEdge} strokeWidth={1.8} strokeLinejoin="round" />
+            <Path d={RING.d} fill={`url(#${id}Wax)`} stroke={sky.sunEdge} strokeWidth={1.3} strokeLinejoin="round" />
+            <Circle cx={54} cy={54} r={20.5} fill={sky.sun} stroke={sky.light} strokeWidth={1.2} />
+            {HOURS.map(({ cx, cy, r, opacity }, i) => (
+              <Circle key={i} cx={cx} cy={cy} r={r} fill={sky.sunMark} fillOpacity={opacity * 0.68} />
+            ))}
           </>
         )}
         {part === 'face' ? null : (
-          <Path d={SPIRAL.d} stroke={sky.sunMark} strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+          <Path transform="translate(54 54) scale(0.9) translate(-54 -54)" d={SPIRAL.d} stroke={sky.sunMark} strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round" fill="none" />
         )}
       </G>
     </Svg>

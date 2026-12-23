@@ -41,6 +41,23 @@ export function changesIn(release: Release, language: Language): string[] {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.9.0',
+    store: true,
+    date: '2026-12-23',
+    changes: {
+      de: ['Auf dem Umschlag deiner Zeitkapsel geht die Sonne auf und beim Versiegeln und Öffnen leuchtet das goldene Siegel kurz auf'],
+      en: ['Your time capsule envelope now shows a sunrise, and the golden seal glows briefly when you seal or open your letter'],
+      es: ['El sobre de tu cápsula del tiempo muestra un amanecer y el sello dorado brilla un instante al sellar o abrir la carta'],
+      pt: ['O envelope da sua cápsula do tempo agora traz um nascer do sol e o selo dourado brilha por um instante ao lacrar ou abrir a carta'],
+      fr: ['Un soleil levant orne l’enveloppe de ta capsule temporelle et le sceau doré s’illumine un instant quand tu scelles ou ouvres ta lettre'],
+      it: ['Sulla busta della tua capsula del tempo sorge il sole e il sigillo dorato si illumina per un istante quando sigilli o apri la lettera'],
+      nl: ['Op de envelop van je tijdcapsule komt de zon op en het gouden zegel licht even op als je de brief verzegelt of opent'],
+      pl: ['Na kopercie Twojej kapsuły czasu wschodzi słońce, a złota pieczęć rozbłyska na chwilę, gdy pieczętujesz lub otwierasz list'],
+      tr: ['Zaman kapsülünün zarfında güneş doğuyor ve mektubunu mühürlerken ya da açarken altın mühür kısa bir an parlıyor'],
+      id: ['Amplop kapsul waktumu kini bergambar matahari terbit dan segel emasnya berkilau sejenak saat kamu menyegel atau membuka surat'],
+    },
+  },
+  {
     version: '1.8.0',
     store: true,
     date: '2026-12-22',

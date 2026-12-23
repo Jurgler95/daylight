@@ -2,7 +2,7 @@
   "expo": {
     "name": "Daylight",
     "slug": "daylight",
-    "version": "1.8.0",
+    "version": "1.9.0",
     "scheme": "daylight",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -12,7 +12,7 @@
     },
     "android": {
       "package": "de.behla.daylight",
-      "versionCode": 68,
+      "versionCode": 69,
       "allowBackup": false,
       "adaptiveIcon": {
         "backgroundColor": "#11786A",

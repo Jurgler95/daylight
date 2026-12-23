@@ -2,6 +2,8 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, useWindowDimensions, View, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useDerivedValue, type SharedValue } from 'react-native-reanimated';
 
+import Svg, { Path } from 'react-native-svg';
+
 import { spacing } from '@/lib/theme';
 
 import {
@@ -111,6 +113,11 @@ export function LetterScene({ scene, kind, width, date, letter, pose, onPlaces }
   const left = useAnimatedStyle(() => half(pose.value, -1));
   const right = useAnimatedStyle(() => half(pose.value, 1));
   const light = useAnimatedStyle(() => ({ opacity: pose.value.lightOpacity, transform: [{ scale: 0.15 + 0.85 * pose.value.light }] }));
+  const rays = useAnimatedStyle(() => {
+    // Follow the existing clock so skipping the scene also skips the flash.
+    const t = kind === 'open' ? pose.value.light : pose.value.words;
+    return { opacity: 0.9 * Math.sin(Math.PI * t), transform: [{ scale: 0.72 + 0.36 * t }] };
+  });
   const day = useAnimatedStyle(() => ({ opacity: pose.value.date }));
 
   const at = sealPosition(width);
@@ -154,6 +161,20 @@ export function LetterScene({ scene, kind, width, date, letter, pose, onPlaces }
             <Glow size={lightSize} color={sky.light} opacity={1} />
           </Animated.View>
         ) : null}
+        <Animated.View style={[styles.layer, { left: middleOfSeal.x - 68, top: middleOfSeal.y - 68 }, rays]} pointerEvents="none">
+          <Svg width={136} height={136}>
+            {Array.from({ length: 12 }, (_, i) => (
+              <Path
+                key={i}
+                d={i % 3 === 0 ? 'M68 19 V5' : 'M68 19 V12'}
+                transform={`rotate(${i * 30} 68 68)`}
+                stroke={sky.sunEdge}
+                strokeWidth={2.6}
+                strokeLinecap="round"
+              />
+            ))}
+          </Svg>
+        </Animated.View>
         <Animated.View style={[styles.layer, at, seal]}>
           <SunSeal size={SEAL_SIZE} part="face" />
           <Animated.View style={[styles.layer, mark]}>
