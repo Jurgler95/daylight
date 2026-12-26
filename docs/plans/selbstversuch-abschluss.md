@@ -31,7 +31,7 @@ Wer einen Selbstversuch bis zum letzten Tag durchhält, bekommt am Tag danach ei
 
 - **Feld und Regeln:** `ended_early` (nicht leer, Vorgabe falsch), gesetzt von „Jetzt beenden“ und einem Nein, zurückgesetzt von neuen Daten. Migration mit UPDATE für den Bestand. Sicherung optional, ohne Versionssprung.
 - **Abschluss (`lib/experiments/finish.ts`):** `early`, `few` (regulär, aber kein Vergleich) oder `result`. Karte, Benachrichtigung und Seite fragen dieselbe Funktion.
-- **Benachrichtigung:** am Tag nach dem Ende, ohne Titel des Versuchs, eine je Tag. Bei einem Versuch öffnet der Tipp den Vergleich, bei mehreren Heute. „Dein Ergebnis ist da“ nur, wenn die Tage schon reichen, sonst neutral. Der Link gehört in die Signatur des Plans.
+- **Benachrichtigung:** am Tag nach dem Ende, ohne Titel des Versuchs, eine je Tag. Bei einem Versuch öffnet der Tipp den Vergleich, bei mehreren die Liste. „Dein Ergebnis ist da“ nur, wenn die Tage schon reichen, sonst neutral. Der Link gehört in die Signatur des Plans.
 - **Karte auf Heute:** farbig, Häkchen, voller Balken. Ruhig und grau nach einem Nein. Bei mehreren eine nach der anderen.
 - **Enthüllung:** rund 2,5 Sekunden, einmal, per Tipp überspringbar, bei reduzierter Bewegung sofort das letzte Bild. Beginnt erst entsperrt und im Vordergrund, erst dann gilt der Vergleich als gesehen.
 - **Texte** in zehn Sprachen, Datenschutzseite nennt die neue Benachrichtigung.
@@ -50,6 +50,7 @@ Abzeichen „Erster Selbstversuch“, Abschlussfrage „Behältst du es bei?“,
 
 ## Abweichungen beim Bau
 
-- Die Vergleichsseite zählt als „beschäftigt“ für andere Overlays, sonst könnte sich „Was ist neu“ über die Feier legen.
+- Die Vergleichsseite zählt als „beschäftigt“: Serien-Feier, Sterne und die Frage nach dem angefangenen Eintrag warten dort. Umgekehrt wartet die Feier, solange ein Blatt oder diese Frage darüberliegt.
+- Die gemeinsame Meldung für mehrere führt zur Liste statt zu Heute, weil die Karten dort nach 14 Tagen verschwinden.
 - Die Funken der Serien-Feier sind nach `components/ui/Sparks.tsx` gezogen, beide Feiern nutzen sie. An der Serie ändert sich nichts.
 - Bei reduzierter Bewegung gibt es statt der Feier-Vibration nur die kurze Bestätigung.
