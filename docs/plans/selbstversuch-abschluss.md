@@ -1,6 +1,6 @@
 # Abschluss eines Selbstversuchs
 
-Stand: 2026-12-26, Status: im Bau. Grundlage: 1.9.0 (`1a1fd49`), Branch `feature/selbstversuch-abschluss`.
+Stand: 2026-12-26, Status: gebaut, noch nicht auf einem Gerät geprüft. Grundlage: 1.9.0 (`1a1fd49`), Branch `feature/selbstversuch-abschluss`.
 
 ## Kurzfassung
 
@@ -50,4 +50,6 @@ Abzeichen „Erster Selbstversuch“, Abschlussfrage „Behältst du es bei?“,
 
 ## Abweichungen beim Bau
 
-Keine.
+- Die Vergleichsseite zählt als „beschäftigt“ für andere Overlays, sonst könnte sich „Was ist neu“ über die Feier legen.
+- Die Funken der Serien-Feier sind nach `components/ui/Sparks.tsx` gezogen, beide Feiern nutzen sie. An der Serie ändert sich nichts.
+- Bei reduzierter Bewegung gibt es statt der Feier-Vibration nur die kurze Bestätigung.
