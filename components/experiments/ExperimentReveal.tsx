@@ -9,6 +9,8 @@ import { Sparks } from '@/components/ui/Sparks';
 import { haptics } from '@/lib/haptics';
 import { radius, spacing, useTheme } from '@/lib/theme';
 
+/** The page has to be in view for this long before it starts. */
+export const REVEAL_DELAY_MS = 400;
 /** The bar fills for this long, then the sparks fly and the words appear. */
 export const FILL_MS = 1200;
 /** When the comparison may follow. */

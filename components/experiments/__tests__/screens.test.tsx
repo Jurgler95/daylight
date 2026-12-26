@@ -352,7 +352,7 @@ describe('the comparison', () => {
     expect(over.result_seen).toBe(false);
     mockParams = { id: String(over.id) };
     await render(<ExperimentDetailScreen />);
-    expect(screen.getByText(/^Im Selbstversuch lag deine Stimmung im Schnitt bei 5,0, in den 28 Tagen davor bei/)).toBeTruthy();
+    expect(await screen.findByText(/^Im Selbstversuch lag deine Stimmung im Schnitt bei 5,0, in den 28 Tagen davor bei/)).toBeTruthy();
     expect(screen.getByText(/^So große Unterschiede zwischen zwei Zeiträumen wie diesen gab es bei dir nur in .* der Fälle\.$/)).toBeTruthy();
     expect(screen.queryByText(/Vorläufig/)).toBeNull();
     expect(screen.queryByText(/Zwischenstand/)).toBeNull();

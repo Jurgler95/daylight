@@ -25,11 +25,18 @@ export function activeOverlay(waiting: Iterable<OverlayKind>): OverlayKind | nul
   return OVERLAY_PRIORITY.find((kind) => set.has(kind)) ?? null;
 }
 
+/** Whether something lies over the screens right now, so what happens on them would go unseen. */
+export function screensCovered({ waiting, dialogOpen }: { waiting: readonly OverlayKind[]; dialogOpen: boolean }): boolean {
+  return dialogOpen || activeOverlay(waiting) !== null;
+}
+
 export type ChipPulse = 'tick' | 'quiet';
 
 interface OverlayState {
   /** Kinds with something to show right now, in no particular order. */
   waiting: readonly OverlayKind[];
+  /** A native question the app put up by itself (`DraftPrompt`) lies over everything, sheets too. */
+  dialogOpen: boolean;
   /** Banner or overlay from the last save that crossed a milestone or closed a gap, until it was seen. */
   celebration: StreakCelebration | null;
   /**
@@ -39,6 +46,7 @@ interface OverlayState {
   chipPulse: ChipPulse | null;
   request: (kind: OverlayKind) => void;
   release: (kind: OverlayKind) => void;
+  setDialogOpen: (dialogOpen: boolean) => void;
   /** Every celebration pulses the chip; banner and overlay wait in `celebration` for their turn. */
   celebrate: (celebration: StreakCelebration) => void;
   clearCelebration: () => void;
@@ -53,10 +61,12 @@ interface OverlayState {
  */
 export const useOverlayStore = create<OverlayState>((set, get) => ({
   waiting: [],
+  dialogOpen: false,
   celebration: null,
   chipPulse: null,
   request: (kind) => set((s) => (s.waiting.includes(kind) ? s : { waiting: [...s.waiting, kind] })),
   release: (kind) => set((s) => (s.waiting.includes(kind) ? { waiting: s.waiting.filter((k) => k !== kind) } : s)),
+  setDialogOpen: (dialogOpen) => set({ dialogOpen }),
   celebrate: (celebration) =>
     set((s) =>
       celebrationStage(celebration) === 'pulse' ? { chipPulse: 'tick' } : { celebration, chipPulse: s.chipPulse === 'tick' ? 'tick' : 'quiet' },

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 
-import { ExperimentReveal, type RevealPhase } from '@/components/experiments/ExperimentReveal';
+import { ExperimentReveal, REVEAL_DELAY_MS, type RevealPhase } from '@/components/experiments/ExperimentReveal';
 import { ActivityLine } from '@/components/insights/ActivityLine';
 import { InsightCard } from '@/components/insights/InsightCard';
 import { LevelBar } from '@/components/insights/LevelBar';
@@ -34,6 +34,7 @@ import { haptics } from '@/lib/haptics';
 import { useLockStore } from '@/lib/lock/store';
 import { formatScaleValue } from '@/lib/scales/format';
 import { mutate, useQuery } from '@/lib/store/dataVersion';
+import { screensCovered, useOverlayStore } from '@/lib/store/overlays';
 import { spacing } from '@/lib/theme';
 import { MIN_SIDE_DAYS } from '@/lib/turning/compare';
 import { ExperimentRow } from '@/components/experiments/ExperimentRow';
@@ -58,23 +59,34 @@ function Detail({ id }: { id: number }) {
   const over = !!result && result.comparison.state === 'over';
 
   // A notification opens this page below the lock screen, and with a delayed lock even before the
-  // lock closes (`leftAt` still stands then). Only what somebody can see counts as seen.
+  // lock closes (`leftAt` still stands then). A sheet left open on "Heute" or the question about a
+  // started entry may lie over it too. Only what somebody can see counts as seen.
   const focused = useIsFocused();
-  const visible = useLockStore((s) => !s.locked && s.leftAt === null) && focused;
+  const open = useLockStore((s) => !s.locked && s.leftAt === null) && focused;
+  const covered = useOverlayStore(screensCovered);
+  const visible = open && !covered;
   const reduceMotion = useReducedMotion();
   const [phase, setPhase] = useState<RevealPhase>('waiting');
   const due = !!experiment && celebrates(experiment, today);
-  useEffect(() => {
-    if (!due || !visible || phase !== 'waiting') return;
+  const waiting = due && phase === 'waiting';
+  const start = () => {
     if (reduceMotion) haptics.confirm();
     setPhase(reduceMotion ? 'over' : 'running');
-  }, [due, visible, phase, reduceMotion]);
+  };
+  // The pause lets a sheet leave, and keeps still when closing it opens another screen.
+  useEffect(() => {
+    if (!waiting || !visible) return;
+    const timer = setTimeout(start, REVEAL_DELAY_MS);
+    return () => clearTimeout(timer);
+    // `start` depends on `reduceMotion` alone.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [waiting, visible, reduceMotion]);
 
   // Seen once it is over and opened: in an effect, and only while still unseen, or every visit
   // would write and read everything again. A celebration has begun by then, so it does not vanish
   // with the mark, and leaving the app in the middle does not bring it back.
   const unseen = over && experiment?.result_seen === false;
-  const markable = unseen && visible && (!due || phase !== 'waiting');
+  const markable = unseen && (phase !== 'waiting' || (visible && !due));
   useEffect(() => {
     if (markable && experiment) mutate(() => markExperimentSeen(getDb(), experiment.id));
   }, [markable, experiment]);
@@ -140,7 +152,7 @@ function Detail({ id }: { id: number }) {
   );
   // Waiting and running hold the comparison back; without a celebration it is there right away.
   const celebrating = phase !== 'waiting';
-  const hidden = phase === 'running' || (due && !celebrating);
+  const hidden = phase === 'running' || waiting;
   return (
     <View style={styles.fill}>
       <Screen back eyebrow={t('experiments.one')} title={experiment.title} backLabel={t('common.back')}>
@@ -151,8 +163,9 @@ function Detail({ id }: { id: number }) {
           </Animated.View>
         )}
       </Screen>
-      {phase === 'running' ? (
-        <Pressable testID="skip-reveal" style={StyleSheet.absoluteFill} onPress={() => setPhase('over')} accessible={false} importantForAccessibility="no" />
+      {/* A tap that gets here proves nothing lies over the page, so it also starts what still waits. */}
+      {phase === 'running' || (waiting && open) ? (
+        <Pressable testID="skip-reveal" style={StyleSheet.absoluteFill} onPress={waiting ? start : () => setPhase('over')} accessible={false} importantForAccessibility="no" />
       ) : null}
     </View>
   );

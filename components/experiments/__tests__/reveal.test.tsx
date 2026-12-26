@@ -8,10 +8,11 @@ import { addDaysToDateString, type DateString } from '@/lib/dates';
 import { haptics } from '@/lib/haptics';
 import { useLockStore } from '@/lib/lock/store';
 import { useDataVersion } from '@/lib/store/dataVersion';
+import { useOverlayStore } from '@/lib/store/overlays';
 import { useSettingsStore } from '@/lib/store/settingsStore';
 
 import ExperimentDetailScreen from '../../../app/experiments/[id]';
-import { FILL_MS, REVEAL_MS } from '../ExperimentReveal';
+import { FILL_MS, REVEAL_DELAY_MS, REVEAL_MS } from '../ExperimentReveal';
 
 /** The celebration on the first look at a self-experiment that reached its last day: once, seen by somebody, skippable. */
 jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
@@ -56,7 +57,9 @@ function finished({ checkIn = false, diary = true } = {}) {
 
 async function open(id: number) {
   mockParams = { id: String(id) };
-  return render(<ExperimentDetailScreen />);
+  const view = await render(<ExperimentDetailScreen />);
+  await pass(REVEAL_DELAY_MS);
+  return view;
 }
 
 beforeEach(() => {
@@ -66,6 +69,7 @@ beforeEach(() => {
   db = createTestDb();
   mockDb = db;
   useLockStore.setState({ locked: false, leftAt: null });
+  useOverlayStore.setState({ waiting: [], dialogOpen: false, celebration: null });
   useDataVersion.getState().bump();
   useSettingsStore.getState().load();
   celebrate = jest.spyOn(haptics, 'celebrate').mockImplementation(() => undefined);
@@ -148,9 +152,40 @@ describe('the first look at a finished self-experiment', () => {
     await pass(REVEAL_MS * 2);
     expect(seen(id)).toBe(false);
     await act(async () => useLockStore.setState({ leftAt: null }));
+    await pass(REVEAL_DELAY_MS);
     expect(seen(id)).toBe(true);
     await pass(REVEAL_MS);
     expect(celebrate).toHaveBeenCalledTimes(1);
+    expect(screen.getByText(COMPARISON)).toBeTruthy();
+  });
+
+  it.each([
+    ['a sheet left open on "Heute"', { waiting: ['whatsNew' as const] }, { waiting: [] }],
+    ['the question about a started entry', { dialogOpen: true }, { dialogOpen: false }],
+  ])('waits below %s and follows once it is gone', async (_, over, gone) => {
+    useOverlayStore.setState(over);
+    const { id } = finished();
+    await open(id);
+    await pass(REVEAL_MS * 2);
+    expect(seen(id)).toBe(false);
+    expect(celebrate).not.toHaveBeenCalled();
+    await act(async () => useOverlayStore.setState(gone));
+    // Answering it may lead to another screen: nothing is spent right away.
+    expect(seen(id)).toBe(false);
+    await pass(REVEAL_DELAY_MS);
+    expect(seen(id)).toBe(true);
+    await pass(REVEAL_MS);
+    expect(celebrate).toHaveBeenCalledTimes(1);
+    expect(screen.getByText(COMPARISON)).toBeTruthy();
+  });
+
+  it('starts with a tap on the page should a cover never report that it is gone', async () => {
+    useOverlayStore.setState({ dialogOpen: true });
+    const { id } = finished();
+    await open(id);
+    await act(async () => fireEvent.press(screen.getByTestId('skip-reveal', { includeHiddenElements: true })));
+    expect(seen(id)).toBe(true);
+    await pass(REVEAL_MS);
     expect(screen.getByText(COMPARISON)).toBeTruthy();
   });
 
