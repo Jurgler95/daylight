@@ -1,5 +1,6 @@
 import { capsuleReminderKey } from '@/lib/capsules/rules';
 import { addDaysToDateString, type DateString } from '@/lib/dates';
+import { announcedOn, hasEnoughDays, type FinishedSpan } from '@/lib/experiments/finish';
 import { runEndingAt } from '@/lib/streak/days';
 
 /**
@@ -20,6 +21,7 @@ import { runEndingAt } from '@/lib/streak/days';
  * that it is there, and stays away once that day has an entry.
  *
  * And `capsule`, whatever is switched on and however far ahead: a letter to oneself on the day it opens.
+ * Likewise `experiment`, the day after a self-experiment reached its last day.
  */
 
 /** Days planned ahead. Whoever does not open the app for two weeks stops being reminded. */
@@ -34,30 +36,31 @@ export const ANDROID_ALARM_LIMIT = 500;
 /** The app's URL scheme (`app.json`). A tap on a reminder opens the editor through it. */
 export const APP_SCHEME = 'daylight';
 
-/** When a letter is announced while the daily reminder is off. */
+/** When a letter or a finished self-experiment is announced while the daily reminder is off. */
 export const CAPSULE_DEFAULT_TIME = '18:00';
 
-export type ReminderKind = 'daily' | 'yesterday' | 'outlook' | 'capsule';
+export type ReminderKind = 'daily' | 'yesterday' | 'outlook' | 'capsule' | 'experiment';
 
-/** Android channels. Letters have their own, so muting the daily reminder does not mute them. */
-export type ReminderChannel = 'reminders' | 'capsules';
+/** Android channels. Letters and self-experiments have their own, so muting the daily reminder does not mute them. */
+export type ReminderChannel = 'reminders' | 'capsules' | 'experiments';
 
 export interface PlannedReminder {
   /**
    * Stable identity: `yesterday:` or `outlook:` and the day it fires, `YYYY-MM-DD`, and for the daily
    * ones `daily:YYYY-MM-DDTHH:mm`, since a day can have several. (Up to version 1.0.41 it was
    * `daily:YYYY-MM-DD`; a sync cancels every alarm the module knows, whatever its key.) A letter has
-   * `capsule:<id>` (`capsuleReminderKey`).
+   * `capsule:<id>` (`capsuleReminderKey`), finished self-experiments one `experiment:YYYY-MM-DD` for
+   * all of a day (`experimentKeyOn`).
    */
   key: string;
   kind: ReminderKind;
   date: DateString;
   hour: number;
   minute: number;
-  /** The day a tap opens a new entry for: the day itself for the daily ones, the day before in the morning; null for the outlook and for letters. */
+  /** The day a tap opens a new entry for: the day itself for the daily ones, the day before in the morning; null for the outlook, letters and self-experiments. */
   openDate: DateString | null;
   channel: ReminderChannel;
-  /** What a tap opens: a new entry for `openDate`, "Heute" for the outlook, the letter itself. */
+  /** What a tap opens: a new entry for `openDate`, "Heute" for the outlook, the letter itself, the comparison. */
   link: string;
   title: string;
   body: string;
@@ -76,6 +79,11 @@ export interface ReminderWording {
   outlook: string;
   /** "Post von dir", and the day the letter was written. Nothing else of it is known here. */
   capsule: { title: string; body: (writtenOn: DateString) => string };
+  /**
+   * A self-experiment that reached its last day, never its title, which would sit on the lock screen:
+   * `result` when there is a comparison to see, `few` without promising one, `several` on one day.
+   */
+  experiment: Record<'result' | 'few' | 'several', { title: string; body: string }>;
 }
 
 /** What the plan may know of a letter, never its content. */
@@ -87,6 +95,9 @@ export interface PlannedCapsule {
   /** "Später lesen": stays put without another word. */
   deferred?: boolean;
 }
+
+/** What the plan needs of a self-experiment; the stored row fits as it is. */
+export type PlannedExperiment = FinishedSpan & { id: number; result_seen: boolean };
 
 export interface PlanInput {
   today: DateString;
@@ -114,6 +125,8 @@ export interface PlanInput {
   entryTimes?: ReadonlyMap<string, readonly string[]>;
   /** Every letter; the plan picks those still to be announced. */
   capsules?: readonly PlannedCapsule[];
+  /** Every self-experiment; the plan picks those whose end is still to be announced. */
+  experiments?: readonly PlannedExperiment[];
   wording: ReminderWording;
 }
 
@@ -141,6 +154,16 @@ export const TODAY_LINK = `${APP_SCHEME}://today`;
 /** A letter (`app/capsule/[id].tsx`): the closed envelope, opened only by a tap in the app. */
 export function capsuleLink(id: number): string {
   return `${APP_SCHEME}://capsule/${id}`;
+}
+
+/** The comparison of a self-experiment (`app/experiments/[id].tsx`). */
+export function experimentLink(id: number): string {
+  return `${APP_SCHEME}://experiments/${id}`;
+}
+
+/** One key for every self-experiment announced on `date`. `Reminders.kt` knows the prefix. */
+export function experimentKeyOn(date: DateString): string {
+  return `experiment:${date}`;
 }
 
 /**
@@ -353,9 +376,13 @@ function outlookReminders(input: PlanInput): PlannedReminder[] {
   }));
 }
 
-/** Letters come at the latest time of the daily reminder while that is on, so in the evening rather than on the way to work. */
+/** Letters and finished self-experiments come at the latest time of the daily reminder while that is on, so in the evening rather than on the way to work. */
+function eveningTime(input: PlanInput): { hour: number; minute: number } {
+  return (input.enabled ? slotsOf(input.times).at(-1) : undefined) ?? parseTime(CAPSULE_DEFAULT_TIME)!;
+}
+
 function capsuleReminders(input: PlanInput): PlannedReminder[] {
-  const { hour, minute } = (input.enabled ? slotsOf(input.times).at(-1) : undefined) ?? parseTime(CAPSULE_DEFAULT_TIME)!;
+  const { hour, minute } = eveningTime(input);
   const ahead = hour * 60 + minute > input.nowMinutes;
   return (input.capsules ?? [])
     .filter((capsule) => capsule.opened_at === null && !capsule.deferred && (capsule.open_on > input.today || (capsule.open_on === input.today && ahead)))
@@ -373,9 +400,58 @@ function capsuleReminders(input: PlanInput): PlannedReminder[] {
     }));
 }
 
-/** The daily and morning reminders come with `enabled`; the outlook one has its own switch, letters always come. */
+/** Reached or will reach its last day, and the comparison has not been opened or put away. */
+function awaitsAnnouncement(experiment: PlannedExperiment): boolean {
+  return !experiment.result_seen && !experiment.ended_early;
+}
+
+/**
+ * One reminder a day however many end together: a single one leads to its comparison, several to
+ * their cards on "Heute". Planned weeks ahead, so it speaks of a result only once the days with
+ * entries suffice for one; every new entry plans again.
+ */
+function experimentReminders(input: PlanInput): PlannedReminder[] {
+  const { hour, minute } = eveningTime(input);
+  const ahead = hour * 60 + minute > input.nowMinutes;
+  const byDay = new Map<DateString, PlannedExperiment[]>();
+  for (const experiment of input.experiments ?? []) {
+    const date = announcedOn(experiment);
+    if (!awaitsAnnouncement(experiment) || date < input.today || (date === input.today && !ahead)) continue;
+    byDay.set(date, [...(byDay.get(date) ?? []), experiment]);
+  }
+  return [...byDay].map(([date, experiments]) => {
+    const only = experiments.length === 1 ? experiments[0]! : null;
+    const words = input.wording.experiment[only === null ? 'several' : hasEnoughDays(only, input.entryDays) ? 'result' : 'few'];
+    return {
+      key: experimentKeyOn(date),
+      kind: 'experiment',
+      date,
+      hour,
+      minute,
+      openDate: null,
+      channel: 'experiments',
+      link: only ? experimentLink(only.id) : TODAY_LINK,
+      title: words.title,
+      body: words.body,
+    };
+  });
+}
+
+/**
+ * The self-experiment notifications that may still be on screen with nothing left to see: every one
+ * of their day was opened, put away, ended early or deleted. The last `REMINDER_DAYS` days are all
+ * named, for the deleted ones, and the day of every experiment still stored.
+ */
+export function doneExperimentKeys(experiments: readonly PlannedExperiment[], today: DateString): string[] {
+  const waiting = new Set(experiments.filter(awaitsAnnouncement).map(announcedOn));
+  const days = new Set(experiments.map(announcedOn).filter((date) => date <= today));
+  for (let offset = -(REMINDER_DAYS - 1); offset <= 0; offset += 1) days.add(addDaysToDateString(today, offset));
+  return [...days].filter((date) => !waiting.has(date)).map(experimentKeyOn);
+}
+
+/** The daily and morning reminders come with `enabled`; the outlook one has its own switch, letters and self-experiments always come. */
 export function planReminders(input: PlanInput): PlannedReminder[] {
-  return [...(input.enabled ? [...dailyReminders(input), ...yesterdayReminders(input)] : []), ...outlookReminders(input), ...capsuleReminders(input)];
+  return [...(input.enabled ? [...dailyReminders(input), ...yesterdayReminders(input)] : []), ...outlookReminders(input), ...capsuleReminders(input), ...experimentReminders(input)];
 }
 
 /**
@@ -450,13 +526,14 @@ export function localTrigger(reminder: PlannedReminder): string {
 
 /**
  * Stable signature of a plan, so the device is only reprogrammed when something changed. The day
- * belongs to it, since the key of a letter does not name it, and so does the text: a streak that grew by a day has to reach the scheduled reminder. So does the time
+ * belongs to it, since the key of a letter does not name it, and so does the link, since the key of a
+ * self-experiment names only the day, and the text: a streak that grew by a day has to reach the scheduled reminder. So does the time
  * zone (`zone`, see `timeZoneKey`): the scheduled times are absolute, after a move 20:30 would
  * otherwise ring at the old zone's 20:30. And the permission: without it nothing is set, so the same
  * plan has to be set once it is granted, maybe only in the system settings.
  */
 export function planSignature(planned: readonly PlannedReminder[], zone = '', granted: boolean | null = null): string {
-  const lines = planned.map((r) => `${r.key}@${localTrigger(r)}>${r.openDate ?? ''}#${r.title}#${r.body}`).sort();
+  const lines = planned.map((r) => `${r.key}@${localTrigger(r)}>${r.openDate ?? ''}>${r.link}#${r.title}#${r.body}`).sort();
   return planned.length === 0 ? '' : [`zone:${zone}`, `permission:${granted}`, ...lines].join('\n');
 }
 

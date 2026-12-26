@@ -1241,7 +1241,7 @@
     "noCloudBackup": "L'app è esclusa dal backup automatico di Android e dal trasferimento su un nuovo telefono. Così le tue voci non finiscono nel tuo account Google e non vengono copiate quando configuri un nuovo dispositivo. Il prezzo: se disinstalli l'app o cambi dispositivo, spariscono, a meno che tu non abbia un backup tuo. Dopo 30 giorni senza backup, Oggi te lo ricorda.",
     "backup": "Un backup è un file non crittografato con tutte le voci, le note, le foto e le lettere per te, anche quelle sigillate. Conservalo in un posto di cui ti fidi.",
     "computed": "Analisi e previsione vengono calcolate sul dispositivo a partire dalle tue voci. Descrivono i tuoi dati e non sono un'indicazione medica.",
-    "reminders": "I promemoria sono notifiche locali del dispositivo: quello giornaliero agli orari che scegli, e uno la mattina se manca ancora la voce di ieri. Il loro testo dice al massimo da quanto dura la tua serie, o che manca ieri, mai contenuti del diario. Chi ha in mano il dispositivo può quindi capire che scrivi e con quale regolarità. Quando arriva una lettera per te, l'app ti avvisa quel giorno e dice solo quando l'hai scritta.",
+    "reminders": "I promemoria sono notifiche locali del dispositivo: quello giornaliero agli orari che scegli, e uno la mattina se manca ancora la voce di ieri. Il loro testo dice al massimo da quanto dura la tua serie, o che manca ieri, mai contenuti del diario. Chi ha in mano il dispositivo può quindi capire che scrivi e con quale regolarità. Quando arriva una lettera per te, l'app ti avvisa quel giorno e dice solo quando l'hai scritta. Il giorno dopo la fine di un autoesperimento ti avvisa senza dirne il titolo.",
     "lockNote": "Il blocco app opzionale usa lo sblocco del dispositivo. Finché è attivo, gli screenshot sono bloccati.",
     "deleteNote": "“Elimina tutti i dati” rimuove dal dispositivo voci, foto, attività, piani, lettere per te, dati sulla salute e impostazioni e restituisce l'accesso a Health Connect.",
     "photos": "Scegli le foto con il selettore di foto di Android. Daylight riceve solo quell'immagine, nessun accesso alla tua galleria e nessuna fotocamera. Una copia ridotta resta nella memoria privata dell'app, non nella galleria.",
@@ -1791,7 +1791,19 @@
     },
     "done": {
       "title": "“{{title}}” è finito",
-      "open": "Vedi il confronto"
+      "open": "Vedi il confronto",
+      "finished_one": "{{count}} giorno completato",
+      "finished_many": "{{count}} giorni completati",
+      "finished_other": "{{count}} giorni completati",
+      "ready": "“{{title}}” è finito, il tuo risultato ti aspetta.",
+      "ranThrough": "“{{title}}” è arrivato fino all'ultimo giorno.",
+      "early_one": "Terminato dopo {{count}} giorno. Anche questo dice qualcosa.",
+      "early_many": "Terminato dopo {{count}} giorni. Anche questo dice qualcosa.",
+      "early_other": "Terminato dopo {{count}} giorni. Anche questo dice qualcosa.",
+      "kept_one": "Hai risposto sì in {{count}} giorno",
+      "kept_many": "Hai risposto sì in {{count}} giorni",
+      "kept_other": "Hai risposto sì in {{count}} giorni",
+      "view": "Vedi"
     },
     "today": {
       "open": "Vedi risultato parziale",
@@ -1825,6 +1837,14 @@
       "none": "Nessun confronto: troppo pochi giorni con una voce.",
       "mood": "Umore prima {{before}}, nell'autoesperimento {{during}}",
       "usual": "Giorni sopra e sotto il tuo intervallo abituale: prima {{beforeAbove}} e {{beforeBelow}}, nell'autoesperimento {{duringAbove}} e {{duringBelow}}"
+    },
+    "notify": {
+      "resultTitle": "Il tuo risultato è qui",
+      "resultBody": "Il tuo autoesperimento è finito. Guarda il confronto.",
+      "fewTitle": "Il tuo autoesperimento è finito",
+      "fewBody": "È arrivato fino all'ultimo giorno.",
+      "severalTitle": "I tuoi autoesperimenti sono finiti",
+      "severalBody": "Li trovi in “Oggi”."
     }
   },
   "summary": {

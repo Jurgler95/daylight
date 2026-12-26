@@ -1241,7 +1241,7 @@
     "noCloudBackup": "L'app est exclue de la sauvegarde automatique d'Android et du transfert vers un nouveau téléphone. Tes entrées ne finissent donc pas dans ton compte Google et ne sont pas copiées quand tu configures un nouvel appareil. Le revers : si tu désinstalles l'app ou changes d'appareil, elles sont perdues si tu n'as pas ta propre sauvegarde. Après 30 jours sans sauvegarde, Aujourd'hui te le rappelle.",
     "backup": "Une sauvegarde est un fichier non chiffré avec toutes les entrées, notes, photos et lettres à toi-même, même scellées. Range-la dans un endroit de confiance.",
     "computed": "Les aperçus et la prévision sont calculés sur l'appareil à partir de tes entrées. Ils décrivent tes données et ne constituent pas un avis médical.",
-    "reminders": "Les rappels sont des notifications locales de l'appareil : le rappel quotidien aux heures que tu choisis, et un rappel le matin s'il manque encore l'entrée d'hier. Leur texte indique au plus depuis combien de temps dure ta série, ou qu'il manque hier, jamais le contenu du journal. Quiconque a l'appareil en main peut donc y voir que tu écris, et avec quelle régularité. Quand une lettre à toi-même arrive, l'app te prévient le jour venu et indique seulement quand tu l'as écrite.",
+    "reminders": "Les rappels sont des notifications locales de l'appareil : le rappel quotidien aux heures que tu choisis, et un rappel le matin s'il manque encore l'entrée d'hier. Leur texte indique au plus depuis combien de temps dure ta série, ou qu'il manque hier, jamais le contenu du journal. Quiconque a l'appareil en main peut donc y voir que tu écris, et avec quelle régularité. Quand une lettre à toi-même arrive, l'app te prévient le jour venu et indique seulement quand tu l'as écrite. Le lendemain de la fin d'une auto-expérience, elle te prévient sans en donner le titre.",
     "lockNote": "Le verrouillage facultatif utilise le déverrouillage de l'appareil. Tant qu'il est actif, les captures d'écran sont bloquées.",
     "deleteNote": "« Supprimer toutes les données » efface de l'appareil les entrées, photos, activités, activités prévues, lettres à toi-même, données de santé et réglages, et rend l'accès à Health Connect.",
     "photos": "Tu choisis les photos avec le sélecteur de photos d'Android. Daylight ne reçoit que cette image, sans accès à ta galerie ni à l'appareil photo. Une copie réduite est conservée dans l'espace privé de l'app, pas dans la galerie.",
@@ -1791,7 +1791,19 @@
     },
     "done": {
       "title": "« {{title}} » est terminée",
-      "open": "Voir la comparaison"
+      "open": "Voir la comparaison",
+      "finished_one": "{{count}} jour tenu",
+      "finished_many": "{{count}} jours tenus",
+      "finished_other": "{{count}} jours tenus",
+      "ready": "« {{title}} » est terminée, ton résultat t'attend.",
+      "ranThrough": "« {{title}} » est allée jusqu'au dernier jour.",
+      "early_one": "Arrêtée après {{count}} jour. Cela aussi dit quelque chose.",
+      "early_many": "Arrêtée après {{count}} jours. Cela aussi dit quelque chose.",
+      "early_other": "Arrêtée après {{count}} jours. Cela aussi dit quelque chose.",
+      "kept_one": "Tu as répondu oui {{count}} jour",
+      "kept_many": "Tu as répondu oui {{count}} jours",
+      "kept_other": "Tu as répondu oui {{count}} jours",
+      "view": "Voir"
     },
     "today": {
       "open": "Voir le point d'étape",
@@ -1825,6 +1837,14 @@
       "none": "Pas de comparaison : trop peu de jours avec une entrée.",
       "mood": "Humeur avant {{before}}, pendant l'auto-expérience {{during}}",
       "usual": "Jours au-dessus et au-dessous de ta plage habituelle : avant {{beforeAbove}} et {{beforeBelow}}, pendant l'auto-expérience {{duringAbove}} et {{duringBelow}}"
+    },
+    "notify": {
+      "resultTitle": "Ton résultat est là",
+      "resultBody": "Ton auto-expérience est terminée. Regarde la comparaison.",
+      "fewTitle": "Ton auto-expérience est terminée",
+      "fewBody": "Elle est allée jusqu'au dernier jour.",
+      "severalTitle": "Tes auto-expériences sont terminées",
+      "severalBody": "Tu les trouves dans « Aujourd'hui »."
     }
   },
   "summary": {

@@ -1182,7 +1182,7 @@
     "noCloudBackup": "Aplikasi ini dikecualikan dari cadangan otomatis Android dan dari pemindahan ke ponsel baru. Jadi entrimu tidak masuk ke akun Google dan tidak ikut tersalin saat kamu menyiapkan perangkat baru. Konsekuensinya: jika kamu mencopot aplikasi atau berganti perangkat, entrimu hilang kecuali kamu punya cadangan sendiri. Setelah 30 hari tanpa cadangan, Hari ini akan mengingatkanmu.",
     "backup": "Cadangan adalah file tidak terenkripsi berisi semua entri, catatan, foto, dan surat untukmu, termasuk yang tersegel. Simpan di tempat yang kamu percaya.",
     "computed": "Wawasan dan perkiraan dihitung di perangkat dari entrimu. Keduanya menggambarkan datamu dan bukan pernyataan medis.",
-    "reminders": "Pengingat adalah notifikasi lokal dari perangkat: pengingat harian pada waktu yang kamu pilih, dan satu di pagi hari jika entri kemarin masih kosong. Teksnya paling banyak menyebut berapa lama hari beruntunmu berjalan, atau bahwa kemarin masih kosong, tidak pernah isi jurnalmu. Jadi siapa pun yang memegang perangkat bisa melihat darinya bahwa kamu menulis, dan seberapa rutin. Saat surat untukmu tiba, aplikasi memberi tahu pada harinya dan hanya menyebut kapan kamu menulisnya.",
+    "reminders": "Pengingat adalah notifikasi lokal dari perangkat: pengingat harian pada waktu yang kamu pilih, dan satu di pagi hari jika entri kemarin masih kosong. Teksnya paling banyak menyebut berapa lama hari beruntunmu berjalan, atau bahwa kemarin masih kosong, tidak pernah isi jurnalmu. Jadi siapa pun yang memegang perangkat bisa melihat darinya bahwa kamu menulis, dan seberapa rutin. Saat surat untukmu tiba, aplikasi memberi tahu pada harinya dan hanya menyebut kapan kamu menulisnya. Sehari setelah eksperimen pribadi selesai, aplikasi memberi tahu tanpa menyebut judulnya.",
     "lockNote": "Kunci aplikasi yang opsional memakai buka kunci perangkat. Selama aktif, tangkapan layar diblokir.",
     "deleteNote": "Hapus semua data menghapus entri, foto, aktivitas, rencana, surat untukmu, data kesehatan, dan pengaturan dari perangkat serta melepas akses ke Health Connect.",
     "photos": "Kamu memilih foto dengan pemilih foto Android. Daylight hanya mendapat satu gambar itu, tanpa akses ke galeri dan tanpa kamera. Salinan yang diperkecil disimpan di penyimpanan pribadi aplikasi, bukan di galeri.",
@@ -1682,7 +1682,13 @@
     },
     "done": {
       "title": "\"{{title}}\" sudah selesai",
-      "open": "Lihat perbandingan"
+      "open": "Lihat perbandingan",
+      "finished_other": "{{count}} hari sudah kamu jalani",
+      "ready": "\"{{title}}\" sudah selesai, hasilmu menunggu.",
+      "ranThrough": "\"{{title}}\" berjalan sampai hari terakhir.",
+      "early_other": "Diakhiri setelah {{count}} hari. Itu pun berarti sesuatu.",
+      "kept_other": "Kamu menjawab ya pada {{count}} hari",
+      "view": "Lihat"
     },
     "today": {
       "open": "Lihat hasil sementara",
@@ -1714,6 +1720,14 @@
       "none": "Tidak ada perbandingan: hari dengan entri terlalu sedikit.",
       "mood": "Suasana hati sebelum {{before}}, dalam eksperimen pribadi {{during}}",
       "usual": "Hari di atas dan di bawah rentang biasamu: sebelum {{beforeAbove}} dan {{beforeBelow}}, dalam eksperimen pribadi {{duringAbove}} dan {{duringBelow}}"
+    },
+    "notify": {
+      "resultTitle": "Hasilmu sudah ada",
+      "resultBody": "Eksperimen pribadimu sudah selesai. Lihat perbandingannya.",
+      "fewTitle": "Eksperimen pribadimu sudah selesai",
+      "fewBody": "Berjalan sampai hari terakhir.",
+      "severalTitle": "Eksperimen pribadimu sudah selesai semua",
+      "severalBody": "Kamu bisa menemukannya di \"Hari ini\"."
     }
   },
   "summary": {

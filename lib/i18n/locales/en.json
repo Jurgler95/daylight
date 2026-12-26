@@ -1188,7 +1188,7 @@
     "noCloudBackup": "The app is excluded from the automatic Android backup and from transfers to a new phone. So your entries neither end up in your Google account nor get copied when you set up a new device. The price: if you uninstall or switch devices, they are gone unless you have your own backup. After 30 days without a backup, Today reminds you.",
     "backup": "A backup is an unencrypted file with all entries, notes, photos and letters to yourself, sealed ones included. Keep it in a place you trust.",
     "computed": "Insights and outlook are calculated on the device from your entries. They describe your data and are not a medical statement.",
-    "reminders": "Reminders are local notifications of the device: the daily one at the times you choose, and one in the morning when yesterday is still missing an entry. Their text names at most how long your streak runs, or that yesterday is missing, never anything from the journal. So whoever holds the device can tell from them that, and how regularly, you write. When a letter to yourself arrives, the app tells you on its day and names only when you wrote it.",
+    "reminders": "Reminders are local notifications of the device: the daily one at the times you choose, and one in the morning when yesterday is still missing an entry. Their text names at most how long your streak runs, or that yesterday is missing, never anything from the journal. So whoever holds the device can tell from them that, and how regularly, you write. When a letter to yourself arrives, the app tells you on its day and names only when you wrote it. The day after a self-experiment ends, it lets you know without naming its title.",
     "lockNote": "The optional app lock uses the device's unlock. While it is on, screenshots are blocked.",
     "deleteNote": "Delete all data removes entries, photos, activities, plans, letters to yourself, health data and settings from the device and gives back access to Health Connect.",
     "photos": "You pick photos with the Android photo picker. Daylight only gets that one image, no access to your gallery and no camera. A reduced copy is kept in the app's private storage, not in the gallery.",
@@ -1699,7 +1699,16 @@
     },
     "done": {
       "title": "\"{{title}}\" is over",
-      "open": "See the comparison"
+      "open": "See the comparison",
+      "finished_one": "You kept it up for {{count}} day",
+      "finished_other": "You kept it up for {{count}} days",
+      "ready": "\"{{title}}\" is finished, your result is waiting.",
+      "ranThrough": "\"{{title}}\" ran to its last day.",
+      "early_one": "Ended after {{count}} day. That tells you something too.",
+      "early_other": "Ended after {{count}} days. That tells you something too.",
+      "kept_one": "Answered yes on {{count}} day",
+      "kept_other": "Answered yes on {{count}} days",
+      "view": "Take a look"
     },
     "today": {
       "open": "See interim result",
@@ -1732,6 +1741,14 @@
       "none": "No comparison: too few days with an entry.",
       "mood": "Mood before {{before}}, in the self-experiment {{during}}",
       "usual": "Days above and below your usual range: before {{beforeAbove}} and {{beforeBelow}}, in the self-experiment {{duringAbove}} and {{duringBelow}}"
+    },
+    "notify": {
+      "resultTitle": "Your result is here",
+      "resultBody": "Your self-experiment is finished. See the comparison.",
+      "fewTitle": "Your self-experiment is finished",
+      "fewBody": "It ran to its last day.",
+      "severalTitle": "Your self-experiments are finished",
+      "severalBody": "You will find them on \"Today\"."
     }
   },
   "summary": {

@@ -8,6 +8,7 @@ import { useCapsules } from '@/lib/capsules/useCapsules';
 import { useCatalog } from '@/lib/catalog/useCatalog';
 import { addDaysToDateString, formatDayMonthYear } from '@/lib/dates';
 import { useToday } from '@/lib/dates/useToday';
+import { useExperiments } from '@/lib/experiments/useExperiments';
 import { iconFont, iconGlyphs } from '@/lib/icons/font';
 import { formatCount } from '@/lib/insights';
 import { useQuery } from '@/lib/store/dataVersion';
@@ -18,7 +19,7 @@ import { useStreaksEnabled } from '@/lib/streak/enabled';
 import { cancelAll, dismissReminders, hasPermission, setReminderMoods, syncReminders } from './client';
 import { buildReminderMoods } from './moods';
 import { useNotificationPermission } from './permission';
-import { dailyKeysOfTimes, doneReminderKeys, goneCapsuleKeys, planReminders, planSignature, timeZoneKey, type PlannedReminder, type ReminderWording } from './plan';
+import { dailyKeysOfTimes, doneExperimentKeys, doneReminderKeys, goneCapsuleKeys, planReminders, planSignature, timeZoneKey, type PlannedReminder, type ReminderWording } from './plan';
 import { createSerialQueue } from './serial';
 import { DEFAULT_REMINDER_TIME, reminderTimesOr } from './times';
 
@@ -32,8 +33,8 @@ function minutesNow(): number {
 /**
  * Keeps the device's scheduled reminders in sync with the settings and with the entries: the
  * daily ones stay away once their part of the day has an entry unless they should always come, the morning one follows a missing yesterday, and both name
- * the streak in their next occurrence. Letters to oneself are announced on the day they open, whatever
- * is switched on. Mounted once in the root layout. Never asks for permission
+ * the streak in their next occurrence. Letters to oneself are announced on the day they open, and
+ * a self-experiment the day after its last one, whatever is switched on. Mounted once in the root layout. Never asks for permission
  * by itself, but looks at every return to the app whether it was granted meanwhile.
  */
 export function useReminderSync(): void {
@@ -58,6 +59,7 @@ export function useReminderSync(): void {
   // that went away again that evening sends nothing the morning after.
   const stored = useQuery(() => listTomorrowSnapshots(getDb(), addDaysToDateString(today, -1)), [today]);
   const capsules = useCapsules();
+  const experiments = useExperiments();
   const granted = useNotificationPermission((s) => s.granted);
   const catalog = useCatalog();
   const moods = useMemo(() => buildReminderMoods(catalog.moods, iconGlyphs(), iconFont()), [catalog.moods]);
@@ -84,6 +86,11 @@ export function useReminderSync(): void {
       yesterday: (n) => (n === null || !streaksOn ? t('notify.yesterday') : t('notify.yesterdayStreak', { count: n, value: formatCount(n) })),
       outlook: t('notify.outlook'),
       capsule: { title: t('capsules.notify.title'), body: (writtenOn) => t('capsules.notify.body', { date: formatDayMonthYear(writtenOn) }) },
+      experiment: {
+        result: { title: t('experiments.notify.resultTitle'), body: t('experiments.notify.resultBody') },
+        few: { title: t('experiments.notify.fewTitle'), body: t('experiments.notify.fewBody') },
+        several: { title: t('experiments.notify.severalTitle'), body: t('experiments.notify.severalBody') },
+      },
     }),
     // The language too: a switch rewrites the reminders in the new language.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -91,13 +98,16 @@ export function useReminderSync(): void {
   );
 
   const plan = useMemo<PlannedReminder[]>(
-    () => planReminders({ today, nowMinutes: minutesNow(), enabled, times, always, yesterdayEnabled, yesterdayTime, outlook, entryDays, entryTimes, capsules, wording }),
+    () => planReminders({ today, nowMinutes: minutesNow(), enabled, times, always, yesterdayEnabled, yesterdayTime, outlook, entryDays, entryTimes, capsules, experiments, wording }),
     // `tick` re-plans after the app was in the background: the time of day may have passed.
-    [today, enabled, times, always, yesterdayEnabled, yesterdayTime, outlook, entryDays, entryTimes, capsules, wording, tick],
+    [today, enabled, times, always, yesterdayEnabled, yesterdayTime, outlook, entryDays, entryTimes, capsules, experiments, wording, tick],
   );
   // Read on every render: a return to the app after a change of time zone sets the times again.
   const signature = planSignature(plan, timeZoneKey(), granted);
-  const done = useMemo(() => doneReminderKeys(entryDays, today, { times, entryTimes, written }, capsules), [entryDays, today, times, entryTimes, written, capsules]);
+  const done = useMemo(
+    () => [...doneReminderKeys(entryDays, today, { times, entryTimes, written }, capsules), ...doneExperimentKeys(experiments, today)],
+    [entryDays, today, times, entryTimes, written, capsules, experiments],
+  );
   const doneSignature = done.join('|');
 
   // The mood buttons show the moods as they are when a reminder fires: renamed, archived or new ones
@@ -139,7 +149,7 @@ export function useReminderSync(): void {
       }
       // Not read yet: this runs again once it is, the signature holds it.
       if (granted === null || !(await hasPermission()) || cancelled) return;
-      await syncReminders(plan, { reminders: t('notify.channel'), capsules: t('capsules.notify.channel') });
+      await syncReminders(plan, { reminders: t('notify.channel'), capsules: t('capsules.notify.channel'), experiments: t('experiments.title') });
     }).catch((error: unknown) => {
       // A device that refuses to schedule must not take the app down with it.
       console.warn('Erinnerungen konnten nicht gestellt werden', error);

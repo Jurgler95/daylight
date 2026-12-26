@@ -1241,7 +1241,7 @@
     "noCloudBackup": "O app fica de fora do backup automático do Android e da transferência para um celular novo. Assim, seus registros não vão parar na sua Conta do Google nem são copiados quando você configura um aparelho novo. O preço disso: se você desinstalar o app ou trocar de aparelho, eles somem, a menos que você tenha seu próprio backup. Depois de 30 dias sem backup, a tela Hoje avisa você.",
     "backup": "Um backup é um arquivo sem criptografia com todos os registros, anotações, fotos e cartas para você, inclusive as lacradas. Guarde-o em um lugar de confiança.",
     "computed": "Análises e previsão são calculadas no aparelho a partir dos seus registros. Elas descrevem seus dados e não são uma afirmação médica.",
-    "reminders": "Lembretes são notificações locais do aparelho: o diário nos horários que você escolher e um de manhã quando ainda falta o registro de ontem. O texto diz no máximo quantos dias sua sequência tem, ou que falta ontem, nunca nada do diário. Então quem estiver com o aparelho na mão pode ver por eles que você escreve, e com que regularidade. Quando chega uma carta para você, o app avisa no dia dela e diz apenas quando você a escreveu.",
+    "reminders": "Lembretes são notificações locais do aparelho: o diário nos horários que você escolher e um de manhã quando ainda falta o registro de ontem. O texto diz no máximo quantos dias sua sequência tem, ou que falta ontem, nunca nada do diário. Então quem estiver com o aparelho na mão pode ver por eles que você escreve, e com que regularidade. Quando chega uma carta para você, o app avisa no dia dela e diz apenas quando você a escreveu. No dia seguinte ao fim de um autoexperimento, ele avisa sem dizer o título.",
     "lockNote": "O bloqueio opcional do app usa o desbloqueio do aparelho. Enquanto ele estiver ativo, capturas de tela ficam bloqueadas.",
     "deleteNote": "Apagar todos os dados remove registros, fotos, atividades, planos, cartas para você, dados de saúde e configurações do aparelho e devolve o acesso ao Health Connect.",
     "photos": "Você escolhe as fotos pelo seletor de fotos do Android. O Daylight recebe só aquela imagem, sem acesso à sua galeria e sem câmera. Uma cópia reduzida fica no armazenamento privado do app, não na galeria.",
@@ -1791,7 +1791,19 @@
     },
     "done": {
       "title": "“{{title}}” terminou",
-      "open": "Ver a comparação"
+      "open": "Ver a comparação",
+      "finished_one": "{{count}} dia concluído",
+      "finished_many": "{{count}} dias concluídos",
+      "finished_other": "{{count}} dias concluídos",
+      "ready": "“{{title}}” terminou, seu resultado está esperando.",
+      "ranThrough": "“{{title}}” foi até o último dia.",
+      "early_one": "Encerrado depois de {{count}} dia. Isso também diz alguma coisa.",
+      "early_many": "Encerrado depois de {{count}} dias. Isso também diz alguma coisa.",
+      "early_other": "Encerrado depois de {{count}} dias. Isso também diz alguma coisa.",
+      "kept_one": "Você respondeu sim em {{count}} dia",
+      "kept_many": "Você respondeu sim em {{count}} dias",
+      "kept_other": "Você respondeu sim em {{count}} dias",
+      "view": "Ver"
     },
     "today": {
       "open": "Ver resultado parcial",
@@ -1825,6 +1837,14 @@
       "none": "Sem comparação: poucos dias com registro.",
       "mood": "Humor antes {{before}}, no autoexperimento {{during}}",
       "usual": "Dias acima e abaixo da sua faixa habitual: antes {{beforeAbove}} e {{beforeBelow}}, no autoexperimento {{duringAbove}} e {{duringBelow}}"
+    },
+    "notify": {
+      "resultTitle": "Seu resultado chegou",
+      "resultBody": "Seu autoexperimento terminou. Veja a comparação.",
+      "fewTitle": "Seu autoexperimento terminou",
+      "fewBody": "Ele foi até o último dia.",
+      "severalTitle": "Seus autoexperimentos terminaram",
+      "severalBody": "Você os encontra em “Hoje”."
     }
   },
   "summary": {

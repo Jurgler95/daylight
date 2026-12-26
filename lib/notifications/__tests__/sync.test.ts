@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react-native';
 import { AppState } from 'react-native';
 
 import '@/lib/i18n';
-import { createEntry, deferCapsule, deleteCapsule, listMoods, openCapsule, sealCapsule, updateSettings } from '@/db/repositories';
+import { createEntry, createExperiment, deferCapsule, deleteExperiment, endExperiment, markExperimentSeen, setExperimentDays, updateExperiment, deleteCapsule, listMoods, openCapsule, sealCapsule, updateSettings } from '@/db/repositories';
 import { createTestDb } from '@/db/testDb';
 import type { Database } from '@/db/types';
 import { addDaysToDateString, type DateString } from '@/lib/dates';
@@ -105,6 +105,74 @@ describe('daily reminders without letters', () => {
   });
 });
 
+describe('self-experiments', () => {
+  const add = (title = WORD) => createExperiment(mockDb, { title, start_date: day(-20), days: 28, check_in: true }, TODAY);
+  /** The last plan handed to the device. */
+  const latest = async () => {
+    mockReminders.schedule.mockClear();
+    await refresh();
+    return keys();
+  };
+
+  it('are announced without the daily reminder, on their own channel, and never by their title', async () => {
+    const { id } = add();
+    await start();
+    expect(mockReminders.createChannel.mock.calls).toEqual([['experiments', 'Selbstversuche']]);
+    expect(scheduled()).toEqual([
+      [
+        `experiment:${day(8)}`,
+        new Date(2026, 11, 17, 18, 0).getTime(),
+        'experiments',
+        'Dein Selbstversuch ist fertig',
+        'Er ist bis zum letzten Tag gelaufen.',
+        `daylight://experiments/${id}`,
+        `${day(8)}T18:00`,
+        null,
+      ],
+    ]);
+    expect(JSON.stringify(scheduled())).not.toContain(WORD);
+  });
+
+  it('follow new dates and an entry that makes the comparison possible', async () => {
+    const { id } = add();
+    for (let i = 21; i <= 27; i += 1) createEntry(mockDb, { date: day(-i), time: '20:00', mood_id: listMoods(mockDb)[0]!.id });
+    for (let i = 1; i <= 6; i += 1) createEntry(mockDb, { date: day(-i), time: '20:00', mood_id: listMoods(mockDb)[0]!.id });
+    await start();
+    expect(scheduled()[0]![3]).toBe('Dein Selbstversuch ist fertig');
+    createEntry(mockDb, { date: TODAY, time: '11:00', mood_id: listMoods(mockDb)[0]!.id });
+    await latest();
+    expect(scheduled()[0]![3]).toBe('Dein Ergebnis ist da');
+    updateExperiment(mockDb, id, { dates: { start_date: day(-20), days: 42 } }, TODAY);
+    expect(await latest()).toEqual([`experiment:${day(22)}`]);
+  });
+
+  it.each([
+    ['a "no"', (id: number) => setExperimentDays(mockDb, TODAY, { [id]: false }, TODAY)],
+    ['"Jetzt beenden"', (id: number) => void endExperiment(mockDb, id, TODAY)],
+    ['deleting it', (id: number) => deleteExperiment(mockDb, id)],
+    ['a look at the comparison', (id: number) => markExperimentSeen(mockDb, id)],
+  ])('are cancelled by %s', async (_, stop) => {
+    const { id } = add();
+    await start();
+    expect(keys()).toHaveLength(1);
+    mockReminders.cancelAll.mockClear();
+    stop(id);
+    expect(await latest()).toEqual([]);
+    expect(mockReminders.cancelAll).toHaveBeenCalledTimes(1);
+  });
+
+  it('need the permission, and never ask for it', async () => {
+    mockGranted = false;
+    add();
+    await start();
+    expect(mockReminders.schedule).not.toHaveBeenCalled();
+    expect(mockReminders.requestPermission).not.toHaveBeenCalled();
+    mockGranted = true;
+    await comeBack();
+    expect(keys()).toEqual([`experiment:${day(8)}`]);
+  });
+});
+
 describe('letters', () => {
   it('are set without the daily reminder, on their own channel only, and say nothing of what is in them', async () => {
     const { id } = seal(day(0), day(365));
@@ -170,7 +238,7 @@ describe('letters', () => {
     expect(mockReminders.cancelAll).toHaveBeenCalledTimes(1);
     expect(mockReminders.schedule).not.toHaveBeenCalled();
     const dismissed = mockReminders.dismiss.mock.calls.map(([gone]) => gone);
-    expect(dismissed).toContainEqual([`capsule:${opened!.id}`, `capsule:${deferred!.id}`]);
+    expect(dismissed).toContainEqual(expect.arrayContaining([`capsule:${opened!.id}`, `capsule:${deferred!.id}`]));
     expect(dismissed).toContainEqual([`capsule:${deleted!.id}`]);
   });
 

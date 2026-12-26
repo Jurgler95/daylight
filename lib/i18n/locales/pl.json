@@ -1294,7 +1294,7 @@
     "noCloudBackup": "Aplikacja jest wyłączona z automatycznej kopii zapasowej Androida i z przenoszenia na nowy telefon. Twoje wpisy nie trafiają więc na konto Google ani nie są kopiowane przy konfiguracji nowego urządzenia. Cena: po odinstalowaniu lub zmianie urządzenia znikną, jeśli nie masz własnej kopii zapasowej. Po 30 dniach bez kopii zapasowej zakładka Dziś Ci o tym przypomni.",
     "backup": "Kopia zapasowa to niezaszyfrowany plik ze wszystkimi wpisami, notatkami, zdjęciami i listami do siebie, także zapieczętowanymi. Przechowuj ją w miejscu, któremu ufasz.",
     "computed": "Wgląd i prognoza są obliczane na urządzeniu z Twoich wpisów. Opisują Twoje dane i nie są stwierdzeniem medycznym.",
-    "reminders": "Przypomnienia to lokalne powiadomienia urządzenia: codzienne o wybranych przez Ciebie godzinach i jedno rano, gdy brakuje wczorajszego wpisu. Ich tekst podaje najwyżej długość Twojej serii albo to, że brakuje wczoraj, nigdy nic z dziennika. Kto ma urządzenie w ręku, może więc z nich wywnioskować, że piszesz i jak regularnie. Gdy przychodzi list do Ciebie, aplikacja powiadamia o tym w jego dniu i podaje tylko, kiedy został napisany.",
+    "reminders": "Przypomnienia to lokalne powiadomienia urządzenia: codzienne o wybranych przez Ciebie godzinach i jedno rano, gdy brakuje wczorajszego wpisu. Ich tekst podaje najwyżej długość Twojej serii albo to, że brakuje wczoraj, nigdy nic z dziennika. Kto ma urządzenie w ręku, może więc z nich wywnioskować, że piszesz i jak regularnie. Gdy przychodzi list do Ciebie, aplikacja powiadamia o tym w jego dniu i podaje tylko, kiedy został napisany. Dzień po zakończeniu eksperymentu na sobie daje znać, nie podając jego tytułu.",
     "lockNote": "Opcjonalna blokada aplikacji korzysta z odblokowania urządzenia. Gdy jest włączona, zrzuty ekranu są zablokowane.",
     "deleteNote": "Usuń wszystkie dane usuwa z urządzenia wpisy, zdjęcia, aktywności, plany, listy do Ciebie, dane o zdrowiu i ustawienia oraz oddaje dostęp do Health Connect.",
     "photos": "Zdjęcia wybierasz za pomocą selektora zdjęć Androida. Daylight dostaje tylko ten jeden obraz, bez dostępu do galerii i bez aparatu. Pomniejszona kopia jest przechowywana w prywatnej pamięci aplikacji, nie w galerii.",
@@ -1883,7 +1883,22 @@
     },
     "done": {
       "title": "Koniec: „{{title}}”",
-      "open": "Zobacz porównanie"
+      "open": "Zobacz porównanie",
+      "finished_one": "{{count}} dzień za Tobą",
+      "finished_few": "{{count}} dni za Tobą",
+      "finished_many": "{{count}} dni za Tobą",
+      "finished_other": "{{count}} dnia za Tobą",
+      "ready": "Koniec: „{{title}}”. Twój wynik czeka.",
+      "ranThrough": "Ostatni dzień za Tobą: „{{title}}”.",
+      "early_one": "Zakończono po {{count}} dniu. To też coś mówi.",
+      "early_few": "Zakończono po {{count}} dniach. To też coś mówi.",
+      "early_many": "Zakończono po {{count}} dniach. To też coś mówi.",
+      "early_other": "Zakończono po {{count}} dnia. To też coś mówi.",
+      "kept_one": "Odpowiedź „tak” w {{count}} dniu",
+      "kept_few": "Odpowiedź „tak” w {{count}} dniach",
+      "kept_many": "Odpowiedź „tak” w {{count}} dniach",
+      "kept_other": "Odpowiedź „tak” w {{count}} dnia",
+      "view": "Zobacz"
     },
     "today": {
       "open": "Zobacz stan pośredni",
@@ -1918,6 +1933,14 @@
       "none": "Brak porównania: za mało dni z wpisem.",
       "mood": "Nastrój przed {{before}}, w eksperymencie na sobie {{during}}",
       "usual": "Dni powyżej i poniżej Twojego zwykłego zakresu: przed {{beforeAbove}} i {{beforeBelow}}, w eksperymencie na sobie {{duringAbove}} i {{duringBelow}}"
+    },
+    "notify": {
+      "resultTitle": "Twój wynik już jest",
+      "resultBody": "Twój eksperyment na sobie dobiegł końca. Zobacz porównanie.",
+      "fewTitle": "Twój eksperyment na sobie dobiegł końca",
+      "fewBody": "Trwał do ostatniego dnia.",
+      "severalTitle": "Twoje eksperymenty na sobie dobiegły końca",
+      "severalBody": "Znajdziesz je na ekranie „Dziś”."
     }
   },
   "summary": {

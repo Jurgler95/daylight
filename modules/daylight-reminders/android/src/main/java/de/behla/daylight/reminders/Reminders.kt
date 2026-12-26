@@ -24,7 +24,7 @@ import java.time.ZonedDateTime
 /**
  * Local reminders without Firebase. Replaces the part of expo-notifications Daylight used and
  * copies its behaviour: an inexact alarm unless exact alarms are allowed, pending reminders kept in
- * SharedPreferences and set again after a reboot or an update, past ones dropped except letters, the notification
+ * SharedPreferences and set again after a reboot or an update, past ones dropped except those that come only once, the notification
  * silent while the app is in the foreground, a tap opening the app (at the reminder's link, if any).
  * Unlike expo-notifications a reminder keeps its wall-clock time when the time zone changes.
  */
@@ -116,8 +116,8 @@ internal data class LocalTrigger(val date: String, val hour: Int, val minute: In
 internal object Reminders {
   private const val TAG = "DaylightReminders"
   private const val PREFS = "daylight_reminders"
-  /** Letters to oneself, `capsuleReminderKey` in JS. */
-  private const val CAPSULE_PREFIX = "capsule:"
+  /** Letters to oneself (`capsuleReminderKey` in JS) and finished self-experiments (`experimentKeyOn`): both come only once. */
+  private val ONCE_PREFIXES = listOf("capsule:", "experiment:")
   const val ACTION_FIRE = "de.behla.daylight.reminders.FIRE"
   /** Notifications are told apart by their tag (the reminder id), so the numeric id is always the same. */
   const val NOTIFICATION_ID = 0
@@ -159,7 +159,7 @@ internal object Reminders {
    * After a reboot or an update the system has forgotten every alarm. After a change of time zone
    * or of the clock the alarms are still there, but at the old absolute time, so each `at` is
    * worked out again from the stored wall-clock time. One that has passed meanwhile is dropped, except
-   * for a letter: its notification comes once in a year or more, so it is shown late rather than never.
+   * for a letter or a finished self-experiment: those come only once, so they are shown late rather than never.
    * What is still stored was neither shown (`fire` removes it) nor opened (a sync clears it).
    */
   fun restore(context: Context) {
@@ -172,7 +172,7 @@ internal object Reminders {
         val moved = reminder.inCurrentZone()
         val missed = moved.at <= System.currentTimeMillis()
         if (missed) alarmManager(context).cancel(fireIntent(context, id))
-        if (missed && id.startsWith(CAPSULE_PREFIX)) fire(context, id) else schedule(context, moved)
+        if (missed && ONCE_PREFIXES.any { id.startsWith(it) }) fire(context, id) else schedule(context, moved)
       }
     }
   }

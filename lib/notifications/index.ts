@@ -19,6 +19,7 @@ export {
   REMINDER_DAYS,
   timeZoneKey,
   type PlannedCapsule,
+  type PlannedExperiment,
   type PlannedReminder,
   type ReminderChannel,
   type ReminderKind,

@@ -1188,7 +1188,7 @@
     "noCloudBackup": "Uygulama, otomatik Android yedeğinin ve yeni telefona aktarımın dışında tutulur. Böylece kayıtların ne Google hesabına gider ne de yeni bir cihaz kurarken kopyalanır. Bunun bedeli: uygulamayı kaldırırsan ya da cihaz değiştirirsen, kendi yedeğin yoksa kayıtlar kaybolur. 30 gün yedeksiz geçince “Bugün” ekranı sana hatırlatır.",
     "backup": "Yedek, tüm kayıtları, notları, fotoğrafları ve mühürlü olanlar dahil kendine yazdığın mektupları içeren şifrelenmemiş bir dosyadır. Güvendiğin bir yerde sakla.",
     "computed": "İçgörüler ve öngörü, kayıtlarından cihazda hesaplanır. Verilerini betimler, tıbbi bir değerlendirme değildir.",
-    "reminders": "Hatırlatıcılar cihazın yerel bildirimleridir: günlük olanı seçtiğin saatlerde gelir, dünün kaydı eksikse bir tane de sabah. Metinleri en fazla serinin ne kadar sürdüğünü ya da dünün eksik olduğunu söyler, günlükten asla bir şey göstermez. Yine de cihazı elinde tutan biri bunlardan günlük tuttuğunu ve ne kadar düzenli yazdığını anlayabilir. Sana yazılmış bir mektup geldiğinde uygulama o gün haber verir ve yalnızca ne zaman yazdığını söyler.",
+    "reminders": "Hatırlatıcılar cihazın yerel bildirimleridir: günlük olanı seçtiğin saatlerde gelir, dünün kaydı eksikse bir tane de sabah. Metinleri en fazla serinin ne kadar sürdüğünü ya da dünün eksik olduğunu söyler, günlükten asla bir şey göstermez. Yine de cihazı elinde tutan biri bunlardan günlük tuttuğunu ve ne kadar düzenli yazdığını anlayabilir. Sana yazılmış bir mektup geldiğinde uygulama o gün haber verir ve yalnızca ne zaman yazdığını söyler. Bir kişisel deney bittikten sonraki gün, başlığını söylemeden haber verir.",
     "lockNote": "İsteğe bağlı uygulama kilidi cihazın kendi kilit açma yöntemini kullanır. Etkinken ekran görüntüleri engellenir.",
     "deleteNote": "“Tüm verileri sil” kayıtları, fotoğrafları, aktiviteleri, planları, kendine yazdığın mektupları, sağlık verilerini ve ayarları cihazdan kaldırır ve Health Connect erişimini geri verir.",
     "photos": "Fotoğrafları Android fotoğraf seçicisiyle seçersin. Daylight yalnızca o tek görseli alır, galerine ve kameraya erişimi yoktur. Küçültülmüş bir kopya galeride değil, uygulamanın özel depolama alanında saklanır.",
@@ -1699,7 +1699,16 @@
     },
     "done": {
       "title": "“{{title}}” bitti",
-      "open": "Karşılaştırmayı gör"
+      "open": "Karşılaştırmayı gör",
+      "finished_one": "{{count}} gün tamamlandı",
+      "finished_other": "{{count}} gün tamamlandı",
+      "ready": "“{{title}}” bitti, sonucun seni bekliyor.",
+      "ranThrough": "“{{title}}” son güne kadar sürdü.",
+      "early_one": "{{count}} gün sonra bitirildi. Bu da bir şey söylüyor.",
+      "early_other": "{{count}} gün sonra bitirildi. Bu da bir şey söylüyor.",
+      "kept_one": "{{count}} gün evet cevabı verdin",
+      "kept_other": "{{count}} gün evet cevabı verdin",
+      "view": "Göz at"
     },
     "today": {
       "open": "Ara durumu gör",
@@ -1732,6 +1741,14 @@
       "none": "Karşılaştırma yok: kayıtlı gün çok az.",
       "mood": "Ruh hâli önce {{before}}, kişisel deneyde {{during}}",
       "usual": "Olağan aralığının üstündeki ve altındaki günler: önce {{beforeAbove}} ve {{beforeBelow}}, kişisel deneyde {{duringAbove}} ve {{duringBelow}}"
+    },
+    "notify": {
+      "resultTitle": "Sonucun hazır",
+      "resultBody": "Kişisel deneyin bitti. Karşılaştırmaya göz at.",
+      "fewTitle": "Kişisel deneyin bitti",
+      "fewBody": "Son güne kadar sürdü.",
+      "severalTitle": "Kişisel deneylerin bitti",
+      "severalBody": "Onları “Bugün” ekranında bulursun."
     }
   },
   "summary": {

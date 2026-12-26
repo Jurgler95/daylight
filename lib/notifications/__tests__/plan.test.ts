@@ -4,6 +4,7 @@ import {
   ANDROID_ALARM_LIMIT,
   answered,
   dailyKeysOfTimes,
+  doneExperimentKeys,
   doneReminderKeys,
   entryLink,
   formatTime,
@@ -17,6 +18,7 @@ import {
   yesterdayCandidates,
   type PlanInput,
   type PlannedCapsule,
+  type PlannedExperiment,
   type ReminderWording,
   writtenAt,
 } from '../plan';
@@ -33,6 +35,11 @@ const wording: ReminderWording = {
   yesterday: (n) => (n === null ? 'Gestern fehlt noch ein Eintrag.' : `Gestern fehlt noch. Trag es nach, dann bleiben deine ${n} Tage.`),
   outlook: 'Dein Ausblick für heute ist da',
   capsule: { title: 'Post von dir', body: (writtenOn) => `Ein Brief vom ${writtenOn} ist da.` },
+  experiment: {
+    result: { title: 'Ergebnis', body: 'Vergleich' },
+    few: { title: 'Fertig', body: 'Letzter Tag' },
+    several: { title: 'Mehrere', body: 'Auf Heute' },
+  },
 };
 
 const input = (overrides: Partial<PlanInput> = {}): PlanInput => ({
@@ -280,6 +287,81 @@ describe('outlook notification', () => {
     expect(notes({ outlook: { time: '8:00', hintDays: entries(0) }, entryDays: entries(0) })).toEqual([]);
     const plan = (time: string) => planSignature(planReminders(input({ outlook: { time, hintDays: entries(0) }, entryDays: entries(0) })));
     expect(plan('08:00')).not.toBe(plan('07:30'));
+  });
+});
+
+describe('self-experiments', () => {
+  /** 28 days, the last one `end` days from today. */
+  const run = (id: number, end: number, patch: Partial<PlannedExperiment> = {}): PlannedExperiment => ({
+    id,
+    start_date: day(end - 27),
+    end_date: day(end),
+    result_seen: false,
+    ended_early: false,
+    ...patch,
+  });
+  const plan = (experiments: PlannedExperiment[], overrides: Partial<PlanInput> = {}) =>
+    planReminders(input({ enabled: false, experiments, ...overrides })).filter((r) => r.kind === 'experiment');
+  const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
+
+  it('are announced the day after the last one, on their own channel, leading to the comparison', () => {
+    expect(plan([run(7, 5)])).toEqual([
+      {
+        key: `experiment:${day(6)}`,
+        kind: 'experiment',
+        date: day(6),
+        hour: 18,
+        minute: 0,
+        openDate: null,
+        channel: 'experiments',
+        link: 'daylight://experiments/7',
+        title: 'Fertig',
+        body: 'Letzter Tag',
+      },
+    ]);
+    expect(moodLink(plan([run(7, 5)])[0]!)).toBeNull();
+    // At the latest time of the daily reminder while that is on.
+    expect(plan([run(7, 5)], { enabled: true, times: ['09:00', '21:15'] })[0]).toMatchObject({ hour: 21, minute: 15 });
+  });
+
+  it('come on the day itself only while the time is ahead', () => {
+    expect(plan([run(1, -1)], { nowMinutes: 17 * 60 + 59 })).toHaveLength(1);
+    expect(plan([run(1, -1)], { nowMinutes: 18 * 60 })).toEqual([]);
+    expect(plan([run(1, -2)])).toEqual([]);
+    expect(plan([run(1, 0)])[0]!.date).toBe(day(1));
+  });
+
+  it('stay away once seen and when ended early', () => {
+    expect(plan([run(1, -1, { result_seen: true }), run(2, -1, { ended_early: true })])).toEqual([]);
+  });
+
+  it('speak of a result only once both sides have seven days with entries', () => {
+    const title = (...offsets: number[]) => plan([run(1, 10)], { entryDays: entries(...offsets) })[0]!.title;
+    // Runs from -17 to 10, so "Davor" is -45 to -18.
+    expect(title(...range(-24, -18), ...range(-17, -11))).toBe('Ergebnis');
+    expect(title(...range(-23, -18), ...range(-17, -1))).toBe('Fertig');
+    expect(title(...range(-45, -18), ...range(-17, -12))).toBe('Fertig');
+  });
+
+  it('share one notification on the same day, which leads to "Heute"', () => {
+    expect(plan([run(1, 3), run(2, 3), run(3, 4)]).map((r) => [r.key, r.title, r.link])).toEqual([
+      [`experiment:${day(4)}`, 'Mehrere', 'daylight://today'],
+      [`experiment:${day(5)}`, 'Fertig', 'daylight://experiments/3'],
+    ]);
+  });
+
+  it('are set again when the same day belongs to another one', () => {
+    expect(planSignature(plan([run(1, 3)]))).not.toBe(planSignature(plan([run(2, 3)])));
+  });
+
+  it('leave the screen once nothing of their day is left to see', () => {
+    const key = (offset: number) => `experiment:${day(offset)}`;
+    expect(doneExperimentKeys([run(1, -1)], today)).not.toContain(key(0));
+    expect(doneExperimentKeys([run(1, -1), run(2, -1, { result_seen: true })], today)).not.toContain(key(0));
+    expect(doneExperimentKeys([run(1, -1, { result_seen: true })], today)).toContain(key(0));
+    // Deleted within the last two weeks, or seen long after it showed.
+    expect(doneExperimentKeys([], today)).toContain(key(0));
+    expect(doneExperimentKeys([run(1, -60, { result_seen: true })], today)).toContain(key(-59));
   });
 });
 

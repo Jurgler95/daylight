@@ -1188,7 +1188,7 @@
     "noCloudBackup": "De app is uitgesloten van de automatische Android-back-up en van overdracht naar een nieuwe telefoon. Je registraties komen dus niet in je Google-account terecht en worden ook niet gekopieerd als je een nieuw toestel instelt. De keerzijde: verwijder je de app of wissel je van toestel, dan zijn ze weg, tenzij je een eigen back-up hebt. Na 30 dagen zonder back-up herinnert Vandaag je eraan.",
     "backup": "Een back-up is een onversleuteld bestand met alle registraties, notities, foto's en brieven aan jezelf, ook de verzegelde. Bewaar het op een plek die je vertrouwt.",
     "computed": "Inzichten en vooruitblik worden op het toestel berekend uit je registraties. Ze beschrijven je gegevens en zijn geen medische uitspraak.",
-    "reminders": "Herinneringen zijn lokale meldingen van het toestel: de dagelijkse op de tijdstippen die je kiest, en een 's ochtends als gisteren nog een registratie mist. De tekst noemt hooguit hoe lang je reeks loopt of dat gisteren ontbreekt, nooit iets uit het dagboek. Wie het toestel in handen heeft, kan er dus wel aan zien dat, en hoe regelmatig, je schrijft. Komt er een brief aan jezelf aan, dan meldt de app dat op die dag en noemt alleen wanneer je hem hebt geschreven.",
+    "reminders": "Herinneringen zijn lokale meldingen van het toestel: de dagelijkse op de tijdstippen die je kiest, en een 's ochtends als gisteren nog een registratie mist. De tekst noemt hooguit hoe lang je reeks loopt of dat gisteren ontbreekt, nooit iets uit het dagboek. Wie het toestel in handen heeft, kan er dus wel aan zien dat, en hoe regelmatig, je schrijft. Komt er een brief aan jezelf aan, dan meldt de app dat op die dag en noemt alleen wanneer je hem hebt geschreven. Op de dag na het einde van een zelfexperiment laat de app het je weten, zonder de titel te noemen.",
     "lockNote": "De optionele app-vergrendeling gebruikt de ontgrendeling van het toestel. Zolang die aan staat, zijn screenshots geblokkeerd.",
     "deleteNote": "Alle gegevens wissen verwijdert registraties, foto's, activiteiten, plannen, brieven aan jezelf, gezondheidsgegevens en instellingen van het toestel en geeft de toegang tot Health Connect terug.",
     "photos": "Je kiest foto's met de fotokiezer van Android. Daylight krijgt alleen die ene afbeelding, geen toegang tot je galerij en geen camera. Een verkleinde kopie wordt bewaard in de privéopslag van de app, niet in de galerij.",
@@ -1699,7 +1699,16 @@
     },
     "done": {
       "title": "“{{title}}” is voorbij",
-      "open": "Vergelijking bekijken"
+      "open": "Vergelijking bekijken",
+      "finished_one": "{{count}} dag volgehouden",
+      "finished_other": "{{count}} dagen volgehouden",
+      "ready": "“{{title}}” is klaar, je resultaat wacht op je.",
+      "ranThrough": "“{{title}}” liep tot en met de laatste dag.",
+      "early_one": "Na {{count}} dag gestopt. Ook dat zegt iets.",
+      "early_other": "Na {{count}} dagen gestopt. Ook dat zegt iets.",
+      "kept_one": "Op {{count}} dag ja geantwoord",
+      "kept_other": "Op {{count}} dagen ja geantwoord",
+      "view": "Bekijken"
     },
     "today": {
       "open": "Tussenstand bekijken",
@@ -1732,6 +1741,14 @@
       "none": "Geen vergelijking: te weinig dagen met een registratie.",
       "mood": "Stemming ervoor {{before}}, in het zelfexperiment {{during}}",
       "usual": "Dagen boven en onder je gewone bereik: ervoor {{beforeAbove}} en {{beforeBelow}}, in het zelfexperiment {{duringAbove}} en {{duringBelow}}"
+    },
+    "notify": {
+      "resultTitle": "Je resultaat is er",
+      "resultBody": "Je zelfexperiment is klaar. Bekijk de vergelijking.",
+      "fewTitle": "Je zelfexperiment is klaar",
+      "fewBody": "Het liep tot en met de laatste dag.",
+      "severalTitle": "Je zelfexperimenten zijn klaar",
+      "severalBody": "Je vindt ze op “Vandaag”."
     }
   },
   "summary": {
