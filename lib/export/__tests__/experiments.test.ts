@@ -64,6 +64,29 @@ describe('experiments in the JSON backup', () => {
     expect(listExperimentDays(target)).toHaveLength(2);
   });
 
+  it('carries how one ended, and reads it off the "no" in a backup from before the field', () => {
+    const db = createTestDb();
+    const add = (title: string) => createExperiment(db, { title, start_date: '2026-11-10', days: 28, check_in: true }, today).id;
+    add('Regulär');
+    setExperimentDays(db, today, { [add('Nein')]: false }, today);
+    const first = createExperiment(db, { title: 'Nein am Starttag', start_date: today, days: 28, check_in: true }, today).id;
+    setExperimentDays(db, today, { [first]: false }, today);
+    endExperiment(db, add('Beendet'), today);
+    const file = buildExport(db, '1');
+    const ended = (target: ReturnType<typeof createTestDb>) => Object.fromEntries(listExperiments(target).map((row) => [row.title, row.ended_early]));
+    const old = { ...file, experiments: file.experiments!.map(({ ended_early: _, ...row }) => row) };
+    for (const mode of ['replace', 'merge'] as const) {
+      const target = createTestDb();
+      applyImport(target, parseImport(JSON.stringify(file)), mode);
+      expect(ended(target)).toEqual({ Regulär: false, Nein: true, 'Nein am Starttag': true, Beendet: true });
+      const older = createTestDb();
+      applyImport(older, parseImport(JSON.stringify(old)), mode);
+      // "Jetzt beenden" left no trace back then, but had set the result as seen.
+      expect(ended(older)).toEqual({ Regulär: false, Nein: true, 'Nein am Starttag': true, Beendet: false });
+      expect(listExperiments(older).find((row) => row.title === 'Beendet')!.result_seen).toBe(true);
+    }
+  });
+
   it('new experiments from a merge that are over count as seen; running ones keep their card', () => {
     const payload = parseImport(JSON.stringify(buildExport(journal(), '1')));
     const target = createTestDb();

@@ -128,6 +128,22 @@ describe('experiments', () => {
     expect(updateExperiment(db, other.id, { title: 'kein Kaffee', note: 'noch einmal' }, today).title).toBe('kein Kaffee');
   });
 
+  it('remembers what ended before its planned last day, and only that', () => {
+    const db = createTestDb();
+    const add = (title: string) => createExperiment(db, { title, start_date: '2026-11-10', days: 28, check_in: true }, today).id;
+    const [regular, stopped, broken] = [add('A'), add('B'), add('C')];
+    expect(getExperiment(db, regular)!.ended_early).toBe(false);
+    // Ended by hand on its own page: nothing is left to show on "Heute".
+    expect(endExperiment(db, stopped, today)).toMatchObject({ ended_early: true, result_seen: true });
+    setExperimentDays(db, today, { [broken]: false }, today);
+    expect(getExperiment(db, broken)).toMatchObject({ end_date: '2026-11-26', ended_early: true, result_seen: false });
+    // Taking the "no" back later does not turn it into one that was finished.
+    setExperimentDays(db, today, { [broken]: null }, today);
+    expect(getExperiment(db, broken)!.ended_early).toBe(true);
+    // A shorter plan is a plan: it ends regularly.
+    expect(updateExperiment(db, regular, { dates: { start_date: '2026-11-10', days: 21 } }, today)).toMatchObject({ end_date: '2026-11-30', ended_early: false });
+  });
+
   it('marks the result seen once', () => {
     const db = createTestDb();
     const experiment = createExperiment(db, { title: 'A', start_date: '2026-11-01', days: 21 }, today);

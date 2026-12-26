@@ -35,6 +35,7 @@ import { experimentKey, type ExperimentSpan } from '@/lib/experiments/rules';
 import { fold } from '@/lib/search/fold';
 import { onEntryDays, roomInYear } from '@/lib/turning/rules';
 
+import { experimentRows } from './experiments';
 import type { ExportPayload } from './schema';
 
 /**
@@ -299,7 +300,7 @@ function mergeExperiments(tx: Database, payload: ExportPayload, today: DateStrin
   /** The span of each experiment that was already here, by its id. */
   const spans = new Map<number, ExperimentSpan>(here.map((row) => [row.id, row]));
   const ids = new Map<number, number>();
-  for (const experiment of payload.experiments) {
+  for (const experiment of experimentRows(payload)) {
     const key = experimentKey(experiment);
     const existing = stored.get(key);
     if (existing !== undefined) {

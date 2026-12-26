@@ -20,7 +20,7 @@ import {
 } from '@/lib/turning/compare';
 
 import { noiseCheck, type NoiseVerdict } from '@/lib/insights/noise';
-import { experimentLength, experimentState, overlaps, type ExperimentSpan, type ExperimentState } from './rules';
+import { endedByNo, experimentLength, experimentState, overlaps, type ExperimentSpan, type ExperimentState } from './rules';
 
 /**
  * The days before an experiment next to the days in it. "Davor" is as long as the experiment
@@ -275,15 +275,13 @@ function afterwardsOf(input: {
 }
 
 /**
- * "Eingehalten an X von Y Tagen mit Antwort", and whether a "no" ended it: that "no" sits on the
- * day after the end, or on the start day when the experiment ended there.
+ * "Eingehalten an X von Y Tagen mit Antwort", and whether a "no" ended it (`endedByNo`).
  */
 export function checkInCounts(experiment: ExperimentSpan, answers: readonly { date: string; kept: boolean }[]): CheckInCounts {
-  const endedByNo = answers.find((answer) => !answer.kept && (answer.date > experiment.end_date || (answer.date === experiment.start_date && experiment.end_date === experiment.start_date)));
   return {
     answered: answers.length,
     kept: answers.filter((answer) => answer.kept).length,
-    endedByNo: (endedByNo?.date as DateString | undefined) ?? null,
+    endedByNo: endedByNo(experiment, answers),
     lastAnswered: answers.reduce<DateString | null>((last, answer) => (last === null || answer.date > last ? (answer.date as DateString) : last), null),
   };
 }

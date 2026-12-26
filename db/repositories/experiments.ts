@@ -91,6 +91,8 @@ export function updateExperiment(db: Database, id: number, patch: ExperimentPatc
       if (problem) throw new RepositoryError(`experiment: ${problem}`);
       clean.start_date = start;
       clean.end_date = endFromStart(start, patch.dates.days);
+      // Only one that is not over takes new dates (the clock may have been set back): a new plan to reach.
+      clean.ended_early = false;
     }
     const all = listExperiments(tx);
     const next = { title: clean.title ?? experiment.title, start_date: clean.start_date ?? experiment.start_date, end_date: clean.end_date ?? experiment.end_date };
@@ -109,14 +111,17 @@ export function updateExperiment(db: Database, id: number, patch: ExperimentPatc
   });
 }
 
-/** "Jetzt beenden": only while it runs. Ends yesterday (on the start day the start day) and drops later answers. */
+/**
+ * "Jetzt beenden": only while it runs. Ends yesterday and drops later answers. Counts as seen: whoever
+ * ends it stands in front of the comparison, so "Heute" shows no card for it.
+ */
 export function endExperiment(db: Database, id: number, today: DateString = todayDate()): Experiment {
   return db.transaction((tx) => {
     const experiment = found(tx, id);
     if (!canEndEarly(experiment, today)) throw new RepositoryError(`experiment ${id} is not running`);
     const end_date = endOnDayBefore(experiment, today);
     tx.delete(experimentDays).where(and(eq(experimentDays.experiment_id, id), gt(experimentDays.date, end_date))).run();
-    return tx.update(experiments).set({ end_date, updated_at: now() }).where(eq(experiments.id, id)).returning().get()!;
+    return tx.update(experiments).set({ end_date, ended_early: true, result_seen: true, updated_at: now() }).where(eq(experiments.id, id)).returning().get()!;
   });
 }
 
@@ -178,7 +183,7 @@ export function setExperimentDays(db: Database, date: string, answers: Readonly<
       tx.delete(experimentDays)
         .where(and(eq(experimentDays.experiment_id, id), gt(experimentDays.date, end_date), ne(experimentDays.date, day)))
         .run();
-      tx.update(experiments).set({ end_date, updated_at: now() }).where(eq(experiments.id, id)).run();
+      tx.update(experiments).set({ end_date, ended_early: true, updated_at: now() }).where(eq(experiments.id, id)).run();
     }
   });
 }

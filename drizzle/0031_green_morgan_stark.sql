@@ -1,0 +1,2 @@
+ALTER TABLE `experiments` ADD `ended_early` integer DEFAULT false NOT NULL;--> statement-breakpoint
+UPDATE `experiments` SET `ended_early` = 1 WHERE EXISTS (SELECT 1 FROM `experiment_days` WHERE `experiment_days`.`experiment_id` = `experiments`.`id` AND `experiment_days`.`kept` = 0 AND (`experiment_days`.`date` > `experiments`.`end_date` OR (`experiment_days`.`date` = `experiments`.`start_date` AND `experiments`.`start_date` = `experiments`.`end_date`)));

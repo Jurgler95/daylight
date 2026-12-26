@@ -36,6 +36,7 @@ import type { ImportMode } from '@/lib/daylio/apply';
 import { sweepPhotos, writePhotos, type PhotoStore } from '@/lib/photos/store';
 import { onEntryDays } from '@/lib/turning/rules';
 
+import { experimentRows } from './experiments';
 import { insertCapsules, matchPayload, mergeImport, payloadLanguages } from './merge';
 import { migrateExportFormat } from './migrateFormat';
 import { exportSchema, payloadPhotoNames, type ExportPayload } from './schema';
@@ -210,7 +211,7 @@ function replaceAll(tx: Database, payload: ExportPayload): { added: number; dupl
   insert(payload.planned_activities, (rows) => tx.insert(plannedActivities).values(rows).run());
   insert(payload.entry_photos, (rows) => tx.insert(entryPhotos).values(rows).run());
   insert(onEntryDays(payload.turning_points ?? [], payload.entries), (rows) => tx.insert(turningPoints).values(rows).run());
-  insert(payload.experiments ?? [], (rows) => tx.insert(experiments).values(rows).run());
+  insert(experimentRows(payload), (rows) => tx.insert(experiments).values(rows).run());
   insert(payload.experiment_days ?? [], (rows) => tx.insert(experimentDays).values(rows).run());
   // The backup's list of hidden days; a backup from before the summaries leaves this device's alone.
   if (payload.summary_hidden_days) {

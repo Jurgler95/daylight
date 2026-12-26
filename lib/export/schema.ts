@@ -139,6 +139,8 @@ export const experimentSchema = z.object({
   end_date: dateString,
   check_in: z.boolean(),
   result_seen: z.boolean(),
+  /** Missing in backups from before it existed; `experimentRows` works it out then. */
+  ended_early: z.boolean().optional(),
   created_at: isoTimestamp,
   updated_at: isoTimestamp,
 });

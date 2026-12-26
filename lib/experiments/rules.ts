@@ -112,6 +112,15 @@ export function endOnDayBefore(experiment: ExperimentSpan, date: DateString): Da
   return before < experiment.start_date ? (experiment.start_date as DateString) : before;
 }
 
+/**
+ * The day of the "no" that ended it, or null: it sits on the day after the end, or on the start day
+ * when the experiment ended there. The only trace of an early end in data from before `ended_early`.
+ */
+export function endedByNo(experiment: ExperimentSpan, answers: readonly { date: string; kept: boolean }[]): DateString | null {
+  const no = answers.find((answer) => !answer.kept && (answer.date > experiment.end_date || (answer.date === experiment.start_date && experiment.end_date === experiment.start_date)));
+  return (no?.date as DateString | undefined) ?? null;
+}
+
 /** Two experiments overlap when their spans share at least one day. */
 export function overlaps(a: ExperimentSpan, b: ExperimentSpan): boolean {
   return a.start_date <= b.end_date && b.start_date <= a.end_date;

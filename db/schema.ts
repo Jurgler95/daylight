@@ -319,6 +319,8 @@ export const experiments = sqliteTable('experiments', {
   check_in: integer('check_in', { mode: 'boolean' }).notNull().default(false),
   /** The card on "Heute" after the end was opened or put away (or never needed). */
   result_seen: integer('result_seen', { mode: 'boolean' }).notNull().default(false),
+  /** Ended before its planned last day, by "Jetzt beenden" or a "no": no celebration and no notification. */
+  ended_early: integer('ended_early', { mode: 'boolean' }).notNull().default(false),
   ...timestamps,
 });
 
