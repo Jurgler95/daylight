@@ -41,6 +41,22 @@ export function changesIn(release: Release, language: Language): string[] {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.9.1',
+    date: '2026-12-26',
+    changes: {
+      de: ['Hältst du einen Selbstversuch bis zum Ende durch, sagt dir Daylight am Tag danach Bescheid und feiert kurz mit dir, bevor du den Vergleich siehst', 'Ein beendeter Selbstversuch steht auf „Heute“ jetzt weiter oben'],
+      en: ['When a self-experiment reaches its last day, Daylight lets you know the day after and celebrates briefly before showing the comparison', 'A finished self-experiment now sits higher up on “Today”'],
+      es: ['Cuando un autoexperimento llega a su último día, Daylight te avisa al día siguiente y lo celebra un momento antes de mostrar la comparación', 'Un autoexperimento terminado aparece ahora más arriba en «Hoy»'],
+      pt: ['Quando um autoexperimento chega ao último dia, o Daylight avisa no dia seguinte e comemora rapidinho antes de mostrar a comparação', 'Um autoexperimento terminado agora aparece mais no alto em “Hoje”'],
+      fr: ['Quand une auto-expérience va jusqu’au dernier jour, Daylight te prévient le lendemain et fête ça un instant avant d’afficher la comparaison', 'Une auto-expérience terminée apparaît maintenant plus haut dans « Aujourd’hui »'],
+      it: ['Quando un autoesperimento arriva all’ultimo giorno, Daylight ti avvisa il giorno dopo e festeggia un attimo prima di mostrarti il confronto', 'Un autoesperimento finito ora si trova più in alto in “Oggi”'],
+      nl: ['Loopt een zelfexperiment tot en met de laatste dag, dan laat Daylight het je de dag erna weten en viert het even voordat je de vergelijking ziet', 'Een afgerond zelfexperiment staat nu hoger op ‘Vandaag’'],
+      pl: ['Gdy eksperyment na sobie potrwa do ostatniego dnia, Daylight powiadomi Cię następnego dnia i przez chwilę to uczci, zanim pokaże porównanie', 'Zakończony eksperyment na sobie jest teraz wyżej na ekranie „Dziś”'],
+      tr: ['Kişisel deneyin son gününe ulaştığında Daylight ertesi gün haber verir ve karşılaştırmayı göstermeden önce kısa bir kutlama yapar', 'Biten bir kişisel deney artık “Bugün” ekranında daha yukarıda duruyor'],
+      id: ['Saat eksperimen pribadi mencapai hari terakhir, Daylight memberi tahu keesokan harinya dan merayakannya sejenak sebelum menampilkan perbandingan', 'Eksperimen pribadi yang selesai kini tampil lebih atas di “Hari ini”'],
+    },
+  },
+  {
     version: '1.9.0',
     store: true,
     date: '2026-12-23',

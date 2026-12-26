@@ -1,0 +1,2 @@
+• Kişisel deneyin son gününe ulaştığında Daylight ertesi gün haber verir ve karşılaştırmayı göstermeden önce kısa bir kutlama yapar
+• Biten bir kişisel deney artık “Bugün” ekranında daha yukarıda duruyor
