@@ -157,6 +157,8 @@ export function capsuleLink(id: number): string {
 }
 
 /** The comparison of a self-experiment (`app/experiments/[id].tsx`). */
+export const EXPERIMENTS_LINK = `${APP_SCHEME}://experiments`;
+
 export function experimentLink(id: number): string {
   return `${APP_SCHEME}://experiments/${id}`;
 }
@@ -407,7 +409,7 @@ function awaitsAnnouncement(experiment: PlannedExperiment): boolean {
 
 /**
  * One reminder a day however many end together: a single one leads to its comparison, several to
- * their cards on "Heute". Planned weeks ahead, so it speaks of a result only once the days with
+ * the list, which has them however late the reminder is read (the cards on "Heute" go after two weeks). Planned weeks ahead, so it speaks of a result only once the days with
  * entries suffice for one; every new entry plans again.
  */
 function experimentReminders(input: PlanInput): PlannedReminder[] {
@@ -430,7 +432,7 @@ function experimentReminders(input: PlanInput): PlannedReminder[] {
       minute,
       openDate: null,
       channel: 'experiments',
-      link: only ? experimentLink(only.id) : TODAY_LINK,
+      link: only ? experimentLink(only.id) : EXPERIMENTS_LINK,
       title: words.title,
       body: words.body,
     };

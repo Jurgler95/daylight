@@ -1700,8 +1700,8 @@
     "done": {
       "title": "\"{{title}}\" is over",
       "open": "See the comparison",
-      "finished_one": "You kept it up for {{count}} day",
-      "finished_other": "You kept it up for {{count}} days",
+      "finished_one": "{{count}} day completed",
+      "finished_other": "{{count}} days completed",
       "ready": "\"{{title}}\" is finished, your result is waiting.",
       "ranThrough": "\"{{title}}\" ran to its last day.",
       "early_one": "Ended after {{count}} day. That tells you something too.",
@@ -1748,7 +1748,7 @@
       "fewTitle": "Your self-experiment is finished",
       "fewBody": "It ran to its last day.",
       "severalTitle": "Your self-experiments are finished",
-      "severalBody": "You will find them on \"Today\"."
+      "severalBody": "Take a look at them."
     }
   },
   "summary": {

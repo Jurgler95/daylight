@@ -1792,9 +1792,9 @@
     "done": {
       "title": "« {{title}} » est terminée",
       "open": "Voir la comparaison",
-      "finished_one": "{{count}} jour tenu",
-      "finished_many": "{{count}} jours tenus",
-      "finished_other": "{{count}} jours tenus",
+      "finished_one": "{{count}} jour terminé",
+      "finished_many": "{{count}} jours terminés",
+      "finished_other": "{{count}} jours terminés",
       "ready": "« {{title}} » est terminée, ton résultat t'attend.",
       "ranThrough": "« {{title}} » est allée jusqu'au dernier jour.",
       "early_one": "Arrêtée après {{count}} jour. Cela aussi dit quelque chose.",
@@ -1844,7 +1844,7 @@
       "fewTitle": "Ton auto-expérience est terminée",
       "fewBody": "Elle est allée jusqu'au dernier jour.",
       "severalTitle": "Tes auto-expériences sont terminées",
-      "severalBody": "Tu les trouves dans « Aujourd'hui »."
+      "severalBody": "Jette-y un œil."
     }
   },
   "summary": {

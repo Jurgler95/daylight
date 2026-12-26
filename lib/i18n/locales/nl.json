@@ -1700,8 +1700,8 @@
     "done": {
       "title": "“{{title}}” is voorbij",
       "open": "Vergelijking bekijken",
-      "finished_one": "{{count}} dag volgehouden",
-      "finished_other": "{{count}} dagen volgehouden",
+      "finished_one": "{{count}} dag voltooid",
+      "finished_other": "{{count}} dagen voltooid",
       "ready": "“{{title}}” is klaar, je resultaat wacht op je.",
       "ranThrough": "“{{title}}” liep tot en met de laatste dag.",
       "early_one": "Na {{count}} dag gestopt. Ook dat zegt iets.",
@@ -1748,7 +1748,7 @@
       "fewTitle": "Je zelfexperiment is klaar",
       "fewBody": "Het liep tot en met de laatste dag.",
       "severalTitle": "Je zelfexperimenten zijn klaar",
-      "severalBody": "Je vindt ze op “Vandaag”."
+      "severalBody": "Bekijk ze."
     }
   },
   "summary": {

@@ -38,7 +38,7 @@ const wording: ReminderWording = {
   experiment: {
     result: { title: 'Ergebnis', body: 'Vergleich' },
     few: { title: 'Fertig', body: 'Letzter Tag' },
-    several: { title: 'Mehrere', body: 'Auf Heute' },
+    several: { title: 'Mehrere', body: 'Sieh sie dir an.' },
   },
 };
 
@@ -345,7 +345,7 @@ describe('self-experiments', () => {
 
   it('share one notification on the same day, which leads to "Heute"', () => {
     expect(plan([run(1, 3), run(2, 3), run(3, 4)]).map((r) => [r.key, r.title, r.link])).toEqual([
-      [`experiment:${day(4)}`, 'Mehrere', 'daylight://today'],
+      [`experiment:${day(4)}`, 'Mehrere', 'daylight://experiments'],
       [`experiment:${day(5)}`, 'Fertig', 'daylight://experiments/3'],
     ]);
   });
