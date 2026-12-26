@@ -41,7 +41,8 @@ export function changesIn(release: Release, language: Language): string[] {
 
 export const RELEASES: Release[] = [
   {
-    version: '1.9.1',
+    version: '1.10.0',
+    store: true,
     date: '2026-12-26',
     changes: {
       de: ['Hältst du einen Selbstversuch bis zum Ende durch, sagt dir Daylight am Tag danach Bescheid und feiert kurz mit dir, bevor du den Vergleich siehst', 'Ein beendeter Selbstversuch steht auf „Heute“ jetzt weiter oben'],
