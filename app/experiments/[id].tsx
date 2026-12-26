@@ -1,8 +1,10 @@
-import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect } from 'react';
+import { router, useIsFocused, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn, useReducedMotion } from 'react-native-reanimated';
 
+import { ExperimentReveal, type RevealPhase } from '@/components/experiments/ExperimentReveal';
 import { ActivityLine } from '@/components/insights/ActivityLine';
 import { InsightCard } from '@/components/insights/InsightCard';
 import { LevelBar } from '@/components/insights/LevelBar';
@@ -19,14 +21,17 @@ import { useCatalog } from '@/lib/catalog/useCatalog';
 import { formatLong, formatRange, formatShortWithYear, type DateString } from '@/lib/dates';
 import { useToday } from '@/lib/dates/useToday';
 import type { AfterwardsReady, CheckInCounts, ExperimentComparison } from '@/lib/experiments/compare';
+import { celebrates } from '@/lib/experiments/finish';
 import type { RunSummary } from '@/lib/experiments/runs';
-import { canEndEarly, endOnDayBefore, experimentState, latestRun } from '@/lib/experiments/rules';
+import { canEndEarly, endOnDayBefore, experimentLength, experimentState, latestRun } from '@/lib/experiments/rules';
 import { useExperiment, useExperimentComparison, useExperiments } from '@/lib/experiments/useExperiments';
 import { experimentStatus, verdictSentences, verdictShort } from '@/lib/experiments/view';
 import { formatMetric } from '@/lib/health/format';
 import { formatDecimal, formatPercent, formatSigned, moodSeries, windowLength, type UsualCounts } from '@/lib/insights';
 import { readInsightDays } from '@/lib/insights/useInsights';
 import type { IconName } from '@/lib/icons';
+import { haptics } from '@/lib/haptics';
+import { useLockStore } from '@/lib/lock/store';
 import { formatScaleValue } from '@/lib/scales/format';
 import { mutate, useQuery } from '@/lib/store/dataVersion';
 import { spacing } from '@/lib/theme';
@@ -35,23 +40,44 @@ import { ExperimentRow } from '@/components/experiments/ExperimentRow';
 
 /**
  * One experiment: the days before it next to the days in it. Numbers and the course show at once;
- * whether a difference goes beyond the usual ups and downs only once it is over.
+ * whether a difference goes beyond the usual ups and downs only once it is over. The first look at
+ * one that reached its last day begins with a short celebration (`ExperimentReveal`).
  */
 export default function ExperimentDetailScreen() {
-  const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
+  // A notification may name another one while this is open: that one starts from its own beginning.
+  return <Detail key={id} id={Number(id)} />;
+}
+
+function Detail({ id }: { id: number }) {
+  const { t } = useTranslation();
   const today = useToday();
-  const experiment = useExperiment(Number(id));
-  const result = useExperimentComparison(Number(id), today);
+  const experiment = useExperiment(id);
+  const result = useExperimentComparison(id, today);
   const experiments = useExperiments();
   const over = !!result && result.comparison.state === 'over';
 
-  // Seen once it is over and opened: in an effect, and only while still unseen, or every visit
-  // would write and read everything again.
-  const unseen = over && experiment?.result_seen === false;
+  // A notification opens this page below the lock screen, and with a delayed lock even before the
+  // lock closes (`leftAt` still stands then). Only what somebody can see counts as seen.
+  const focused = useIsFocused();
+  const visible = useLockStore((s) => !s.locked && s.leftAt === null) && focused;
+  const reduceMotion = useReducedMotion();
+  const [phase, setPhase] = useState<RevealPhase>('waiting');
+  const due = !!experiment && celebrates(experiment, today);
   useEffect(() => {
-    if (unseen && experiment) mutate(() => markExperimentSeen(getDb(), experiment.id));
-  }, [unseen, experiment]);
+    if (!due || !visible || phase !== 'waiting') return;
+    if (reduceMotion) haptics.confirm();
+    setPhase(reduceMotion ? 'over' : 'running');
+  }, [due, visible, phase, reduceMotion]);
+
+  // Seen once it is over and opened: in an effect, and only while still unseen, or every visit
+  // would write and read everything again. A celebration has begun by then, so it does not vanish
+  // with the mark, and leaving the app in the middle does not bring it back.
+  const unseen = over && experiment?.result_seen === false;
+  const markable = unseen && visible && (!due || phase !== 'waiting');
+  useEffect(() => {
+    if (markable && experiment) mutate(() => markExperimentSeen(getDb(), experiment.id));
+  }, [markable, experiment]);
 
   if (!experiment || !result) {
     return (
@@ -87,8 +113,8 @@ export default function ExperimentDetailScreen() {
       },
     ]);
 
-  return (
-    <Screen back eyebrow={t('experiments.one')} title={experiment.title} backLabel={t('common.back')}>
+  const page = (
+    <>
       <Head experiment={experiment} today={today} />
       <Body experiment={experiment} comparison={comparison} />
       <AfterwardsBlock comparison={comparison} />
@@ -110,13 +136,31 @@ export default function ExperimentDetailScreen() {
         ) : null}
         <ListRow icon="trash-outline" label={t('experiments.delete')} destructive onPress={remove} />
       </Card>
-    </Screen>
+    </>
+  );
+  // Waiting and running hold the comparison back; without a celebration it is there right away.
+  const celebrating = phase !== 'waiting';
+  const hidden = phase === 'running' || (due && !celebrating);
+  return (
+    <View style={styles.fill}>
+      <Screen back eyebrow={t('experiments.one')} title={experiment.title} backLabel={t('common.back')}>
+        {due || celebrating ? <ExperimentReveal days={comparison.total} kept={result.checkIn.kept} phase={phase} onEnd={() => setPhase('over')} /> : null}
+        {hidden ? null : (
+          <Animated.View entering={celebrating && !reduceMotion ? FadeIn.duration(400) : undefined} style={styles.page}>
+            {page}
+          </Animated.View>
+        )}
+      </Screen>
+      {phase === 'running' ? (
+        <Pressable testID="skip-reveal" style={StyleSheet.absoluteFill} onPress={() => setPhase('over')} accessible={false} importantForAccessibility="no" />
+      ) : null}
+    </View>
   );
 }
 
 function Head({ experiment, today }: { experiment: Experiment; today: DateString }) {
   const { t } = useTranslation();
-  const status = experimentStatus(t, experiment, today);
+  const status = experiment.ended_early ? t('experiments.done.early', { count: experimentLength(experiment) }) : experimentStatus(t, experiment, today);
   return (
     <Card>
       <AppText variant="label">{formatRange(experiment.start_date as DateString, experiment.end_date as DateString)}</AppText>
@@ -458,6 +502,8 @@ function CheckInBlock({ counts, over }: { counts: CheckInCounts; over: boolean }
 }
 
 const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  page: { gap: spacing.md },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
   run: { gap: 2, paddingBottom: spacing.sm },
 });

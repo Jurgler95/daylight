@@ -12,8 +12,8 @@ import { celebrationStage, type StreakCelebration } from '@/lib/streak/celebrati
 export const OVERLAY_PRIORITY = ['reminderPrompt', 'whatsNew', 'streak', 'stars'] as const;
 export type OverlayKind = (typeof OVERLAY_PRIORITY)[number];
 
-/** Screens an overlay would cover in the middle of writing; every overlay waits until they close. */
-export const OVERLAY_BUSY_PATHS = ['/entry', '/photo', '/turning/new', '/capsule'] as const;
+/** Screens an overlay would cover in the middle of writing, or of celebrating a finished self-experiment; every overlay waits until they close. */
+export const OVERLAY_BUSY_PATHS = ['/entry', '/photo', '/turning/new', '/capsule', '/experiments/'] as const;
 
 export function overlayBlocked(pathname: string): boolean {
   return OVERLAY_BUSY_PATHS.some((prefix) => pathname.startsWith(prefix));

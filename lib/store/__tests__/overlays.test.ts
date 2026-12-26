@@ -32,12 +32,14 @@ describe('overlay slot', () => {
     expect(takeChipPulse()).toBe('quiet');
   });
 
-  it('waits while an entry, a photo, a new turning point or a letter is open', () => {
+  it('waits while an entry, a photo, a new turning point, a letter or a self-experiment is open', () => {
     expect(overlayBlocked('/entry/new')).toBe(true);
     expect(overlayBlocked('/photo/abc.jpg')).toBe(true);
     expect(overlayBlocked('/turning/new')).toBe(true);
     expect(overlayBlocked('/capsule/new')).toBe(true);
     expect(overlayBlocked('/capsule/3')).toBe(true);
+    expect(overlayBlocked('/experiments/3')).toBe(true);
+    expect(overlayBlocked('/experiments')).toBe(false);
     expect(overlayBlocked('/turning/3')).toBe(false);
     expect(overlayBlocked('/more/capsules')).toBe(false);
     expect(overlayBlocked('/')).toBe(false);

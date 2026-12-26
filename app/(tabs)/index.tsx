@@ -204,15 +204,15 @@ export default function TodayScreen() {
               />
             ))}
             {entries.length > 0 ? <Button label={t('today.another')} variant="secondary" onPress={() => newEntry()} /> : null}
-            {/* Post before every other card, right below what the day itself is about. */}
+            {/* Post and a finished self-experiment before every other card, right below what the day itself is about. */}
             {offset === 0 ? <CapsulePostCard today={now} /> : null}
+            {offset === 0 ? <ExperimentDoneCard today={now} /> : null}
             {offset === 0 && entries.length === 0 ? <ImportOfferCard /> : null}
             <CapsuleDayCard date={date} today={now} />
             {health ? <HealthDayCard day={health} /> : null}
             {offset === 0 && review.show ? <ReviewCard onRate={review.rate} onDismiss={review.dismiss} /> : null}
             {offset === 0 ? <ReminderCard /> : null}
             {offset === 0 ? <ExperimentTodayCard today={now} /> : null}
-            {offset === 0 ? <ExperimentDoneCard today={now} /> : null}
             {offset === 0 && hint && !morning ? <GoodTomorrowCard hint={hint} catalog={catalog} /> : null}
             {entries.length > 0 ? (
               <TurningDayCard date={date} offerMark={!firstWeek} extra={offset === 0 && offerExperiment && !firstWeek ? <ExperimentStartRow /> : null} />

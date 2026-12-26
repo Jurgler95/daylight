@@ -6,8 +6,10 @@ import { readCatalogFromDb } from '@/lib/catalog/useCatalog';
 import type { DateString } from '@/lib/dates';
 import { readInsightDays, readUsualRanges } from '@/lib/insights/useInsights';
 import { cached, useQuery } from '@/lib/store/dataVersion';
+import { readEntryDays } from '@/lib/streak/celebrate';
 
 import { checkInCounts, compareExperiment, type CheckInCounts, type ExperimentComparison } from './compare';
+import { finishKind, hasEnoughDays, type FinishKind } from './finish';
 import { otherRuns, type RunSummary } from './runs';
 import { finishedToShow } from './view';
 
@@ -24,9 +26,14 @@ export function useExperiment(id: number): Experiment | undefined {
   return useQuery(() => readExperiments().find((experiment) => experiment.id === id), [id]);
 }
 
-/** The experiment the card on "Heute" points to, or null. Only dates, no comparison. */
-export function useFinishedExperiment(today: DateString): Experiment | null {
-  return useQuery(() => finishedToShow(readExperiments(), today), [today]);
+/** The experiment the card on "Heute" points to, how it ended and whether there is a comparison, or null. Only dates, no comparison. */
+export function useFinishedExperiment(today: DateString): { experiment: Experiment; kind: FinishKind; enough: boolean } | null {
+  return useQuery(() => {
+    const experiment = finishedToShow(readExperiments(), today);
+    if (!experiment) return null;
+    const entryDays = readEntryDays();
+    return { experiment, kind: finishKind(experiment, entryDays), enough: hasEnoughDays(experiment, entryDays) };
+  }, [today]);
 }
 
 /** The answers already stored for a day, by experiment id, for the entry editor. */

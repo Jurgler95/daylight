@@ -16,7 +16,8 @@ import ExperimentDetailScreen from '../../../app/experiments/[id]';
 
 /** "Kept today?" in the entry editor and how often it was kept on the comparison page. */
 jest.mock('react-native-worklets', () => require('react-native-worklets/src/mock'));
-jest.mock('react-native-reanimated', () => require('react-native-reanimated/mock'));
+/** Reduced motion, so the page is there at once; the celebration itself is tested in `reveal.test.tsx`. */
+jest.mock('react-native-reanimated', () => ({ ...require('react-native-reanimated/mock'), useReducedMotion: () => true }));
 jest.mock('react-native-safe-area-context', () => require('react-native-safe-area-context/jest/mock').default);
 jest.mock('react-native-keyboard-controller', () => {
   const { ScrollView } = require('react-native');
@@ -30,6 +31,7 @@ jest.mock('expo-router', () => ({
   router: { push: jest.fn(), navigate: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true },
   useLocalSearchParams: () => mockParams,
   usePathname: () => '/',
+  useIsFocused: () => true,
   useNavigation: () => ({ isFocused: () => true, dispatch: jest.fn() }),
 }));
 let mockDirty = false;

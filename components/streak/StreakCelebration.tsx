@@ -17,11 +17,11 @@ import Animated, {
   withSequence,
   withSpring,
   withTiming,
-  type SharedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui';
+import { Sparks } from '@/components/ui/Sparks';
 import { haptics } from '@/lib/haptics';
 import { upper } from '@/lib/i18n/language';
 import { formatCount } from '@/lib/insights';
@@ -33,9 +33,6 @@ import { radius, spacing, TOUCH_TARGET, useTheme, withAlpha } from '@/lib/theme'
 export const BANNER_MS = 6000;
 /** Wait for the editor to finish closing, so the banner does not fly in under its exit. */
 export const CELEBRATION_DELAY_MS = 450;
-const PARTICLES = 18;
-/** Warm sparks around the big number; decorative, the words carry the news. */
-const SPARK_COLORS = ['#FFB300', '#FF7043', '#1A5FC2', '#00897B'] as const;
 
 /**
  * The banner (a streak of 50, 100 ... days, or a gap closed) or the overlay (every 200 days) after
@@ -185,13 +182,7 @@ function Overlay({ celebration, close }: { celebration: Celebration; close: () =
     >
       <Pressable style={StyleSheet.absoluteFill} onPress={close} accessible={false} importantForAccessibility="no" />
       <View style={[styles.panel, { backgroundColor: colors.surface }]} accessibilityLiveRegion="polite">
-        {reduceMotion ? null : (
-          <View style={styles.sparks} pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
-            {Array.from({ length: PARTICLES }, (_, index) => (
-              <Particle key={index} index={index} burst={burst} />
-            ))}
-          </View>
-        )}
+        {reduceMotion ? null : <Sparks burst={burst} style={styles.sparks} />}
         <Ionicons name="flame" size={40} color={colors.accent} importantForAccessibility="no" />
         <Animated.View style={numberStyle} accessible accessibilityLabel={`${text.title}. ${text.detail}`}>
           <AppText variant="display" color={colors.accent} style={styles.number}>
@@ -231,25 +222,6 @@ function Overlay({ celebration, close }: { celebration: Celebration; close: () =
   );
 }
 
-/** One spark flying out from behind the number, each on its own angle, distance and colour. */
-function Particle({ index, burst }: { index: number; burst: SharedValue<number> }) {
-  const angle = (index / PARTICLES) * Math.PI * 2;
-  const reach = 90 + (index % 3) * 28;
-  const color = SPARK_COLORS[index % SPARK_COLORS.length]!;
-  const style = useAnimatedStyle(() => {
-    const distance = 20 + burst.value * reach;
-    return {
-      opacity: burst.value === 0 ? 0 : 1 - burst.value,
-      transform: [{ translateX: Math.cos(angle) * distance }, { translateY: Math.sin(angle) * distance }, { rotate: `${burst.value * 180}deg` }, { scale: 1 - burst.value * 0.4 }],
-    };
-  });
-  return (
-    <Animated.View style={[styles.particle, style]}>
-      <Ionicons name={index % 2 === 0 ? 'star' : 'sparkles'} size={12 + (index % 3) * 4} color={color} />
-    </Animated.View>
-  );
-}
-
 const styles = StyleSheet.create({
   bannerWrap: { position: 'absolute', left: spacing.lg, right: spacing.lg },
   banner: {
@@ -270,8 +242,7 @@ const styles = StyleSheet.create({
   close: { width: TOUCH_TARGET, height: TOUCH_TARGET, alignItems: 'center', justifyContent: 'center', marginRight: -spacing.sm, alignSelf: 'flex-start', marginTop: -spacing.sm },
   overlay: { alignItems: 'center', justifyContent: 'center', padding: spacing.xl },
   panel: { alignSelf: 'stretch', alignItems: 'center', gap: spacing.md, borderRadius: radius.lg, padding: spacing.xl, elevation: 18 },
-  sparks: { position: 'absolute', top: '40%', left: '50%' },
-  particle: { position: 'absolute' },
+  sparks: { top: '40%', left: '50%' },
   number: { fontSize: 96, lineHeight: 104, textAlign: 'center' },
   center: { textAlign: 'center' },
   overlayActions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
