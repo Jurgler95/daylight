@@ -17,6 +17,7 @@ import { entryDetailsOnDateLatestFirst } from '@/db/repositories/entries';
 import type { Activity } from '@/db/schema';
 import { editorGroups } from '@/lib/catalog/catalog';
 import { useCatalog } from '@/lib/catalog/useCatalog';
+import { formatDayMonthYear, formatLong } from '@/lib/dates';
 import { useToday } from '@/lib/dates/useToday';
 import { useCollapsedGroups } from '@/lib/entry/collapsedGroups';
 import { canTakeOver, pickValueSource, setScale, takeOverValues, toggleId } from '@/lib/entry/draft';
@@ -169,9 +170,17 @@ export function EntryEditor({ target }: { target: EditorTarget }) {
       >
         <Ionicons name="close" size={22} color={colors.text} />
       </Pressable>
-      <AppText variant="headline" accessibilityRole="header" style={styles.flex} numberOfLines={1}>
-        {editor.isNew ? t('entry.newTitle') : t('entry.editTitle')}
-      </AppText>
+      <View style={styles.flex}>
+        <AppText variant="headline" accessibilityRole="header" numberOfLines={1}>
+          {editor.isNew ? t('entry.newTitle') : t('entry.editTitle')}
+        </AppText>
+        {/* The draft's day, so it follows the date row below. Today needs no reminder. */}
+        {draft && draft.date !== today ? (
+          <AppText variant="caption" muted numberOfLines={1}>
+            {draft.date.slice(0, 4) === today.slice(0, 4) ? formatLong(draft.date) : formatDayMonthYear(draft.date)}
+          </AppText>
+        ) : null}
+      </View>
       {draft ? <Button label={t('entry.save')} disabled={!editor.canSave} onPress={() => save()} /> : null}
     </View>
   );
