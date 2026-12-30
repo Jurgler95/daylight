@@ -24,4 +24,4 @@ Einträge landeten am falschen Tag, weil die App nach einem Neustart durch Andro
 - Umbenennen und danach eine ältere Sicherung zusammenführen: Einträge verdoppeln sich nicht, der alte Name kommt aber als leere Stimmung zurück. Archivieren hilft. Wer Name und Stufe geändert hat, bekommt die Einträge doppelt, weil nichts mehr die Stimmung wiedererkennt.
 - Ein späterer Wechsel der App-Sprache zählt auch die neue und die vorige Sprache. Trägt eine zweite Stimmung derselben Stufe zufällig deren Standardnamen, werden beide weiterhin zusammengelegt.
 - Eine einzelne Stimmung mit dem Standardnamen einer anderen Sprache („Good“ in der deutschen App) heißt nach dem nächsten Start wieder „Gut“. Einträge gehen dabei nicht verloren.
-- Auf dem Gerät zu prüfen: Kaltstart, „Letzte Apps“, Falten und Schriftgröße mit einem verarbeiteten Link.
+- Auf einem faltbaren Gerät zu prüfen: echtes Falten mit einem verarbeiteten Link. Im Emulator mit Android 17 bestanden Kaltstart, „Letzte Apps“ und der Neuaufbau durch geänderte Anzeigedichte. Fällt der Neuaufbau in die Ladezeit, kann der Link in seltenen Fällen verloren gehen, dann öffnet „Heute“.
