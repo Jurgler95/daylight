@@ -6,6 +6,7 @@ import { AppText, Card, Screen } from '@/components/ui';
 import { getDb } from '@/db';
 import { listMoods, moodUsage } from '@/db/repositories/moods';
 import type { MoodLevel } from '@/db/schema';
+import { byLevel } from '@/lib/catalog/catalog';
 import { upper } from '@/lib/i18n/language';
 import type { IconName } from '@/lib/icons';
 import { useQuery } from '@/lib/store/dataVersion';
@@ -15,7 +16,7 @@ import { useTheme } from '@/lib/theme';
 export default function MoodsScreen() {
   const { t } = useTranslation();
   const { mood: moodColors } = useTheme();
-  const moods = useQuery(() => listMoods(getDb(), { includeArchived: true }).sort((a, b) => b.level - a.level || a.sort_order - b.sort_order || a.id - b.id), []);
+  const moods = useQuery(() => listMoods(getDb(), { includeArchived: true }).sort(byLevel), []);
   const usage = useQuery(() => moodUsage(getDb()), []);
 
   const row = (mood: (typeof moods)[number]) => (

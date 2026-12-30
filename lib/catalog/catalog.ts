@@ -25,7 +25,7 @@ export interface Catalog {
 }
 
 /** Best level first, then in their own order. */
-function byLevel(a: Mood, b: Mood): number {
+export function byLevel(a: Mood, b: Mood): number {
   return b.level - a.level || a.sort_order - b.sort_order || a.id - b.id;
 }
 
