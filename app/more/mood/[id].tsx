@@ -10,7 +10,7 @@ import { getDb } from '@/db';
 import { assertMoodFree, getMood, moodUsage, updateMood } from '@/db/repositories/moods';
 import { MOOD_LEVELS, type MoodLevel } from '@/db/schema';
 import type { IconName } from '@/lib/icons';
-import { useManageWrite } from '@/lib/manage/useManageWrite';
+import { useManageCheck, useManageWrite } from '@/lib/manage/useManageWrite';
 import { useQuery } from '@/lib/store/dataVersion';
 import { spacing, useTheme } from '@/lib/theme';
 
@@ -20,6 +20,7 @@ export default function MoodScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const moodId = Number(id);
   const write = useManageWrite();
+  const check = useManageCheck();
   const mood = useQuery(() => getMood(getDb(), moodId), [moodId]);
   const uses = useQuery(() => moodUsage(getDb()).get(moodId) ?? 0, [moodId]);
 
@@ -35,7 +36,7 @@ export default function MoodScreen() {
   // Entries take their level from the mood, so this recolours old ones too: ask first.
   const changeLevel = (next: MoodLevel) => {
     if (next === level) return;
-    if (!write(() => assertMoodFree(getDb(), mood.id, mood.label, next))) return;
+    if (!check(() => assertMoodFree(getDb(), mood.id, mood.label, next))) return;
     Alert.alert(t('manage.levelChangeTitle', { level: next, name: mood.label }), t('manage.levelChangeBody', { level: next }), [
       { text: t('common.cancel'), style: 'cancel' },
       { text: t('manage.levelChange'), onPress: () => write(() => updateMood(getDb(), mood.id, { level: next })) },

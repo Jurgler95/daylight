@@ -10,10 +10,19 @@ import { mutate } from '@/lib/store/dataVersion';
  * and archiving the last mood. Returns whether it worked.
  */
 export function useManageWrite(): (write: () => void) => boolean {
+  return useRefusals(mutate);
+}
+
+/** The same messages for a check that writes nothing, so no screen reads again. */
+export function useManageCheck(): (check: () => void) => boolean {
+  return useRefusals((check) => check());
+}
+
+function useRefusals(run: (action: () => void) => void): (action: () => void) => boolean {
   const { t } = useTranslation();
-  return (write) => {
+  return (action) => {
     try {
-      mutate(write);
+      run(action);
       return true;
     } catch (error) {
       if (error instanceof NameTakenError) Alert.alert(t('manage.nameTaken', { name: error.taken }), t('manage.nameTakenHint'));

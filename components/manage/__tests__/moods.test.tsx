@@ -90,7 +90,10 @@ describe('the page of a mood', () => {
     await pickLevel(2);
     expect(alert.mock.calls[0]![0]).toBe('Stufe 2 für „Gut“?');
     expect(alert.mock.calls[0]![1]).toContain('auch die alten');
+    const { version } = useDataVersion.getState();
     await answer('Abbrechen');
+    await pickLevel(3);
+    expect(useDataVersion.getState().version).toBe(version);
     expect(getMood(db, gut)?.level).toBe(4);
     await pickLevel(2);
     await answer('Stufe ändern');
