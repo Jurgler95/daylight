@@ -9,14 +9,28 @@
 let standing: symbol | null = null;
 let initial: string | null = null;
 let early: string | null = null;
+/** The link the app started with, until a navigator stands and has opened it. */
+let unopened: { url: string; at: number } | null = null;
+
+/**
+ * How long a start link waits for a rebuilt activity (unfolding while loading). Longer means the app
+ * was left before it had loaded, and a later start from the icon must not bring the old link back.
+ */
+export const UNOPENED_MS = 60_000;
 
 /** Every link the system hands over (`app/+native-intent.ts`). Null keeps it from the router for now. */
 export function linkArrived(url: string, isInitial: boolean): string | null {
   if (isInitial) {
-    initial = url;
+    let start = url;
+    if (standing === null) {
+      // Android rebuilt the activity before the link opened, and `withFreshLinks` emptied its intent.
+      if (unopened && linkPath(url) === '/' && Date.now() - unopened.at < UNOPENED_MS) start = unopened.url;
+      else unopened = linkPath(url) === '/' ? null : { url, at: Date.now() };
+    }
+    initial = start;
     // The start already read the newer link: once is enough.
-    if (early === url) early = null;
-    return url;
+    if (early === start) early = null;
+    return start;
   }
   if (standing !== null) return url;
   early = url === initial ? null : url;
@@ -29,6 +43,7 @@ export function navigatorReady(): { link: string | null; token: symbol } {
   standing = token;
   const link = early;
   early = null;
+  unopened = null;
   return { link, token };
 }
 

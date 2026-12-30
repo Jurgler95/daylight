@@ -1,7 +1,9 @@
-import { linkArrived, linkPath, navigatorGone, navigatorReady } from '../earlyLink';
+import { linkArrived, linkPath, navigatorGone, navigatorReady, UNOPENED_MS } from '../earlyLink';
 
 const YESTERDAY = 'daylight://entry/new?date=2026-12-29';
 const TODAY = 'daylight://entry/new?date=2026-12-30';
+
+const ROOT = 'daylight:///';
 
 afterEach(() => navigatorGone(navigatorReady().token));
 
@@ -45,6 +47,31 @@ describe('links while the app loads', () => {
     expect(linkArrived(TODAY, false)).toBe(TODAY);
     navigatorGone(next.token);
     expect(linkArrived(TODAY, false)).toBeNull();
+  });
+
+  describe('when Android rebuilds the activity', () => {
+    afterEach(() => jest.restoreAllMocks());
+
+    it('opens the start link after all if no navigator stood yet, together with a newer one', () => {
+      linkArrived(YESTERDAY, true);
+      linkArrived(TODAY, false);
+      expect(linkArrived(ROOT, true)).toBe(YESTERDAY);
+      expect(navigatorReady().link).toBe(TODAY);
+    });
+
+    it('does not open it again once it was opened', () => {
+      linkArrived(YESTERDAY, true);
+      navigatorGone(navigatorReady().token);
+      expect(linkArrived(ROOT, true)).toBe(ROOT);
+    });
+
+    it('prefers a new start link, and lets an old one go after a minute', () => {
+      linkArrived(YESTERDAY, true);
+      expect(linkArrived(TODAY, true)).toBe(TODAY);
+      const now = Date.now();
+      jest.spyOn(Date, 'now').mockReturnValue(now + UNOPENED_MS + 1000);
+      expect(linkArrived(ROOT, true)).toBe(ROOT);
+    });
   });
 
   it('turns a link into a path of the app', () => {

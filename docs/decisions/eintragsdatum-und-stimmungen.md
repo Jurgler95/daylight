@@ -6,7 +6,7 @@ Einträge landeten am falschen Tag, weil die App nach einem Neustart durch Andro
 
 1. **Ein Link gilt einmal.** `plugins/withFreshLinks.js` leert in `onCreate` den Link der Activity, wenn sie wiederhergestellt oder aus „Letzte Apps“ gestartet wird. Folge: Nach einem Neuaufbau (Falten, Schriftgröße) öffnet er nicht noch einmal, ein angefangener Entwurf kommt über das Fortsetzen-Angebot zurück.
 2. **Der neueste Link gewinnt.** `onNewIntent` setzt den Intent vor `super`, denn React Native verwirft einen Link, solange kein Kontext da ist, und liest die Start-URL später aus dem Intent.
-3. **Ein Link vor dem Start der Navigation** (Datenbank und Einstellungen laden noch) wird in `lib/links/earlyLink.ts` gemerkt und danach geöffnet. Expo Router verwirft ihn sonst. Jeder Navigator hat eine Kennung, damit das späte Ende einer alten Activity den neuen nicht abmeldet.
+3. **Ein Link vor dem Start der Navigation** (Datenbank und Einstellungen laden noch) wird in `lib/links/earlyLink.ts` gemerkt und danach geöffnet. Expo Router verwirft ihn sonst. Baut Android die Activity in dieser Zeit neu auf (Falten beim Laden), öffnet der noch offene Startlink trotzdem, höchstens eine Minute lang. Jeder Navigator hat eine Kennung, damit das späte Ende einer alten Activity den neuen nicht abmeldet.
 4. **Datum im Editorkopf** als zweite Zeile, bei neuen und vorhandenen Einträgen, nur wenn der Eintrag nicht für heute ist. In einem anderen Jahr mit Jahreszahl.
 5. **„Heute“ nach Mitternacht:** Ein gewählter Tag gilt nur an dem Tag, an dem er gewählt wurde (`pickedOn` in `lib/store/selectedDay.ts`). Ein offener Editor behält seinen Tag. Kein Zurücksetzen per Effekt, weil der eingefrorene Tab sonst einen gerade im Kalender gewählten Tag verwirft.
 
