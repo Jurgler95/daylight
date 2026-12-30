@@ -127,9 +127,9 @@ function AppShell() {
 
   // The navigator stands: a link tapped while the app was loading opens now.
   useEffect(() => {
-    const link = navigatorReady();
+    const { link, token } = navigatorReady();
     if (link) router.navigate(linkPath(link) as Href);
-    return navigatorGone;
+    return () => navigatorGone(token);
   }, []);
 
   return (

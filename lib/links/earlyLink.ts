@@ -4,7 +4,9 @@
  * app shell as soon as the navigator is there, on top of whatever the app was started with, so the
  * newest tap always wins.
  */
-let ready = false;
+
+/** The navigator that stands, by the token it got. A new one can stand before the old one is gone. */
+let standing: symbol | null = null;
 let initial: string | null = null;
 let early: string | null = null;
 
@@ -16,22 +18,27 @@ export function linkArrived(url: string, isInitial: boolean): string | null {
     if (early === url) early = null;
     return url;
   }
-  if (ready) return url;
+  if (standing !== null) return url;
   early = url === initial ? null : url;
   return null;
 }
 
-/** The navigator stands. Gives the link that came too early, once. */
-export function navigatorReady(): string | null {
-  ready = true;
-  const url = early;
+/** The navigator stands. Gives the link that came too early, once, and the token to hand back when it goes. */
+export function navigatorReady(): { link: string | null; token: symbol } {
+  const token = Symbol('navigator');
+  standing = token;
+  const link = early;
   early = null;
-  return url;
+  return { link, token };
 }
 
-/** The navigator is gone, for example while Android rebuilds the activity: links wait again. */
-export function navigatorGone(): void {
-  ready = false;
+/**
+ * That navigator is gone, for example while Android rebuilds the activity: links wait again. An old
+ * one that goes only after the next one stands changes nothing.
+ */
+export function navigatorGone(token: symbol): void {
+  if (standing !== token) return;
+  standing = null;
   initial = null;
 }
 
