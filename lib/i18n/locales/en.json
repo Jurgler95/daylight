@@ -345,6 +345,11 @@
     "nameTaken": "“{{name}}” already exists here",
     "nameTakenHint": "Two identical activities can be merged.",
     "lastMood": "At least one mood has to stay",
+    "moodTaken": "Level {{level}} already has “{{name}}”",
+    "moodTakenHint": "Two moods that mean the same would be merged on one level. Choose another name or another level.",
+    "levelChangeTitle": "Level {{level}} for “{{name}}”?",
+    "levelChangeBody": "All entries with this mood, old ones too, get the color of level {{level}}. The calendar, insights and other statistics change along with it.",
+    "levelChange": "Change level",
     "gone": "No longer exists"
   },
   "icons": {

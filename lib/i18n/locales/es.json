@@ -371,6 +371,11 @@
     "nameTaken": "“{{name}}” ya existe aquí",
     "nameTakenHint": "Dos actividades iguales se pueden combinar.",
     "lastMood": "Debe quedar al menos un estado de ánimo",
+    "moodTaken": "En el nivel {{level}} ya existe “{{name}}”",
+    "moodTakenHint": "Dos estados de ánimo que significan lo mismo se combinarían en un mismo nivel. Elige otro nombre u otro nivel.",
+    "levelChangeTitle": "¿Nivel {{level}} para “{{name}}”?",
+    "levelChangeBody": "Todas las entradas con este estado de ánimo, también las antiguas, toman el color del nivel {{level}}. El calendario, los análisis y las demás estadísticas también cambian.",
+    "levelChange": "Cambiar nivel",
     "gone": "Ya no existe"
   },
   "icons": {

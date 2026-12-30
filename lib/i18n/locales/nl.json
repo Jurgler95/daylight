@@ -345,6 +345,11 @@
     "nameTaken": "“{{name}}” bestaat hier al",
     "nameTakenHint": "Twee gelijke activiteiten kun je samenvoegen.",
     "lastMood": "Er moet minstens één stemming blijven",
+    "moodTaken": "Niveau {{level}} heeft al “{{name}}”",
+    "moodTakenHint": "Twee stemmingen die hetzelfde betekenen, zouden op één niveau worden samengevoegd. Kies een andere naam of een ander niveau.",
+    "levelChangeTitle": "Niveau {{level}} voor “{{name}}”?",
+    "levelChangeBody": "Alle registraties met deze stemming, ook oude, krijgen de kleur van niveau {{level}}. De kalender, inzichten en andere statistieken veranderen mee.",
+    "levelChange": "Niveau wijzigen",
     "gone": "Bestaat niet meer"
   },
   "icons": {

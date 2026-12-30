@@ -371,6 +371,11 @@
     "nameTaken": "« {{name}} » existe déjà ici",
     "nameTakenHint": "Deux activités identiques peuvent être fusionnées.",
     "lastMood": "Il faut garder au moins une humeur",
+    "moodTaken": "Le niveau {{level}} contient déjà « {{name}} »",
+    "moodTakenHint": "Deux humeurs de même sens seraient fusionnées sur un même niveau. Choisis un autre nom ou un autre niveau.",
+    "levelChangeTitle": "Niveau {{level}} pour « {{name}} » ?",
+    "levelChangeBody": "Toutes les entrées avec cette humeur, même les anciennes, prennent la couleur du niveau {{level}}. Le calendrier, les aperçus et les autres statistiques changent aussi.",
+    "levelChange": "Changer le niveau",
     "gone": "N'existe plus"
   },
   "icons": {

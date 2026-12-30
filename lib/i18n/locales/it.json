@@ -371,6 +371,11 @@
     "nameTaken": "“{{name}}” esiste già qui",
     "nameTakenHint": "Due attività uguali si possono unire.",
     "lastMood": "Deve restare almeno un umore",
+    "moodTaken": "Al livello {{level}} esiste già “{{name}}”",
+    "moodTakenHint": "Due umori con lo stesso significato verrebbero uniti sullo stesso livello. Scegli un altro nome o un altro livello.",
+    "levelChangeTitle": "Livello {{level}} per “{{name}}”?",
+    "levelChangeBody": "Tutte le voci con questo umore, anche quelle passate, prendono il colore del livello {{level}}. Cambiano anche il calendario, le analisi e le altre statistiche.",
+    "levelChange": "Cambia livello",
     "gone": "Non esiste più"
   },
   "icons": {

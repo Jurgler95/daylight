@@ -20,6 +20,20 @@ export class NameTakenError extends RepositoryError {
   }
 }
 
+/**
+ * A mood would mean the same as another one of its level, so the clean-up on start
+ * (`tidyStandards`) or a restored backup could fold the two into one.
+ */
+export class MoodTakenError extends RepositoryError {
+  override readonly name: string = 'MoodTakenError';
+  constructor(
+    readonly taken: string,
+    readonly level: number,
+  ) {
+    super(`level ${level} already has the mood "${taken}"`);
+  }
+}
+
 /** Archiving would leave no mood to pick from. */
 export class LastMoodError extends RepositoryError {
   override readonly name: string = 'LastMoodError';

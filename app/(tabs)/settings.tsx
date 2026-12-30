@@ -90,6 +90,7 @@ export default function MoreScreen() {
         <AppText variant="caption" muted>
           {upper(t('manage.title'))}
         </AppText>
+        <ListRow icon="happy-outline" label={t('manage.moods')} onPress={go('/more/moods')} />
         <ListRow icon="pricetags-outline" label={t('manage.activities')} onPress={go('/more/activities')} />
         <ListRow icon="options-outline" label={t('manage.scales')} onPress={go('/more/scales')} />
       </Card>

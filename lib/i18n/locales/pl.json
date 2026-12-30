@@ -397,6 +397,11 @@
     "nameTaken": "„{{name}}” już tu istnieje",
     "nameTakenHint": "Dwie jednakowe aktywności można scalić.",
     "lastMood": "Co najmniej jeden nastrój musi zostać",
+    "moodTaken": "Na poziomie {{level}} jest już „{{name}}”",
+    "moodTakenHint": "Dwa nastroje o tym samym znaczeniu zostałyby scalone na jednym poziomie. Wybierz inną nazwę lub inny poziom.",
+    "levelChangeTitle": "Poziom {{level}} dla „{{name}}”?",
+    "levelChangeBody": "Wszystkie wpisy z tym nastrojem, także stare, dostaną kolor poziomu {{level}}. Zmienią się też kalendarz, wgląd i inne statystyki.",
+    "levelChange": "Zmień poziom",
     "gone": "Już nie istnieje"
   },
   "icons": {

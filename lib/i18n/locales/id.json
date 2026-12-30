@@ -345,6 +345,11 @@
     "nameTaken": "“{{name}}” sudah ada di sini",
     "nameTakenHint": "Dua aktivitas yang sama bisa digabungkan.",
     "lastMood": "Setidaknya satu suasana hati harus tetap ada",
+    "moodTaken": "Tingkat {{level}} sudah punya “{{name}}”",
+    "moodTakenHint": "Dua suasana hati dengan arti yang sama akan digabungkan di satu tingkat. Pilih nama lain atau tingkat lain.",
+    "levelChangeTitle": "Tingkat {{level}} untuk “{{name}}”?",
+    "levelChangeBody": "Semua entri dengan suasana hati ini, termasuk yang lama, mendapat warna tingkat {{level}}. Kalender, wawasan, dan statistik lainnya ikut berubah.",
+    "levelChange": "Ubah tingkat",
     "gone": "Sudah tidak ada"
   },
   "icons": {

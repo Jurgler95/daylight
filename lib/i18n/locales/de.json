@@ -345,6 +345,11 @@
     "nameTaken": "„{{name}}“ gibt es hier schon",
     "nameTakenHint": "Zwei gleiche Aktivitäten lassen sich zusammenführen.",
     "lastMood": "Mindestens eine Stimmung muss bleiben",
+    "moodTaken": "Auf Stufe {{level}} gibt es schon „{{name}}“",
+    "moodTakenHint": "Zwei Stimmungen, die dasselbe bedeuten, würden auf einer Stufe zusammengelegt. Wähle einen anderen Namen oder eine andere Stufe.",
+    "levelChangeTitle": "Stufe {{level}} für „{{name}}“?",
+    "levelChangeBody": "Alle Einträge mit dieser Stimmung, auch die alten, bekommen die Farbe von Stufe {{level}}. Kalender, Einblicke und andere Auswertungen ändern sich mit.",
+    "levelChange": "Stufe ändern",
     "gone": "Nicht mehr vorhanden"
   },
   "icons": {

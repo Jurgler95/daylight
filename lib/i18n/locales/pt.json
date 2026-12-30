@@ -371,6 +371,11 @@
     "nameTaken": "“{{name}}” já existe aqui",
     "nameTakenHint": "Duas atividades iguais podem ser mescladas.",
     "lastMood": "Pelo menos um humor precisa ficar",
+    "moodTaken": "O nível {{level}} já tem “{{name}}”",
+    "moodTakenHint": "Dois humores com o mesmo significado seriam mesclados no mesmo nível. Escolha outro nome ou outro nível.",
+    "levelChangeTitle": "Nível {{level}} para “{{name}}”?",
+    "levelChangeBody": "Todos os registros com este humor, inclusive os antigos, recebem a cor do nível {{level}}. O calendário, as análises e as outras estatísticas também mudam.",
+    "levelChange": "Mudar nível",
     "gone": "Não existe mais"
   },
   "icons": {

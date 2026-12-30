@@ -345,6 +345,11 @@
     "nameTaken": "“{{name}}” burada zaten var",
     "nameTakenHint": "Aynı iki aktivite birleştirilebilir.",
     "lastMood": "En az bir ruh hali kalmalı",
+    "moodTaken": "Seviye {{level}} için “{{name}}” zaten var",
+    "moodTakenHint": "Aynı anlama gelen iki ruh hali aynı seviyede birleştirilirdi. Başka bir ad veya başka bir seviye seç.",
+    "levelChangeTitle": "“{{name}}” için seviye {{level}} mi?",
+    "levelChangeBody": "Bu ruh halini içeren tüm kayıtlar, eskiler de dahil, seviye {{level}} rengini alır. Takvim, içgörüler ve diğer istatistikler de değişir.",
+    "levelChange": "Seviyeyi değiştir",
     "gone": "Artık yok"
   },
   "icons": {
