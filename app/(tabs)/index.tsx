@@ -189,7 +189,8 @@ export default function TodayScreen() {
               />
             ) : null}
             {offset === 0 && hint && morning ? <GoodTomorrowCard hint={hint} catalog={catalog} morning /> : null}
-            {entries.length === 0 ? picker : null}
+            {/* Above the entries: on a day with many of them the next one needs no scrolling. */}
+            {entries.length === 0 ? picker : <Button label={t('today.another')} variant="secondary" onPress={() => newEntry()} />}
             {entries.map((entry) => (
               <EntryCard
                 key={entry.id}
@@ -203,7 +204,6 @@ export default function TodayScreen() {
                 onEdit={() => router.push({ pathname: '/entry/[id]', params: { id: String(entry.id) } })}
               />
             ))}
-            {entries.length > 0 ? <Button label={t('today.another')} variant="secondary" onPress={() => newEntry()} /> : null}
             {/* Post and a finished self-experiment before every other card, right below what the day itself is about. */}
             {offset === 0 ? <CapsulePostCard today={now} /> : null}
             {offset === 0 ? <ExperimentDoneCard today={now} /> : null}

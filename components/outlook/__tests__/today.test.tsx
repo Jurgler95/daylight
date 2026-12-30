@@ -315,7 +315,10 @@ describe('several entries a day on "Heute"', () => {
       [0, '07:05', 'Notiz morgens'],
     ]);
     expect(notes()).toEqual(['Notiz abends', 'Notiz mittags', 'Notiz morgens']);
-    expect(another()).toBeTruthy();
+    // The button stands above the first entry, so nobody has to scroll past all of them.
+    const page = JSON.stringify(screen.toJSON());
+    expect(page.indexOf('Weiterer Eintrag')).toBeGreaterThan(-1);
+    expect(page.indexOf('Weiterer Eintrag')).toBeLessThan(page.indexOf('Notiz abends'));
   });
 
   it('offers another entry on a past day too, for that day, and none on a day ahead', async () => {
