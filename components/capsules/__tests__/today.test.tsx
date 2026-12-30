@@ -135,7 +135,7 @@ describe('the calendar', () => {
 describe('the day of a letter on "Heute"', () => {
   it('shows it ahead without content and opens it', async () => {
     const { id } = seal('2027-02-20');
-    useSelectedDayStore.setState({ picked: day('2027-02-20') });
+    useSelectedDayStore.setState({ picked: day('2027-02-20'), pickedOn: day(mockToday) });
     await render(<TodayScreen />);
     await press('Brief vom 1. Juni 2026, Öffnet am 20. Februar 2027');
     expect(router.push).toHaveBeenCalledWith({ pathname: '/capsule/[id]', params: { id: String(id) } });
@@ -145,7 +145,7 @@ describe('the day of a letter on "Heute"', () => {
   it('says that it was opened, on the day it was meant for', async () => {
     openCapsule(mockDb!, seal('2027-02-05').id, day('2027-02-08'), '2027-02-08T12:00:00.000Z');
     useDataVersion.getState().bump();
-    useSelectedDayStore.setState({ picked: day('2027-02-05') });
+    useSelectedDayStore.setState({ picked: day('2027-02-05'), pickedOn: day(mockToday) });
     await render(<TodayScreen />);
     expect(button('Brief vom 1. Juni 2026, Geöffnet am 8. Februar 2027')).toBeTruthy();
     expect(JSON.stringify(screen.toJSON())).not.toMatch(SECRET);
@@ -172,7 +172,7 @@ describe('"Post von dir"', () => {
     expect(screen.queryByText('Post von dir')).toBeNull();
     await act(async () => {
       seal('2027-02-08');
-      useSelectedDayStore.setState({ picked: day('2027-02-07') });
+      useSelectedDayStore.setState({ picked: day('2027-02-07'), pickedOn: day(mockToday) });
     });
     await render(<TodayScreen />);
     expect(screen.queryByText('Post von dir')).toBeNull();
