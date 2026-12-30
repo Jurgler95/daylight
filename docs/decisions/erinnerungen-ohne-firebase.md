@@ -53,6 +53,8 @@ Seit 2026-10-13 bekommt `schedule` als sechstes Argument einen Link (`daylight:/
 - Jede Erinnerung hat einen eigenen `requestCode` (`id.hashCode()`), damit sich zwei angezeigte nicht denselben PendingIntent teilen.
 - `dismiss(ids)` nimmt angezeigte Benachrichtigungen per Tag (= Erinnerungs-ID) und fester Nummer 0 aus der Leiste, passend zu `notify(id, 0, …)`.
 
+Dass ein Link genau einmal und nie veraltet öffnet, sichern `plugins/withFreshLinks.js` und `lib/links/earlyLink.ts`, siehe `eintragsdatum-und-stimmungen.md`.
+
 Keine neue Berechtigung, keine neue Abhängigkeit.
 
 ## Zeitzone

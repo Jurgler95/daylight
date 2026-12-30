@@ -23,7 +23,7 @@ Umgesetzt am 2026-11-26 auf `main`, nicht committet, keine Version gehoben, kein
 | `app/more/reminders.tsx`, `components/settings/TimeRow.tsx` | Liste der Uhrzeiten mit Ändern und Entfernen, „Uhrzeit hinzufügen“ bis fünf, Hinweis bei doppelter Uhrzeit. `useTimePicker` öffnet den Picker auch ohne Zeile |
 | `lib/export/schema.ts` | `reminder_times` optional und als beliebiger Wert gelesen, danach bereinigt |
 | `app/entry/new.tsx`, `lib/entry/useEntryEditor.ts`, `components/entry/EntryEditor.tsx` | Keine Umleitung mehr, kein `dayTaken`, der Text `entry.dayTaken` ist in allen Sprachen entfernt |
-| `app/(tabs)/index.tsx` | Einträge des Tages mit dem neuesten oben, darunter der Knopf „Weiterer Eintrag“ |
+| `app/(tabs)/index.tsx` | Einträge des Tages mit dem neuesten oben, darüber der Knopf „Weiterer Eintrag“ (bis 1.10.0 darunter) |
 | `db/repositories/entries.ts`, `lib/widget/useWidgetSync.ts` | `lastMoodOnDate`: Stimmung des letzten Eintrags von heute für das Stimmungs-Widget |
 | `modules/daylight-widget` (`DaysWidget.kt`, `StreakWidget.kt`), `app/today.tsx` | Ziele der Widget-Tipps, siehe Entscheidung 6 |
 | `lib/i18n/locales/*.json` | Neue und geänderte Texte in allen zehn Sprachen |
@@ -33,7 +33,7 @@ Umgesetzt am 2026-11-26 auf `main`, nicht committet, keine Version gehoben, kein
 ### Teil A: Mehrere Einträge pro Tag
 
 1. **Beliebig viele Einträge pro Tag**, jeder mit eigener Uhrzeit, ohne Fächer und ohne Obergrenze. Das Datenmodell konnte das schon, es fielen nur die drei Sperren weg.
-2. **„Heute“:** Ein leerer Tag zeigt die große Stimmungsauswahl. Ab dem ersten Eintrag steht unter den Eintragskarten der schlichte Knopf „Weiterer Eintrag“, auch auf vergangenen Tagen, nicht auf künftigen. Er öffnet den Editor ohne vorgewählte Stimmung.
+2. **„Heute“:** Ein leerer Tag zeigt die große Stimmungsauswahl. Ab dem ersten Eintrag steht über den Eintragskarten (bis 1.10.0 darunter, was bei vielen Einträgen weites Scrollen hieß) der schlichte Knopf „Weiterer Eintrag“, auch auf vergangenen Tagen, nicht auf künftigen. Er öffnet den Editor ohne vorgewählte Stimmung.
 3. **Reihenfolge:** der neueste Eintrag oben, bei gleicher Uhrzeit der später angelegte. „Heute“ dreht dafür die Liste um, der Verlauf sortierte schon so, der Kalender öffnet den Tag auf „Heute“. Der Rückblick zeigt je Tag eine Zeile: die Stimmung wie im Kalender (Mittel der Einträge), die Notiz des neuesten Eintrags mit Notiz, die Fotos aller Einträge und bei mehreren den Zusatz „N Einträge“ (`summariseDay` in `lib/today/lookback.ts`).
 4. **Neuer Eintrag startet leer**, außer bei Skalen mit „Letzten Wert übernehmen“ (`letzten-wert-uebernehmen.md`). Uhrzeit: heute die aktuelle, an vergangenen Tagen die späteste Erinnerungszeit (`reminder_time`).
 5. **`dangerouslySingular` bleibt**, mit dem Tag als Kennung: Ein Link für denselben Tag kommt zum offenen Entwurf zurück, statt ihn zu verdecken. Nach dem Speichern ist der Bildschirm weg (`router.back()`), der nächste neue Eintrag bekommt einen frischen Editor. Folge: Ein Tipp auf eine Stimmung im Widget, während für heute schon ein ungespeicherter neuer Eintrag offen ist, führt zu diesem Entwurf und übernimmt die getippte Stimmung nicht. Das war vorher so und schützt den Entwurf.
