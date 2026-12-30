@@ -26,11 +26,11 @@ import type { Database } from '@/db/types';
 import { matchCapsules } from '@/lib/capsules/match';
 import { MAX_CAPSULE_PHOTOS } from '@/lib/capsules/rules';
 import { today as todayDate, type DateString } from '@/lib/dates';
-import { entryIdsByKey, readCatalog } from '@/lib/daylio/apply';
+import { entryIdsByKey, readCatalog, storedEntryKeys } from '@/lib/daylio/apply';
 import { guessJournalLanguage, isStandardMood, standardActivityKey, standardGroupKey, standardLanguages } from '@/lib/daylio/known';
 import type { Language } from '@/lib/i18n/language';
 import type { Catalog } from '@/lib/daylio/plan';
-import { entryKey, takeKey } from '@/lib/daylio/plan';
+import { countKeys, entryKey, takeKey } from '@/lib/daylio/plan';
 import { experimentKey, type ExperimentSpan } from '@/lib/experiments/rules';
 import { fold } from '@/lib/search/fold';
 import { onEntryDays, roomInYear } from '@/lib/turning/rules';
@@ -42,7 +42,8 @@ import type { ExportPayload } from './schema';
  * Merge side of the JSON import. Rows are matched by meaning, not by id: groups by folded name,
  * scales by folded name and kind, moods by folded label and level, activities by group and folded name,
  * and what the app brought (standard moods, groups and activities) by its slot in any language, entries by
- * date, time, mood level, note title, note and activity names (`entryKey`). Unmatched rows are added with fresh ids; settings stay as they are.
+ * date, time, mood level, note title, note and activity names (`entryKey`). A mood whose level was changed
+ * after the backup is found by its name (`movedMoods`). Unmatched rows are added with fresh ids; settings stay as they are.
  */
 
 /** Active rows first, then in list order: a standard name finds the row the editor shows. */
@@ -71,6 +72,43 @@ function matchMood<T extends { id: number; label: string; level: number; archive
   const same = stored.find((m) => fold(m.label) === fold(mood.label) && m.level === mood.level);
   if (same || !isStandardMood(mood.label, mood.level, languages)) return same;
   return shownFirst(stored).find((m) => m.level === mood.level && isStandardMood(m.label, m.level, languages));
+}
+
+/**
+ * Moods of the backup that are here on another level, since the level was changed after the backup:
+ * payload id to stored id. The name has to be unambiguous, and at least one entry of the mood has to
+ * be here already. Without one it may just as well be another journal's mood of the same name, which
+ * stays apart; adding it doubles nothing then. A mood the backup has no entries for simply counts as moved.
+ */
+function movedMoods(
+  db: Database,
+  payload: ExportPayload,
+  stored: Catalog['moods'],
+  matched: ReadonlyMap<number, number | null>,
+  keyOf: (entry: ExportPayload['entries'][number]) => string,
+  languages: readonly Language[],
+): Map<number, number> {
+  const taken = new Set(matched.values());
+  const candidates: { from: ExportPayload['moods'][number]; to: number }[] = [];
+  for (const mood of payload.moods) {
+    if (matched.get(mood.id) !== null) continue;
+    const standard = isStandardMood(mood.label, mood.level, languages);
+    const named = stored.filter((m) => fold(m.label) === fold(mood.label) || (standard && isStandardMood(m.label, mood.level, languages)));
+    const [only] = named;
+    if (only && named.length === 1 && !taken.has(only.id)) candidates.push({ from: mood, to: only.id });
+  }
+  // Two moods of the backup on one here: no telling which of them it was.
+  const clear = candidates.filter(({ to }) => candidates.filter((other) => other.to === to).length === 1);
+  if (clear.length === 0) return new Map();
+  const keys = new Set(storedEntryKeys(db, new Map(clear.map(({ from, to }) => [to, from.level]))).map((entry) => `${entry.moodId} ${entry.key}`));
+  return new Map(
+    clear
+      .filter(({ from, to }) => {
+        const own = payload.entries.filter((entry) => entry.mood_id === from.id);
+        return own.length === 0 || own.some((entry) => keys.has(`${to} ${keyOf(entry)}`));
+      })
+      .map(({ from, to }) => [from.id, to]),
+  );
 }
 
 /** By folded name, and a standard group by its slot in one of `languages` ("Schlaf" is "Sleep"). */
@@ -103,6 +141,8 @@ export interface Matches {
   groups: Map<number, number | null>;
   activities: Map<number, number | null>;
   scales: Map<number, number | null>;
+  /** Stored moods whose level changed after the backup, by id, with the level the backup knows them by. */
+  formerLevels: Map<number, number>;
   /** Payload entries to add, in payload order. */
   newEntries: ExportPayload['entries'];
   duplicates: number;
@@ -136,14 +176,21 @@ export function matchPayload(db: Database, payload: ExportPayload): Matches {
   );
 
   const keyOf = payloadKeys(payload);
-  const stored = new Map(catalog.entryKeys);
+  const levels = new Map(payload.moods.map((mood) => [mood.id, mood.level]));
+  const formerLevels = new Map<number, number>();
+  for (const [from, to] of movedMoods(db, payload, catalog.moods, moodMatches, keyOf, languages)) {
+    moodMatches.set(from, to);
+    formerLevels.set(to, levels.get(from) as number);
+  }
+  // Entries here are compared as they were when the backup was made, so the comparison stays as strict as ever.
+  const stored = formerLevels.size > 0 ? countKeys(storedEntryKeys(db, formerLevels).map((entry) => entry.key)) : new Map(catalog.entryKeys);
   const newEntries: ExportPayload['entries'] = [];
   let duplicates = 0;
   for (const entry of payload.entries) {
     if (takeKey(stored, keyOf(entry))) duplicates++;
     else newEntries.push(entry);
   }
-  return { moods: moodMatches, groups, activities: activityMatches, scales: scaleMatches, newEntries, duplicates };
+  return { moods: moodMatches, groups, activities: activityMatches, scales: scaleMatches, formerLevels, newEntries, duplicates };
 }
 
 /** `entryKey` of a payload entry, with its mood level and activity names looked up in the payload. */
@@ -172,9 +219,9 @@ function payloadKeys(payload: ExportPayload): (entry: ExportPayload['entries'][n
  * Photos go to the new entry, or to the stored entry the payload entry matched, so merging a
  * backup into a journal that already has its entries (say from a CSV) still brings the photos.
  */
-function attachPhotos(tx: Database, payload: ExportPayload, entryIds: ReadonlyMap<number, number>): void {
+function attachPhotos(tx: Database, payload: ExportPayload, entryIds: ReadonlyMap<number, number>, formerLevels: ReadonlyMap<number, number>): void {
   if (payload.entry_photos.length === 0) return;
-  const stored = entryIdsByKey(tx);
+  const stored = entryIdsByKey(tx, formerLevels);
   const keyOf = payloadKeys(payload);
   const byEntry = new Map(payload.entries.map((entry) => [entry.id, entry]));
   const photos = [...payload.entry_photos].sort((a, b) => a.entry_id - b.entry_id || a.sort_order - b.sort_order);
@@ -261,7 +308,7 @@ export function mergeImport(tx: Database, payload: ExportPayload, today: DateStr
   for (const chunk of chunked(values)) tx.insert(entryScales).values(chunk).onConflictDoNothing().run();
   const plans = payload.planned_activities.map((plan) => ({ date: plan.date, activity_id: activityIds.get(plan.activity_id) as number }));
   for (const chunk of chunked(plans)) tx.insert(plannedActivities).values(chunk).onConflictDoNothing().run();
-  attachPhotos(tx, payload, entryIds);
+  attachPhotos(tx, payload, entryIds, matches.formerLevels);
   mergeTurningPoints(tx, payload);
   mergeExperiments(tx, payload, today);
   mergeSummaryHiddenDays(tx, payload);

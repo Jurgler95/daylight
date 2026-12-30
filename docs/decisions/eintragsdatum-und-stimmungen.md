@@ -17,9 +17,11 @@ Einträge landeten am falschen Tag, weil die App nach einem Neustart durch Andro
 8. **Keine zwei gleichbedeutenden Stimmungen auf einer Stufe.** `updateMood` lehnt einen Namen oder eine Stufe ab (`MoodTakenError`), wenn eine andere Stimmung der Stufe, auch eine archivierte, gleich heißt oder beide Standardnamen tragen („Gut“ und „Good“). `tidyStandards` würde sie sonst beim nächsten Start zusammenlegen. Es zählen dieselben Sprachen wie dort: Deutsch, Englisch und die App-Sprache.
 9. **Archivierte im Editor** nur, wenn der Eintrag sie hat (`editorMoods`), auch nach dem Tippen auf eine andere.
 10. **Bis fünf Stimmungen eine Zeile wie bisher**, ab sechs fünf gleich breite Spalten mit Umbruch.
+11. **Ältere Sicherung nach einer Stufenänderung:** Beim Zusammenführen findet `movedMoods` (`lib/export/merge.ts`) die Stimmung am Namen wieder, die geänderte Stufe bleibt, und kein Eintrag kommt doppelt. Verglichen wird mit der Stufe von damals, also genauso streng wie ohne Änderung. Bedingung: Der Name ist eindeutig, und mindestens ein Eintrag der Stimmung ist schon da. Sonst könnte es die gleichnamige Stimmung eines anderen Tagebuchs sein, die bleibt mit ihrer Stufe für sich.
 
 ## Offen
 
+- Umbenennen und danach eine ältere Sicherung zusammenführen: Einträge verdoppeln sich nicht, der alte Name kommt aber als leere Stimmung zurück. Archivieren hilft. Wer Name und Stufe geändert hat, bekommt die Einträge doppelt, weil nichts mehr die Stimmung wiedererkennt.
 - Ein späterer Wechsel der App-Sprache zählt auch die neue und die vorige Sprache. Trägt eine zweite Stimmung derselben Stufe zufällig deren Standardnamen, werden beide weiterhin zusammengelegt.
 - Eine einzelne Stimmung mit dem Standardnamen einer anderen Sprache („Good“ in der deutschen App) heißt nach dem nächsten Start wieder „Gut“. Einträge gehen dabei nicht verloren.
 - Auf dem Gerät zu prüfen: Kaltstart, „Letzte Apps“, Falten und Schriftgröße mit einem verarbeiteten Link.

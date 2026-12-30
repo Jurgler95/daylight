@@ -27,15 +27,19 @@ export class ImportHasErrorsError extends Error {
   }
 }
 
-/** `entryKey` of every stored entry, oldest first, with its id. */
-export function storedEntryKeys(db: Database): { id: number; key: string }[] {
+/**
+ * `entryKey` of every stored entry, oldest first, with its id and mood. `levels` sets the level of
+ * some moods by id, for a backup made while they had another one.
+ */
+export function storedEntryKeys(db: Database, levels?: ReadonlyMap<number, number>): { id: number; moodId: number; key: string }[] {
   const names = new Map(listActivities(db, { includeArchived: true }).map((activity) => [activity.id, activity.name]));
   return listEntryDetails(db).map((entry) => ({
     id: entry.id,
+    moodId: entry.mood_id,
     key: entryKey({
       date: entry.date,
       time: entry.time,
-      level: entry.level,
+      level: levels?.get(entry.mood_id) ?? entry.level,
       noteTitle: entry.note_title,
       note: entry.note,
       activities: entry.activity_ids.map((id) => names.get(id) ?? ''),
@@ -44,9 +48,9 @@ export function storedEntryKeys(db: Database): { id: number; key: string }[] {
 }
 
 /** Stored entry id by key, the first one when several share a key. */
-export function entryIdsByKey(db: Database): Map<string, number> {
+export function entryIdsByKey(db: Database, levels?: ReadonlyMap<number, number>): Map<string, number> {
   const ids = new Map<string, number>();
-  for (const { id, key } of storedEntryKeys(db)) if (!ids.has(key)) ids.set(key, id);
+  for (const { id, key } of storedEntryKeys(db, levels)) if (!ids.has(key)) ids.set(key, id);
   return ids;
 }
 
