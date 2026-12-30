@@ -43,6 +43,8 @@ export interface EntryEditor {
   isNew: boolean;
   /** Day of the entry as saved, null for a new one. */
   savedDate: DateString | null;
+  /** Mood of the entry as saved, null for a new one. */
+  savedMoodId: number | null;
   /** Something changed since the editor opened; closing now would lose it. */
   dirty: boolean;
   /** A mood is picked. The day may hold other entries already. */
@@ -192,6 +194,7 @@ export function useEntryEditor(target: EditorTarget): EntryEditor {
     marked: draft?.marked ?? untouchedMark,
     isNew: id === null,
     savedDate: id === null ? null : (initial?.date ?? null),
+    savedMoodId: id === null ? null : (initial?.mood_id ?? null),
     dirty,
     canSave: input !== null,
     turningPointLostOnDelete,

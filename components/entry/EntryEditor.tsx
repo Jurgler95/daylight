@@ -15,7 +15,7 @@ import { getDb } from '@/db';
 import { createActivity, updateActivity } from '@/db/repositories/activities';
 import { entryDetailsOnDateLatestFirst } from '@/db/repositories/entries';
 import type { Activity } from '@/db/schema';
-import { editorGroups } from '@/lib/catalog/catalog';
+import { editorGroups, editorMoods } from '@/lib/catalog/catalog';
 import { useCatalog } from '@/lib/catalog/useCatalog';
 import { formatDayMonthYear, formatLong } from '@/lib/dates';
 import { useToday } from '@/lib/dates/useToday';
@@ -244,7 +244,7 @@ export function EntryEditor({ target }: { target: EditorTarget }) {
       >
         <CardMotion value>
           <Card>
-            <MoodPicker moods={catalog.moods} selected={draft.mood_id} onPick={(mood_id) => editor.update({ mood_id })} size={48} />
+            <MoodPicker moods={editorMoods(catalog, [draft.mood_id, editor.savedMoodId])} selected={draft.mood_id} onPick={(mood_id) => editor.update({ mood_id })} size={48} />
           </Card>
 
           <CheckInCard rows={editor.checkIns} date={draft.date} onTap={editor.tapCheckIn} />

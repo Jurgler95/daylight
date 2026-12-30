@@ -24,9 +24,14 @@ export interface Catalog {
   scaleById: ReadonlyMap<number, Scale>;
 }
 
+/** Best level first, then in their own order. */
+function byLevel(a: Mood, b: Mood): number {
+  return b.level - a.level || a.sort_order - b.sort_order || a.id - b.id;
+}
+
 export function buildCatalog(input: { moods: Mood[]; groups: ActivityGroup[]; activities: Activity[]; scales: Scale[] }): Catalog {
   return {
-    moods: input.moods.filter((mood) => !mood.archived).sort((a, b) => b.level - a.level || a.sort_order - b.sort_order || a.id - b.id),
+    moods: input.moods.filter((mood) => !mood.archived).sort(byLevel),
     moodById: new Map(input.moods.map((mood) => [mood.id, mood])),
     groups: input.groups.filter((group) => !group.archived),
     groupById: new Map(input.groups.map((group) => [group.id, group])),
@@ -43,6 +48,12 @@ export function levelMood(catalog: Catalog, level: MoodLevel): { label: string; 
   if (mood) return { label: mood.label, icon: mood.icon as IconName };
   const fallback = defaultMoods().find((candidate) => candidate.level === level);
   return { label: fallback?.label ?? String(level), icon: moodIconForLevel(level) };
+}
+
+/** The moods the editor offers: the active ones, plus archived ones among `kept` (what the entry has), so an old entry still shows its own. */
+export function editorMoods(catalog: Catalog, kept: readonly (number | null)[]): Mood[] {
+  const archived = [...new Set(kept)].map((id) => (id === null ? undefined : catalog.moodById.get(id))).filter((mood): mood is Mood => mood?.archived === true);
+  return archived.length === 0 ? catalog.moods : [...catalog.moods, ...archived].sort(byLevel);
 }
 
 export interface GroupWithActivities {

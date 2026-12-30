@@ -1,7 +1,7 @@
 import { createActivity, createMood, listActivities, listGroups, listMoods, listScales, updateActivity, updateGroup, updateMood } from '@/db/repositories';
 import { createTestDb } from '@/db/testDb';
 
-import { activityDescribesMood, activityLabel, buildCatalog, editorGroups, levelMood } from '../catalog';
+import { activityDescribesMood, activityLabel, buildCatalog, editorGroups, editorMoods, levelMood } from '../catalog';
 
 function load(db: ReturnType<typeof createTestDb>) {
   return buildCatalog({
@@ -81,5 +81,21 @@ describe('catalog', () => {
     // The archived group is not offered any more, its activities still carry its mark.
     expect(catalog.groups.some((group) => group.id === feelings!.id)).toBe(false);
     expect([activityDescribesMood(catalog, tired.id), activityDescribesMood(catalog, good.id)]).toEqual([true, true]);
+  });
+});
+
+describe('editorMoods', () => {
+  it('offers archived moods only when the entry has them, in their place by level', () => {
+    const db = createTestDb();
+    const [, gut] = listMoods(db);
+    updateMood(db, gut!.id, { archived: true });
+    const old = createMood(db, { label: 'Alt', level: 3 });
+    updateMood(db, old.id, { archived: true });
+    const catalog = buildCatalog({ moods: listMoods(db, { includeArchived: true }), groups: [], activities: [], scales: [] });
+    const labels = (kept: (number | null)[]) => editorMoods(catalog, kept).map((mood) => mood.label);
+    expect(labels([null, null])).toEqual(['Super', 'Ok', 'Schlecht', 'Mies']);
+    expect(labels([gut!.id, gut!.id])).toEqual(['Super', 'Gut', 'Ok', 'Schlecht', 'Mies']);
+    expect(labels([catalog.moods[0]!.id, old.id])).toEqual(['Super', 'Ok', 'Alt', 'Schlecht', 'Mies']);
+    expect(labels([9999])).toHaveLength(4);
   });
 });
