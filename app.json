@@ -112,7 +112,8 @@
       "./plugins/withNoDeviceTransfer",
       "./plugins/withSeasonalIcons",
       "./plugins/withThemeColors",
-      "./plugins/withSyncHostDestroy"
+      "./plugins/withSyncHostDestroy",
+      "./plugins/withFreshLinks"
     ],
     "experiments": {
       "typedRoutes": true,

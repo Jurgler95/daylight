@@ -1,4 +1,4 @@
-import { Stack } from 'expo-router';
+import { Stack, router, type Href } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -20,6 +20,7 @@ import { useOpenCounter } from '@/lib/achievements/useOpenCounter';
 import { today } from '@/lib/dates';
 import { useAutoBackup } from '@/lib/export/useAutoBackup';
 import { useHealthSync } from '@/lib/health/useHealthSync';
+import { linkPath, navigatorGone, navigatorReady } from '@/lib/links/earlyLink';
 import { useAppLock } from '@/lib/lock';
 import { useReminderSync } from '@/lib/notifications';
 import { DesignProvider } from '@/lib/seasons/useDesign';
@@ -123,6 +124,13 @@ function Root() {
 function AppShell() {
   const { colors } = useTheme();
   const { locked } = useAppLock();
+
+  // The navigator stands: a link tapped while the app was loading opens now.
+  useEffect(() => {
+    const link = navigatorReady();
+    if (link) router.navigate(linkPath(link) as Href);
+    return navigatorGone;
+  }, []);
 
   return (
     <DesignProvider>
