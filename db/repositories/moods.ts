@@ -62,6 +62,10 @@ export function updateMood(db: Database, id: number, patch: Partial<Pick<Mood, '
   const label = clean.label ?? before?.label;
   const level = clean.level ?? before?.level;
   if (before && label !== undefined && level !== undefined && (label !== before.label || level !== before.level)) assertMoodFree(db, id, label, level);
+  // Behind the moods of the new level, whose first one stands for it on widget and reminder.
+  if (before && level !== before.level && clean.sort_order === undefined) {
+    clean.sort_order = (db.select({ value: max(moods.sort_order) }).from(moods).get()?.value ?? -1) + 1;
+  }
   if (clean.archived) {
     const others = db.select({ n: count() }).from(moods).where(and(eq(moods.archived, false), ne(moods.id, id))).get()?.n ?? 0;
     if (others === 0) throw new LastMoodError('at least one mood has to stay');

@@ -53,6 +53,15 @@ describe('updateMood and moods that mean the same', () => {
     expect(taken(() => updateMood(db, gut.id, { archived: true }))).toBeNull();
   });
 
+  it('puts a mood behind the ones of its new level, which keep standing for it', () => {
+    const db = createTestDb();
+    const [, gut, ok] = listMoods(db);
+    updateMood(db, gut!.id, { level: 3 });
+    expect(listMoods(db).filter((mood) => mood.level === 3).map((mood) => mood.id)).toEqual([ok!.id, gut!.id]);
+    const { sort_order } = listMoods(db).at(-1)!;
+    expect(updateMood(db, gut!.id, { level: 3, icon: 'emoticon' }).sort_order).toBe(sort_order);
+  });
+
   it('what it allows survives the clean-up on start, and old entries follow the new level', () => {
     const db = createTestDb();
     const gut = byLevel(db, 4);
