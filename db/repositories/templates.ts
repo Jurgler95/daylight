@@ -30,9 +30,12 @@ export interface TemplateItem {
 export interface TemplateStatus {
   /** The group the template adds to, under its own name; null when taking over makes a new one. */
   group: { name: string; archived: boolean } | null;
-  /** That group is marked as describing the mood, or a new one will be. */
-  describesMood: boolean;
-  /** The group is on offer and holds something of the template. */
+  /**
+   * Whether the group describes the mood: `marked`, or a new one will be; `unmarked` when the template
+   * would mark it but the user's own group is not. Null when there is nothing to say.
+   */
+  mood: 'marked' | 'unmarked' | null;
+  /** The group is on offer and has activities, whatever they are called and archived ones too. */
   added: boolean;
   items: TemplateItem[];
 }
@@ -70,7 +73,7 @@ function otherActivity(rows: readonly Matched[], key: TemplateActivityKey): Matc
   return same.find((activity) => !activity.archived) ?? same[0];
 }
 
-function statusOf(template: GroupTemplate, groups: readonly ActivityGroup[], all: readonly Matched[], archivedGroups: ReadonlySet<number>): TemplateStatus {
+function statusOf(template: GroupTemplate, groups: readonly ActivityGroup[], all: readonly Matched[], archivedGroups: ReadonlySet<number>, filled: ReadonlySet<number>): TemplateStatus {
   const own = ownGroup(groups, template.key);
   const inOwn = all.filter((activity) => activity.group_id === own?.id);
   const others = all.filter((activity) => activity.group_id !== own?.id).map((activity) => ({ ...activity, archived: activity.archived || archivedGroups.has(activity.group_id) }));
@@ -86,8 +89,8 @@ function statusOf(template: GroupTemplate, groups: readonly ActivityGroup[], all
   });
   return {
     group: own ? { name: own.name, archived: own.archived } : null,
-    describesMood: own ? own.describes_mood : (template.describesMood ?? false),
-    added: items.some((item) => item.state === 'present'),
+    mood: (own ? own.describes_mood : template.describesMood) ? 'marked' : template.describesMood ? 'unmarked' : null,
+    added: own !== undefined && !own.archived && filled.has(own.id),
     items,
   };
 }
@@ -97,8 +100,10 @@ export function templateStatuses(db: Database, templates: readonly GroupTemplate
   const groups = listGroups(db, { includeArchived: true });
   // Whatever sits in another group that is archived is out of the picker, like an archived activity.
   const archivedGroups = new Set(groups.filter((group) => group.archived).map((group) => group.id));
-  const all = matched(listActivities(db, { includeArchived: true }));
-  return templates.map((template) => statusOf(template, groups, all, archivedGroups));
+  const rows = listActivities(db, { includeArchived: true });
+  const filled = new Set(rows.map((activity) => activity.group_id));
+  const all = matched(rows);
+  return templates.map((template) => statusOf(template, groups, all, archivedGroups, filled));
 }
 
 export function templateStatus(db: Database, template: GroupTemplate): TemplateStatus {

@@ -145,7 +145,7 @@ describe('picking from a template', () => {
     jest.replaceProperty(Platform, 'OS', 'android');
     const toast = jest.spyOn(ToastAndroid, 'show').mockImplementation(() => {});
     await press('Add 1 activity');
-    expect(toast).toHaveBeenCalledWith('Körper added', ToastAndroid.SHORT);
+    expect(toast).toHaveBeenCalledWith('Added to Körper', ToastAndroid.SHORT);
   });
 
   it('takes only the free ones with "select all" in a group taken over before', async () => {
@@ -155,19 +155,58 @@ describe('picking from a template', () => {
     use(db);
     await render(<TemplateScreen />);
     expect(screen.getByText('0 von 8 gewählt')).toBeTruthy();
-    await fireEvent.press(screen.getByText('Vorschlag auswählen'));
+    await fireEvent.press(screen.getByText('Übrige auswählen'));
     expect(selected('Migräne, archiviert')).toBe(false);
     expect(screen.getByLabelText('7 Aktivitäten hinzufügen')).toBeTruthy();
   });
 
-  it('says that the group of energy describes the mood, and not of others', async () => {
-    use(createTestDb(), 'energy');
-    const { unmount } = await render(<TemplateScreen />);
+  it.each([
+    ['only words of its own', ['Kopfweh', 'Knie'], [], '0 von 9 gewählt', 'Alle auswählen'],
+    ['only something archived', ['Knie'], ['Knie'], '0 von 9 gewählt', 'Alle auswählen'],
+    ['an archived one that is active elsewhere', ['Migräne'], ['Migräne'], '0 von 9 gewählt', 'Übrige auswählen'],
+    ['nothing at all', [], [], '8 von 9 gewählt', 'Alle abwählen'],
+  ])('chooses nothing from the start in an active group unless it is empty: %s', async (_case, names, archived, count, button) => {
+    const db = createTestDb();
+    const own = createGroup(db, 'Körper');
+    for (const name of names) {
+      const { id } = createActivity(db, { group_id: own.id, name });
+      if ((archived as string[]).includes(name)) updateActivity(db, id, { archived: true });
+    }
+    if (button !== 'Alle auswählen') createActivity(db, { group_id: listGroups(db)[0]!.id, name: 'Migräne' });
+    use(db);
+    await render(<TemplateScreen />);
+    expect(screen.getByText('Kommt in deine vorhandene Gruppe „Körper“.')).toBeTruthy();
+    expect(screen.getByText(count)).toBeTruthy();
+    expect(screen.getByText(button)).toBeTruthy();
+  });
+
+  it('names a new group in the message as before', async () => {
+    use(createTestDb());
+    await render(<TemplateScreen />);
+    jest.replaceProperty(Platform, 'OS', 'android');
+    const toast = jest.spyOn(ToastAndroid, 'show').mockImplementation(() => {});
+    await press('9 Aktivitäten hinzufügen');
+    expect(toast).toHaveBeenCalledWith('Körper hinzugefügt', ToastAndroid.SHORT);
+  });
+
+  it.each(['energy', 'overwhelm'])('says that a new group of %s describes the mood, and where to turn it off', async (key) => {
+    use(createTestDb(), key);
+    await render(<TemplateScreen />);
     expect(screen.getByText('Beschreibt die Stimmung')).toBeTruthy();
+    expect(screen.getByText(/Ausschalten kannst du das in der Gruppe/)).toBeTruthy();
+  });
+
+  it('says that an own group is not marked, and nothing for other templates', async () => {
+    const db = createTestDb();
+    createGroup(db, 'Energie');
+    use(db, 'energy');
+    const { unmount } = await render(<TemplateScreen />);
+    expect(screen.getByText(/^Deine Gruppe „Energie“ ist nicht mit „Beschreibt die Stimmung“ markiert/)).toBeTruthy();
+    expect(screen.queryByText('Beschreibt die Stimmung')).toBeNull();
     await unmount();
     use(createTestDb());
     await render(<TemplateScreen />);
-    expect(screen.queryByText('Beschreibt die Stimmung')).toBeNull();
+    expect(screen.queryByText(/Beschreibt die Stimmung/)).toBeNull();
   });
 
   it('answers a template that does not exist', async () => {
@@ -192,5 +231,30 @@ describe('the list of templates', () => {
     expect(screen.queryByText(/und (0|-1) weitere/)).toBeNull();
     await press('Medien und Bildschirm, Ansehen und auswählen');
     expect(router.push).toHaveBeenCalledWith({ pathname: '/more/template/[key]', params: { key: 'media' } });
+  });
+
+  it('shows what describes being overwhelmed next to the senses', async () => {
+    use(createTestDb());
+    await render(<TemplatesScreen />);
+    const titles = screen.getAllByRole('header').map((title) => title.props.children);
+    expect(titles.indexOf('Überlastung')).toBe(titles.indexOf('Reize und Routinen') + 1);
+    for (const name of ['Meltdown', 'Shutdown', 'Nicht in Gang gekommen', 'Rückzug gebraucht']) expect(screen.getByText(name)).toBeTruthy();
+  });
+
+  it('says that an own group is there without a match, and under which name after the language changed', async () => {
+    const db = createTestDb();
+    createActivity(db, { group_id: createGroup(db, 'Körper').id, name: 'Knie' });
+    createGroup(db, 'Energie');
+    use(db);
+    const { unmount } = await render(<TemplatesScreen />);
+    expect(screen.getAllByText('Schon vorhanden')).toHaveLength(1);
+    expect(screen.getByLabelText('Körper, Fehlendes ergänzen')).toBeTruthy();
+    // An empty group is no reason to call the rest missing.
+    expect(screen.getByLabelText('Energie, Ansehen und auswählen')).toBeTruthy();
+    await unmount();
+    await act(async () => applyLanguage('en'));
+    await render(<TemplatesScreen />);
+    expect(screen.getByText('Already there as “Körper”')).toBeTruthy();
+    expect(screen.queryByText('Already there')).toBeNull();
   });
 });

@@ -54,8 +54,8 @@ export default function TemplatesScreen() {
             {status.added ? (
               <View style={styles.added}>
                 <Ionicons name="checkmark" size={18} color={colors.accent} />
-                <AppText variant="label" color={colors.accent}>
-                  {t('templates.added')}
+                <AppText variant="label" color={colors.accent} style={styles.shrink}>
+                  {status.group && status.group.name !== name ? t('templates.addedAs', { group: status.group.name }) : t('templates.added')}
                 </AppText>
               </View>
             ) : null}

@@ -40,16 +40,17 @@ function TemplatePicker({ template }: { template: GroupTemplate }) {
   const status = useQuery(() => templateStatus(getDb(), template), [template, currentLanguage()]);
   // The page as it was when it was finished: it slides away as it stood instead of emptying on the way.
   const [left, setLeft] = useState<TemplateStatus | null>(null);
-  const { items, group, describesMood } = left ?? status;
+  const { items, group, mood, added } = left ?? status;
   // Only what was tapped, so the start follows the journal.
   const [tapped, setTapped] = useState<Partial<Record<TemplateActivityKey, boolean>>>({});
   const done = useRef(false);
 
-  const { open, preselected, selectable } = templateSelection({ group, items });
+  const { open, preselected, selectable } = templateSelection({ added, items });
   const present = items.filter((item) => item.state === 'present');
   const isChosen = (item: TemplateItem) => tapped[item.key] ?? preselected.includes(item);
   const chosen = open.filter(isChosen);
-  const selectLabel = selectable.length < open.length ? 'templates.selectSuggested' : 'templates.selectAll';
+  const selectSome = added ? 'templates.selectRest' : 'templates.selectSuggested';
+  const selectLabel = selectable.length < open.length ? selectSome : 'templates.selectAll';
   const noteOf = ({ state, other }: TemplateItem) => {
     if (other) return t(other.archived ? 'templates.elsewhereArchived' : 'templates.elsewhere', { group: other.group });
     return state === 'archived' ? t('templates.archived') : null;
@@ -64,7 +65,7 @@ function TemplatePicker({ template }: { template: GroupTemplate }) {
     if (!write(() => addTemplate(getDb(), template.key, chosen.map((item) => item.key)))) return;
     done.current = true;
     setLeft(status);
-    if (Platform.OS === 'android') ToastAndroid.show(t('templates.toast', { name: group?.name ?? name }), ToastAndroid.SHORT);
+    if (Platform.OS === 'android') ToastAndroid.show(group ? t('templates.toastInto', { group: group.name }) : t('templates.toast', { name }), ToastAndroid.SHORT);
     router.dismissTo('/more/activities');
   };
 
@@ -116,10 +117,15 @@ function TemplatePicker({ template }: { template: GroupTemplate }) {
               })}
             </View>
           </Card>
-          {describesMood ? (
+          {mood === 'marked' ? (
             <Card tone="muted">
               <AppText variant="label">{t('manage.describesMood')}</AppText>
-              <AppText muted>{t('manage.describesMoodGroupHint')}</AppText>
+              <AppText muted>{t('templates.marked')}</AppText>
+            </Card>
+          ) : null}
+          {mood === 'unmarked' ? (
+            <Card tone="muted">
+              <AppText muted>{t('templates.unmarked', { group: group?.name, label: t('manage.describesMood') })}</AppText>
             </Card>
           ) : null}
         </>

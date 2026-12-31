@@ -156,18 +156,56 @@ describe('addTemplate', () => {
     expect(state(db, 'food', 'coffee')).toMatchObject({ state: 'present', name: 'Kaffee' });
   });
 
-  it('marks only a new group as describing the mood, and only the one of energy', () => {
+  it('marks only a new group as describing the mood, and only the ones of energy and overwhelm', () => {
     const db = createTestDb();
-    expect(templateStatus(db, template('energy'))).toMatchObject({ group: null, describesMood: true });
-    addTemplate(db, 'energy', ['exhausted']);
-    addTemplate(db, 'body', ['headache']);
-    expect(listGroups(db).slice(-2)).toMatchObject([{ name: 'Energie', describes_mood: true }, { name: 'Körper', describes_mood: false }]);
+    expect(GROUP_TEMPLATES.filter((each) => templateStatus(db, each).mood === 'marked').map((each) => each.key)).toEqual(['energy', 'overwhelm']);
+    expect(templateStatus(db, template('body'))).toMatchObject({ group: null, mood: null });
+    for (const key of ['energy', 'senses', 'overwhelm', 'body'] as const) addTemplate(db, key, keysOf(key));
+    expect(listGroups(db).slice(-4).map((group) => [group.name, group.describes_mood])).toEqual([
+      ['Energie', true],
+      ['Reize und Routinen', false],
+      ['Überlastung', true],
+      ['Körper', false],
+    ]);
+    expect(offered(db)['Überlastung']).toEqual(['Meltdown', 'Shutdown', 'Nicht in Gang gekommen', 'Rückzug gebraucht']);
+    expect(offered(db)['Reize und Routinen']).toContain('Reizüberflutung');
 
-    const other = createTestDb();
-    createGroup(other, 'Energie');
-    expect(templateStatus(other, template('energy')).describesMood).toBe(false);
-    addTemplate(other, 'energy', ['exhausted']);
-    expect(listGroups(other).at(-1)).toMatchObject({ name: 'Energie', describes_mood: false });
+    for (const [key, name] of [['energy', 'Energie'], ['overwhelm', 'Überlastung']] as const) {
+      const other = createTestDb();
+      const own = createGroup(other, name);
+      expect(templateStatus(other, template(key)).mood).toBe('unmarked');
+      addTemplate(other, key, keysOf(key).slice(0, 1));
+      expect(listGroups(other).at(-1)).toMatchObject({ name, describes_mood: false });
+      updateGroup(other, own.id, { describes_mood: true });
+      expect(templateStatus(other, template(key)).mood).toBe('marked');
+    }
+  });
+
+  it('counts a group as there once it has an activity of any name, archived or not', () => {
+    const db = createTestDb();
+    const own = createGroup(db, 'Körper');
+    expect(templateStatus(db, template('body')).added).toBe(false);
+    const knee = createActivity(db, { group_id: own.id, name: 'Knie' });
+    expect(templateStatus(db, template('body')).added).toBe(true);
+    updateActivity(db, knee.id, { archived: true });
+    expect(templateStatus(db, template('body')).added).toBe(true);
+    updateGroup(db, own.id, { archived: true });
+    expect(templateStatus(db, template('body')).added).toBe(false);
+  });
+
+  it('takes an active one before an archived one, in the own group and in others', () => {
+    const db = createTestDb();
+    const own = createGroup(db, 'Körper');
+    const old = createActivity(db, { group_id: own.id, name: 'Headache' });
+    createActivity(db, { group_id: own.id, name: 'Mal de tête' });
+    updateActivity(db, old.id, { archived: true });
+    expect(state(db, 'body', 'headache')).toMatchObject({ state: 'present', name: 'Mal de tête' });
+
+    const [first, second] = [createGroup(db, 'Früher'), createGroup(db, 'Heute')];
+    const away = createActivity(db, { group_id: first.id, name: 'Migräne' });
+    createActivity(db, { group_id: second.id, name: 'Migräne' });
+    updateActivity(db, away.id, { archived: true });
+    expect(state(db, 'body', 'migraine')).toMatchObject({ state: 'elsewhere', other: { group: 'Heute', archived: false } });
   });
 
   it('gives each template the same status in one read for all of them', () => {
