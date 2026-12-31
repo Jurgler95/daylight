@@ -4,7 +4,8 @@ export const names: TemplateNames = {
   groups: {
     body: { name: 'Lichaam', text: 'Pijn, spanning en andere klachten.' },
     energy: { name: 'Energie', text: 'Hoeveel energie je had.' },
-    senses: { name: 'Prikkels en terugtrekken', text: 'Overprikkeling, je terugtrekken en wat je energie kost.' },
+    senses: { name: 'Prikkels en routines', text: 'Geluid, licht, aanraking en je vaste routine.' },
+    overwhelm: { name: 'Overbelasting', text: 'Als het allemaal te veel werd.' },
     rest: { name: 'Rust en tijd voor jezelf', text: 'Pauzes, naar buiten en tijd voor jezelf.' },
     food: { name: 'Eten en drinken', text: 'Wat en hoe je hebt gegeten en gedronken.' },
     chores: { name: 'Huishouden en klusjes', text: 'Wat er thuis en onderweg te doen was.' },

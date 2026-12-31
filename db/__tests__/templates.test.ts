@@ -177,10 +177,10 @@ describe('addTemplate', () => {
     expect(templateStatuses(db, GROUP_TEMPLATES)).toEqual(GROUP_TEMPLATES.map((each) => templateStatus(db, each)));
   });
 
-  it('keeps activities of a template apart from standard ones when all seven are taken over', () => {
+  it('keeps activities of a template apart from standard ones when all eight are taken over', () => {
     const db = createTestDb();
-    for (const key of ['body', 'energy', 'senses', 'rest', 'food', 'chores', 'media'] as const) addTemplate(db, key, keysOf(key));
-    expect(listGroups(db)).toHaveLength(13);
+    for (const { key } of GROUP_TEMPLATES) addTemplate(db, key, keysOf(key));
+    expect(listGroups(db)).toHaveLength(14);
     expect(listActivities(db)).toHaveLength(69);
     const before = listActivities(db);
     tidyStandards(db);

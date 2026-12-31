@@ -4,7 +4,8 @@ export const names: TemplateNames = {
   groups: {
     body: { name: 'Ciało', text: 'Ból, napięcie i inne dolegliwości.' },
     energy: { name: 'Energia', text: 'Poziom twojej energii.' },
-    senses: { name: 'Bodźce i przeciążenie', text: 'Przebodźcowanie, potrzeba wycofania się i to, co zabiera energię.' },
+    senses: { name: 'Bodźce i rutyna', text: 'Dźwięki, światło, dotyk i twój zwykły rytm dnia.' },
+    overwhelm: { name: 'Przeciążenie', text: 'Gdy wszystkiego było za dużo.' },
     rest: { name: 'Spokój i czas dla siebie', text: 'Przerwy, wyjście na powietrze i czas dla siebie.' },
     food: { name: 'Jedzenie i picie', text: 'Co i jak jesz i pijesz.' },
     chores: { name: 'Dom i obowiązki', text: 'To, co było do zrobienia w domu i poza nim.' },
@@ -21,7 +22,7 @@ export const names: TemplateNames = {
     racingHeart: 'Kołatanie serca',
     dizziness: 'Zawroty głowy',
     exhausted: 'Wyczerpanie',
-    rested: 'Regeneracja',
+    rested: 'Dobry wypoczynek',
     energetic: 'Pełnia energii',
     overload: 'Przebodźcowanie',
     soundSensitive: 'Wrażliwość na dźwięki',

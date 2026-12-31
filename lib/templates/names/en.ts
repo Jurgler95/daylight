@@ -4,7 +4,8 @@ export const names: TemplateNames = {
   groups: {
     body: { name: 'Body', text: 'Aches, tension and other discomfort.' },
     energy: { name: 'Energy', text: 'How much energy you had.' },
-    senses: { name: 'Senses and overload', text: 'Sensory overload, withdrawing and what drains you.' },
+    senses: { name: 'Senses and routines', text: 'Sounds, light, touch and your usual routine.' },
+    overwhelm: { name: 'Overwhelm', text: 'When it all got too much.' },
     rest: { name: 'Rest and time out', text: 'Breaks, getting outside and time to yourself.' },
     food: { name: 'Food and drink', text: 'What and how you ate and drank.' },
     chores: { name: 'Chores and errands', text: 'What needed doing at home and out and about.' },
@@ -61,7 +62,7 @@ export const names: TemplateNames = {
     cleaned: 'Cleaned',
     laundry: 'Laundry',
     dishes: 'Dishes',
-    trash: 'Took out the rubbish',
+    trash: 'Took out the trash',
     paperwork: 'Paperwork',
     bills: 'Bills',
     appointment: 'Appointment',

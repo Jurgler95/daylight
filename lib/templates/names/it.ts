@@ -4,7 +4,8 @@ export const names: TemplateNames = {
   groups: {
     body: { name: 'Corpo', text: 'Dolori, tensione e altri disturbi.' },
     energy: { name: 'Energia', text: 'Quanta energia avevi.' },
-    senses: { name: 'Sensi e sovraccarico', text: 'Sovraccarico sensoriale, bisogno di isolarti e cosa ti toglie energia.' },
+    senses: { name: 'Sensi e routine', text: 'Rumori, luce, contatto e la tua routine abituale.' },
+    overwhelm: { name: 'Quando è troppo', text: 'Meltdown, shutdown e bisogno di isolarti.' },
     rest: { name: 'Pausa e tempo per te', text: 'Pause, aria aperta e tempo per te.' },
     food: { name: 'Cibo e bevande', text: 'Cosa e come hai mangiato e bevuto.' },
     chores: { name: 'Casa e commissioni', text: "Cosa c'era da fare in casa e fuori." },

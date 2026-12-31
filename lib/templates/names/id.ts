@@ -4,7 +4,8 @@ export const names: TemplateNames = {
   groups: {
     body: { name: 'Tubuh', text: 'Nyeri, ketegangan, dan keluhan lain.' },
     energy: { name: 'Energi', text: 'Seberapa banyak energimu.' },
-    senses: { name: 'Indra dan overstimulasi', text: 'Overstimulasi, butuh menyendiri, dan hal yang menguras energimu.' },
+    senses: { name: 'Indra dan rutinitas', text: 'Suara, cahaya, sentuhan, dan rutinitasmu.' },
+    overwhelm: { name: 'Kewalahan', text: 'Saat semuanya terasa terlalu berat.' },
     rest: { name: 'Jeda dan waktu sendiri', text: 'Istirahat, udara segar, dan waktu untuk dirimu.' },
     food: { name: 'Makan dan minum', text: 'Apa yang kamu makan dan minum, dan bagaimana.' },
     chores: { name: 'Rumah dan urusan', text: 'Yang perlu dikerjakan di rumah dan di luar.' },
@@ -78,7 +79,7 @@ export const names: TemplateNames = {
     videoCall: 'Panggilan video',
     onlineShopping: 'Belanja online',
     phoneInBed: 'Ponsel di kasur',
-    phoneAway: 'Simpan ponsel',
+    phoneAway: 'Jauhkan ponsel',
     screenFree: 'Malam tanpa layar',
   },
 };

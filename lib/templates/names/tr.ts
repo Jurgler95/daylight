@@ -4,7 +4,8 @@ export const names: TemplateNames = {
   groups: {
     body: { name: 'Beden', text: 'Ağrılar, gerginlik ve diğer şikayetler.' },
     energy: { name: 'Enerji', text: 'Ne kadar enerjin olduğu.' },
-    senses: { name: 'Duyular ve aşırı yüklenme', text: 'Duyusal aşırı yüklenme, yalnız kalma ihtiyacı ve enerjini tüketen şeyler.' },
+    senses: { name: 'Duyular ve rutinler', text: 'Sesler, ışık, dokunma ve alıştığın düzen.' },
+    overwhelm: { name: 'Her şey fazla gelince', text: 'Meltdown, shutdown ve yalnız kalma ihtiyacı.' },
     rest: { name: 'Mola ve kendine zaman', text: 'Molalar, açık hava ve kendine ayırdığın zaman.' },
     food: { name: 'Yeme içme', text: 'Ne yiyip içtiğin ve nasıl yediğin.' },
     chores: { name: 'Ev ve günlük işler', text: 'Evde ve dışarıda yapılacaklar.' },

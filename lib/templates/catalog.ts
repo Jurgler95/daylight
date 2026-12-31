@@ -57,16 +57,23 @@ export const GROUP_TEMPLATES: readonly GroupTemplate[] = [
     key: 'senses',
     activities: [
       { key: 'overload', icon: 'waveform' },
-      { key: 'meltdown', icon: 'fire' },
-      { key: 'shutdown', icon: 'power-sleep' },
       { key: 'masking', icon: 'drama-masks' },
       { key: 'soundSensitive', icon: 'ear-hearing' },
       { key: 'lightSensitive', icon: 'lightbulb-on-outline' },
       { key: 'touchSensitive', icon: 'hand-back-left-outline' },
       { key: 'stimming', icon: 'infinity' },
       { key: 'hyperfocus', icon: 'target' },
-      { key: 'stuck', icon: 'lock-outline' },
       { key: 'routineDisrupted', icon: 'calendar-remove-outline' },
+    ],
+  },
+  {
+    // States that follow from the senses above; unmarked, they would explain their triggers away like the ones of `energy`.
+    key: 'overwhelm',
+    describesMood: true,
+    activities: [
+      { key: 'meltdown', icon: 'fire' },
+      { key: 'shutdown', icon: 'power-sleep' },
+      { key: 'stuck', icon: 'lock-outline' },
       { key: 'withdrawal', icon: 'home-heart' },
     ],
   },

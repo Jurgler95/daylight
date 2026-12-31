@@ -5,6 +5,8 @@ import { addDaysToDateString, type DateString } from '@/lib/dates';
 import type { InsightDay } from '@/lib/insights/days';
 import { buildLinks } from '@/lib/insights/links';
 
+import { templateActivityName, type TemplateActivityKey, type TemplateKey } from '../catalog';
+
 /** The same numbers on every run (mulberry32). */
 function random(seed: number): () => number {
   let a = seed;
@@ -18,38 +20,46 @@ function random(seed: number): () => number {
 
 const DAYS = 180;
 const START = '2026-01-01' as DateString;
+/** Any will do: with the marks every seed gives the same, without them about nine in ten do (tried with 200). */
+const SEEDS = Array.from({ length: 12 }, (_, i) => i + 1);
 
-it('keeps the link of headaches with worse days next to the activities about energy', () => {
+/**
+ * A trigger that lowers the mood only through a state it brings on, taken over from two templates.
+ * Returns the level of the trigger's link with the same day's mood for every seed.
+ */
+function levelsOfTrigger(from: [TemplateKey, TemplateActivityKey], through: [TemplateKey, TemplateActivityKey], marks: 'as taken over' | 'none') {
   const db = createTestDb();
-  addTemplate(db, 'body', ['headache']);
-  addTemplate(db, 'energy', ['exhausted', 'energetic']);
-  const groups = new Map(listGroups(db).map((group) => [group.id, group]));
+  addTemplate(db, from[0], [from[1]]);
+  addTemplate(db, through[0], [through[1]]);
+  const describing = new Set(listGroups(db).filter((group) => group.describes_mood).map((group) => group.id));
   const all = listActivities(db);
-  const id = (name: string) => all.find((activity) => activity.name === name)!.id;
+  const [trigger, state] = [from[1], through[1]].map((key) => all.find((activity) => activity.name === templateActivityName(key))!.id) as [number, number];
 
-  // Headaches drain energy, and the energy is what lowers the mood.
-  const next = random(7);
-  const normal = () => Math.sqrt(-2 * Math.log(1 - next())) * Math.cos(2 * Math.PI * next());
-  const allDays = Array.from({ length: DAYS }, (_, i) => {
-    const headache = next() < 0.15;
-    const drained = (headache ? 1.3 : 0) + normal();
-    const mean = Math.max(1, Math.min(5, Math.round(3.6 - 0.7 * drained + 0.6 * normal())));
-    const activities = new Set<number>();
-    if (headache) activities.add(id('Kopfschmerzen'));
-    if (drained > 1) activities.add(id('Erschöpft'));
-    if (drained < -1) activities.add(id('Voller Energie'));
-    return { date: addDaysToDateString(START, i), mean, level: mean as MoodLevel, count: 1, activities, scales: new Map() } as unknown as InsightDay;
-  });
-  const levelOfHeadache = (marked: boolean) =>
-    buildLinks({
+  return SEEDS.map((seed) => {
+    const next = random(seed);
+    const allDays = Array.from({ length: DAYS }, (_, i) => {
+      const activities = new Set<number>();
+      if (next() < 0.25) activities.add(trigger);
+      if (next() < (activities.has(trigger) ? 0.8 : 0.15)) activities.add(state);
+      const mean = (activities.has(state) ? 2 : 4) + (next() < 0.3 ? 1 : 0) - (next() < 0.3 ? 1 : 0);
+      return { date: addDaysToDateString(START, i), mean, level: mean as MoodLevel, count: 1, activities, scales: new Map() } as unknown as InsightDay;
+    });
+    return buildLinks({
       allDays,
-      activities: all.map((activity) => ({ id: activity.id, describesMood: marked && groups.get(activity.group_id)!.describes_mood })),
+      activities: all.map((activity) => ({ id: activity.id, describesMood: marks === 'as taken over' && describing.has(activity.group_id) })),
       scales: [],
       health: [],
       today: addDaysToDateString(START, DAYS - 1),
-    }).findings.find(({ factor, lag }) => factor.kind === 'activity' && factor.id === id('Kopfschmerzen') && lag === 0)?.level;
+    }).findings.find(({ factor, lag }) => factor.kind === 'activity' && factor.id === trigger && lag === 0)?.level;
+  });
+}
 
-  expect(levelOfHeadache(true)).toBe('stable');
-  // Without the mark of the energy group the headaches would be explained away.
-  expect(levelOfHeadache(false)).toBeUndefined();
+it.each([
+  ['headaches', 'energy', ['body', 'headache'], ['energy', 'exhausted']],
+  ['a disrupted routine', 'overwhelm', ['senses', 'routineDisrupted'], ['overwhelm', 'shutdown']],
+] as const)('keeps the link of %s with worse days next to the group %s', (_trigger, _group, from, through) => {
+  expect(levelsOfTrigger([...from], [...through], 'as taken over')).toEqual(SEEDS.map(() => 'stable'));
+  // Without the mark of its group the state explains the trigger away, but for a chance find.
+  const lost = levelsOfTrigger([...from], [...through], 'none').filter((level) => level === undefined);
+  expect(lost.length).toBeGreaterThan(SEEDS.length / 2);
 });

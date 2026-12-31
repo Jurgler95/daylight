@@ -10,8 +10,8 @@ import { GROUP_TEMPLATES, isTemplateActivity, matchTemplateActivity, templateAct
 const activityKeys = GROUP_TEMPLATES.flatMap((template) => template.activities.map((activity) => activity.key));
 
 describe('group templates', () => {
-  it('brings seven groups and every activity once', () => {
-    expect(GROUP_TEMPLATES.map((template) => template.activities.length)).toEqual([9, 3, 12, 11, 11, 11, 12]);
+  it('brings eight groups and every activity once', () => {
+    expect(GROUP_TEMPLATES.map((template) => template.activities.length)).toEqual([9, 3, 8, 4, 11, 11, 11, 12]);
     expect(new Set(activityKeys).size).toBe(69);
   });
 

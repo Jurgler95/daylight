@@ -4,7 +4,8 @@ export const names: TemplateNames = {
   groups: {
     body: { name: 'Cuerpo', text: 'Dolores, tensión y otras molestias.' },
     energy: { name: 'Energía', text: 'Cuánta energía tenías.' },
-    senses: { name: 'Sentidos y sobrecarga', text: 'Sobrecarga sensorial, necesidad de aislarte y lo que te quita energía.' },
+    senses: { name: 'Sentidos y rutinas', text: 'Ruidos, luz, contacto y tu rutina habitual.' },
+    overwhelm: { name: 'Agobio', text: 'Cuando todo fue demasiado.' },
     rest: { name: 'Calma y tiempo para ti', text: 'Pausas, salir al aire libre y tiempo a solas.' },
     food: { name: 'Comida y bebida', text: 'Qué y cómo has comido y bebido.' },
     chores: { name: 'Casa y recados', text: 'Lo que había que hacer en casa y fuera.' },
@@ -78,7 +79,7 @@ export const names: TemplateNames = {
     videoCall: 'Videollamada',
     onlineShopping: 'Compras en línea',
     phoneInBed: 'Móvil en la cama',
-    phoneAway: 'Dejé el móvil',
+    phoneAway: 'Dejé el móvil a un lado',
     screenFree: 'Noche sin pantallas',
   },
 };
