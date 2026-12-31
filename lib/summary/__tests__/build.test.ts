@@ -433,15 +433,6 @@ describe('personal year records', () => {
     expect(kinds(at(3, 3), 'rare')).toEqual([]);
   });
 
-  it('takes activities from a group template for no first time: that day only says when it was taken over', () => {
-    const entries = days('2026-01-01', times(120, 3), () => ({ activity_ids: [1] })).map((entry, i) => (i >= 60 && i % 2 === 0 ? { ...entry, activity_ids: [1, 7, 8] } : i === 90 + 1 ? { ...entry, activity_ids: [1, 5, 6] } : entry));
-    const first = (templateActivityIds?: ReadonlySet<number>) => year(source(entries, { templateActivityIds })).records.flatMap((day) => day.records.filter((record) => record.kind === 'first'));
-    // Two days with two new ones each: a tie, so none. Without the template's, the user's own stand out.
-    expect(first()).toEqual([]);
-    expect(first(new Set([7, 8]))).toMatchObject([{ ids: [5, 6] }]);
-    expect(first(new Set([5, 6, 7, 8]))).toEqual([]);
-  });
-
   it('leaves out hidden days, ties, sparse data and ambiguous times', () => {
     expect(year(source([...ordinary, ...standout], { hiddenDays: new Set(['2026-02-01']) })).sections).not.toContain('records');
     const again = standout.map((entry) => ({ ...entry, date: '2026-02-02' }));

@@ -130,7 +130,7 @@ export function yearRecords(
       for (const id of ids) {
         const previous = last.get(id);
         if (visible) {
-          if (!previous && priorActivityDays >= 14 && !source.templateActivityIds?.has(id)) newIds.push(id);
+          if (!previous && priorActivityDays >= 14) newIds.push(id);
           if (!low && previous && !source.hiddenDays.has(previous) && (!resumed || previous >= resumed)) {
             const gap = daysBetween(previous, date);
             if (gap >= MIN_RETURN_DAYS) back.set(gap, [...(back.get(gap) ?? []), id]);

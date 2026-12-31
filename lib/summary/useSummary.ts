@@ -13,7 +13,6 @@ import { cached, peekCached, useDataVersion, useQuery } from '@/lib/store/dataVe
 import { useSettingsStore } from '@/lib/store/settingsStore';
 import { readEntryDays } from '@/lib/streak/celebrate';
 import { useStreaksEnabled } from '@/lib/streak/enabled';
-import { isTemplateActivity } from '@/lib/templates/catalog';
 import { readTurningPoints } from '@/lib/turning/useTurningPoints';
 
 import { useSummariesEnabled } from './enabled';
@@ -42,7 +41,6 @@ export function readSummarySource(today: DateString, options: SummaryOptions): S
     health: options.healthEnabled ? cached('healthDays', () => listHealthDays(getDb())) : null,
     scales: catalog.scales,
     moodActivityIds: new Set(catalog.activities.filter((activity) => activityDescribesMood(catalog, activity.id)).map((activity) => activity.id)),
-    templateActivityIds: new Set(catalog.activities.filter(isTemplateActivity).map((activity) => activity.id)),
     hiddenDays: readSummaryHiddenDays(),
     streaksEnabled: options.streaksEnabled,
     today,
