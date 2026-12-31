@@ -159,8 +159,9 @@ export function templateActivityKeyOf(name: string): TemplateActivityKey | null 
 }
 
 /**
- * Whether an activity looks as a template made it: its name in any language and still its icon. One
- * typed by hand carries the plain tag icon or a chosen one, so it stays the user's own.
+ * Whether an activity looks as a template made it: its name in any language and still its icon. Nothing
+ * stores where an activity came from, so this is a guess: one typed by hand counts as a template's when
+ * the user gave it the very same name and icon, and a template's one as the user's own once its icon changed.
  */
 export function isTemplateActivity(activity: { name: string; icon?: string }): boolean {
   return ACTIVITY_BY_NAME.get(fold(activity.name.trim()))?.icon === activity.icon;

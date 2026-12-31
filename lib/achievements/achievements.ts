@@ -7,6 +7,8 @@ import { entryDaysUpTo } from '@/lib/streak/days';
  * Achievements reward keeping the diary, never how a day went: nothing here looks at a mood level.
  * Everything is worked out from the data on every read, nothing is stored, so an import or a
  * restored backup brings its stars along and deleting an entry can take one away again.
+ * One exception: `custom` leaves out activities from a group template, but keeps the stars announced on
+ * this device (`seenCustomStars`). Those are not in a backup, so a new device can show fewer.
  */
 
 /** Stars per achievement. */
