@@ -64,7 +64,7 @@ export const names: TemplateNames = {
     paperwork: 'Papierkram',
     bills: 'Rechnungen',
     appointment: 'Termin',
-    repaired: 'Repariert',
+    repaired: 'Etwas repariert',
     plants: 'Pflanzen versorgt',
     parcel: 'Paket abgeholt',
     socialMedia: 'Soziale Medien',
