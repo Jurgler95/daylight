@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 
 import type { Database } from '@/db';
-import { createActivity, createEntry, createGroup, listMoods, listSummaryHiddenDays } from '@/db/repositories';
+import { addTemplate, createActivity, createEntry, createGroup, listActivities, listMoods, listSummaryHiddenDays, updateActivity } from '@/db/repositories';
 import { createTestDb } from '@/db/testDb';
 import { addDaysToDateString, type DateString } from '@/lib/dates';
 import { resetLinks } from '@/lib/insights/useLinks';
@@ -10,7 +10,7 @@ import { useSettingsStore } from '@/lib/store/settingsStore';
 
 import * as build from '../build';
 import { hideFromSummaries, markSummarySeen, showInSummaries } from '../stored';
-import { readSummary, useSummary, useSummaryForCard, useSummaryList } from '../useSummary';
+import { readSummary, readSummarySource, useSummary, useSummaryForCard, useSummaryList } from '../useSummary';
 
 /** The bridge (E13): the model only after the first render, once per key and data version. */
 let mockDb: Database | null = null;
@@ -52,6 +52,16 @@ describe('useSummary', () => {
     expect(result.current.summary.kind).toBe('month');
     expect(result.current.links).toEqual([]);
     expect(builds()).toBe(1);
+  });
+
+  it('tells which activities a template made, and no longer once one has another icon', () => {
+    const db = mockDb!;
+    addTemplate(db, 'food', ['cooked', 'coffee']);
+    const [cooked, coffee] = listActivities(db);
+    updateActivity(db, coffee!.id, { icon: 'star-outline' });
+    mutate(() => undefined);
+    const { templateActivityIds } = readSummarySource(today, { streaksEnabled: true, healthEnabled: false });
+    expect(templateActivityIds).toEqual(new Set([cooked!.id]));
   });
 
   it('gives a summary already worked out in this data version back at once, and works it out again after a write', async () => {

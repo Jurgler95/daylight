@@ -74,6 +74,8 @@ export interface SummarySource {
   scales: readonly ScaleFacts[];
   /** Activities whose group describes the mood: never among the most common activities or the one of good days. */
   moodActivityIds: ReadonlySet<number>;
+  /** Activities still as a group template made them: their first day says when the template was taken over, so it is no first time. */
+  templateActivityIds?: ReadonlySet<number>;
   /** Days taken out of all summaries (E6). */
   hiddenDays: ReadonlySet<string>;
   /** "Serie und Erfolge": off names the longest good phase without the streak word. */
