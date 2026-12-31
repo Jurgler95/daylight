@@ -99,8 +99,12 @@ export interface AchievementInput {
   entries: readonly AchievementEntry[];
   health: readonly AchievementHealthDay[];
   /** Every activity ever created and still there, archived ones included. */
-  activities: readonly { name: string }[];
+  activities: readonly { name: string; icon?: string }[];
   isStarter: (name: string) => boolean;
+  /** Whether a group template made the activity. Those do not count as the user's own. */
+  isTemplate?: (activity: { name: string; icon?: string }) => boolean;
+  /** Stars for own activities announced so far: leaving out the templates never takes one of them away. */
+  seenCustomStars?: number;
   /** Times the app was opened on this device. */
   opens: number;
   turningPoints: number;
@@ -216,6 +220,18 @@ function finish(definition: Definition, best: number, current: number | null): A
   return { ...definition, best, current, stars, next, progress: Math.min(1, best / goal), remaining, step };
 }
 
+/**
+ * Activities the user made, without those from a template. An activity someone made before there were
+ * templates can look just like one, so a star already reached with it stays, as long as all of the
+ * activities together still reach it.
+ */
+function ownActivities({ activities, isStarter, isTemplate, seenCustomStars = 0 }: AchievementInput): number {
+  const made = activities.filter((activity) => !isStarter(activity.name));
+  const own = made.filter((activity) => !isTemplate?.(activity)).length;
+  const { tiers } = DEFINITIONS.find((definition) => definition.key === 'custom')!;
+  return Math.max(own, tiers[Math.min(seenCustomStars, starsFor(tiers, made.length)) - 1] ?? 0);
+}
+
 /** Every achievement in the order of `DEFINITIONS`. */
 export function buildAchievements(input: AchievementInput): Achievement[] {
   const { today } = input;
@@ -252,7 +268,7 @@ export function buildAchievements(input: AchievementInput): Achievement[] {
 
   const sleep = health.filter((day) => (day.sleep_minutes ?? 0) > 0).map((day) => day.date);
   const steps = health.filter((day) => (day.steps ?? 0) > 0).map((day) => day.date);
-  const custom = input.activities.filter((activity) => !input.isStarter(activity.name)).length;
+  const custom = ownActivities(input);
 
   const fromRun = (run: Run) => [run.longest, run.current] as const;
   const fromWindow = (sums: { best: number; current: number }) => [sums.best, sums.current] as const;

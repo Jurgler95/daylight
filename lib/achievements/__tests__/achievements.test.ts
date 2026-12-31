@@ -1,5 +1,6 @@
 import { addDaysToDateString, type DateString } from '@/lib/dates';
 import { isStarterActivity } from '@/lib/daylio/known';
+import { GROUP_TEMPLATES, isTemplateActivity, templateActivityName } from '@/lib/templates/catalog';
 
 import { buildAchievements, byNextStar, countWords, dayRuns, MAX_STARS, nextInReach, totalStars, weekRuns, windowSums, type AchievementEntry, type AchievementInput } from '../achievements';
 
@@ -170,6 +171,20 @@ describe('buildAchievements', () => {
   it('counts self-made activities, not the starters in either language', () => {
     const activities = [{ name: 'Glücklich' }, { name: 'Happy' }, { name: 'Bouldern' }, { name: 'Klavier' }];
     expect(byKey(buildAchievements(input({ activities }))).get('custom')).toMatchObject({ best: 2, stars: 1 });
+  });
+
+  it('leaves activities from a template out, without taking a star already reached', () => {
+    const own = ['Töpfern', 'Klettern', 'Imkern', 'Kaffee'].map((name) => ({ name, icon: 'tag-outline' }));
+    const template = GROUP_TEMPLATES.flatMap(({ activities }) => activities.map(({ key, icon }) => ({ name: templateActivityName(key), icon })));
+    const custom = (activities: { name: string; icon: string }[], seenCustomStars = 0) =>
+      byKey(buildAchievements(input({ activities, isTemplate: isTemplateActivity, seenCustomStars }))).get('custom');
+    expect(custom([...own, ...template])).toMatchObject({ best: 4, stars: 1 });
+    // Someone who had made six by hand, two of them just like a template's.
+    const before = [...own, ...template.slice(0, 2)];
+    expect(custom(before, 2)).toMatchObject({ best: 5, stars: 2 });
+    expect(custom(before, 1)).toMatchObject({ best: 4, stars: 1 });
+    // Deleted everything: the star goes as it always did.
+    expect(custom([], 2)).toMatchObject({ best: 0, stars: 0 });
   });
 });
 
