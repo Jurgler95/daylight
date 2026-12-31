@@ -410,7 +410,7 @@
     "open": "Zobacz i wybierz",
     "added": "Już jest",
     "addMissing": "Dodaj brakujące",
-    "hint": "Dotknij tego, co chcesz dodać lub pominąć.",
+    "hint": "Wybierz tylko to, co naprawdę będziesz zapisywać. Daylight nie rozpozna tego, co masz już pod inną nazwą.",
     "into": "Trafi do twojej istniejącej grupy „{{group}}”.",
     "comesBack": "Twoja zarchiwizowana grupa „{{group}}” wróci z tym, co tu wybierzesz. Wszystko inne w niej pozostanie w archiwum.",
     "chosen": "Wybrano {{chosen}} z {{total}}",

@@ -358,7 +358,7 @@
     "open": "Ansehen und auswählen",
     "added": "Schon vorhanden",
     "addMissing": "Fehlendes ergänzen",
-    "hint": "Tippe an, was du hinzufügen oder weglassen möchtest.",
+    "hint": "Wähle nur, was du wirklich eintragen willst. Was du schon unter einem anderen Namen hast, erkennt Daylight nicht.",
     "into": "Kommt in deine vorhandene Gruppe „{{group}}“.",
     "comesBack": "Deine archivierte Gruppe „{{group}}“ kommt zurück, mit dem, was du hier auswählst. Alles andere darin bleibt archiviert.",
     "chosen": "{{chosen}} von {{total}} gewählt",

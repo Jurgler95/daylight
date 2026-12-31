@@ -358,7 +358,7 @@
     "open": "Lihat dan pilih",
     "added": "Sudah ada",
     "addMissing": "Tambahkan yang belum ada",
-    "hint": "Ketuk yang ingin kamu tambahkan atau lewati.",
+    "hint": "Pilih hanya yang benar-benar akan kamu catat. Daylight tidak mengenali yang sudah kamu punya dengan nama lain.",
     "into": "Ditambahkan ke grup “{{group}}” yang sudah kamu punya.",
     "comesBack": "Grup “{{group}}” yang kamu arsipkan akan kembali dengan yang kamu pilih di sini. Isi lainnya tetap diarsipkan.",
     "chosen": "{{chosen}} dari {{total}} dipilih",

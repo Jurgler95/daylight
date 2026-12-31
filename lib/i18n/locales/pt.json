@@ -384,7 +384,7 @@
     "open": "Ver e escolher",
     "added": "Já existe",
     "addMissing": "Adicionar o que falta",
-    "hint": "Toque no que você quer adicionar ou deixar de fora.",
+    "hint": "Escolha só o que você vai mesmo registrar. O Daylight não reconhece o que você já tem com outro nome.",
     "into": "Vai para o seu grupo “{{group}}”, que já existe.",
     "comesBack": "Seu grupo arquivado “{{group}}” volta com o que você escolher aqui. Todo o resto dele continua arquivado.",
     "chosen": "{{chosen}} de {{total}} selecionadas",

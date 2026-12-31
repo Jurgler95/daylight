@@ -358,7 +358,7 @@
     "open": "İncele ve seç",
     "added": "Zaten var",
     "addMissing": "Eksikleri ekle",
-    "hint": "Eklemek veya çıkarmak istediklerine dokun.",
+    "hint": "Yalnızca gerçekten kaydedeceklerini seç. Daylight, başka bir adla zaten eklediklerini tanımaz.",
     "into": "Mevcut “{{group}}” grubuna eklenir.",
     "comesBack": "Arşivdeki “{{group}}” grubun, burada seçtiklerinle geri gelir. İçindeki diğer her şey arşivde kalır.",
     "chosen": "{{chosen}} / {{total}} seçildi",

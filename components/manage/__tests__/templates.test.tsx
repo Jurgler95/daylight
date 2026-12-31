@@ -45,19 +45,19 @@ describe('picking from a template', () => {
   it('starts with everything chosen and adds what is left, once for two taps', async () => {
     const db = use(createTestDb());
     await render(<TemplateScreen />);
-    expect(screen.getByText('12 von 12 gewählt')).toBeTruthy();
+    expect(screen.getByText('9 von 9 gewählt')).toBeTruthy();
     expect(screen.queryByText(/deine vorhandene Gruppe|archivierte Gruppe/)).toBeNull();
     await press('Migräne');
-    expect(screen.getByText('11 von 12 gewählt')).toBeTruthy();
-    const button = screen.getByLabelText('11 Aktivitäten hinzufügen');
+    expect(screen.getByText('8 von 9 gewählt')).toBeTruthy();
+    const button = screen.getByLabelText('8 Aktivitäten hinzufügen');
     await fireEvent.press(button);
     await fireEvent.press(button);
     expect(listGroups(db).map((group) => group.name).filter((name) => name === 'Körper')).toHaveLength(1);
-    expect(listActivities(db)).toHaveLength(11);
+    expect(listActivities(db)).toHaveLength(8);
     expect(router.dismissTo).toHaveBeenCalledTimes(1);
     expect(router.dismissTo).toHaveBeenCalledWith('/more/activities');
     // The page keeps its look while it slides away.
-    expect(screen.getByText('11 von 12 gewählt')).toBeTruthy();
+    expect(screen.getByText('8 von 9 gewählt')).toBeTruthy();
   });
 
   it('deselects and selects all, and adds nothing without a choice', async () => {
@@ -67,7 +67,7 @@ describe('picking from a template', () => {
     await press('Nichts gewählt');
     expect(listGroups(db)).toHaveLength(6);
     await fireEvent.press(screen.getByText('Alle auswählen'));
-    expect(screen.getByLabelText('12 Aktivitäten hinzufügen')).toBeTruthy();
+    expect(screen.getByLabelText('9 Aktivitäten hinzufügen')).toBeTruthy();
   });
 
   it('leaves out what another group has, says where, and still lets it be chosen', async () => {
@@ -79,22 +79,22 @@ describe('picking from a template', () => {
     const headache = 'Kopfschmerzen, schon in Gesundheit';
     expect(selected(headache)).toBe(false);
     expect(screen.getByText('schon in Gesundheit')).toBeTruthy();
-    expect(screen.getByText('11 von 12 gewählt')).toBeTruthy();
+    expect(screen.getByText('8 von 9 gewählt')).toBeTruthy();
     await press(headache);
     expect(selected(headache)).toBe(true);
-    expect(screen.getByLabelText('12 Aktivitäten hinzufügen')).toBeTruthy();
+    expect(screen.getByLabelText('9 Aktivitäten hinzufügen')).toBeTruthy();
 
     // Clearing and choosing again leads back to the start, not to a second "Kopfschmerzen".
     await fireEvent.press(screen.getByText('Alle abwählen'));
     expect(screen.queryByText('Alle auswählen')).toBeNull();
     await fireEvent.press(screen.getByText('Vorschlag auswählen'));
     expect(selected(headache)).toBe(false);
-    expect(screen.getByLabelText('11 Aktivitäten hinzufügen')).toBeTruthy();
+    expect(screen.getByLabelText('8 Aktivitäten hinzufügen')).toBeTruthy();
   });
 
   it('takes everything with "select all" when nothing was chosen from the start', async () => {
     const db = createTestDb();
-    addTemplate(db, 'body', ['headache', 'migraine', 'backPain', 'neckPain', 'stomachAche', 'nausea', 'tense', 'racingHeart', 'dizziness', 'exhausted', 'rested', 'energetic']);
+    addTemplate(db, 'body', ['headache', 'migraine', 'backPain', 'neckPain', 'stomachAche', 'nausea', 'tense', 'racingHeart', 'dizziness']);
     for (const activity of listActivities(db).slice(0, 2)) updateActivity(db, activity.id, { archived: true });
     use(db);
     await render(<TemplateScreen />);
@@ -118,7 +118,7 @@ describe('picking from a template', () => {
     await render(<TemplateScreen />);
     expect(screen.getByText('Deine archivierte Gruppe „Körper“ kommt zurück, mit dem, was du hier auswählst. Alles andere darin bleibt archiviert.')).toBeTruthy();
     expect([selected('Migräne, archiviert'), selected('Schwindel')]).toEqual([false, true]);
-    await press('11 Aktivitäten hinzufügen');
+    await press('8 Aktivitäten hinzufügen');
     const names = listActivities(db).map((activity) => activity.name);
     expect(names).toContain('Schwindel');
     expect(names).not.toContain('Knie');
@@ -132,14 +132,42 @@ describe('picking from a template', () => {
     await act(async () => applyLanguage('en'));
     await render(<TemplateScreen />);
     expect(screen.getByText('Kopfschmerzen, Migräne')).toBeTruthy();
-    expect(screen.getByLabelText('Add 10 activities')).toBeTruthy();
     expect(screen.queryByLabelText('Headache')).toBeNull();
+    // What is missing was left out on purpose: nothing is chosen from the start.
+    expect(screen.getByText('0 of 7 selected')).toBeTruthy();
+    expect(screen.getByLabelText('Nothing selected')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Select all'));
+    expect(screen.getByLabelText('Add 7 activities')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Deselect all'));
+    await press('Back pain');
     // The group keeps its German name, so the page and the message name that one.
     expect(screen.getByText('This goes into your existing group “Körper”.')).toBeTruthy();
     jest.replaceProperty(Platform, 'OS', 'android');
     const toast = jest.spyOn(ToastAndroid, 'show').mockImplementation(() => {});
-    await press('Add 10 activities');
+    await press('Add 1 activity');
     expect(toast).toHaveBeenCalledWith('Körper added', ToastAndroid.SHORT);
+  });
+
+  it('takes only the free ones with "select all" in a group taken over before', async () => {
+    const db = createTestDb();
+    addTemplate(db, 'body', ['headache', 'migraine']);
+    updateActivity(db, listActivities(db)[1]!.id, { archived: true });
+    use(db);
+    await render(<TemplateScreen />);
+    expect(screen.getByText('0 von 8 gewählt')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Vorschlag auswählen'));
+    expect(selected('Migräne, archiviert')).toBe(false);
+    expect(screen.getByLabelText('7 Aktivitäten hinzufügen')).toBeTruthy();
+  });
+
+  it('says that the group of energy describes the mood, and not of others', async () => {
+    use(createTestDb(), 'energy');
+    const { unmount } = await render(<TemplateScreen />);
+    expect(screen.getByText('Beschreibt die Stimmung')).toBeTruthy();
+    await unmount();
+    use(createTestDb());
+    await render(<TemplateScreen />);
+    expect(screen.queryByText('Beschreibt die Stimmung')).toBeNull();
   });
 
   it('answers a template that does not exist', async () => {
@@ -159,6 +187,9 @@ describe('the list of templates', () => {
     expect(screen.getAllByText('Schon vorhanden')).toHaveLength(2);
     expect(screen.getByLabelText('Körper, Fehlendes ergänzen')).toBeTruthy();
     expect(screen.queryByLabelText(/^Essen und Trinken,/)).toBeNull();
+    // Energy has three activities, all of them shown.
+    expect(screen.getByText('Voller Energie')).toBeTruthy();
+    expect(screen.queryByText(/und (0|-1) weitere/)).toBeNull();
     await press('Medien und Bildschirm, Ansehen und auswählen');
     expect(router.push).toHaveBeenCalledWith({ pathname: '/more/template/[key]', params: { key: 'media' } });
   });

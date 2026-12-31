@@ -11,6 +11,7 @@ import { currentLanguage } from '@/lib/i18n/language';
 import { useManageWrite } from '@/lib/manage/useManageWrite';
 import { useQuery } from '@/lib/store/dataVersion';
 import { findTemplate, templateGroup, type GroupTemplate, type TemplateActivityKey } from '@/lib/templates/catalog';
+import { templateSelection } from '@/lib/templates/selection';
 import { TOUCH_TARGET, spacing, useTheme } from '@/lib/theme';
 
 export default function TemplateScreen() {
@@ -28,8 +29,8 @@ export default function TemplateScreen() {
 }
 
 /**
- * Everything starts out chosen, except what another group already has (taking that over would make a
- * second activity of the same name) and what was archived one by one. What the template's own group has is listed apart, nothing to choose there.
+ * What starts out chosen is up to `templateSelection`. What the template's own group has is listed
+ * apart, nothing to choose there.
  */
 function TemplatePicker({ template }: { template: GroupTemplate }) {
   const { t } = useTranslation();
@@ -39,18 +40,15 @@ function TemplatePicker({ template }: { template: GroupTemplate }) {
   const status = useQuery(() => templateStatus(getDb(), template), [template, currentLanguage()]);
   // The page as it was when it was finished: it slides away as it stood instead of emptying on the way.
   const [left, setLeft] = useState<TemplateStatus | null>(null);
-  const { items, group } = left ?? status;
+  const { items, group, describesMood } = left ?? status;
   // Only what was tapped, so the start follows the journal.
   const [tapped, setTapped] = useState<Partial<Record<TemplateActivityKey, boolean>>>({});
   const done = useRef(false);
 
-  const open = items.filter((item) => item.state !== 'present');
+  const { open, preselected, selectable } = templateSelection({ group, items });
   const present = items.filter((item) => item.state === 'present');
-  const isChosen = (item: TemplateItem) => tapped[item.key] ?? item.state === 'free';
+  const isChosen = (item: TemplateItem) => tapped[item.key] ?? preselected.includes(item);
   const chosen = open.filter(isChosen);
-  // Choosing all goes back to what was chosen from the start; only when that was nothing it takes everything.
-  const suggested = open.filter((item) => item.state === 'free');
-  const selectable = suggested.length > 0 ? suggested : open;
   const selectLabel = selectable.length < open.length ? 'templates.selectSuggested' : 'templates.selectAll';
   const noteOf = ({ state, other }: TemplateItem) => {
     if (other) return t(other.archived ? 'templates.elsewhereArchived' : 'templates.elsewhere', { group: other.group });
@@ -118,6 +116,12 @@ function TemplatePicker({ template }: { template: GroupTemplate }) {
               })}
             </View>
           </Card>
+          {describesMood ? (
+            <Card tone="muted">
+              <AppText variant="label">{t('manage.describesMood')}</AppText>
+              <AppText muted>{t('manage.describesMoodGroupHint')}</AppText>
+            </Card>
+          ) : null}
         </>
       ) : null}
       {present.length > 0 ? (

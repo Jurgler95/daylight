@@ -6,7 +6,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText, Button, Card, Screen } from '@/components/ui';
 import { getDb } from '@/db';
-import { templateStatus } from '@/db/repositories/templates';
+import { templateStatuses } from '@/db/repositories/templates';
 import { currentLanguage } from '@/lib/i18n/language';
 import { useQuery } from '@/lib/store/dataVersion';
 import { GROUP_TEMPLATES, templateActivityName, templateGroup } from '@/lib/templates/catalog';
@@ -19,12 +19,14 @@ export default function TemplatesScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const language = currentLanguage();
-  const statuses = useQuery(() => GROUP_TEMPLATES.map((template) => ({ template, status: templateStatus(getDb(), template) })), [language]);
+  const statuses = useQuery(() => templateStatuses(getDb(), GROUP_TEMPLATES), [language]);
 
   return (
     <Screen back title={t('templates.title')}>
       <AppText muted>{t('templates.intro')}</AppText>
-      {statuses.map(({ template, status }) => {
+      {GROUP_TEMPLATES.map((template, index) => {
+        const status = statuses[index]!;
+        const more = template.activities.length - PREVIEW;
         const { name, text } = templateGroup(template.key);
         const complete = status.items.every((item) => item.state === 'present');
         const label = t(status.added ? 'templates.addMissing' : 'templates.open');
@@ -43,9 +45,11 @@ export default function TemplatesScreen() {
                   </AppText>
                 </View>
               ))}
-              <AppText variant="label" muted>
-                {t('templates.more', { count: template.activities.length - PREVIEW })}
-              </AppText>
+              {more > 0 ? (
+                <AppText variant="label" muted>
+                  {t('templates.more', { count: more })}
+                </AppText>
+              ) : null}
             </View>
             {status.added ? (
               <View style={styles.added}>

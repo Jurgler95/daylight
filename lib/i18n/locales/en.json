@@ -358,7 +358,7 @@
     "open": "View and choose",
     "added": "Already there",
     "addMissing": "Add what is missing",
-    "hint": "Tap what you want to add or leave out.",
+    "hint": "Pick only what you will really log. Daylight cannot spot what you already have under another name.",
     "into": "This goes into your existing group “{{group}}”.",
     "comesBack": "Your archived group “{{group}}” comes back with what you choose here. Everything else in it stays archived.",
     "chosen": "{{chosen}} of {{total}} selected",

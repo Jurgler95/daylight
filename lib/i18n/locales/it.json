@@ -384,7 +384,7 @@
     "open": "Guarda e scegli",
     "added": "Già presente",
     "addMissing": "Aggiungi quello che manca",
-    "hint": "Tocca quello che vuoi aggiungere o lasciare fuori.",
+    "hint": "Scegli solo quello che annoterai davvero. Daylight non riconosce quello che hai già con un altro nome.",
     "into": "Si aggiunge al tuo gruppo «{{group}}», che esiste già.",
     "comesBack": "Il tuo gruppo archiviato «{{group}}» torna con quello che scegli qui. Tutto il resto al suo interno rimane archiviato.",
     "chosen": "{{chosen}} di {{total}} selezionate",

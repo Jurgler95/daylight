@@ -358,7 +358,7 @@
     "open": "Bekijken en kiezen",
     "added": "Al aanwezig",
     "addMissing": "Aanvullen wat ontbreekt",
-    "hint": "Tik aan wat je wilt toevoegen of weglaten.",
+    "hint": "Kies alleen wat je echt gaat bijhouden. Daylight herkent niet wat je al onder een andere naam hebt.",
     "into": "Komt in je bestaande groep „{{group}}”.",
     "comesBack": "Je gearchiveerde groep „{{group}}” komt terug met wat je hier kiest. Al het andere erin blijft gearchiveerd.",
     "chosen": "{{chosen}} van {{total}} gekozen",
