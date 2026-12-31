@@ -1,10 +1,10 @@
-import { addTemplate, createActivity, createGroup, listActivities, listGroups, mergeActivities, templateStatus, updateActivity, updateGroup } from '@/db/repositories';
+import { addTemplate, createActivity, createGroup, listActivities, listGroups, mergeActivities, templateStatus, templateStatuses, updateActivity, updateGroup } from '@/db/repositories';
 import { tidyStandards } from '@/db/repositories/standards';
 import { createTestDb } from '@/db/testDb';
 import type { Database } from '@/db/types';
 import { buildCatalog, editorGroups } from '@/lib/catalog/catalog';
 import { setCurrentLanguage } from '@/lib/i18n/language';
-import { findTemplate, type TemplateActivityKey, type TemplateKey } from '@/lib/templates/catalog';
+import { findTemplate, GROUP_TEMPLATES, type TemplateActivityKey, type TemplateKey } from '@/lib/templates/catalog';
 
 const template = (key: TemplateKey) => findTemplate(key)!;
 const keysOf = (key: TemplateKey) => template(key).activities.map((activity) => activity.key);
@@ -127,10 +127,60 @@ describe('addTemplate', () => {
     expect(templateStatus(db, template('body')).items.filter((item) => item.state === 'present')).toHaveLength(3);
   });
 
-  it('keeps activities of a template apart from standard ones when all six are taken over', () => {
+  it('finds an activity in a renamed group after the language changed, without making a second one', () => {
     const db = createTestDb();
-    for (const key of ['body', 'senses', 'rest', 'food', 'chores', 'media'] as const) addTemplate(db, key, keysOf(key));
-    expect(listGroups(db)).toHaveLength(12);
+    addTemplate(db, 'body', ['headache', 'migraine']);
+    updateGroup(db, listGroups(db).at(-1)!.id, { name: 'Gesundheit' });
+    setCurrentLanguage('en');
+    expect(state(db, 'body', 'headache')).toMatchObject({ state: 'elsewhere', other: { group: 'Gesundheit' } });
+    expect(state(db, 'body', 'backPain').state).toBe('free');
+  });
+
+  it('takes a name of another language in another group for the same thing only with its icon', () => {
+    const db = createTestDb();
+    const places = createGroup(db, 'Orte');
+    const cafe = createActivity(db, { group_id: places.id, name: 'Café' });
+    expect(state(db, 'food', 'coffee')).toMatchObject({ state: 'free', name: 'Kaffee' });
+    // In the app's own language the name is enough.
+    updateActivity(db, cafe.id, { name: 'Kaffee' });
+    expect(state(db, 'food', 'coffee')).toMatchObject({ state: 'elsewhere', other: { group: 'Orte' } });
+  });
+
+  it("looks for the name in the app's language first inside the template's group", () => {
+    const db = createTestDb();
+    addTemplate(db, 'food', ['tea']);
+    const food = listGroups(db).at(-1)!;
+    createActivity(db, { group_id: food.id, name: 'Café' });
+    expect(state(db, 'food', 'coffee')).toMatchObject({ state: 'present', name: 'Café' });
+    createActivity(db, { group_id: food.id, name: 'Kaffee' });
+    expect(state(db, 'food', 'coffee')).toMatchObject({ state: 'present', name: 'Kaffee' });
+  });
+
+  it('marks only a new group as describing the mood, and only the one of energy', () => {
+    const db = createTestDb();
+    expect(templateStatus(db, template('energy'))).toMatchObject({ group: null, describesMood: true });
+    addTemplate(db, 'energy', ['exhausted']);
+    addTemplate(db, 'body', ['headache']);
+    expect(listGroups(db).slice(-2)).toMatchObject([{ name: 'Energie', describes_mood: true }, { name: 'Körper', describes_mood: false }]);
+
+    const other = createTestDb();
+    createGroup(other, 'Energie');
+    expect(templateStatus(other, template('energy')).describesMood).toBe(false);
+    addTemplate(other, 'energy', ['exhausted']);
+    expect(listGroups(other).at(-1)).toMatchObject({ name: 'Energie', describes_mood: false });
+  });
+
+  it('gives each template the same status in one read for all of them', () => {
+    const db = createTestDb();
+    addTemplate(db, 'body', ['headache']);
+    createActivity(db, { group_id: listGroups(db)[0]!.id, name: 'Podcast' });
+    expect(templateStatuses(db, GROUP_TEMPLATES)).toEqual(GROUP_TEMPLATES.map((each) => templateStatus(db, each)));
+  });
+
+  it('keeps activities of a template apart from standard ones when all seven are taken over', () => {
+    const db = createTestDb();
+    for (const key of ['body', 'energy', 'senses', 'rest', 'food', 'chores', 'media'] as const) addTemplate(db, key, keysOf(key));
+    expect(listGroups(db)).toHaveLength(13);
     expect(listActivities(db)).toHaveLength(69);
     const before = listActivities(db);
     tidyStandards(db);

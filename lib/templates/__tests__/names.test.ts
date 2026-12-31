@@ -5,13 +5,13 @@ import { LANGUAGES } from '@/lib/i18n/language';
 import { ICON_SECTIONS } from '@/lib/icons/catalog';
 import { fold } from '@/lib/search/fold';
 
-import { GROUP_TEMPLATES, isTemplateActivity, templateActivityKeyOf, templateActivityName, templateGroup, templateKeyOf } from '../catalog';
+import { GROUP_TEMPLATES, isTemplateActivity, matchTemplateActivity, templateActivityName, templateGroup, templateKeyOf } from '../catalog';
 
 const activityKeys = GROUP_TEMPLATES.flatMap((template) => template.activities.map((activity) => activity.key));
 
 describe('group templates', () => {
-  it('brings six groups and every activity once', () => {
-    expect(GROUP_TEMPLATES.map((template) => template.activities.length)).toEqual([12, 12, 11, 11, 11, 12]);
+  it('brings seven groups and every activity once', () => {
+    expect(GROUP_TEMPLATES.map((template) => template.activities.length)).toEqual([9, 3, 12, 11, 11, 11, 12]);
     expect(new Set(activityKeys).size).toBe(69);
   });
 
@@ -34,7 +34,7 @@ describe('group templates', () => {
 
   it('means one thing by each name across all languages', () => {
     for (const language of LANGUAGES) {
-      for (const key of activityKeys) expect([language, templateActivityKeyOf(templateActivityName(key, language))]).toEqual([language, key]);
+      for (const key of activityKeys) expect([language, matchTemplateActivity({ name: templateActivityName(key, language) }, language)]).toMatchObject([language, { key, inLanguage: true }]);
       for (const { key } of GROUP_TEMPLATES) expect([language, templateKeyOf(templateGroup(key, language).name)]).toEqual([language, key]);
       const names = activityKeys.map((key) => fold(templateActivityName(key, language)));
       expect(new Set(names).size).toBe(names.length);
@@ -53,5 +53,6 @@ describe('group templates', () => {
     expect(isTemplateActivity({ name: 'Coffee', icon: 'coffee' })).toBe(true);
     expect(isTemplateActivity({ name: 'Kaffee', icon: 'tag-outline' })).toBe(false);
     expect(isTemplateActivity({ name: 'Töpfern', icon: 'coffee' })).toBe(false);
+    expect(isTemplateActivity({ name: 'Töpfern' })).toBe(false);
   });
 });

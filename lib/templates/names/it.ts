@@ -2,8 +2,9 @@ import type { TemplateNames } from './types';
 
 export const names: TemplateNames = {
   groups: {
-    body: { name: 'Corpo', text: 'Dolori, tensione e quanta energia hai.' },
-    senses: { name: 'Sensi ed energia', text: 'Sovraccarico sensoriale, bisogno di isolarti e cosa ti toglie energia.' },
+    body: { name: 'Corpo', text: 'Dolori, tensione e altri disturbi.' },
+    energy: { name: 'Energia', text: 'Quanta energia avevi.' },
+    senses: { name: 'Sensi e sovraccarico', text: 'Sovraccarico sensoriale, bisogno di isolarti e cosa ti toglie energia.' },
     rest: { name: 'Pausa e tempo per te', text: 'Pause, aria aperta e tempo per te.' },
     food: { name: 'Cibo e bevande', text: 'Cosa e come hai mangiato e bevuto.' },
     chores: { name: 'Casa e commissioni', text: "Cosa c'era da fare in casa e fuori." },
@@ -31,7 +32,7 @@ export const names: TemplateNames = {
     masking: 'Masking',
     stimming: 'Stimming',
     hyperfocus: 'Iperfocus',
-    stuck: 'Blocco',
+    stuck: 'Fatica a iniziare',
     routineDisrupted: 'Routine interrotta',
     withdrawal: 'Bisogno di isolarmi',
     break: 'Fatto una pausa',

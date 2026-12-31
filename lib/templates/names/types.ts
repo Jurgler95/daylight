@@ -4,7 +4,7 @@
  * already knows in any language (`../__tests__/names.test.ts`), or an import would mix the two up.
  */
 
-export type TemplateKey = 'body' | 'senses' | 'rest' | 'food' | 'chores' | 'media';
+export type TemplateKey = 'body' | 'energy' | 'senses' | 'rest' | 'food' | 'chores' | 'media';
 
 export type TemplateActivityKey =
   | 'headache'

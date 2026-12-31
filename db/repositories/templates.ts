@@ -1,12 +1,12 @@
 import { eq } from 'drizzle-orm';
 
 import type { IconName } from '@/lib/icons';
-import { findTemplate, templateActivityKeyOf, templateActivityName, templateGroup, templateKeyOf, type GroupTemplate, type TemplateActivityKey, type TemplateKey } from '@/lib/templates/catalog';
+import { findTemplate, matchTemplateActivity, templateActivityName, templateGroup, templateKeyOf, type GroupTemplate, type TemplateActivityKey, type TemplateKey, type TemplateMatch } from '@/lib/templates/catalog';
 
 import { activities, activityGroups, type Activity, type ActivityGroup } from '../schema';
 import { RepositoryError, type Database } from '../types';
 import { createActivity, listActivities } from './activities';
-import { createGroup, listGroups } from './groups';
+import { createGroup, listGroups, updateGroup } from './groups';
 
 /**
  * Where an activity of a template stands in the journal:
@@ -30,6 +30,8 @@ export interface TemplateItem {
 export interface TemplateStatus {
   /** The group the template adds to, under its own name; null when taking over makes a new one. */
   group: { name: string; archived: boolean } | null;
+  /** That group is marked as describing the mood, or a new one will be. */
+  describesMood: boolean;
   /** The group is on offer and holds something of the template. */
   added: boolean;
   items: TemplateItem[];
@@ -43,36 +45,70 @@ function ownGroup(groups: readonly ActivityGroup[], key: TemplateKey): ActivityG
     .sort((a, b) => Number(a.archived) - Number(b.archived) || Number(a.name !== name) - Number(b.name !== name))[0];
 }
 
-/** The activity called like the template's one in any language, an active one first. */
-function named(rows: readonly Activity[], key: TemplateActivityKey): Activity | undefined {
-  const same = rows.filter((activity) => templateActivityKeyOf(activity.name) === key);
+/** An activity of the journal with the template activity its name stands for, looked up once. */
+type Matched = Activity & { match: TemplateMatch };
+
+function matched(rows: readonly Activity[]): Matched[] {
+  return rows.flatMap((activity) => {
+    const match = matchTemplateActivity(activity);
+    return match ? [{ ...activity, match }] : [];
+  });
+}
+
+/** The one of the template's own group: by its name in the app's language, else in another one, an active one first. */
+function ownActivity(rows: readonly Matched[], key: TemplateActivityKey): Matched | undefined {
+  const same = rows.filter(({ match }) => match.key === key);
+  return same.find(({ match }) => match.inLanguage) ?? same.find((activity) => !activity.archived) ?? same[0];
+}
+
+/**
+ * One of another group, an active one first. A name of another language counts only with the template's
+ * icon, as taken over before the language changed: a place "Café" in a German journal is no "Kaffee".
+ */
+function otherActivity(rows: readonly Matched[], key: TemplateActivityKey): Matched | undefined {
+  const same = rows.filter(({ match }) => match.key === key && (match.inLanguage || match.sameIcon));
   return same.find((activity) => !activity.archived) ?? same[0];
 }
 
-export function templateStatus(db: Database, template: GroupTemplate): TemplateStatus {
-  const groups = listGroups(db, { includeArchived: true });
-  const all = listActivities(db, { includeArchived: true });
-  const groupById = new Map(groups.map((group) => [group.id, group]));
+function statusOf(template: GroupTemplate, groups: readonly ActivityGroup[], all: readonly Matched[], archivedGroups: ReadonlySet<number>): TemplateStatus {
   const own = ownGroup(groups, template.key);
   const inOwn = all.filter((activity) => activity.group_id === own?.id);
-  // Whatever sits in an archived group is out of the picker, like an archived activity.
-  const others = all.filter((activity) => activity.group_id !== own?.id).map((activity) => ({ ...activity, archived: activity.archived || groupById.get(activity.group_id)?.archived === true }));
+  const others = all.filter((activity) => activity.group_id !== own?.id).map((activity) => ({ ...activity, archived: activity.archived || archivedGroups.has(activity.group_id) }));
 
   const items = template.activities.map(({ key, icon }): TemplateItem => {
-    const mine = named(inOwn, key);
+    const mine = ownActivity(inOwn, key);
     const look = mine ? { key, name: mine.name, icon: mine.icon as IconName } : { key, name: templateActivityName(key), icon };
     if (mine && !mine.archived && !own?.archived) return { ...look, state: 'present', other: null };
-    const other = named(others, key);
+    const other = otherActivity(others, key);
     // One that is here and only put away elsewhere comes back in its own group without making a second one.
     if (!other || (mine && other.archived)) return { ...look, state: mine?.archived ? 'archived' : 'free', other: null };
-    return { ...look, state: 'elsewhere', other: { group: groupById.get(other.group_id)?.name ?? '', archived: other.archived } };
+    return { ...look, state: 'elsewhere', other: { group: groups.find((group) => group.id === other.group_id)?.name ?? '', archived: other.archived } };
   });
-  return { group: own ? { name: own.name, archived: own.archived } : null, added: items.some((item) => item.state === 'present'), items };
+  return {
+    group: own ? { name: own.name, archived: own.archived } : null,
+    describesMood: own ? own.describes_mood : (template.describesMood ?? false),
+    added: items.some((item) => item.state === 'present'),
+    items,
+  };
+}
+
+/** Where each of `templates` stands, from one read of the journal. */
+export function templateStatuses(db: Database, templates: readonly GroupTemplate[]): TemplateStatus[] {
+  const groups = listGroups(db, { includeArchived: true });
+  // Whatever sits in another group that is archived is out of the picker, like an archived activity.
+  const archivedGroups = new Set(groups.filter((group) => group.archived).map((group) => group.id));
+  const all = matched(listActivities(db, { includeArchived: true }));
+  return templates.map((template) => statusOf(template, groups, all, archivedGroups));
+}
+
+export function templateStatus(db: Database, template: GroupTemplate): TemplateStatus {
+  return templateStatuses(db, [template])[0]!;
 }
 
 /**
  * Takes over the chosen activities of a template, in one transaction. Adds to the group when there is
- * one already, in any language and also an archived one, else makes it. What is there keeps its name
+ * one already, in any language and also an archived one, else makes it; only a new one gets the
+ * template's mark for describing the mood. What is there keeps its name
  * and icon; a chosen activity that was archived comes back. A group that comes back shows only what was
  * chosen: the rest of it was out of the picker and stays so, now archived one by one. Safe to run twice.
  */
@@ -82,16 +118,18 @@ export function addTemplate(db: Database, key: TemplateKey, chosen: readonly Tem
   const picked = template.activities.filter((activity) => chosen.includes(activity.key));
   if (picked.length === 0) return;
   db.transaction((tx) => {
-    const group = ownGroup(listGroups(tx, { includeArchived: true }), key) ?? createGroup(tx, templateGroup(key).name);
+    const existing = ownGroup(listGroups(tx, { includeArchived: true }), key);
+    const group = existing ?? createGroup(tx, templateGroup(key).name);
+    if (!existing && template.describesMood) updateGroup(tx, group.id, { describes_mood: true });
     if (group.archived) {
       tx.update(activities).set({ archived: true }).where(eq(activities.group_id, group.id)).run();
       tx.update(activityGroups).set({ archived: false }).where(eq(activityGroups.id, group.id)).run();
     }
-    const present = tx.select().from(activities).where(eq(activities.group_id, group.id)).all();
+    const present = matched(tx.select().from(activities).where(eq(activities.group_id, group.id)).all());
     for (const { key: activityKey, icon } of picked) {
-      const existing = named(present, activityKey);
-      if (!existing) createActivity(tx, { group_id: group.id, name: templateActivityName(activityKey), icon });
-      else if (existing.archived) tx.update(activities).set({ archived: false }).where(eq(activities.id, existing.id)).run();
+      const mine = ownActivity(present, activityKey);
+      if (!mine) createActivity(tx, { group_id: group.id, name: templateActivityName(activityKey), icon });
+      else if (mine.archived) tx.update(activities).set({ archived: false }).where(eq(activities.id, mine.id)).run();
     }
   });
 }

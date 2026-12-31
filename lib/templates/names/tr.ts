@@ -2,8 +2,9 @@ import type { TemplateNames } from './types';
 
 export const names: TemplateNames = {
   groups: {
-    body: { name: 'Beden', text: 'Ağrılar, gerginlik ve ne kadar enerjin olduğu.' },
-    senses: { name: 'Duyular ve enerji', text: 'Duyusal aşırı yüklenme, yalnız kalma ihtiyacı ve enerjini tüketen şeyler.' },
+    body: { name: 'Beden', text: 'Ağrılar, gerginlik ve diğer şikayetler.' },
+    energy: { name: 'Enerji', text: 'Ne kadar enerjin olduğu.' },
+    senses: { name: 'Duyular ve aşırı yüklenme', text: 'Duyusal aşırı yüklenme, yalnız kalma ihtiyacı ve enerjini tüketen şeyler.' },
     rest: { name: 'Mola ve kendine zaman', text: 'Molalar, açık hava ve kendine ayırdığın zaman.' },
     food: { name: 'Yeme içme', text: 'Ne yiyip içtiğin ve nasıl yediğin.' },
     chores: { name: 'Ev ve günlük işler', text: 'Evde ve dışarıda yapılacaklar.' },
@@ -31,7 +32,7 @@ export const names: TemplateNames = {
     masking: 'Maskeleme',
     stimming: 'Stimming',
     hyperfocus: 'Hiperfokus',
-    stuck: 'Takılıp kaldım',
+    stuck: 'Bir türlü başlayamadım',
     routineDisrupted: 'Rutin bozuldu',
     withdrawal: 'Yalnız kalma ihtiyacı',
     break: 'Mola verdim',

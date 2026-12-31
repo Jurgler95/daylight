@@ -18,6 +18,8 @@ export type { TemplateActivityKey, TemplateKey } from './names/types';
 
 export interface GroupTemplate {
   key: TemplateKey;
+  /** A new group starts out marked as describing the mood (`activity_groups.describes_mood`). */
+  describesMood?: boolean;
   activities: readonly { key: TemplateActivityKey; icon: IconName }[];
 }
 
@@ -39,6 +41,13 @@ export const GROUP_TEMPLATES: readonly GroupTemplate[] = [
       { key: 'tense', icon: 'arm-flex-outline' },
       { key: 'racingHeart', icon: 'heart-pulse' },
       { key: 'dizziness', icon: 'rotate-orbit' },
+    ],
+  },
+  {
+    // Like "Müde" these say how the day felt. Unmarked, they would explain headaches away in `lib/insights/links.ts`.
+    key: 'energy',
+    describesMood: true,
+    activities: [
       { key: 'exhausted', icon: 'battery-low' },
       { key: 'rested', icon: 'spa-outline' },
       { key: 'energetic', icon: 'battery-high' },
@@ -48,12 +57,12 @@ export const GROUP_TEMPLATES: readonly GroupTemplate[] = [
     key: 'senses',
     activities: [
       { key: 'overload', icon: 'waveform' },
-      { key: 'soundSensitive', icon: 'ear-hearing' },
-      { key: 'lightSensitive', icon: 'lightbulb-on-outline' },
-      { key: 'touchSensitive', icon: 'hand-back-left-outline' },
       { key: 'meltdown', icon: 'fire' },
       { key: 'shutdown', icon: 'power-sleep' },
       { key: 'masking', icon: 'drama-masks' },
+      { key: 'soundSensitive', icon: 'ear-hearing' },
+      { key: 'lightSensitive', icon: 'lightbulb-on-outline' },
+      { key: 'touchSensitive', icon: 'hand-back-left-outline' },
       { key: 'stimming', icon: 'infinity' },
       { key: 'hyperfocus', icon: 'target' },
       { key: 'stuck', icon: 'lock-outline' },
@@ -144,18 +153,36 @@ export function templateActivityName(key: TemplateActivityKey, language: Languag
 
 const GROUP_BY_NAME = new Map(LANGUAGES.flatMap((language) => GROUP_TEMPLATES.map(({ key }) => [fold(templateGroup(key, language).name), key] as const)));
 
-const ACTIVITY_BY_NAME = new Map(
-  LANGUAGES.flatMap((language) => GROUP_TEMPLATES.flatMap(({ activities }) => activities.map((activity) => [fold(templateActivityName(activity.key, language)), activity] as const))),
-);
+type TemplateActivity = GroupTemplate['activities'][number];
+
+const ACTIVITY_BY_NAME = Object.fromEntries(
+  LANGUAGES.map((language) => [
+    language,
+    new Map(GROUP_TEMPLATES.flatMap(({ activities }) => activities.map((activity) => [fold(templateActivityName(activity.key, language)), activity] as const))),
+  ]),
+) as Record<Language, Map<string, TemplateActivity>>;
+
+const ACTIVITY_BY_ANY_NAME = new Map(LANGUAGES.flatMap((language) => [...ACTIVITY_BY_NAME[language]]));
 
 /** The template whose group is called `name` in any language: a group keeps its name when the app's language changes. */
 export function templateKeyOf(name: string): TemplateKey | null {
   return GROUP_BY_NAME.get(fold(name.trim())) ?? null;
 }
 
-/** The template activity called `name` in any language. */
-export function templateActivityKeyOf(name: string): TemplateActivityKey | null {
-  return ACTIVITY_BY_NAME.get(fold(name.trim()))?.key ?? null;
+export interface TemplateMatch {
+  key: TemplateActivityKey;
+  /** It has the name of the app's language, not only the one of another language. */
+  inLanguage: boolean;
+  /** Its icon is still the template's. */
+  sameIcon: boolean;
+}
+
+/** The template activity called like this one in any language, or null. */
+export function matchTemplateActivity(activity: { name: string; icon?: string }, language: Language = currentLanguage()): TemplateMatch | null {
+  const name = fold(activity.name.trim());
+  const own = ACTIVITY_BY_NAME[language].get(name);
+  const match = own ?? ACTIVITY_BY_ANY_NAME.get(name);
+  return match ? { key: match.key, inLanguage: own !== undefined, sameIcon: match.icon === activity.icon } : null;
 }
 
 /**
@@ -164,5 +191,5 @@ export function templateActivityKeyOf(name: string): TemplateActivityKey | null 
  * the user gave it the very same name and icon, and a template's one as the user's own once its icon changed.
  */
 export function isTemplateActivity(activity: { name: string; icon?: string }): boolean {
-  return ACTIVITY_BY_NAME.get(fold(activity.name.trim()))?.icon === activity.icon;
+  return matchTemplateActivity(activity)?.sameIcon ?? false;
 }
