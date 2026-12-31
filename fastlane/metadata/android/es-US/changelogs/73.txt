@@ -1,0 +1,4 @@
+• Nuevo en «Actividades y grupos»: ocho plantillas de grupos, como «Cuerpo» o «Calma y tiempo para ti», de las que eliges lo que va contigo
+• En «Más» puedes archivar los estados de ánimo o cambiar su nombre, nivel e icono
+• Si Android cierra Daylight en segundo plano, la app ya no te pide una entrada para ayer cuando ya habías guardado una
+• Si una entrada no es de hoy, su fecha aparece ahora en la parte superior del editor

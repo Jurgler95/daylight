@@ -1,0 +1,4 @@
+• Nouveau dans « Activités et groupes » : huit modèles de groupes, comme « Corps » ou « Pause et temps pour soi », où tu choisis ce qui te convient
+• Dans « Plus », tu peux archiver les humeurs ou changer leur nom, leur niveau et leur icône
+• Si Android ferme Daylight en arrière-plan, l’appli ne te demande plus d’entrée pour la veille si tu en as déjà enregistré une
+• Quand une entrée n’est pas pour aujourd’hui, sa date s’affiche maintenant en haut de l’éditeur

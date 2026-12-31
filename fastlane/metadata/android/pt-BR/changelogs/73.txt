@@ -1,0 +1,4 @@
+• Novo em “Atividades e grupos”: oito modelos de grupos, como “Corpo” ou “Pausa e tempo para você”, para você escolher o que combina com você
+• Em “Mais”, você pode arquivar os humores ou mudar o nome, o nível e o ícone deles
+• Se o Android fechar o Daylight em segundo plano, o app não pede mais um registro para ontem se você já tiver salvado um
+• Quando um registro não é de hoje, a data agora aparece no topo do editor

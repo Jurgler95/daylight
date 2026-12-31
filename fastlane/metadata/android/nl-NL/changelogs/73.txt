@@ -1,0 +1,4 @@
+• Nieuw onder ‘Activiteiten en groepen’: acht groepssjablonen, zoals ‘Lichaam’ of ‘Rust en tijd voor jezelf’, waaruit je kiest wat bij je past
+• Onder ‘Meer’ kun je stemmingen archiveren of hun naam, niveau en icoon wijzigen
+• Als Android Daylight op de achtergrond afsluit, vraagt de app niet meer om een registratie voor gisteren als je er al een hebt opgeslagen
+• Is een registratie niet voor vandaag, dan staat de datum nu bovenaan in de editor

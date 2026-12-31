@@ -1,0 +1,4 @@
+• Neu unter „Aktivitäten und Gruppen“: acht Gruppenvorlagen, etwa „Körper“ oder „Ruhe und Auszeit“, aus denen du auswählst, was zu dir passt
+• Unter „Mehr“ kannst du Stimmungen umbenennen, archivieren und ihre Stufe und ihr Symbol ändern
+• Wenn Android Daylight im Hintergrund beendet, fragt dich die App nicht mehr nach einem Eintrag für gestern, den du schon gespeichert hast
+• Ist ein Eintrag nicht für heute, steht sein Datum jetzt oben im Editor

@@ -1,0 +1,4 @@
+• Nowość w „Aktywności i grupy”: osiem szablonów grup, na przykład „Ciało” lub „Spokój i czas dla siebie”, z których wybierasz to, co do Ciebie pasuje
+• W sekcji „Więcej” możesz archiwizować nastroje oraz zmieniać ich nazwy, poziomy i ikony
+• Jeśli Android zamknie Daylight w tle, aplikacja nie proponuje już wpisu za wczoraj, gdy poprzedni został już zapisany
+• Jeśli wpis jest z innego dnia niż dzisiaj, jego data jest teraz widoczna u góry edytora

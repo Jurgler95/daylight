@@ -1,0 +1,4 @@
+• New under “Activities and groups”: eight group templates, such as “Body” or “Rest and time out”, where you pick what suits you
+• Under “More” you can rename or archive moods and change their level and icon
+• If Android closes Daylight in the background, the app no longer prompts you for an entry for yesterday when you’ve already saved one
+• When an entry isn’t for today, its date now shows at the top of the entry screen

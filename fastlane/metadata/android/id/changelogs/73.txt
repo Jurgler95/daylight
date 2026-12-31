@@ -1,0 +1,4 @@
+• Baru di “Aktivitas dan grup”: delapan templat grup, seperti “Tubuh” atau “Jeda dan waktu sendiri”, dan kamu tinggal memilih yang cocok untukmu
+• Di “Lainnya” kamu bisa mengarsipkan suasana hati atau mengubah nama, tingkat, dan ikonnya
+• Jika Android menutup Daylight di latar belakang, aplikasi tidak lagi meminta entri untuk kemarin jika kamu sudah menyimpannya
+• Jika entri bukan untuk hari ini, tanggalnya kini tampil di bagian atas editor

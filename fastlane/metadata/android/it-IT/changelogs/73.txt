@@ -1,0 +1,4 @@
+• Novità in “Attività e gruppi”: otto modelli di gruppi, come “Corpo” o “Pausa e tempo per te”, da cui scegli quello che fa per te
+• In “Altro” puoi archiviare gli umori o cambiarne il nome, il livello e l’icona
+• Se Android chiude Daylight in background, l’app non ti propone più una voce per il giorno prima se ne hai già salvata una
+• Se una voce non è di oggi, ora la data compare in alto nell’editor

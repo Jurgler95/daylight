@@ -1,0 +1,4 @@
+• “Aktiviteler ve gruplar” bölümünde yeni: “Beden” veya “Mola ve kendine zaman” gibi sekiz grup şablonundan sana uyanları seçebilirsin
+• “Diğer” bölümünde ruh hallerini arşivleyebilir, adlarını, seviyelerini ve simgelerini değiştirebilirsin
+• Android Daylight’ı arka planda kapattığında, dünkü kaydını zaten kaydettiysen dün için yeni kayıt ekranı artık açılmıyor
+• Kayıt bugüne ait değilse tarihi artık düzenleme ekranının üstünde görünüyor
