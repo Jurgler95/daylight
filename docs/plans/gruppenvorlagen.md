@@ -64,6 +64,7 @@ Untergruppen aus dem Issue, eigene Vorlagen, Übersetzen übernommener Gruppen b
 - Wer eine Sicherung aus einem Tagebuch in anderer Sprache zusammenführt, hat danach zwei Gruppen nebeneinander, etwa „Körper“ und „Body“. Einträge gehen dabei nicht verloren.
 - Nur gleiche Namen werden erkannt, „Kopfweh“ also nicht als „Kopfschmerzen“. Die Auswahlseite sagt das.
 - Beschwerden, die oft zusammen auftreten, schwächen sich in den Zusammenhängen gegenseitig ab. In einer Simulation des Fach-Reviews wurde Migräne allein in 59 von 60 Läufen erkannt, mit drei Begleitern nur in 24.
+- „Reizüberflutung“ ist nicht markiert und schwächt „Routine gestört“ weiter ab, wenn beide zusammen auftreten: In der Simulation wurde die Routine in 32 von 60 Läufen erkannt, mit markierter „Reizüberflutung“ in 50. Dafür bleibt „Reizüberflutung“ selbst als Zusammenhang sichtbar (60 statt 25).
 - „Café“ gilt als „Kaffee“, wenn es das Tassensymbol trägt oder in „Essen und Trinken“ steht, auch wenn ein Ort gemeint ist.
 - Ein eigenes „Kopfschmerzen“ mit anderem Symbol in einer anderen Gruppe wird nach dem Sprachwechsel nicht erkannt, „Headache“ ist dann vorausgewählt.
 

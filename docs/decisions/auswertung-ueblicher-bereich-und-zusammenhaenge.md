@@ -60,7 +60,7 @@ Umgesetzt am 2026-11-27 auf dem Branch `feature/auswertung-zusammenhaenge`, nich
 ### Markierung „beschreibt die Stimmung“
 
 1. **Feld an Gruppen und Skalen**, eine Aktivität erbt die Markierung ihrer Gruppe, auch einer archivierten.
-2. **Voreinstellung an für die mitgelieferte Gruppe „Gefühle“:** bei Neuinstallation, nach „alle Daten löschen“ und beim CSV-Import im Modus Ersetzen, jeweils über `ensureDefaults`.
+2. **Voreinstellung an für die mitgelieferte Gruppe „Gefühle“:** bei Neuinstallation, nach „alle Daten löschen“ und beim CSV-Import im Modus Ersetzen, jeweils über `ensureDefaults`. Dazu kommen die Gruppen aus den Vorlagen „Energie“ und „Überlastung“, beim Anlegen über `addTemplate`.
 3. **Migration:** markiert jede Gruppe, deren Name exakt einem Namen der Gefühle-Gruppe in einer der zehn Sprachen entspricht. Umbenannte Gruppen und andere Schreibweisen bleiben unmarkiert. Ein Test hält die Namen im SQL und in `GROUP_NAMES.feelings` gleich.
 4. **Sicherung:** Das Feld wird mitgeschrieben, `EXPORT_SCHEMA_VERSION` bleibt 2. Fehlt es beim Einlesen, gilt für Gruppen dieselbe Namensregel wie in der Migration, Skalen bleiben unmarkiert. Beim Zusammenführen behalten vorhandene Gruppen und Skalen ihre Markierung, neue übernehmen die der Sicherung. Eine ältere App-Version liest eine neue Sicherung weiter, ihr Schema verwirft das Feld.
 

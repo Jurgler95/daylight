@@ -389,7 +389,7 @@
     "into": "Si aggiunge al tuo gruppo «{{group}}», che esiste già.",
     "comesBack": "Il tuo gruppo archiviato «{{group}}» torna con quello che scegli qui. Tutto il resto al suo interno rimane archiviato.",
     "marked": "Queste attività dicono come stavi. Le analisi le mostrano a parte. Puoi disattivarlo nel gruppo.",
-    "unmarked": "Il tuo gruppo «{{group}}» non è contrassegnato con «{{label}}» e può nascondere altri legami nelle analisi. Puoi cambiarlo nel gruppo.",
+    "unmarked": "Il tuo gruppo «{{group}}» non è contrassegnato con «{{label}}» e può nascondere altre relazioni nelle analisi. Puoi cambiarlo nel gruppo.",
     "chosen": "{{chosen}} di {{total}} selezionate",
     "selectAll": "Seleziona tutte",
     "selectSuggested": "Seleziona suggerite",

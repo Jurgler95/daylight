@@ -363,7 +363,7 @@
     "into": "Ditambahkan ke grup “{{group}}” yang sudah kamu punya.",
     "comesBack": "Grup “{{group}}” yang kamu arsipkan akan kembali dengan yang kamu pilih di sini. Isi lainnya tetap diarsipkan.",
     "marked": "Aktivitas ini menunjukkan keadaanmu. Wawasan menampilkannya terpisah. Kamu bisa mematikannya di grup.",
-    "unmarked": "Grupmu “{{group}}” tidak ditandai “{{label}}” dan bisa menutupi kaitan lain di Wawasan. Kamu bisa mengubahnya di grup.",
+    "unmarked": "Grupmu “{{group}}” tidak ditandai “{{label}}” dan bisa menutupi hubungan lain di Wawasan. Kamu bisa mengubahnya di grup.",
     "chosen": "{{chosen}} dari {{total}} dipilih",
     "selectAll": "Pilih semua",
     "selectSuggested": "Pilih yang disarankan",

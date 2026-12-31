@@ -363,7 +363,7 @@
     "into": "This goes into your existing group “{{group}}”.",
     "comesBack": "Your archived group “{{group}}” comes back with what you choose here. Everything else in it stays archived.",
     "marked": "These activities say how you were. Insights lists them separately. You can turn this off in the group.",
-    "unmarked": "Your group “{{group}}” is not marked “{{label}}” and can hide other links in Insights. You can change this in the group.",
+    "unmarked": "Your group “{{group}}” is not marked “{{label}}” and can hide other connections in Insights. You can change this in the group.",
     "chosen": "{{chosen}} of {{total}} selected",
     "selectAll": "Select all",
     "selectSuggested": "Select suggested",
