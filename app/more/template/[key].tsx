@@ -1,0 +1,124 @@
+import { router, useLocalSearchParams } from 'expo-router';
+import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Platform, Pressable, StyleSheet, ToastAndroid, View } from 'react-native';
+
+import { AppText, Button, Card, Chip, EmptyState, Screen } from '@/components/ui';
+import { getDb } from '@/db';
+import { addTemplate, templateStatus, type TemplateStatus } from '@/db/repositories/templates';
+import { haptics } from '@/lib/haptics';
+import { currentLanguage } from '@/lib/i18n/language';
+import { useManageWrite } from '@/lib/manage/useManageWrite';
+import { useQuery } from '@/lib/store/dataVersion';
+import { findTemplate, templateGroup, type GroupTemplate, type TemplateActivityKey } from '@/lib/templates/catalog';
+import { TOUCH_TARGET, spacing, useTheme } from '@/lib/theme';
+
+export default function TemplateScreen() {
+  const { t } = useTranslation();
+  const { key } = useLocalSearchParams<{ key: string }>();
+  const template = findTemplate(key);
+  if (!template) {
+    return (
+      <Screen back title={t('templates.title')}>
+        <EmptyState icon="help-circle-outline" label={t('manage.gone')} />
+      </Screen>
+    );
+  }
+  return <TemplatePicker key={template.key} template={template} />;
+}
+
+/**
+ * Everything starts out chosen, except what another group already has: taking that over would make a
+ * second activity of the same name. What the template's own group has is listed apart, nothing to choose there.
+ */
+function TemplatePicker({ template }: { template: GroupTemplate }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const write = useManageWrite();
+  const { name } = templateGroup(template.key);
+  const status = useQuery(() => templateStatus(getDb(), template), [template, currentLanguage()]);
+  // The page as it was when it was finished: it slides away as it stood instead of emptying on the way.
+  const [left, setLeft] = useState<TemplateStatus | null>(null);
+  const { items } = left ?? status;
+  // Only what was tapped, so the start follows the journal.
+  const [tapped, setTapped] = useState<Partial<Record<TemplateActivityKey, boolean>>>({});
+  const done = useRef(false);
+
+  const open = items.filter((item) => item.state !== 'present');
+  const present = items.filter((item) => item.state === 'present');
+  const isChosen = (item: (typeof items)[number]) => tapped[item.key] ?? item.state === 'free';
+  const chosen = open.filter(isChosen);
+  const toggleAll = () => {
+    haptics.tick();
+    setTapped(Object.fromEntries(open.map((item) => [item.key, chosen.length === 0])));
+  };
+  const add = () => {
+    // The page stays on screen while it slides away; a second tap must not leave another page.
+    if (done.current || chosen.length === 0) return;
+    if (!write(() => addTemplate(getDb(), template.key, chosen.map((item) => item.key)))) return;
+    done.current = true;
+    setLeft(status);
+    if (Platform.OS === 'android') ToastAndroid.show(t('templates.toast', { name }), ToastAndroid.SHORT);
+    router.dismissTo('/more/activities');
+  };
+
+  return (
+    <Screen
+      back
+      title={name}
+      footer={
+        open.length > 0 ? (
+          <Button label={chosen.length === 0 ? t('templates.nothing') : t('templates.add', { count: chosen.length })} disabled={chosen.length === 0} onPress={add} />
+        ) : undefined
+      }
+    >
+      {open.length > 0 ? (
+        <>
+          <AppText muted>{t('templates.hint')}</AppText>
+          <Card>
+            <View style={styles.head}>
+              <AppText variant="label" style={styles.flex}>
+                {t('templates.chosen', { chosen: chosen.length, total: open.length })}
+              </AppText>
+              <Pressable onPress={toggleAll} accessibilityRole="button" style={({ pressed }) => [styles.toggle, { opacity: pressed ? 0.6 : 1 }]}>
+                <AppText variant="label" color={colors.accent}>
+                  {t(chosen.length === 0 ? 'templates.selectAll' : 'templates.deselectAll')}
+                </AppText>
+              </Pressable>
+            </View>
+            <View style={styles.chips}>
+              {open.map((item) => {
+                const selected = isChosen(item);
+                return (
+                  <View key={item.key} style={styles.item}>
+                    <Chip label={item.name} icon={item.icon} selected={selected} onPress={() => setTapped((before) => ({ ...before, [item.key]: !selected }))} />
+                    {item.other ? (
+                      <AppText variant="caption" muted style={styles.note}>
+                        {t(item.other.archived ? 'templates.elsewhereArchived' : 'templates.elsewhere', { group: item.other.group })}
+                      </AppText>
+                    ) : null}
+                  </View>
+                );
+              })}
+            </View>
+          </Card>
+        </>
+      ) : null}
+      {present.length > 0 ? (
+        <Card tone="muted">
+          <AppText variant="label">{t('templates.present')}</AppText>
+          <AppText muted>{present.map((item) => item.name).join(', ')}</AppText>
+        </Card>
+      ) : null}
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  toggle: { minHeight: TOUCH_TARGET, justifyContent: 'center' },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  item: { maxWidth: '100%', gap: spacing.xs },
+  note: { paddingHorizontal: spacing.lg },
+});

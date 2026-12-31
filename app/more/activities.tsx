@@ -75,6 +75,7 @@ export default function ActivitiesScreen() {
 
       <Card>
         <AddRow placeholder={t('manage.newGroup')} addLabel={t('manage.add')} onAdd={(name) => write(() => createGroup(getDb(), name))} />
+        <ListRow icon="albums-outline" label={t('templates.title')} onPress={() => router.push('/more/templates')} />
         <ListRow icon="swap-vertical-outline" label={t('manage.sortGroups')} onPress={() => router.push('/more/groups')} />
       </Card>
 

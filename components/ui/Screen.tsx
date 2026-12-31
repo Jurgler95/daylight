@@ -25,9 +25,11 @@ interface Props extends PropsWithChildren {
   contentKey?: string;
   /** The scroll view, to bring a part of the page into view. Only with `scroll`. */
   scrollRef?: Ref<ScrollView>;
+  /** Pinned below the scroll area, like the button that finishes the page. */
+  footer?: ReactNode;
 }
 
-export function Screen({ title, eyebrow, scroll = true, back, backLabel, sticky, contentKey, scrollRef, children }: Props) {
+export function Screen({ title, eyebrow, scroll = true, back, backLabel, sticky, contentKey, scrollRef, footer, children }: Props) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
@@ -66,7 +68,7 @@ export function Screen({ title, eyebrow, scroll = true, back, backLabel, sticky,
           scroll
             ? [
                 styles.content,
-                { paddingTop: sticky ? spacing.lg : insets.top + spacing.lg, paddingBottom: insets.bottom + spacing.xxl },
+                { paddingTop: sticky ? spacing.lg : insets.top + spacing.lg, paddingBottom: (footer ? 0 : insets.bottom) + spacing.xxl },
               ]
             : undefined
         }
@@ -89,6 +91,7 @@ export function Screen({ title, eyebrow, scroll = true, back, backLabel, sticky,
         )}
         {children}
       </Container>
+      {footer ? <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md, borderTopColor: colors.border }]}>{footer}</View> : null}
       {/* The status bar is transparent; without a backdrop the content scrolls under the clock and
           battery icons. Same background and glow as the top of the page, so it only shows once something
           scrolls beneath. With `sticky` the scroll area starts below the pinned part and needs none. */}
@@ -107,6 +110,7 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: spacing.lg, gap: spacing.md },
   // Outside the scroll view, so it keeps its place while the content below moves.
   sticky: { paddingHorizontal: spacing.lg, gap: spacing.sm },
+  footer: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, borderTopWidth: StyleSheet.hairlineWidth },
   header: { gap: spacing.xs, marginBottom: spacing.sm },
   back: { width: TOUCH_TARGET, height: TOUCH_TARGET, borderRadius: TOUCH_TARGET / 2, alignItems: 'center', justifyContent: 'center' },
   eyebrow: { letterSpacing: 1 },

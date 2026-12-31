@@ -352,6 +352,26 @@
     "levelChange": "Seviyeyi değiştir",
     "gone": "Artık yok"
   },
+  "templates": {
+    "title": "Grup şablonları",
+    "intro": "Sana uyanı seç. Sonra hepsini yeniden adlandırabilir, tamamlayabilir veya arşivleyebilirsin.",
+    "open": "Gör ve seç",
+    "added": "Eklendi",
+    "addMissing": "Eksikleri ekle",
+    "hint": "İhtiyacın olmayanlara dokun.",
+    "chosen": "{{chosen}} / {{total}} seçildi",
+    "selectAll": "Tümünü seç",
+    "deselectAll": "Tüm seçimi kaldır",
+    "nothing": "Hiçbir şey seçilmedi",
+    "present": "Zaten grubunda",
+    "elsewhere": "zaten şu grupta: {{group}}",
+    "elsewhereArchived": "zaten şu grupta: {{group}}, arşivde",
+    "toast": "{{name}} eklendi",
+    "more_one": "ve {{count}} tane daha",
+    "more_other": "ve {{count}} tane daha",
+    "add_one": "{{count}} aktivite ekle",
+    "add_other": "{{count}} aktivite ekle"
+  },
   "icons": {
     "moods": "Ruh hali",
     "feelings": "Duygular",

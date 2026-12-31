@@ -378,6 +378,28 @@
     "levelChange": "Cambia livello",
     "gone": "Non esiste più"
   },
+  "templates": {
+    "title": "Modelli di gruppi",
+    "intro": "Scegli quello che fa per te. Dopo puoi rinominare, completare o archiviare tutto.",
+    "open": "Guarda e scegli",
+    "added": "Aggiunto",
+    "addMissing": "Aggiungi quello che manca",
+    "hint": "Tocca quello che non ti serve.",
+    "chosen": "{{chosen}} di {{total}} selezionate",
+    "selectAll": "Seleziona tutte",
+    "deselectAll": "Deseleziona tutte",
+    "nothing": "Niente selezionato",
+    "present": "Già nel tuo gruppo",
+    "elsewhere": "già in {{group}}",
+    "elsewhereArchived": "già in {{group}}, archiviata",
+    "toast": "{{name}}: aggiunto",
+    "more_one": "e {{count}} altra",
+    "more_other": "e altre {{count}}",
+    "more_many": "e altre {{count}}",
+    "add_one": "Aggiungi {{count}} attività",
+    "add_other": "Aggiungi {{count}} attività",
+    "add_many": "Aggiungi {{count}} attività"
+  },
   "icons": {
     "moods": "Umore",
     "feelings": "Emozioni",

@@ -352,6 +352,26 @@
     "levelChange": "Stufe ändern",
     "gone": "Nicht mehr vorhanden"
   },
+  "templates": {
+    "title": "Gruppenvorlagen",
+    "intro": "Such dir aus, was zu dir passt. Danach kannst du alles umbenennen, ergänzen oder archivieren.",
+    "open": "Ansehen und auswählen",
+    "added": "Hinzugefügt",
+    "addMissing": "Fehlendes ergänzen",
+    "hint": "Tippe an, was du nicht brauchst.",
+    "chosen": "{{chosen}} von {{total}} gewählt",
+    "selectAll": "Alle auswählen",
+    "deselectAll": "Alle abwählen",
+    "nothing": "Nichts gewählt",
+    "present": "Schon in deiner Gruppe",
+    "elsewhere": "schon in {{group}}",
+    "elsewhereArchived": "schon in {{group}}, archiviert",
+    "toast": "{{name}} hinzugefügt",
+    "more_one": "und {{count}} weitere",
+    "more_other": "und {{count}} weitere",
+    "add_one": "{{count}} Aktivität hinzufügen",
+    "add_other": "{{count}} Aktivitäten hinzufügen"
+  },
   "icons": {
     "moods": "Stimmung",
     "feelings": "Gefühle",

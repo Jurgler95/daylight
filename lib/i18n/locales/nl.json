@@ -352,6 +352,26 @@
     "levelChange": "Niveau wijzigen",
     "gone": "Bestaat niet meer"
   },
+  "templates": {
+    "title": "Groepssjablonen",
+    "intro": "Kies wat bij je past. Daarna kun je alles hernoemen, aanvullen of archiveren.",
+    "open": "Bekijken en kiezen",
+    "added": "Toegevoegd",
+    "addMissing": "Aanvullen wat ontbreekt",
+    "hint": "Tik aan wat je niet nodig hebt.",
+    "chosen": "{{chosen}} van {{total}} gekozen",
+    "selectAll": "Alles kiezen",
+    "deselectAll": "Niets kiezen",
+    "nothing": "Niets gekozen",
+    "present": "Al in je groep",
+    "elsewhere": "al in {{group}}",
+    "elsewhereArchived": "al in {{group}}, gearchiveerd",
+    "toast": "{{name}} toegevoegd",
+    "more_one": "en nog {{count}}",
+    "more_other": "en nog {{count}}",
+    "add_one": "{{count}} activiteit toevoegen",
+    "add_other": "{{count}} activiteiten toevoegen"
+  },
   "icons": {
     "moods": "Stemming",
     "feelings": "Gevoelens",

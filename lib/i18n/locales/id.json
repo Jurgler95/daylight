@@ -352,6 +352,26 @@
     "levelChange": "Ubah tingkat",
     "gone": "Sudah tidak ada"
   },
+  "templates": {
+    "title": "Templat grup",
+    "intro": "Pilih yang cocok untukmu. Setelah itu kamu bisa mengganti nama, melengkapi, atau mengarsipkan semuanya.",
+    "open": "Lihat dan pilih",
+    "added": "Ditambahkan",
+    "addMissing": "Tambahkan yang belum ada",
+    "hint": "Ketuk yang tidak kamu perlukan.",
+    "chosen": "{{chosen}} dari {{total}} dipilih",
+    "selectAll": "Pilih semua",
+    "deselectAll": "Batalkan semua pilihan",
+    "nothing": "Tidak ada yang dipilih",
+    "present": "Sudah ada di grupmu",
+    "elsewhere": "sudah ada di {{group}}",
+    "elsewhereArchived": "sudah ada di {{group}}, diarsipkan",
+    "toast": "{{name}} ditambahkan",
+    "more_one": "dan {{count}} lagi",
+    "more_other": "dan {{count}} lagi",
+    "add_one": "Tambah {{count}} aktivitas",
+    "add_other": "Tambah {{count}} aktivitas"
+  },
   "icons": {
     "moods": "Suasana hati",
     "feelings": "Perasaan",

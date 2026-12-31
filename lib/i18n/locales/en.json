@@ -352,6 +352,26 @@
     "levelChange": "Change level",
     "gone": "No longer exists"
   },
+  "templates": {
+    "title": "Group templates",
+    "intro": "Pick what suits you. You can rename, extend or archive everything afterwards.",
+    "open": "View and choose",
+    "added": "Added",
+    "addMissing": "Add what is missing",
+    "hint": "Tap what you don't need.",
+    "chosen": "{{chosen}} of {{total}} selected",
+    "selectAll": "Select all",
+    "deselectAll": "Deselect all",
+    "nothing": "Nothing selected",
+    "present": "Already in your group",
+    "elsewhere": "already in {{group}}",
+    "elsewhereArchived": "already in {{group}}, archived",
+    "toast": "{{name}} added",
+    "more_one": "and {{count}} more",
+    "more_other": "and {{count}} more",
+    "add_one": "Add {{count}} activity",
+    "add_other": "Add {{count}} activities"
+  },
   "icons": {
     "moods": "Mood",
     "feelings": "Feelings",
