@@ -15,6 +15,8 @@ interface Props {
   selected?: boolean;
   onPress?: () => void;
   color?: string;
+  /** Read out instead of the label, e.g. with a note that stands under the chip. */
+  accessibilityLabel?: string;
   /** Activity icon in front of the label. */
   icon?: IconName;
   /** Holding the chip, e.g. to archive an activity. */
@@ -22,7 +24,7 @@ interface Props {
 }
 
 /** Colour fades in, then the chip gives a small hop, so picking one feels like it landed. */
-export function Chip({ label, selected, onPress, color, icon, onLongPress }: Props) {
+export function Chip({ label, selected, onPress, color, icon, onLongPress, accessibilityLabel = label }: Props) {
   const { colors } = useTheme();
   const tint = color ?? colors.accent;
   const progress = useSharedValue(selected ? 1 : 0);
@@ -64,7 +66,7 @@ export function Chip({ label, selected, onPress, color, icon, onLongPress }: Pro
           : undefined
       }
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ selected: !!selected }}
       style={styles.press}
     >

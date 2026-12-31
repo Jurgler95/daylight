@@ -62,7 +62,7 @@ describe('addTemplate', () => {
     const [head, migraine] = listActivities(db);
     updateActivity(db, head!.id, { archived: true, icon: 'brain' });
     updateActivity(db, migraine!.id, { archived: true });
-    expect(state(db, 'body', 'headache').state).toBe('free');
+    expect(state(db, 'body', 'headache')).toMatchObject({ state: 'archived', other: null });
     addTemplate(db, 'body', ['headache']);
     expect(listActivities(db, { includeArchived: true }).map((a) => [a.id, a.icon, a.archived]).slice(0, 2)).toEqual([
       [head!.id, 'brain', false],
@@ -74,8 +74,11 @@ describe('addTemplate', () => {
     const db = createTestDb();
     const own = createGroup(db, 'Körper');
     for (const name of ['Knie', 'Migräne', 'Schwindel']) createActivity(db, { group_id: own.id, name });
+    updateActivity(db, listActivities(db)[2]!.id, { archived: true });
     updateGroup(db, own.id, { archived: true });
-    expect(templateStatus(db, template('body')).added).toBe(false);
+    expect(templateStatus(db, template('body'))).toMatchObject({ added: false, group: { name: 'Körper', archived: true } });
+    // Only out of the picker with its group, unlike the one put away by itself.
+    expect([state(db, 'body', 'migraine').state, state(db, 'body', 'dizziness').state]).toEqual(['free', 'archived']);
     addTemplate(db, 'body', ['migraine', 'nausea']);
     expect(listGroups(db)).toHaveLength(7);
     expect(offered(db)['Körper']).toEqual(['Migräne', 'Übelkeit']);
@@ -113,6 +116,8 @@ describe('addTemplate', () => {
     setCurrentLanguage('en');
     tidyStandards(db, 'en', ['de']);
     expect(listGroups(db).at(-1)!.name).toBe('Körper');
+    expect(templateStatus(db, template('body')).group).toEqual({ name: 'Körper', archived: false });
+    expect(templateStatus(db, template('food')).group).toBeNull();
     expect(state(db, 'body', 'headache')).toMatchObject({ state: 'present', name: 'Kopfschmerzen' });
     addTemplate(db, 'body', keysOf('body').slice(0, 3));
     expect(listGroups(db)).toHaveLength(7);

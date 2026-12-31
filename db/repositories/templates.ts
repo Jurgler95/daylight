@@ -12,9 +12,10 @@ import { createGroup, listGroups } from './groups';
  * Where an activity of a template stands in the journal:
  * - `present`: on offer in the template's own group, nothing to add.
  * - `elsewhere`: another group has one of that name, so taking it over makes a second one.
- * - `free`: new, or put away in the template's own group and brought back when chosen.
+ * - `archived`: put away one by one in the template's own group, so coming back is a choice.
+ * - `free`: new, or out of the picker only because the template's own group is archived.
  */
-export type TemplateItemState = 'present' | 'elsewhere' | 'free';
+export type TemplateItemState = 'present' | 'elsewhere' | 'archived' | 'free';
 
 export interface TemplateItem {
   key: TemplateActivityKey;
@@ -27,6 +28,8 @@ export interface TemplateItem {
 }
 
 export interface TemplateStatus {
+  /** The group the template adds to, under its own name; null when taking over makes a new one. */
+  group: { name: string; archived: boolean } | null;
   /** The group is on offer and holds something of the template. */
   added: boolean;
   items: TemplateItem[];
@@ -60,11 +63,11 @@ export function templateStatus(db: Database, template: GroupTemplate): TemplateS
     const look = mine ? { key, name: mine.name, icon: mine.icon as IconName } : { key, name: templateActivityName(key), icon };
     if (mine && !mine.archived && !own?.archived) return { ...look, state: 'present', other: null };
     const other = named(others, key);
-    // One put away in both places comes back in its own group without making a second one.
-    if (!other || (mine && other.archived)) return { ...look, state: 'free', other: null };
+    // One that is here and only put away elsewhere comes back in its own group without making a second one.
+    if (!other || (mine && other.archived)) return { ...look, state: mine?.archived ? 'archived' : 'free', other: null };
     return { ...look, state: 'elsewhere', other: { group: groupById.get(other.group_id)?.name ?? '', archived: other.archived } };
   });
-  return { added: items.some((item) => item.state === 'present'), items };
+  return { group: own ? { name: own.name, archived: own.archived } : null, added: items.some((item) => item.state === 'present'), items };
 }
 
 /**

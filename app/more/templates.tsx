@@ -14,7 +14,7 @@ import { TOUCH_TARGET, spacing, useTheme } from '@/lib/theme';
 
 const PREVIEW = 4;
 
-/** Ready-made groups to take over. One already taken over says so and stays open while something is missing. */
+/** Ready-made groups to take over. One whose group is there says so and stays open while something is missing. */
 export default function TemplatesScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();

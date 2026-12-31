@@ -5,7 +5,7 @@ import { Platform, Pressable, StyleSheet, ToastAndroid, View } from 'react-nativ
 
 import { AppText, Button, Card, Chip, EmptyState, Screen } from '@/components/ui';
 import { getDb } from '@/db';
-import { addTemplate, templateStatus, type TemplateStatus } from '@/db/repositories/templates';
+import { addTemplate, templateStatus, type TemplateItem, type TemplateStatus } from '@/db/repositories/templates';
 import { haptics } from '@/lib/haptics';
 import { currentLanguage } from '@/lib/i18n/language';
 import { useManageWrite } from '@/lib/manage/useManageWrite';
@@ -28,8 +28,8 @@ export default function TemplateScreen() {
 }
 
 /**
- * Everything starts out chosen, except what another group already has: taking that over would make a
- * second activity of the same name. What the template's own group has is listed apart, nothing to choose there.
+ * Everything starts out chosen, except what another group already has (taking that over would make a
+ * second activity of the same name) and what was archived one by one. What the template's own group has is listed apart, nothing to choose there.
  */
 function TemplatePicker({ template }: { template: GroupTemplate }) {
   const { t } = useTranslation();
@@ -39,18 +39,26 @@ function TemplatePicker({ template }: { template: GroupTemplate }) {
   const status = useQuery(() => templateStatus(getDb(), template), [template, currentLanguage()]);
   // The page as it was when it was finished: it slides away as it stood instead of emptying on the way.
   const [left, setLeft] = useState<TemplateStatus | null>(null);
-  const { items } = left ?? status;
+  const { items, group } = left ?? status;
   // Only what was tapped, so the start follows the journal.
   const [tapped, setTapped] = useState<Partial<Record<TemplateActivityKey, boolean>>>({});
   const done = useRef(false);
 
   const open = items.filter((item) => item.state !== 'present');
   const present = items.filter((item) => item.state === 'present');
-  const isChosen = (item: (typeof items)[number]) => tapped[item.key] ?? item.state === 'free';
+  const isChosen = (item: TemplateItem) => tapped[item.key] ?? item.state === 'free';
   const chosen = open.filter(isChosen);
+  // Choosing all goes back to what was chosen from the start; only when that was nothing it takes everything.
+  const suggested = open.filter((item) => item.state === 'free');
+  const selectable = suggested.length > 0 ? suggested : open;
+  const selectLabel = selectable.length < open.length ? 'templates.selectSuggested' : 'templates.selectAll';
+  const noteOf = ({ state, other }: TemplateItem) => {
+    if (other) return t(other.archived ? 'templates.elsewhereArchived' : 'templates.elsewhere', { group: other.group });
+    return state === 'archived' ? t('templates.archived') : null;
+  };
   const toggleAll = () => {
     haptics.tick();
-    setTapped(Object.fromEntries(open.map((item) => [item.key, chosen.length === 0])));
+    setTapped(Object.fromEntries(open.map((item) => [item.key, chosen.length === 0 && selectable.includes(item)])));
   };
   const add = () => {
     // The page stays on screen while it slides away; a second tap must not leave another page.
@@ -58,7 +66,7 @@ function TemplatePicker({ template }: { template: GroupTemplate }) {
     if (!write(() => addTemplate(getDb(), template.key, chosen.map((item) => item.key)))) return;
     done.current = true;
     setLeft(status);
-    if (Platform.OS === 'android') ToastAndroid.show(t('templates.toast', { name }), ToastAndroid.SHORT);
+    if (Platform.OS === 'android') ToastAndroid.show(t('templates.toast', { name: group?.name ?? name }), ToastAndroid.SHORT);
     router.dismissTo('/more/activities');
   };
 
@@ -75,6 +83,7 @@ function TemplatePicker({ template }: { template: GroupTemplate }) {
       {open.length > 0 ? (
         <>
           <AppText muted>{t('templates.hint')}</AppText>
+          {group ? <AppText muted>{t(group.archived ? 'templates.comesBack' : 'templates.into', { group: group.name })}</AppText> : null}
           <Card>
             <View style={styles.head}>
               <AppText variant="label" style={styles.flex}>
@@ -82,19 +91,26 @@ function TemplatePicker({ template }: { template: GroupTemplate }) {
               </AppText>
               <Pressable onPress={toggleAll} accessibilityRole="button" style={({ pressed }) => [styles.toggle, { opacity: pressed ? 0.6 : 1 }]}>
                 <AppText variant="label" color={colors.accent}>
-                  {t(chosen.length === 0 ? 'templates.selectAll' : 'templates.deselectAll')}
+                  {t(chosen.length === 0 ? selectLabel : 'templates.deselectAll')}
                 </AppText>
               </Pressable>
             </View>
             <View style={styles.chips}>
               {open.map((item) => {
                 const selected = isChosen(item);
+                const note = noteOf(item);
                 return (
                   <View key={item.key} style={styles.item}>
-                    <Chip label={item.name} icon={item.icon} selected={selected} onPress={() => setTapped((before) => ({ ...before, [item.key]: !selected }))} />
-                    {item.other ? (
-                      <AppText variant="caption" muted style={styles.note}>
-                        {t(item.other.archived ? 'templates.elsewhereArchived' : 'templates.elsewhere', { group: item.other.group })}
+                    <Chip
+                      label={item.name}
+                      accessibilityLabel={note ? `${item.name}, ${note}` : undefined}
+                      icon={item.icon}
+                      selected={selected}
+                      onPress={() => setTapped((before) => ({ ...before, [item.key]: !selected }))}
+                    />
+                    {note ? (
+                      <AppText variant="caption" muted style={styles.note} importantForAccessibility="no">
+                        {note}
                       </AppText>
                     ) : null}
                   </View>
