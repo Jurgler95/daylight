@@ -25,9 +25,12 @@ Unter „Aktivitäten und Gruppen“ gibt es sechs fertige Gruppen, etwa Körper
 | E5 | Name „Gruppenvorlagen“, englisch „Group templates“ | Passt zu „Gruppen sortieren“ und „Neue Gruppe“ | Annahme |
 | E6 | Vorlagen zählen nicht für „Eigene Handschrift“, erreichte Stufen bleiben | Sonst wären alle Stufen auf einmal frei | Annahme |
 | E7 | „Beschreibt die Stimmung“ ist aus | Die Einblicke sollen den Zusammenhang mit der Stimmung prüfen | Annahme |
-| E8 | Eine vorhandene Gruppe, auch archiviert oder in anderer Sprache, wird ergänzt. Gewählte archivierte Aktivitäten werden wieder aktiv, nicht gewählte bleiben, wie sie sind | Keine zweite Gruppe „Body“ neben „Körper“ | Annahme |
+| E8 | Eine vorhandene Gruppe, auch archiviert oder in anderer Sprache, wird ergänzt. Gewählte archivierte Aktivitäten werden wieder aktiv, nicht gewählte bleiben, wie sie sind. Für archivierte Gruppen geht E12 vor | Keine zweite Gruppe „Body“ neben „Körper“ | Annahme |
 | E9 | Eine übernommene Vorlage bleibt offen, solange etwas fehlt | Nachholen ohne Tippen | Annahme |
 | E10 | Keine Migration, keine neuen Standardgruppen beim ersten Start, keine eigenen Vorlagen | Klein halten | Annahme |
+| E11 | Einzeln archivierte Aktivitäten der eigenen Gruppe sind nicht vorausgewählt, mit Hinweis „archiviert“, aber antippbar | Was jemand bewusst weggelegt hat, kommt nicht ungefragt zurück | Paul, 2026-12-31 |
+| E12 | Kommt eine archivierte Gruppe zurück, bleiben nicht gewählte alte Aktivitäten archiviert, ein Satz auf der Seite sagt das | Im Eintrag steht nur, was man gewählt hat | Paul, 2026-12-31 |
+| E13 | Die Seite nennt die vorhandene Gruppe, in die ergänzt wird, mit ihrem echten Namen, die Meldung danach auch | Sonst sucht man nach dem Sprachwechsel eine Gruppe, die es nicht gibt | Prüfung, 2026-12-31 |
 
 ## Phase 1: Vorlagen, Übernahme, Bildschirme
 
@@ -46,7 +49,16 @@ Unter „Aktivitäten und Gruppen“ gibt es sechs fertige Gruppen, etwa Körper
 
 Untergruppen aus dem Issue, eigene Vorlagen, Übersetzen übernommener Gruppen beim Sprachwechsel, Löschen von Gruppen, Symbole im CSV-Import.
 
+## Grenzen
+
+- Eine umbenannte Gruppe wird nicht wiedererkannt. Wer die Vorlage dann noch einmal öffnet, bekommt eine neue Gruppe mit dem Fehlenden. Was schon in der umbenannten steht, ist abgewählt und markiert.
+- Der Erfolg „Eigene Handschrift“ erkennt Vorlagen an Name und Symbol. Eine selbst angelegte Aktivität mit genau gleichem Namen und Symbol zählt nicht, eine aus der Vorlage zählt, sobald ihr Symbol geändert ist.
+- Schon gemeldete Sterne bleiben nur auf demselben Gerät. Nach einer Wiederherstellung auf einem neuen Gerät können es in diesem seltenen Fall weniger sein.
+- Wer eine Sicherung aus einem Tagebuch in anderer Sprache zusammenführt, hat danach zwei Gruppen nebeneinander, etwa „Körper“ und „Body“. Einträge gehen dabei nicht verloren.
+
 ## Abweichungen beim Bau
 
 - Eine archivierte Gruppe kommt nur mit dem Gewählten zurück. Ihre übrigen Aktivitäten waren vorher nicht zur Auswahl und bleiben es, dafür werden sie einzeln archiviert.
+- „Alle auswählen“ stellt die Vorauswahl wieder her und heißt „Vorschlag auswählen“, wenn dabei etwas abgewählt bleibt. Ist nichts vorausgewählt, nimmt es alle.
+- Die Übersicht sagt „Schon vorhanden“ statt „Hinzugefügt“, denn die Gruppe kann auch selbst angelegt sein.
 - Als Vorlage erkennt der Erfolg eine Aktivität an Name (in jeder Sprache) und unverändertem Symbol. Wer beides selbst genauso angelegt hatte, behält seine Stufe über die zuletzt gemeldeten Sterne. Dieser Stand liegt nur auf dem Gerät, nicht in der Sicherung.
