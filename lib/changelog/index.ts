@@ -41,6 +41,22 @@ export function changesIn(release: Release, language: Language): string[] {
 
 export const RELEASES: Release[] = [
   {
+    version: '1.10.2',
+    date: '2026-12-31',
+    changes: {
+      de: ['Unter „Aktivitäten und Gruppen“ gibt es jetzt Gruppenvorlagen: acht fertige Gruppen, etwa „Körper“ oder „Ruhe und Auszeit“, aus denen du auswählst, was zu dir passt', 'Hast du eine Gruppe schon, ergänzt die Vorlage nur, was du auswählst'],
+      en: ['“Activities and groups” now has group templates: eight ready-made groups, such as “Body” or “Rest and time out”, where you pick what suits you', 'If you already have a group, its template only adds what you choose'],
+      es: ['En «Actividades y grupos» ahora hay plantillas de grupos: ocho grupos ya preparados, como «Cuerpo» o «Calma y tiempo para ti», de los que eliges lo que va contigo', 'Si ya tienes un grupo, su plantilla solo añade lo que elijas'],
+      pt: ['Em “Atividades e grupos” agora há modelos de grupos: oito grupos prontos, como “Corpo” ou “Pausa e tempo para você”, para você escolher o que combina com você', 'Se você já tem um grupo, o modelo só acrescenta o que você escolher'],
+      fr: ['Dans « Activités et groupes », tu trouves maintenant des modèles de groupes : huit groupes tout prêts, comme « Corps » ou « Pause et temps pour soi », où tu choisis ce qui te convient', 'Si tu as déjà un groupe, son modèle n’ajoute que ce que tu choisis'],
+      it: ['In “Attività e gruppi” ora ci sono i modelli di gruppi: otto gruppi già pronti, come “Corpo” o “Pausa e tempo per te”, da cui scegli quello che fa per te', 'Se hai già un gruppo, il suo modello aggiunge solo quello che scegli'],
+      nl: ['Onder ‘Activiteiten en groepen’ vind je nu groepssjablonen: acht kant-en-klare groepen, zoals ‘Lichaam’ of ‘Rust en tijd voor jezelf’, waaruit je kiest wat bij je past', 'Heb je een groep al, dan voegt het sjabloon alleen toe wat je kiest'],
+      pl: ['W „Aktywności i grupy” są teraz szablony grup: osiem gotowych grup, na przykład „Ciało” lub „Spokój i czas dla siebie”, z których wybierasz to, co do Ciebie pasuje', 'Jeśli masz już daną grupę, szablon doda tylko to, co wybierzesz'],
+      tr: ['“Aktiviteler ve gruplar” bölümünde artık grup şablonları var: “Beden” veya “Mola ve kendine zaman” gibi sekiz hazır gruptan sana uyanları seçebilirsin', 'Bir grup sende zaten varsa şablon yalnızca seçtiklerini ekler'],
+      id: ['Di “Aktivitas dan grup” kini ada templat grup: delapan grup siap pakai, seperti “Tubuh” atau “Jeda dan waktu sendiri”, dan kamu tinggal memilih yang cocok untukmu', 'Jika kamu sudah punya grupnya, templat hanya menambahkan yang kamu pilih'],
+    },
+  },
+  {
     version: '1.10.1',
     date: '2026-12-31',
     changes: {

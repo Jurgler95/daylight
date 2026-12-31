@@ -1,0 +1,2 @@
+• “Activities and groups” now has group templates: eight ready-made groups, such as “Body” or “Rest and time out”, where you pick what suits you
+• If you already have a group, its template only adds what you choose

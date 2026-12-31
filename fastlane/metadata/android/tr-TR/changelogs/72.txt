@@ -1,0 +1,2 @@
+• “Aktiviteler ve gruplar” bölümünde artık grup şablonları var: “Beden” veya “Mola ve kendine zaman” gibi sekiz hazır gruptan sana uyanları seçebilirsin
+• Bir grup sende zaten varsa şablon yalnızca seçtiklerini ekler
