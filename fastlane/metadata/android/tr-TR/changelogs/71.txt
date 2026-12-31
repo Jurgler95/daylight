@@ -1,0 +1,4 @@
+• Android Daylight’ı arka planda kapattığında, dünkü kaydını zaten kaydettiysen ertesi gün dün için yeni kayıt ekranı artık açılmıyor
+• Kayıt bugüne ait değilse tarihi artık düzenleme ekranının üstünde görünüyor
+• “Bir kayıt daha” artık “Bugün” ekranında kayıtlarının üstünde yer alıyor
+• “Diğer” bölümünde ruh hallerinin adını, seviyesini ve simgesini değiştirebilir veya onları arşivleyebilirsin, beşten fazla ruh hali varsa seçim ekranında birkaç satırda gösteriliyor

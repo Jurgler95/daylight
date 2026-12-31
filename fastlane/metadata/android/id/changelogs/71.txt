@@ -1,0 +1,4 @@
+• Jika Android menutup Daylight di latar belakang, keesokan harinya aplikasi tidak lagi memintamu membuat entri baru untuk kemarin jika kamu sudah menyimpan satu entri
+• Jika entri bukan untuk hari ini, tanggalnya kini tampil di bagian atas editor
+• “Entri lain” kini berada di atas entrimu di “Hari ini”
+• Di “Lainnya” kamu bisa mengubah nama, tingkat, dan ikon suasana hati atau mengarsipkannya, dan jika ada lebih dari lima, pilihan suasana hati ditampilkan dalam beberapa baris

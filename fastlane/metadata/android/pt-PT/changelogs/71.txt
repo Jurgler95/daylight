@@ -1,0 +1,4 @@
+• Se o Android fechar o Daylight em segundo plano, no dia seguinte o app não pede mais que você faça um novo registro para ontem se já tiver salvado um
+• Quando um registro não é de hoje, a data agora aparece no topo do editor
+• “Outro registro” agora fica acima dos seus registros em “Hoje”
+• Em “Mais”, você pode mudar o nome, o nível e o ícone dos humores ou arquivá-los, e se tiver mais de cinco, eles aparecem em várias linhas na hora de escolher

@@ -1,0 +1,4 @@
+• If Android closes Daylight in the background, the app no longer prompts you the next day to add a new entry for yesterday when you’ve already saved one
+• When an entry isn’t for today, its date now shows at the top of the entry screen
+• “Another entry” now sits above your entries on “Today”
+• Under “More” you can rename moods, change their level and icon or archive them, and if you have more than five, they now appear in multiple rows when you pick a mood

@@ -1,0 +1,4 @@
+• Wenn Android Daylight im Hintergrund beendet, fragt dich die App am nächsten Tag nicht mehr nach einem Eintrag für gestern, den du schon gespeichert hast
+• Ist ein Eintrag nicht für heute, steht sein Datum jetzt oben im Editor
+• „Weiterer Eintrag“ steht auf „Heute“ jetzt über den Einträgen
+• Unter „Mehr“ kannst du Stimmungen umbenennen, ihre Stufe und ihr Symbol ändern oder sie archivieren, und bei mehr als fünf Stimmungen zeigt die Auswahl mehrere Reihen

@@ -1,0 +1,4 @@
+• Si Android cierra Daylight en segundo plano, al día siguiente la app ya no te pide que añadas una entrada para ayer cuando ya habías guardado una
+• Si una entrada no es de hoy, su fecha aparece ahora en la parte superior del editor
+• «Otra entrada» está ahora encima de tus entradas en «Hoy»
+• En «Más» puedes cambiar el nombre, el nivel y el icono de los estados de ánimo o archivarlos, y si tienes más de cinco, aparecen en varias filas al elegir uno

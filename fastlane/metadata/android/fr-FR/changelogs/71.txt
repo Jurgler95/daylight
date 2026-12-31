@@ -1,0 +1,4 @@
+• Si Android ferme Daylight en arrière-plan, l’appli ne te demande plus le lendemain une entrée pour la veille alors que tu en as déjà enregistré une
+• Quand une entrée n’est pas pour aujourd’hui, sa date s’affiche maintenant en haut de l’éditeur
+• « Autre entrée » se trouve maintenant au-dessus de tes entrées dans « Aujourd’hui »
+• Dans « Plus », tu peux changer le nom, le niveau et l’icône des humeurs ou les archiver, et à partir de six, le choix s’affiche sur plusieurs lignes

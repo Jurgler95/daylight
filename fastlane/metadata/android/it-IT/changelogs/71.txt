@@ -1,0 +1,4 @@
+• Se Android chiude Daylight in background, il giorno dopo l’app non ti propone più di aggiungere una voce per il giorno prima se ne hai già salvata una
+• Se una voce non è di oggi, ora la data compare in alto nell’editor
+• “Un’altra voce” ora si trova sopra le tue voci in “Oggi”
+• In “Altro” puoi cambiare il nome, il livello e l’icona degli umori o archiviarli, e se ne hai più di cinque, li trovi su più righe quando scegli l’umore

@@ -1,0 +1,4 @@
+• Jeśli Android zamknie Daylight w tle, następnego dnia aplikacja nie proponuje już dodania nowego wpisu za wczoraj, gdy poprzedni został już zapisany
+• Jeśli wpis jest z innego dnia niż dzisiaj, jego data jest teraz widoczna u góry edytora
+• „Kolejny wpis” jest teraz nad wpisami na ekranie „Dziś”
+• W sekcji „Więcej” możesz zmieniać nazwy, poziomy i ikony nastrojów lub je archiwizować, a jeśli masz ich więcej niż pięć, przy wyborze zobaczysz je w kilku rzędach
